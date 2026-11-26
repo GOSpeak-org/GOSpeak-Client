@@ -27,7 +27,7 @@ after(() => {
 
 test("裸 rounded-[4px] 命中圆角门禁", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx": '<div className="rounded-[4px]" />\n',
+		"web/src/probe.tsx": '<div className="rounded-[4px]" />\n',
 	});
 	const violations = checkRadiusTokens(root);
 	assert.equal(violations.length, 1);
@@ -37,7 +37,7 @@ test("裸 rounded-[4px] 命中圆角门禁", () => {
 
 test("CSS 里无空格的 border-radius:0.5rem 命中圆角门禁", () => {
 	const root = fixture({
-		"app/web/src/probe.css": ".x { border-radius:0.5rem; }\n",
+		"web/src/probe.css": ".x { border-radius:0.5rem; }\n",
 	});
 	const violations = checkRadiusTokens(root);
 	assert.equal(violations.length, 1);
@@ -46,14 +46,14 @@ test("CSS 里无空格的 border-radius:0.5rem 命中圆角门禁", () => {
 
 test("带行高的任意字号在 CSS 与 tsx 中均命中", () => {
 	const root = fixture({
-		"app/web/src/probe.css": ".x { @apply text-[13px/20px]; }\n",
+		"web/src/probe.css": ".x { @apply text-[13px/20px]; }\n",
 		"packages/components/src/probe.tsx":
 			'<div className="text-[0.875rem/1.25rem]" />\n',
 	});
 	const violations = checkUiTokens(root);
 	const found = violations.map((v) => `${v.file}:${v.found}`);
 	assert.equal(violations.length, 2);
-	assert.ok(found.includes("app/web/src/probe.css:text-[13px/20px]"));
+	assert.ok(found.includes("web/src/probe.css:text-[13px/20px]"));
 	assert.ok(
 		found.includes("packages/components/src/probe.tsx:text-[0.875rem/1.25rem]"),
 	);
@@ -61,7 +61,7 @@ test("带行高的任意字号在 CSS 与 tsx 中均命中", () => {
 
 test("图标 size 属性乱序与跨行均命中", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx": [
+		"web/src/probe.tsx": [
 			'<Icon className="x" size={15} />',
 			"<ProviderIcon",
 			'\tname="p"',
@@ -83,12 +83,12 @@ test("图标 size 属性乱序与跨行均命中", () => {
 
 test("合法 token 写法与 CSS 注释不误报", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx": [
+		"web/src/probe.tsx": [
 			'<div className="rounded-lg rounded-t-md text-sm text-2xs" />',
 			"<Icon size={16} />",
 			'<Icon className="x" size={32} />',
 		].join("\n"),
-		"app/web/src/probe.css": [
+		"web/src/probe.css": [
 			"/* text-[13px] text-foreground/45 .ds-text */",
 			".x { border-radius: 0; border-radius: var(--radius-sm); }",
 		].join("\n"),
@@ -99,7 +99,7 @@ test("合法 token 写法与 CSS 注释不误报", () => {
 
 test("调色板硬编码色命中门禁", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx":
+		"web/src/probe.tsx":
 			'<div className="bg-black/50" />\n<div className="text-white" />\n',
 	});
 	assert.deepEqual(
@@ -110,7 +110,7 @@ test("调色板硬编码色命中门禁", () => {
 
 test("字面颜色命中门禁，但 theme.css token 定义豁免", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx": '<div className="bg-[#fff]" />\n',
+		"web/src/probe.tsx": '<div className="bg-[#fff]" />\n',
 		"packages/components/src/theme.css": ":root { --x: oklch(98% 0 0); }\n",
 	});
 	const violations = checkUiTokens(root);
@@ -120,7 +120,7 @@ test("字面颜色命中门禁，但 theme.css token 定义豁免", () => {
 
 test("非三档文字透明度与任意层级命中门禁", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx":
+		"web/src/probe.tsx":
 			'<div className="text-primary-foreground/85 z-[100]" />\n',
 	});
 	assert.deepEqual(
@@ -131,25 +131,25 @@ test("非三档文字透明度与任意层级命中门禁", () => {
 
 test("ui-token-ignore 豁免下一行，ui-token-ignore-file 豁免整文件", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx": [
+		"web/src/probe.tsx": [
 			"// ui-token-ignore: 品牌色例外",
 			'<div className="bg-white" />',
 			'<div className="bg-black" />',
 		].join("\n"),
-		"app/web/src/skip.tsx": [
+		"web/src/skip.tsx": [
 			"// ui-token-ignore-file: 品牌 Logo 固定色",
 			'<div className="bg-white" />',
 		].join("\n"),
 	});
 	assert.deepEqual(
 		checkUiTokens(root).map((v) => `${v.file}:${v.line}:${v.found}`),
-		["app/web/src/probe.tsx:3:bg-black"],
+		["web/src/probe.tsx:3:bg-black"],
 	);
 });
 
 test("合法语义 token 不误报", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx":
+		"web/src/probe.tsx":
 			'<div className="bg-card text-foreground z-dialog accent-primary" />\n',
 	});
 	assert.deepEqual(checkUiTokens(root), []);
@@ -157,7 +157,7 @@ test("合法语义 token 不误报", () => {
 
 test("边框透明度档位、hover 描边面、禁用透明度回潮命中门禁", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx": [
+		"web/src/probe.tsx": [
 			'<div className="border-border/80" />',
 			'<button className="hover:bg-border/50" />',
 			'<button className="disabled:opacity-40" />',
@@ -171,7 +171,7 @@ test("边框透明度档位、hover 描边面、禁用透明度回潮命中门�
 
 test("合法边框与 hover 面不误报", () => {
 	const root = fixture({
-		"app/web/src/probe.tsx":
+		"web/src/probe.tsx":
 			'<button className="border-border hover:bg-muted disabled:opacity-50" />\n',
 	});
 	assert.deepEqual(checkUiTokens(root), []);

@@ -41,44 +41,42 @@ export function syncMobileVersion(rootDir) {
 	const code = androidVersionCode(version);
 
 	replaceAll(
-		`${rootDir}/app/mobile/package.json`,
+		`${rootDir}/mobile/package.json`,
 		/("version":\s*)"[^"]*"/g,
 		`$1"${version}"`,
 	);
 	replaceAll(
-		`${rootDir}/app/mobile/android/app/build.gradle`,
+		`${rootDir}/mobile/android/app/build.gradle`,
 		/versionCode\s+\d+/g,
 		`versionCode ${code}`,
 	);
 	replaceAll(
-		`${rootDir}/app/mobile/android/app/build.gradle`,
+		`${rootDir}/mobile/android/app/build.gradle`,
 		/versionName\s+"[^"]*"/g,
 		`versionName "${version}"`,
 	);
 	replaceAll(
-		`${rootDir}/app/mobile/ios/App/App.xcodeproj/project.pbxproj`,
+		`${rootDir}/mobile/ios/App/App.xcodeproj/project.pbxproj`,
 		/MARKETING_VERSION = [^;]+;/g,
 		`MARKETING_VERSION = ${version};`,
 	);
 	replaceAll(
-		`${rootDir}/app/mobile/ios/App/App.xcodeproj/project.pbxproj`,
+		`${rootDir}/mobile/ios/App/App.xcodeproj/project.pbxproj`,
 		/CURRENT_PROJECT_VERSION = [^;]+;/g,
 		`CURRENT_PROJECT_VERSION = ${code};`,
 	);
 	// app/web/package.json 的 version 注入 __APP_VERSION__，设置页与日志版本头共用。
 	replaceAll(
-		`${rootDir}/app/web/package.json`,
+		`${rootDir}/web/package.json`,
 		/("version":\s*)"[^"]*"/g,
 		`$1"${version}"`,
 	);
 	if (
-		!/"version":\s*"/.test(
-			readFileSync(`${rootDir}/app/web/package.json`, "utf8"),
-		)
+		!/"version":\s*"/.test(readFileSync(`${rootDir}/web/package.json`, "utf8"))
 	) {
-		const raw = readFileSync(`${rootDir}/app/web/package.json`, "utf8");
+		const raw = readFileSync(`${rootDir}/web/package.json`, "utf8");
 		writeFileSync(
-			`${rootDir}/app/web/package.json`,
+			`${rootDir}/web/package.json`,
 			raw.replace(/\{\s*/, `{\n  "version": "${version}",`),
 		);
 	}

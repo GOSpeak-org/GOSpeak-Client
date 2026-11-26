@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const DESKTOP_DIR = "app/desktop";
+const DESKTOP_DIR = "desktop";
 const TS_DIR = "packages/desktop/src/capabilities";
 const TS_EVENTS_FILE = "packages/desktop/src/events.ts";
 

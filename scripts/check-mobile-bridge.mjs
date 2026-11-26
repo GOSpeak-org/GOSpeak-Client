@@ -11,9 +11,9 @@ import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TS_DIR = "packages/mobile-capabilities/src/capabilities";
-const IOS_DIR = "app/mobile/ios/App/App";
-const IOS_PROJECT = "app/mobile/ios/App/App.xcodeproj/project.pbxproj";
-const ANDROID_DIR = "app/mobile/android/app/src/main/java/dev/gospeak/mobile";
+const IOS_DIR = "mobile/ios/App/App";
+const IOS_PROJECT = "mobile/ios/App/App.xcodeproj/project.pbxproj";
+const ANDROID_DIR = "mobile/android/app/src/main/java/dev/gospeak/mobile";
 const IOS_SOURCE_EXTENSIONS = [".swift", ".m"];
 
 export function extractTsMethods(files) {

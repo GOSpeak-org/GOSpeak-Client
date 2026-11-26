@@ -17,9 +17,9 @@ import {
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const MODULE_DIR = "app/shared/proxyrules";
+export const MODULE_DIR = "proxyrules";
 export const OBJC_PREFIX = "Proxyrules";
-export const OUTPUT_DIR = "app/mobile/build/proxyrules";
+export const OUTPUT_DIR = "mobile/build/proxyrules";
 export const LANGUAGES = ["objc", "java"];
 export const EXPORTED_FUNCTIONS = [
 	"ValidateBaseURL",
@@ -30,7 +30,7 @@ export const EXPORTED_FUNCTIONS = [
 ];
 
 const GOMBILE_INSTALL = [
-	"cd app/shared/proxyrules && go mod download golang.org/x/mobile",
+	"cd proxyrules && go mod download golang.org/x/mobile",
 	"版本由 go.mod 的 tool 指令锁定，用 go tool gomobile bind ... 即可，无需全局安装",
 ];
 
@@ -300,7 +300,7 @@ function generateBindings({ root, moduleDir, gobind, lang, pathPrefix }) {
 
 // gomobile 的 -androidapi 默认取 minAndroidAPI = 16，而现代 NDK 的 meta/platforms.json
 // 只覆盖 21..35，不显式指定就会报 "unsupported API version 16" 而 bind 失败。
-// 取 24 与 app/mobile/android 的 minSdkVersion 一致。
+// 取 24 与 mobile/android 的 minSdkVersion 一致。
 const ANDROID_API = 24;
 
 function bindTarget({ root, moduleDir, gomobile, target, pathPrefix }) {
@@ -355,7 +355,7 @@ function main(argv) {
 			"::error::gobind 不可用（go.mod 的 tool 指令、GOBIN 与 PATH 都拿不到），无法校验绑定面",
 		);
 		console.error(
-			"::error::修复：cd app/shared/proxyrules && go mod download golang.org/x/mobile",
+			"::error::修复：cd proxyrules && go mod download golang.org/x/mobile",
 		);
 		return 1;
 	}

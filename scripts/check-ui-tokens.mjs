@@ -16,7 +16,7 @@ import { checkRadiusTokens } from "./check-radius-tokens.mjs";
 //   7. 字面颜色        bg-[#fff] / rgba() / oklch()   → 用 color-mix(in oklab, var(--token) …)
 //   8. 任意层级        z-[100]                        → 用 z-dialog / z-popover / z-toast
 //   9. 品牌色例外需注释 ui-token-ignore-file（文件）/ ui-token-ignore（下一行）
-const SCAN_DIRS = ["app/web/src", "packages/components/src"];
+const SCAN_DIRS = ["web/src", "packages/components/src"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "_solid-legacy"]);
 const SCRIPT_EXTS = /\.(tsx?|jsx?)$/;
 const STYLE_EXTS = /\.css$/;

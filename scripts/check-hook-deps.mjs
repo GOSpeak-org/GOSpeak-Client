@@ -18,7 +18,7 @@ const args = [
 	"lint",
 	"--files-ignore-unknown=true",
 	"--reporter=json",
-	"./app/web",
+	"./web",
 	"./packages",
 ];
 

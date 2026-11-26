@@ -15,4 +15,4 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 )
 
-replace gospeak/proxyrules => ../shared/proxyrules
+replace gospeak/proxyrules => ../proxyrules
