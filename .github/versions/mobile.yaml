@@ -6,4 +6,4 @@
 #
 # 同步约束（check-version.mjs 校验）：app/mobile/package.json、Android
 # build.gradle（versionName + versionCode）、iOS project.pbxproj 必须与本文件一致。
-version: "1.1.0-rc.2"
+version: "1.4.0-rc.1"

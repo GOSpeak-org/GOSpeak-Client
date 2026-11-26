@@ -29,9 +29,9 @@ updates:
           - "minor"
           - "patch"
 
-  # Go backend
+  # Desktop (Go / mygo)
   - package-ecosystem: "gomod"
-    directory: "/app/server"
+    directory: "/desktop"
     schedule:
       interval: "weekly"
       day: "monday"

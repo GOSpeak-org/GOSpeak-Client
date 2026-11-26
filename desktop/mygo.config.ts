@@ -38,7 +38,7 @@ export default defineConfig({
 	// proxyserver.go 的 assetCache）；缺少 .gz 时宿主仍会运行时压缩兜底。
 	buildCommand:
 		"GOSPEAK_TARGET=desktop pnpm --filter @gospeak/web build && " +
-		"rm -rf webui/dist && mkdir -p webui/dist && cp -R ../web/dist/. webui/dist/ && " +
+		"rm -rf webui/dist && mkdir -p webui/dist && cp -R ../web/dist-desktop/. webui/dist/ && " +
 		"find webui/dist -type f \\( -name '*.js' -o -name '*.css' -o -name '*.html' " +
 		"-o -name '*.json' -o -name '*.svg' -o -name '*.txt' -o -name '*.xml' " +
 		"-o -name '*.map' -o -name '*.wasm' \\) -exec gzip -9 -k -f {} \\;",
