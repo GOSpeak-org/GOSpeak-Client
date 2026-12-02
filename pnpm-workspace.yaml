@@ -1,0 +1,11 @@
+packages:
+  - "web"
+  - "packages/*"
+  - "plugins/*"
+  - "desktop"
+  - "mobile"
+
+onlyBuiltDependencies:
+  - esbuild
+  - lefthook
+  - protobufjs
