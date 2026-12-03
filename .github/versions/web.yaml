@@ -6,7 +6,7 @@
 # 命名规范（scripts/release-naming.mjs）：
 #   tag        gospeak-web-v<version>
 #   产物       gospeak-web-<version>-dist.tar.gz
-version: "1.4.0-rc.1"
+version: "1.5.0-rc.1"
 
 notes: |
-  GOSpeak Web 1.4.0-rc.1 —— 客户端拆分后的首个 Web Release。
+  GOSpeak Web 1.5.0-rc.1 —— monorepo 编排层稳定后的 Web 版本。
