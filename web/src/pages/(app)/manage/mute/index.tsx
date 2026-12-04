@@ -82,7 +82,7 @@ function MutesSkeletonTable({ rows }: { rows: number }) {
 								<Skeleton className="h-4 w-20" />
 							</td>
 							<td className="px-3 py-2">
-								<Skeleton className="h-7 w-16" />
+								<Skeleton className="h-6 w-16" />
 							</td>
 						</tr>
 					))}

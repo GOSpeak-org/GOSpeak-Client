@@ -31,7 +31,7 @@ function NotificationListSkeleton({ rows = 6 }: { rows?: number }) {
 					<div className="flex w-full items-center gap-1.5">
 						<Skeleton className="h-5 w-10" />
 						<Skeleton className="h-5 w-10" />
-						<Skeleton className="ml-auto h-5 w-16" />
+						<Skeleton className="ml-auto h-4 w-16" />
 					</div>
 				</div>
 			))}
@@ -45,13 +45,13 @@ function NotificationDetailSkeleton() {
 		<div data-skeleton="notification-detail" className="flex flex-col">
 			<Skeleton className="h-7 w-1/2" />
 			<div className="border-border mt-3 flex flex-wrap items-center gap-2 border-b pb-3">
-				<Skeleton className="h-4 w-10" />
-				<Skeleton className="h-4 w-10" />
+				<Skeleton className="h-5 w-10" />
+				<Skeleton className="h-5 w-10" />
 				<Skeleton className="h-4 w-16" />
 			</div>
 			<div className="mt-4 flex max-w-prose flex-col gap-2.5">
 				<Skeleton className="h-5 w-full" />
-				<Skeleton className="h-3.5 w-full" />
+				<Skeleton className="h-5 w-full" />
 				<Skeleton className="h-5 w-4/5" />
 				<Skeleton className="h-5 w-2/3" />
 			</div>

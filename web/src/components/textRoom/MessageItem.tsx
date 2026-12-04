@@ -37,14 +37,14 @@ function MessageItem({
 
 	if (loading) {
 		return (
-			<div className="hover:bg-muted group relative py-1 pr-4 pl-[72px] leading-[1.375rem]">
+			<div className="group relative py-1 pr-4 pl-[72px] leading-[1.375rem]">
 				<Skeleton className="absolute top-1 left-4 size-10 rounded-full" />
 				<div className="flex items-baseline gap-2">
-					<Skeleton className="h-5 w-24" />
-					<Skeleton className="h-4 w-10" />
+					<Skeleton className="h-[22px] w-24" />
+					<Skeleton className="h-[22px] w-10" />
 				</div>
 				<div className="mt-1">
-					<Skeleton className="h-5 w-3/4" />
+					<Skeleton className="h-[22px] w-3/4" />
 				</div>
 			</div>
 		);

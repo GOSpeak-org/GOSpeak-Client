@@ -68,12 +68,12 @@ describe("骨架占位几何与真实排版 token 对齐", () => {
 		expect(skeletonClasses(cells[5] as HTMLElement)[0]).toContain("size-11");
 	});
 
-	it("MessageItem 骨架行高为 h-5/h-4/h-5", () => {
+	it("MessageItem 骨架行高为 leading-[1.375rem] 对应的 22px", () => {
 		const { container } = render(<MessageItem loading coarsePointer={false} />);
 		const row = container.firstElementChild as HTMLElement;
 		const classes = skeletonClasses(row);
-		expect(classes[1]).toContain("h-5");
-		expect(classes[2]).toContain("h-4");
-		expect(classes[3]).toContain("h-5");
+		expect(classes[1]).toContain("h-[22px]");
+		expect(classes[2]).toContain("h-[22px]");
+		expect(classes[3]).toContain("h-[22px]");
 	});
 });

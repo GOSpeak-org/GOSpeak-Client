@@ -156,17 +156,20 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 						{status === "loading" &&
 							Array.from({ length: 5 }).map((_, i) => (
 								<tr key={`sk-${i}`} className="border-border border-b">
-									<td className="px-3 py-2.5">
-										<Skeleton className="h-4 w-24" />
+									<td className="px-3 py-2">
+										<div className="flex flex-col">
+											<Skeleton className="h-5 w-24" />
+											<Skeleton className="h-4 w-32" />
+										</div>
 									</td>
-									<td className="px-3 py-2.5">
-										<Skeleton className="h-4 w-16" />
+									<td className="px-3 py-2">
+										<Skeleton className="h-8 w-16" />
 									</td>
-									<td className="px-3 py-2.5">
+									<td className="px-3 py-2">
 										<Skeleton className="h-4 w-28" />
 									</td>
-									<td className="px-3 py-2.5">
-										<Skeleton className="ml-auto h-4 w-16" />
+									<td className="px-3 py-2">
+										<Skeleton className="ml-auto h-7 w-16" />
 									</td>
 								</tr>
 							))}

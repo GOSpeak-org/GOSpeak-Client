@@ -97,7 +97,7 @@ export default function UserInfoPopover({
 					<LoadingRegion label="正在加载用户信息">
 						<div className="flex flex-col items-center gap-3 p-4">
 							<Skeleton className="size-16 rounded-full" />
-							<div className="flex flex-col items-center gap-1">
+							<div className="flex flex-col items-center">
 								<Skeleton className="h-5 w-24" />
 								<Skeleton className="h-4 w-16" />
 								<Skeleton className="mt-1 h-5 w-16 rounded-full" />
