@@ -11,6 +11,7 @@ import {
 } from "@/components/modal/settingModal/tab_item/account";
 import { VoicePanel } from "@/components/modal/settingModal/tab_item/voice";
 import { clearSessionForServerSwitch } from "@/components/mobile/serverSwitch";
+import AppSettingsSection from "@/components/mobile/appSettingsSection";
 import { useUserStore } from "@/stores/userStore";
 
 /**
@@ -114,6 +115,8 @@ export default function SettingsPage() {
 						{loggingOut ? "退出中…" : "退出登录"}
 					</Button>
 				</section>
+
+				<AppSettingsSection />
 			</div>
 		</div>
 	);

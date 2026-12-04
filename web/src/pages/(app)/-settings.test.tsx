@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
 	clearSession: vi.fn(async () => {}),
 	fieldProps: null as null | { onBeforeSwitch?: () => void | Promise<void> },
 	user: null as null | { display_name: string; name: string; role: string },
+	pushPermission: "denied" as "granted" | "denied" | "prompt",
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -33,6 +34,12 @@ vi.mock("@gospeak/mobile-capabilities", () => ({
 		current: () => "speaker",
 		set: async () => {},
 	}),
+	createPush: () => ({
+		checkPermissions: async () => h.pushPermission,
+		register: async () => null,
+		onToken: () => () => {},
+		onNotificationOpened: () => () => {},
+	}),
 }));
 
 vi.mock("@gospeak/desktop", () => ({
@@ -41,6 +48,17 @@ vi.mock("@gospeak/desktop", () => ({
 		getBaseUrlSync: () => "",
 		getBaseUrl: async () => "",
 		setBaseUrl: async () => {},
+	}),
+	createUpdater: () => ({
+		checkRelease: async () => ({ available: false }),
+		downloadRelease: async () => {},
+		openReleasePage: async () => {},
+		onProgress: () => () => {},
+	}),
+	createBrowser: () => ({ openExternal: async () => {} }),
+	createClientLog: () => ({
+		logsPath: async () => "",
+		revealLogs: async () => {},
 	}),
 }));
 
@@ -105,6 +123,7 @@ describe("移动端设置页", () => {
 		vi.clearAllMocks();
 		h.fieldProps = null;
 		h.user = { display_name: "阿明", name: "amin", role: "admin" };
+		h.pushPermission = "granted";
 	});
 
 	it("渲染服务器地址区块与账号信息", () => {
@@ -143,6 +162,24 @@ describe("移动端设置页", () => {
 		expect(screen.getByLabelText("新密码")).toBeTruthy();
 		expect(screen.getByLabelText("确认新密码")).toBeTruthy();
 		expect(screen.getByRole("button", { name: "修改密码" })).toBeTruthy();
+	});
+
+	it("渲染应用设置区块，含关于版本与通知权限状态", async () => {
+		render(<SettingsPage />);
+		expect(screen.getByText("应用设置")).toBeTruthy();
+		expect(screen.getByText("客户端版本")).toBeTruthy();
+		await act(async () => {});
+		expect(screen.getByText("通知权限")).toBeTruthy();
+		expect(screen.getByText("系统通知权限：已开启")).toBeTruthy();
+	});
+
+	it("通知权限未授予时给出去系统设置引导", async () => {
+		h.pushPermission = "denied";
+		render(<SettingsPage />);
+		await act(async () => {});
+		expect(
+			screen.getByRole("button", { name: "去系统设置开启通知权限" }),
+		).toBeTruthy();
 	});
 
 	it("两次新密码不一致时提示且不发请求", async () => {
