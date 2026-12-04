@@ -1,20 +1,10 @@
 import { defineConfig } from "vitest/config";
+// 条件编译常量单一事实源：与 vite 构建、其它包级 vitest 共用同一组 define。
+import { createBuildDefines } from "../../web/scripts/build-defines.mjs";
 
-export default defineConfig(() => {
-	const target =
-		process.env.GOSPEAK_TARGET === "mobile"
-			? "mobile"
-			: process.env.GOSPEAK_TARGET === "desktop"
-				? "desktop"
-				: "web";
-	return {
-		define: {
-			__GOSPEAK_TARGET__: JSON.stringify(target),
-			__GOSPEAK_DESKTOP__: String(target === "desktop"),
-			__GOSPEAK_MOBILE__: String(target === "mobile"),
-		},
-		test: {
-			environment: "node",
-		},
-	};
-});
+export default defineConfig(() => ({
+	define: createBuildDefines(process.env),
+	test: {
+		environment: "node",
+	},
+}));
