@@ -19,6 +19,8 @@ interface MessageItemProps {
 	msg?: MessageDTO;
 	loading?: boolean;
 	coarsePointer: boolean;
+	/** 由 MessageList 按 visibleMessages 一次性预建；回复引用 O(1) 命中。 */
+	messageByUuid?: Map<string, MessageDTO>;
 	onReply?: (uuid: string) => void;
 	onOpenThread?: (uuid: string) => void;
 }
@@ -28,6 +30,7 @@ function MessageItem({
 	msg,
 	loading,
 	coarsePointer,
+	messageByUuid,
 	onReply,
 	onOpenThread,
 }: MessageItemProps) {
@@ -64,7 +67,7 @@ function MessageItem({
 	const avatarUrl = msg.author_avatar || "";
 
 	const replyMessage = msg.reply_to
-		? textRoomStore.messages().find((m) => m.uuid === msg.reply_to)
+		? messageByUuid?.get(msg.reply_to)
 		: undefined;
 
 	const time = formatMessageTime(msg.created_at);

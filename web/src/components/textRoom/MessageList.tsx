@@ -95,6 +95,12 @@ export default function MessageList({
 		return allMessages;
 	}, [allMessages, messages, searchActive, threadParent]);
 
+	// 回复引用按 uuid 一次建索引，避免每行 render 都全量扫一遍 messages。
+	const messageByUuid = useMemo(
+		() => new Map(visibleMessages.map((m) => [m.uuid, m])),
+		[visibleMessages],
+	);
+
 	const rows = useMemo(
 		() => buildRows(visibleMessages, !searchActive),
 		[visibleMessages, searchActive],
@@ -240,6 +246,7 @@ export default function MessageList({
 											<MessageItem
 												msg={row.msg}
 												coarsePointer={coarsePointer}
+												messageByUuid={messageByUuid}
 												onReply={onReply}
 												onOpenThread={onOpenThread}
 											/>

@@ -16,7 +16,7 @@ import {
 	Volume2,
 	VolumeX,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RemoteVideoTrackLike } from "@gospeak/sfu-client/types";
 import { createMute } from "@/api/mute";
 import { fetchUserInfo } from "@/api/user";
@@ -53,6 +53,9 @@ interface ShareEntry {
 	isLocal: boolean;
 }
 
+/** 空成员列表保持同一引用，让 sortedMembers 的 useMemo 真正生效。 */
+const NO_MEMBERS: MemberInfo[] = [];
+
 /** Discord 语音频道视图：参与者卡片网格 + 底部断开按钮 */
 export default function RoomDetail() {
 	// 语音会话由常驻 Provider 持有，切到文字频道不会中断通话
@@ -70,18 +73,25 @@ export default function RoomDetail() {
 			(r) =>
 				r.name === currentRoomName &&
 				(r.domain_uuid || "") === (currentDomainUUID || ""),
-		)?.members ?? [];
+		)?.members ?? NO_MEMBERS;
 
-	const sortedMembers = [...roomMembers].sort((a, b) => {
-		if (a.identity === myName) return -1;
-		if (b.identity === myName) return 1;
-		return 0;
-	});
+	const sortedMembers = useMemo(
+		() =>
+			[...roomMembers].sort((a, b) => {
+				if (a.identity === myName) return -1;
+				if (b.identity === myName) return 1;
+				return 0;
+			}),
+		[roomMembers, myName],
+	);
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	// 成员操作菜单的展开状态提到父层：同一时刻只允许一个卡片展开菜单。
 	const [openMemberMenu, setOpenMemberMenu] = useState<string | null>(null);
 	const closeMemberMenu = useCallback(() => setOpenMemberMenu(null), []);
+	const toggleMemberMenu = useCallback((identity: string) => {
+		setOpenMemberMenu((current) => (current === identity ? null : identity));
+	}, []);
 
 	// 屏幕共享：候选来自远端屏幕共享 + 本人共享，切换条只展示头像与名字。
 	const remoteVideos = useScreenShareStore((s) => s.remote);
@@ -271,14 +281,10 @@ export default function RoomDetail() {
 									key={member.identity}
 									member={member}
 									menuOpen={openMemberMenu === member.identity}
-									onToggleMenu={() =>
-										setOpenMemberMenu((current) =>
-											current === member.identity ? null : member.identity,
-										)
-									}
+									onToggleMenu={toggleMemberMenu}
 									onCloseMenu={closeMemberMenu}
 									sharing={sharingIdentities.has(member.identity)}
-									onWatchShare={() => handleWatchShare(member.identity)}
+									onWatchShare={handleWatchShare}
 									pending={pendingIdentity === member.identity}
 								/>
 							))
@@ -370,7 +376,7 @@ function JoinStatus({
 	);
 }
 
-function MemberCard({
+const MemberCard = memo(function MemberCard({
 	member,
 	menuOpen,
 	onToggleMenu,
@@ -381,14 +387,14 @@ function MemberCard({
 }: {
 	member: MemberInfo;
 	menuOpen: boolean;
-	onToggleMenu: () => void;
+	onToggleMenu: (identity: string) => void;
 	onCloseMenu: () => void;
 	sharing: boolean;
-	onWatchShare: () => void;
+	onWatchShare: (identity: string) => void;
 	pending: boolean;
 }) {
-	const isMe = member.identity === useUserStore.getState().user?.name;
 	const user = useUserStore((s) => s.user);
+	const isMe = member.identity === user?.name;
 	const displayName = isMe
 		? user?.display_name ||
 			member.display_name ||
@@ -461,7 +467,7 @@ function MemberCard({
 						disabled={pending}
 						className="bg-primary text-primary-foreground absolute right-2 bottom-9 flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
 						aria-label={`观看 ${displayName} 的屏幕共享`}
-						onClick={onWatchShare}
+						onClick={() => onWatchShare(member.identity)}
 					>
 						<MonitorUp size={12} />
 						<span>{pending ? "正在订阅共享..." : "正在共享屏幕"}</span>
@@ -481,7 +487,7 @@ function MemberCard({
 					<DropdownMenu
 						open={menuOpen}
 						onOpenChange={(open: boolean) =>
-							open ? onToggleMenu() : onCloseMenu()
+							open ? onToggleMenu(member.identity) : onCloseMenu()
 						}
 					>
 						<DropdownMenuTrigger asChild>
@@ -604,4 +610,4 @@ function MemberCard({
 			/>
 		</>
 	);
-}
+});

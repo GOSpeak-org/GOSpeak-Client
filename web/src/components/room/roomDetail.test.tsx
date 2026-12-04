@@ -49,6 +49,8 @@ const mocks = vi.hoisted(() => ({
 			{ outputVolume: number; isMute: boolean }
 		>,
 	},
+	user: { name: "me" } as { name?: string; display_name?: string } | null,
+	staleUserSnapshot: false,
 	share: {
 		remote: [] as Array<{
 			identity: string;
@@ -99,8 +101,12 @@ vi.mock("@/stores/socketStore", () => ({
 }));
 vi.mock("@/stores/userStore", () => {
 	const hook = (selector: (s: unknown) => unknown) =>
-		selector({ user: { name: "me" } });
-	Object.assign(hook, { getState: () => ({ user: { name: "me" } }) });
+		selector({ user: mocks.user });
+	Object.assign(hook, {
+		getState: () => ({
+			user: mocks.staleUserSnapshot ? { name: "me" } : mocks.user,
+		}),
+	});
 	return { useUserStore: hook, default: hook };
 });
 vi.mock("@/stores/voiceChatStore", () => ({
@@ -211,6 +217,8 @@ function joinWithMembers() {
 }
 
 beforeEach(() => {
+	mocks.user = { name: "me" };
+	mocks.staleUserSnapshot = false;
 	mocks.socket.rooms = [];
 	mocks.socket.currentRoom = "测试";
 	mocks.socketStoreCurrentRoom.mockReturnValue("测试");
@@ -822,5 +830,17 @@ describe("RoomDetail / 共享观看与切换", () => {
 		expect(
 			screen.getByRole("button", { name: "观看 我 的屏幕共享" }),
 		).toBeTruthy();
+	});
+});
+
+describe("RoomDetail / 本人身份判定", () => {
+	it("成员卡片的本人展示名取自响应式 user selector，而非 getState 快照", () => {
+		joinWithMembers();
+		mocks.user = { name: "bob", display_name: "Bob Local" };
+		mocks.staleUserSnapshot = true;
+		render(<RoomDetail />);
+
+		expect(screen.getByText("Bob Local")).toBeTruthy();
+		expect(screen.queryByText("Bob")).toBeNull();
 	});
 });

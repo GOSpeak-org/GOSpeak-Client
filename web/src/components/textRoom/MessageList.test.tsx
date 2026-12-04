@@ -63,6 +63,9 @@ vi.mock("@/stores/textRoomStore", () => ({
 	},
 }));
 
+import { textRoomStore } from "@/stores/textRoomStore";
+// MessageList 用例只关心行复用与引用解析，ReactionBar 的内部 store 形状由它自己的用例覆盖。
+vi.mock("./ReactionBar", () => ({ default: () => null }));
 import MessageList from "./MessageList";
 
 function message(uuid: string, content: string, createdAt: string): MessageDTO {
@@ -121,7 +124,10 @@ beforeEach(() => {
 	chatState.textRoomNeedsPassword = false;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	vi.restoreAllMocks();
+});
 
 describe("MessageList 虚拟列表 key", () => {
 	it("加载更早消息插入头部后，同一条消息的 key 不变（key 取自 row.key 而非索引）", () => {
@@ -215,5 +221,26 @@ describe("MessageList 虚拟列表 key", () => {
 		expect(screen.queryByText("第二条")).toBeNull();
 		expect(screen.getByText("第三条")).toBeTruthy();
 		expect(secondNodeBefore.isConnected).toBe(false);
+	});
+	it("回复引用由 MessageList 预建的 uuid Map 解析，MessageItem 不逐行查 store", () => {
+		const parent = message(
+			"m-parent",
+			"被回复的内容",
+			"2026-01-01T08:00:00.000Z",
+		);
+		const child = {
+			...message("m-child", "这条是回复", "2026-01-02T12:00:00.000Z"),
+			reply_to: "m-parent",
+		};
+		chatState.messages = [parent, child];
+		const messagesSpy = vi.spyOn(textRoomStore, "messages");
+
+		render(<MessageList />);
+
+		// 原消息正文 + 子消息的引用预览都会展示这段文本
+		expect(screen.getAllByText("被回复的内容").length).toBeGreaterThanOrEqual(
+			2,
+		);
+		expect(messagesSpy).not.toHaveBeenCalled();
 	});
 });
