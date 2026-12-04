@@ -1,17 +1,63 @@
-import { Dialog, DialogContent, DialogTitle } from "@gospeak/components";
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import {
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	Skeleton,
+} from "@gospeak/components";
 import { ArrowLeft, Bell, BellOff, Inbox, Pin, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-	LoadingRegion,
-	SkeletonNotificationDetail,
-	SkeletonNotificationList,
-} from "@/components/common/Skeletons";
+import { LoadingRegion } from "@/components/common/Skeletons";
 import MarkdownText from "@/components/textRoom/MarkdownText";
 import type { AnnouncementDTO } from "@/protocol/announcement";
 import {
 	notificationStore,
 	useNotificationStore,
 } from "@/stores/notificationStore";
+
+/** 通知列表骨架：未读点 + 标题 + 范围/级别/时间，与真实条目同构。 */
+function NotificationListSkeleton({ rows = 6 }: { rows?: number }) {
+	return (
+		<div data-skeleton="notification-list" className="flex flex-col">
+			{Array.from({ length: rows }, (_, i) => (
+				<div
+					key={i}
+					className="border-border flex w-full flex-col items-start gap-1.5 border-b border-l-2 border-l-transparent px-3 py-2.5"
+				>
+					<div className="flex w-full items-center gap-1.5">
+						<Skeleton className="size-1.5 shrink-0 rounded-full" />
+						<Skeleton className="h-4 w-2/3" />
+					</div>
+					<div className="flex w-full items-center gap-1.5">
+						<Skeleton className="h-3 w-10" />
+						<Skeleton className="h-3 w-10" />
+						<Skeleton className="ml-auto h-3 w-16" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+/** 通知详情骨架：标题 + 元信息 + 正文，与真实 article 同构。 */
+function NotificationDetailSkeleton() {
+	return (
+		<div data-skeleton="notification-detail" className="flex flex-col">
+			<Skeleton className="h-6 w-1/2" />
+			<div className="border-border mt-3 flex flex-wrap items-center gap-2 border-b pb-3">
+				<Skeleton className="h-4 w-10" />
+				<Skeleton className="h-4 w-10" />
+				<Skeleton className="h-3 w-16" />
+			</div>
+			<div className="mt-4 flex max-w-prose flex-col gap-2.5">
+				<Skeleton className="h-3.5 w-full" />
+				<Skeleton className="h-3.5 w-full" />
+				<Skeleton className="h-3.5 w-4/5" />
+				<Skeleton className="h-3.5 w-2/3" />
+			</div>
+		</div>
+	);
+}
 
 const SCOPE_LABELS: Record<AnnouncementDTO["scope_type"], string> = {
 	platform: "全站",
@@ -109,7 +155,7 @@ export default function NotificationModal({
 					>
 						{showSkeleton ? (
 							<LoadingRegion label="正在加载通知列表">
-								<SkeletonNotificationList />
+								<NotificationListSkeleton />
 							</LoadingRegion>
 						) : items.length === 0 ? (
 							<div className="text-faint-foreground flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center">
@@ -190,7 +236,7 @@ export default function NotificationModal({
 						)}
 						{showSkeleton ? (
 							<LoadingRegion label="正在加载通知详情">
-								<SkeletonNotificationDetail />
+								<NotificationDetailSkeleton />
 							</LoadingRegion>
 						) : current ? (
 							<article className="flex flex-col">

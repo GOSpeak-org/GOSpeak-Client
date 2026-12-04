@@ -1,4 +1,5 @@
-import { toast } from "@gospeak/components";
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton, toast } from "@gospeak/components";
 import { Check, Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -8,9 +9,27 @@ import {
 	renameUserGroup,
 	type UserGroup,
 } from "@/api/userGroup";
-import { LoadingRegion, SkeletonListRows } from "@/components/common/Skeletons";
+import { LoadingRegion } from "@/components/common/Skeletons";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { toastActionError } from "@/utils/toast";
+
+/** 骨架分组行与真实行同为「名称 + 两个操作按钮」。 */
+function UserGroupSkeletonRows({ rows }: { rows: number }) {
+	return (
+		<div className="space-y-2">
+			{Array.from({ length: rows }, (_, i) => (
+				<div
+					key={i}
+					className="border-border flex items-center gap-2 rounded-lg border px-3 py-2.5"
+				>
+					<Skeleton className="h-4 w-24 flex-1" />
+					<Skeleton className="size-7 rounded-sm" />
+					<Skeleton className="size-7 rounded-sm" />
+				</div>
+			))}
+		</div>
+	);
+}
 
 const inputClass =
 	"border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 w-full rounded-sm border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2";
@@ -207,7 +226,7 @@ export default function UserGroupPanel() {
 					</div>
 				) : loading ? (
 					<LoadingRegion label="正在加载分组">
-						<SkeletonListRows rows={3} />
+						<UserGroupSkeletonRows rows={3} />
 					</LoadingRegion>
 				) : (
 					<div className="bg-muted/40 text-faint-foreground rounded-lg px-4 py-8 text-center text-sm">

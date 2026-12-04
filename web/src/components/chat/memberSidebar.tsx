@@ -1,7 +1,9 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { useSocketStore } from "@/stores/socketStore";
 import { useState } from "react";
 import Avatar from "@/components/common/avatar";
-import { LoadingRegion, SkeletonListRows } from "@/components/common/Skeletons";
+import { LoadingRegion } from "@/components/common/Skeletons";
 import { type RosterMember, useMemberRoster } from "@/hooks/useMemberRoster";
 
 interface MemberSidebarProps {
@@ -12,11 +14,22 @@ function MemberRow({
 	member,
 	selected,
 	onClick,
+	loading,
 }: {
-	member: RosterMember;
+	member?: RosterMember;
 	selected: boolean;
-	onClick: () => void;
+	onClick?: () => void;
+	loading?: boolean;
 }) {
+	if (loading) {
+		return (
+			<div className="hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5">
+				<Skeleton className="size-6 shrink-0 rounded-full" />
+				<Skeleton className="h-3 w-24 flex-1" />
+			</div>
+		);
+	}
+	if (!member) return null;
 	return (
 		<button
 			type="button"
@@ -51,6 +64,17 @@ function MemberRow({
 				<span className="text-faint-foreground text-2xs shrink-0">离线</span>
 			)}
 		</button>
+	);
+}
+
+/** 骨架成员行复用真实 MemberRow 的布局。 */
+function MemberSkeletonRows({ rows }: { rows: number }) {
+	return (
+		<>
+			{Array.from({ length: rows }, (_, i) => (
+				<MemberRow key={i} loading selected={false} />
+			))}
+		</>
 	);
 }
 
@@ -115,7 +139,7 @@ export default function MemberSidebar({ onStartChat }: MemberSidebarProps) {
 			<div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{!connected && !hasGroups ? (
 					<LoadingRegion label="正在加载成员">
-						<SkeletonListRows rows={6} />
+						<MemberSkeletonRows rows={6} />
 					</LoadingRegion>
 				) : hasGroups ? (
 					<>

@@ -1,15 +1,26 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Button } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncState from "@/components/common/AsyncState";
-import { SkeletonListRows } from "@/components/common/Skeletons";
 import PasswordInput from "@/components/common/passwordInput";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import type { MessageDTO } from "@/types/message";
 import { dayKey, formatDateLabel } from "@/utils/chatTime";
 import MessageItem from "./MessageItem";
+
+/** 骨架消息行直接复用真实 MessageItem 的 loading 形态。 */
+function MessageSkeletonRows({ rows }: { rows: number }) {
+	return (
+		<>
+			{Array.from({ length: rows }, (_, i) => (
+				<MessageItem key={i} loading coarsePointer={false} />
+			))}
+		</>
+	);
+}
 
 interface MessageListProps {
 	messages?: MessageDTO[];
@@ -193,7 +204,7 @@ export default function MessageList({
 		>
 			<AsyncState
 				loading={loading && visibleMessages.length === 0}
-				skeleton={<SkeletonListRows rows={6} />}
+				skeleton={<MessageSkeletonRows rows={6} />}
 				error={visibleMessages.length === 0 ? textRoomError : null}
 				empty={visibleMessages.length === 0 && !searchActive}
 				emptyText={searchActive ? "没有匹配消息" : "暂无消息"}

@@ -1,4 +1,5 @@
-import { Button } from "@gospeak/components";
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Button, Skeleton } from "@gospeak/components";
 import { useEffect, useState } from "react";
 import {
 	type DomainInvite,
@@ -6,7 +7,6 @@ import {
 	listRedemptions,
 } from "@/api/invite";
 import { toastActionError } from "@/utils/toast";
-import { LoadingRegion, SkeletonListRows } from "@/components/common/Skeletons";
 
 const FAIL_LABEL: Record<string, string> = {
 	expired: "已过期",
@@ -66,37 +66,50 @@ export default function InviteRedemptionsPanel({
 			<p className="text-muted-foreground text-xs">
 				{invite.label || invite.code.slice(0, 8)} · 共 {total} 条
 			</p>
-			{loading && (
-				<LoadingRegion label="正在加载使用记录">
-					<SkeletonListRows rows={4} />
-				</LoadingRegion>
-			)}
 			{!loading && items.length === 0 && (
 				<p className="text-faint-foreground text-xs">还没有使用记录</p>
 			)}
-			<ul className="flex-1 overflow-auto">
-				{items.map((item) => (
-					<li
-						key={item.id}
-						className="border-border border-b py-2 text-xs last:border-0"
-					>
-						<div className="flex items-center justify-between">
-							<span>
-								{item.success
-									? "成功"
-									: `失败 · ${FAIL_LABEL[item.fail_reason ?? ""] ?? item.fail_reason}`}
-							</span>
-							<span className="text-muted-foreground">
-								{new Date(item.created_at).toLocaleString("zh-CN")}
-							</span>
-						</div>
-						{item.user_uuid && (
-							<p className="text-faint-foreground mt-1 truncate">
-								{item.user_uuid}
-							</p>
-						)}
-					</li>
-				))}
+			<ul
+				className="flex-1 overflow-auto"
+				role={loading ? "status" : undefined}
+				aria-live={loading ? "polite" : undefined}
+				aria-busy={loading || undefined}
+			>
+				{loading
+					? Array.from({ length: 4 }, (_, i) => (
+							<li
+								key={i}
+								className="border-border border-b py-2 text-xs last:border-0"
+							>
+								<div className="flex items-center justify-between">
+									<Skeleton className="h-3 w-16" />
+									<Skeleton className="h-3 w-28" />
+								</div>
+								<Skeleton className="mt-1 h-3 w-full" />
+							</li>
+						))
+					: items.map((item) => (
+							<li
+								key={item.id}
+								className="border-border border-b py-2 text-xs last:border-0"
+							>
+								<div className="flex items-center justify-between">
+									<span>
+										{item.success
+											? "成功"
+											: `失败 · ${FAIL_LABEL[item.fail_reason ?? ""] ?? item.fail_reason}`}
+									</span>
+									<span className="text-muted-foreground">
+										{new Date(item.created_at).toLocaleString("zh-CN")}
+									</span>
+								</div>
+								{item.user_uuid && (
+									<p className="text-faint-foreground mt-1 truncate">
+										{item.user_uuid}
+									</p>
+								)}
+							</li>
+						))}
 			</ul>
 			{pageCount > 1 && (
 				<div className="flex items-center justify-between">

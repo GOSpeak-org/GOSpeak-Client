@@ -1,3 +1,4 @@
+import { Skeleton } from "@gospeak/components";
 import {
 	CornerDownRight,
 	MessageSquarePlus,
@@ -15,7 +16,8 @@ import MarkdownText from "./MarkdownText";
 import ReactionBar from "./ReactionBar";
 
 interface MessageItemProps {
-	msg: MessageDTO;
+	msg?: MessageDTO;
+	loading?: boolean;
 	coarsePointer: boolean;
 	onReply?: (uuid: string) => void;
 	onOpenThread?: (uuid: string) => void;
@@ -24,6 +26,7 @@ interface MessageItemProps {
 /** Discord 风格消息行：左侧 40px 头像、用户名+时间戳、hover 浮出操作条 */
 function MessageItem({
 	msg,
+	loading,
 	coarsePointer,
 	onReply,
 	onOpenThread,
@@ -31,6 +34,22 @@ function MessageItem({
 	const user = useUserStore((s) => s.user);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const [actionsOpen, setActionsOpen] = useState(false);
+
+	if (loading) {
+		return (
+			<div className="hover:bg-muted group relative py-1 pr-4 pl-[72px] leading-[1.375rem]">
+				<Skeleton className="absolute top-1 left-4 size-10 rounded-full" />
+				<div className="flex items-baseline gap-2">
+					<Skeleton className="h-3.5 w-24" />
+					<Skeleton className="h-3 w-10" />
+				</div>
+				<div className="mt-1">
+					<Skeleton className="h-4 w-3/4" />
+				</div>
+			</div>
+		);
+	}
+	if (!msg) return null;
 
 	// 身份口径统一到 user_uuid（与未读判重、发送乐观消息一致）：
 	// author_id 是昵称派生的，用户改昵称后自己的历史消息会被误判成他人。

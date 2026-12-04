@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CornerDownLeft, MessageSquareText } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -5,7 +7,6 @@ import type { PrivateMessageDTO } from "@/api/conversation";
 import ChatEmptyState from "@/components/chat/chatEmptyState";
 import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
-import { SkeletonChatMessages } from "@/components/common/Skeletons";
 import {
 	directMessageStore,
 	useDirectMessageStore,
@@ -17,6 +18,29 @@ type Row =
 	| { kind: "msg"; key: string; msg: PrivateMessageDTO };
 
 const EMPTY_MESSAGES: PrivateMessageDTO[] = [];
+
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+
+/** 消息区骨架：日期行 + 消息行（头像 36px + 昵称行 + 正文）与真实行同高。 */
+function ChatMessagesSkeleton({ rows }: { rows: number }) {
+	return (
+		<div data-skeleton="chat-messages" className="flex flex-col">
+			<Skeleton className="mt-4 mb-1 h-4 w-28" />
+			{Array.from({ length: rows }, (_, i) => (
+				<div key={i} className="flex h-[72px] gap-3 px-4 py-1">
+					<Skeleton className="mt-0.5 size-9 shrink-0 rounded-full" />
+					<div className="flex min-w-0 flex-1 flex-col gap-2">
+						<div className="flex items-baseline gap-2">
+							<Skeleton className="h-3.5 w-24" />
+							<Skeleton className="h-3 w-10" />
+						</div>
+						<Skeleton className="h-4 w-3/4" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
 
 function buildRows(list: PrivateMessageDTO[]): Row[] {
 	const rows: Row[] = [];
@@ -159,7 +183,7 @@ export default function ChatWindow() {
 				<AsyncState
 					loading={isLoading && messages.length === 0}
 					loadingText="正在加载消息…"
-					skeleton={<SkeletonChatMessages rows={6} />}
+					skeleton={<ChatMessagesSkeleton rows={6} />}
 					empty={messages.length === 0 && !isLoading}
 					emptyText="发送一条消息开始对话"
 				>
