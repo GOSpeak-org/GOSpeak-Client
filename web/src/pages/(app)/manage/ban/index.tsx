@@ -1,4 +1,5 @@
-import { Button, toast } from "@gospeak/components";
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Button, Skeleton, toast } from "@gospeak/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Ban, UserCheck } from "lucide-react";
@@ -12,10 +13,6 @@ import {
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
-import {
-	LoadingRegion,
-	SkeletonTableRows,
-} from "@/components/common/Skeletons";
 import UserSearchSelect from "@/components/manage/UserSearchSelect";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import {
@@ -31,6 +28,55 @@ import { hasPermission } from "@/utils/permissions";
 
 const BAN_ROLE = "ban";
 const USER_ROLE = "user";
+
+/** 真实表头与骨架表头共用，列数不会漂移。 */
+function BanTableHead() {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="px-3 py-2 text-left">ID</th>
+			<th className="px-3 py-2 text-left">用户名</th>
+			<th className="px-3 py-2 text-left">显示名</th>
+			<th className="px-3 py-2 text-left">操作</th>
+		</tr>
+	);
+}
+
+/** 占位行与真实行同为 4 列，进入同一张 table 的 tbody。 */
+function BanSkeletonTable({ rows }: { rows: number }) {
+	return (
+		<div
+			role="status"
+			aria-live="polite"
+			aria-busy="true"
+			aria-label="正在加载封禁用户"
+		>
+			<span className="sr-only">正在加载封禁用户</span>
+			<table className="w-full min-w-max text-sm">
+				<thead>
+					<BanTableHead />
+				</thead>
+				<tbody>
+					{Array.from({ length: rows }, (_, i) => (
+						<tr key={i} className={manageTableRowClass}>
+							<td className="text-muted-foreground px-3 py-2 font-mono text-xs">
+								<Skeleton className="h-4 w-20" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-8 w-24" />
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
+}
 
 export const Route = createFileRoute("/(app)/manage/ban/")({
 	beforeLoad: () => {
@@ -140,9 +186,7 @@ export default function BanPage() {
 				padded={false}
 			>
 				{isLoading ? (
-					<LoadingRegion label="正在加载封禁用户">
-						<SkeletonTableRows rows={4} cols={4} />
-					</LoadingRegion>
+					<BanSkeletonTable rows={4} />
 				) : bannedUsers.length === 0 ? (
 					<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
 						暂无封禁用户
@@ -151,12 +195,7 @@ export default function BanPage() {
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-max text-sm">
 							<thead>
-								<tr className={manageTableHeadClass}>
-									<th className="px-3 py-2 text-left">ID</th>
-									<th className="px-3 py-2 text-left">用户名</th>
-									<th className="px-3 py-2 text-left">显示名</th>
-									<th className="px-3 py-2 text-left">操作</th>
-								</tr>
+								<BanTableHead />
 							</thead>
 							<tbody>
 								{bannedUsers.map((user) => (

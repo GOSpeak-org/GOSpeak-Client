@@ -1,6 +1,8 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	Button,
+	Skeleton,
 	Select,
 	SelectContent,
 	SelectItem,
@@ -32,10 +34,6 @@ import {
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
-import {
-	LoadingRegion,
-	SkeletonTableRows,
-} from "@/components/common/Skeletons";
 import { useUserStore } from "@/stores/userStore";
 import { formatRemaining } from "@/utils/format";
 import { denyAccess } from "@/utils/accessDenied";
@@ -56,6 +54,125 @@ function roleLabel(role: string) {
 	if (role === "admin") return "管理员";
 	if (role === "ban") return "封禁";
 	return "用户";
+}
+
+/** 真实表头与骨架表头共用，列数随权限一致。 */
+function UsersTableHead({ canManageMute }: { canManageMute: boolean }) {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="w-16 px-3 py-2 text-left">ID</th>
+			<th className="px-3 py-2 text-left">用户名</th>
+			<th className="px-3 py-2 text-left">显示名</th>
+			<th className="w-24 px-3 py-2 text-left">角色</th>
+			{canManageMute && <th className="w-28 px-3 py-2 text-left">禁言</th>}
+			<th className="w-48 px-3 py-2 text-left">操作</th>
+		</tr>
+	);
+}
+
+function UsersSkeletonTable({
+	rows,
+	canManageMute,
+}: {
+	rows: number;
+	canManageMute: boolean;
+}) {
+	return (
+		<div
+			role="status"
+			aria-live="polite"
+			aria-busy="true"
+			aria-label="正在加载用户"
+		>
+			<span className="sr-only">正在加载用户</span>
+			<table className="w-full min-w-max text-sm">
+				<thead>
+					<UsersTableHead canManageMute={canManageMute} />
+				</thead>
+				<tbody>
+					{Array.from({ length: rows }, (_, i) => (
+						<tr key={i} className={manageTableRowClass}>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-12" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-16" />
+							</td>
+							{canManageMute && (
+								<td className="px-3 py-2">
+									<Skeleton className="h-4 w-14" />
+								</td>
+							)}
+							<td className="px-3 py-2">
+								<Skeleton className="h-8 w-32" />
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
+}
+
+function ActiveMutesTableHead() {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="px-3 py-2 text-left">用户</th>
+			<th className="w-20 px-3 py-2 text-left">类型</th>
+			<th className="w-32 px-3 py-2 text-left">剩余时间</th>
+			<th className="px-3 py-2 text-left">原因</th>
+			<th className="w-32 px-3 py-2 text-left">操作者</th>
+			<th className="w-24 px-3 py-2 text-left">操作</th>
+		</tr>
+	);
+}
+
+function ActiveMutesSkeletonTable({ rows }: { rows: number }) {
+	return (
+		<div
+			role="status"
+			aria-live="polite"
+			aria-busy="true"
+			aria-label="正在加载活跃禁言"
+		>
+			<span className="sr-only">正在加载活跃禁言</span>
+			<table className="w-full min-w-max text-sm">
+				<thead>
+					<ActiveMutesTableHead />
+				</thead>
+				<tbody>
+					{Array.from({ length: rows }, (_, i) => (
+						<tr key={i} className={manageTableRowClass}>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-14" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-28" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-20" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-8 w-16" />
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
 }
 
 export const Route = createFileRoute("/(app)/manage/users/")({
@@ -369,9 +486,7 @@ function UsersPage() {
 				</div>
 				<div className="overflow-x-auto">
 					{usersLoading ? (
-						<LoadingRegion label="正在加载用户">
-							<SkeletonTableRows rows={8} cols={6} />
-						</LoadingRegion>
+						<UsersSkeletonTable rows={8} canManageMute={canManageMute} />
 					) : users.length === 0 ? (
 						<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
 							暂无用户
@@ -379,16 +494,7 @@ function UsersPage() {
 					) : (
 						<table className="w-full min-w-max text-sm">
 							<thead>
-								<tr className={manageTableHeadClass}>
-									<th className="w-16 px-3 py-2 text-left">ID</th>
-									<th className="px-3 py-2 text-left">用户名</th>
-									<th className="px-3 py-2 text-left">显示名</th>
-									<th className="w-24 px-3 py-2 text-left">角色</th>
-									{canManageMute && (
-										<th className="w-28 px-3 py-2 text-left">禁言</th>
-									)}
-									<th className="w-48 px-3 py-2 text-left">操作</th>
-								</tr>
+								<UsersTableHead canManageMute={canManageMute} />
 							</thead>
 							<tbody>
 								{users.map((user) => {
@@ -617,9 +723,7 @@ function UsersPage() {
 						padded={false}
 					>
 						{mutesLoading ? (
-							<LoadingRegion label="正在加载活跃禁言">
-								<SkeletonTableRows rows={4} cols={4} />
-							</LoadingRegion>
+							<ActiveMutesSkeletonTable rows={4} />
 						) : mutes.length === 0 ? (
 							<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
 								暂无活跃禁言
@@ -628,14 +732,7 @@ function UsersPage() {
 							<div className="overflow-x-auto">
 								<table className="w-full min-w-max text-sm">
 									<thead>
-										<tr className={manageTableHeadClass}>
-											<th className="px-3 py-2 text-left">用户</th>
-											<th className="w-20 px-3 py-2 text-left">类型</th>
-											<th className="w-32 px-3 py-2 text-left">剩余时间</th>
-											<th className="px-3 py-2 text-left">原因</th>
-											<th className="w-32 px-3 py-2 text-left">操作者</th>
-											<th className="w-24 px-3 py-2 text-left">操作</th>
-										</tr>
+										<ActiveMutesTableHead />
 									</thead>
 									<tbody>
 										{mutes.map((mute) => (

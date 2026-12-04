@@ -10,10 +10,6 @@ import {
 	listInvites,
 } from "@/api/invite";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
-import {
-	LoadingRegion,
-	SkeletonTableRows,
-} from "@/components/common/Skeletons";
 import DomainIcon from "@/components/domain/DomainIcon";
 import InviteCodeCreateModal from "@/components/domain/InviteCodeCreateModal";
 import InviteCodeTable from "@/components/domain/InviteCodeTable";
@@ -177,18 +173,13 @@ export default function InviteCodeManager() {
 			{current && (
 				<div className="flex gap-4">
 					<div className="min-w-0 flex-1">
-						{loadingInvites ? (
-							<LoadingRegion label="正在加载邀请码">
-								<SkeletonTableRows rows={4} cols={4} />
-							</LoadingRegion>
-						) : (
-							<InviteCodeTable
-								invites={invites}
-								onDisable={(id) => void handleDisable(id)}
-								onShowRedemptions={(invite) => setRedemptionsInvite(invite)}
-								onCopy={(invite) => setShareInvite(invite)}
-							/>
-						)}
+						<InviteCodeTable
+							invites={invites}
+							loading={loadingInvites}
+							onDisable={(id) => void handleDisable(id)}
+							onShowRedemptions={(invite) => setRedemptionsInvite(invite)}
+							onCopy={(invite) => setShareInvite(invite)}
+						/>
 					</div>
 					{redemptionsInvite && (
 						<InviteRedemptionsPanel
