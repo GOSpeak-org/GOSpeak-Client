@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import "fake-indexeddb/auto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	buildLogText,
 	clearLogs,
 	currentEntries,
 	exportFileName,
 	formatTs,
+	indexedDbSink,
 	log,
 	redact,
 } from "./clientLog";
@@ -150,5 +152,29 @@ describe("formatting", () => {
 	it("names exports by local date and time", () => {
 		const ts = new Date(2026, 10, 15, 22, 3, 1).getTime();
 		expect(exportFileName(ts)).toBe("gospeak-log-20261115-220301.txt");
+	});
+});
+
+describe("indexedDbSink 连接生命周期", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("append / all / clear 各打开一次并关闭一次连接", async () => {
+		const openSpy = vi.spyOn(IDBFactory.prototype, "open");
+		const closeSpy = vi.spyOn(IDBDatabase.prototype, "close");
+
+		await indexedDbSink.append({
+			id: "conn-test",
+			ts: Date.now(),
+			level: "info",
+			scope: "test",
+			message: "connection lifecycle",
+		});
+		await indexedDbSink.all();
+		await indexedDbSink.clear();
+
+		expect(openSpy).toHaveBeenCalledTimes(3);
+		expect(closeSpy).toHaveBeenCalledTimes(3);
 	});
 });

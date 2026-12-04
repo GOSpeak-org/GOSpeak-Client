@@ -67,51 +67,66 @@ function openDB(): Promise<IDBDatabase> {
 	});
 }
 
+async function withDB<T>(run: (db: IDBDatabase) => Promise<T>): Promise<T> {
+	const db = await openDB();
+	try {
+		return await run(db);
+	} finally {
+		db.close();
+	}
+}
+
 /** IndexedDB 落盘实现：写入时顺带清理过期条目并裁剪到环形上限。 */
 export const indexedDbSink: ClientLogSink = {
 	async append(entry) {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction(STORE, "readwrite");
-			const store = tx.objectStore(STORE);
-			store.put(entry);
-			const countReq = store.count();
-			countReq.onsuccess = () => {
-				const overflow = countReq.result - MAX_ENTRIES;
-				if (overflow <= 0) return;
-				const cursorReq = store.index("by_ts").openCursor();
-				let removed = 0;
-				cursorReq.onsuccess = () => {
-					const cursor = cursorReq.result;
-					if (!cursor || removed >= overflow) return;
-					cursor.delete();
-					removed++;
-					cursor.continue();
-				};
-			};
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => reject(tx.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction(STORE, "readwrite");
+					const store = tx.objectStore(STORE);
+					store.put(entry);
+					const countReq = store.count();
+					countReq.onsuccess = () => {
+						const overflow = countReq.result - MAX_ENTRIES;
+						if (overflow <= 0) return;
+						const cursorReq = store.index("by_ts").openCursor();
+						let removed = 0;
+						cursorReq.onsuccess = () => {
+							const cursor = cursorReq.result;
+							if (!cursor || removed >= overflow) return;
+							cursor.delete();
+							removed++;
+							cursor.continue();
+						};
+					};
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 
 	async all() {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction(STORE, "readonly");
-			const req = tx.objectStore(STORE).index("by_ts").getAll();
-			req.onsuccess = () => resolve(req.result as ClientLogEntry[]);
-			req.onerror = () => reject(req.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction(STORE, "readonly");
+					const req = tx.objectStore(STORE).index("by_ts").getAll();
+					req.onsuccess = () => resolve(req.result as ClientLogEntry[]);
+					req.onerror = () => reject(req.error);
+				}),
+		);
 	},
 
 	async clear() {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction(STORE, "readwrite");
-			tx.objectStore(STORE).clear();
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => reject(tx.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction(STORE, "readwrite");
+					tx.objectStore(STORE).clear();
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 };
 

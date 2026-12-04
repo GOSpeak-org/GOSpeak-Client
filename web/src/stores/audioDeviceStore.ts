@@ -254,8 +254,12 @@ export const useAudioDeviceStore = create<AudioDeviceStoreState>(() => ({
 	},
 }));
 
-// 顶层 await：与 solid 版语义一致，保证消费方读到的是已恢复的持久化状态
-const persisted = await loadPersistedState();
+// 顶层 await：与 solid 版语义一致，保证消费方读到的是已恢复的持久化状态。
+// 读取失败必须就地兜底，否则模块 import reject 会让整个应用白屏。
+const persisted = await loadPersistedState().catch((error: unknown) => {
+	console.error("Failed to load persisted audio device state:", error);
+	return initialState;
+});
 useAudioDeviceStore.setState(persisted);
 
 useAudioDeviceStore.subscribe((state) => {
