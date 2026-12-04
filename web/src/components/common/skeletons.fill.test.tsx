@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { LoadingRegion, SkeletonListRows } from "./Skeletons";
+import { LoadingRegion } from "./Skeletons";
 
 afterEach(cleanup);
 
@@ -8,7 +8,7 @@ describe("骨架屏占满容器", () => {
 	it("LoadingRegion 默认占满父容器高度", () => {
 		const { getByRole } = render(
 			<LoadingRegion label="加载中">
-				<SkeletonListRows rows={2} />
+				<div />
 			</LoadingRegion>,
 		);
 		const region = getByRole("status");
