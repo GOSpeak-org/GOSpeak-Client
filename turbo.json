@@ -5,7 +5,8 @@
 		"NODE_ENV",
 		"VITE_*",
 		"GOSPEAK_TARGET",
-		"GOSPEAK_MOBILE_PLATFORM"
+		"GOSPEAK_MOBILE_PLATFORM",
+		"GOSPEAK_SERVER_PROTO"
 	],
 	"globalDependencies": [
 		"biome.json",

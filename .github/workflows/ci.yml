@@ -24,8 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Checkout server proto source
-        # 稀疏检出在 path 子目录里没检出 plugin.proto，copy:proto 直接失败；
-        # proto 来源是 server 仓，这里完整检出，避免依赖 checkout 的 sparse 行为。
+        # 单文件 sparse pattern 在 checkout v7 下没检出 plugin.proto，copy:proto 直接失败；
+        # proto 来源是 server 仓，这里完整检出，避免依赖 sparse 行为。
         uses: actions/checkout@v7
         with:
           repository: GOSpeak-org/GOSpeak-Server
