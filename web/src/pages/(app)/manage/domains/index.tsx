@@ -1,13 +1,34 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { getDomain, myDomains } from "@/api/domain";
 import AsyncState from "@/components/common/AsyncState";
-import { SkeletonCardGrid } from "@/components/common/Skeletons";
 import {
 	ManageHeader,
 	ManagePage,
 	ManageSection,
 } from "@/components/manage/ManageShell";
+
+/** 骨架行与真实域管理行同构：两行文字 + 管理按钮。 */
+function DomainRowSkeletonRows({ rows }: { rows: number }) {
+	return (
+		<div className="divide-border divide-y">
+			{Array.from({ length: rows }, (_, i) => (
+				<div
+					key={i}
+					className="flex items-center justify-between gap-3 px-4 py-3"
+				>
+					<div className="min-w-0">
+						<Skeleton className="h-4 w-24" />
+						<Skeleton className="mt-1 h-3 w-40" />
+					</div>
+					<Skeleton className="h-9 w-16 rounded-sm" />
+				</div>
+			))}
+		</div>
+	);
+}
 
 export const Route = createFileRoute("/(app)/manage/domains/")({
 	component: RouteComponent,
@@ -58,7 +79,7 @@ function RouteComponent() {
 				<AsyncState
 					loading={uuidsLoading || domainsLoading}
 					loadingText="正在加载你的域…"
-					skeleton={<SkeletonCardGrid cards={4} columns={2} />}
+					skeleton={<DomainRowSkeletonRows rows={4} />}
 					error={
 						uuidsError || domainsError
 							? "域列表加载失败，请检查网络后重试"

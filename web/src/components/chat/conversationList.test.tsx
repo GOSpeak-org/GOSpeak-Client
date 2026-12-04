@@ -21,11 +21,9 @@ vi.mock("@/stores/directMessageStore", () => ({
 vi.mock("@/components/common/AsyncState", () => ({
 	default: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 }));
-vi.mock("@/components/common/Skeletons", () => ({
-	SkeletonListRows: () => null,
-}));
 vi.mock("@gospeak/components", () => ({
 	Badge: ({ count }: { count: number }) => <span>{count}</span>,
+	Skeleton: () => <span data-skeleton />,
 }));
 
 import ConversationList from "./conversationList";

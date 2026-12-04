@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位块数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { ScrollArea } from "@gospeak/components";
 import {
 	DndContext,
@@ -21,7 +23,7 @@ import clsx from "clsx";
 import { Home, MessageSquare, Plus, Settings, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import OptionSquare from "@/components/common/optionSquare";
-import { LoadingRegion, SkeletonIconRail } from "@/components/common/Skeletons";
+import { LoadingRegion } from "@/components/common/Skeletons";
 import DomainIcon from "@/components/domain/DomainIcon";
 import DomainGroupTile from "@/components/domain/DomainGroupTile";
 import DomainLayoutContextMenu from "@/components/domain/DomainLayoutContextMenu";
@@ -90,6 +92,17 @@ function SortableTile({
 			)}
 		>
 			{children({ isDragging, isOver })}
+		</div>
+	);
+}
+
+/** 图标轨骨架：与 OptionSquare（size-12 / rounded-xl / gap-2）几何一致。 */
+function DomainRailSkeleton({ count }: { count: number }) {
+	return (
+		<div data-skeleton="icon-rail" className="flex flex-col items-center gap-2">
+			{Array.from({ length: count }, (_, i) => (
+				<Skeleton key={i} className="size-12 shrink-0 rounded-xl" />
+			))}
 		</div>
 	);
 }
@@ -345,7 +358,9 @@ export default function Sidebar({
 						>
 							{isLoading ? (
 								<LoadingRegion label="正在加载域">
-									<SkeletonIconRail count={Math.max(1, myDomainUUIDs.length)} />
+									<DomainRailSkeleton
+										count={Math.max(1, myDomainUUIDs.length)}
+									/>
 								</LoadingRegion>
 							) : (
 								<>

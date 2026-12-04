@@ -99,7 +99,7 @@ function MetricCard({
 				</div>
 				{badge ||
 					(value == null || value === "—" ? (
-						<Skeleton className="h-6 w-16" />
+						<Skeleton className="h-7 w-16" />
 					) : (
 						<div
 							className={`text-lg font-bold ${dim ? "text-faint-foreground" : ""}`}

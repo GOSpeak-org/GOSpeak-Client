@@ -1,11 +1,33 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { Skeleton } from "@gospeak/components";
 import { Headphones } from "lucide-react";
 import { type Domain, getDomain } from "@/api/domain";
 import AsyncState from "@/components/common/AsyncState";
-import { SkeletonCardGrid } from "@/components/common/Skeletons";
 import DomainIcon from "@/components/domain/DomainIcon";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
+
+/** 骨架卡片与真实域卡片同构：12 格圆角域图标 + 两行文字 + 进入按钮。 */
+function DomainCardSkeletonRows({ cards }: { cards: number }) {
+	return (
+		<div className="grid gap-2 md:grid-cols-2 xl:grid-cols-1">
+			{Array.from({ length: cards }, (_, i) => (
+				<div
+					// biome-ignore lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+					key={i}
+					className="border-border flex min-w-0 items-center gap-3 rounded-lg border bg-card px-3 py-3"
+				>
+					<Skeleton className="size-12 shrink-0 rounded-xl" />
+					<div className="min-w-0 flex-1">
+						<Skeleton className="h-4 w-24" />
+						<Skeleton className="mt-0.5 h-3 w-32" />
+					</div>
+					<Skeleton className="h-9 w-16 rounded-sm" />
+				</div>
+			))}
+		</div>
+	);
+}
 
 function DiscoverMyDomains() {
 	const navigate = useNavigate();
@@ -50,7 +72,7 @@ function DiscoverMyDomains() {
 				compact
 				loading={(loading || domainsLoading) && myUUIDs.length > 0}
 				loadingText="正在加载我的域…"
-				skeleton={<SkeletonCardGrid cards={2} columns={2} />}
+				skeleton={<DomainCardSkeletonRows cards={2} />}
 				empty={!loading && !domainsLoading && myUUIDs.length === 0}
 				emptyText={
 					<span className="flex flex-col items-center gap-1 text-center">
