@@ -29,7 +29,7 @@ vi.mock("@gospeak/desktop", () => ({
 	createClientLog: () => ({ logsPath: mocks.logsPath, revealLogs: vi.fn() }),
 }));
 
-import AboutTab from "./about";
+import AboutTab, { AboutContent } from "./about";
 
 afterEach(() => {
 	cleanup();
@@ -94,6 +94,15 @@ describe("关于页 更新检查与下载", () => {
 		mocks.inDesktop.mockReturnValue(false);
 		render(<AboutTab.component />);
 		expect(screen.queryByRole("button", { name: "检查更新" })).toBeNull();
+	});
+});
+
+describe("AboutContent 复用", () => {
+	it("不含 Page 标题壳，客户端版本仍可见", () => {
+		mocks.inDesktop.mockReturnValue(false);
+		const { container } = render(<AboutContent />);
+		expect(container.querySelector("h3")).toBeNull();
+		expect(screen.getByText("客户端版本")).toBeTruthy();
 	});
 });
 
