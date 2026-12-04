@@ -37,6 +37,7 @@ function MessageItem({
 	const user = useUserStore((s) => s.user);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const [actionsOpen, setActionsOpen] = useState(false);
+	const removeMessage = useTextRoomStore((s) => s.removeMessage);
 
 	if (loading) {
 		return (
@@ -149,11 +150,7 @@ function MessageItem({
 					<button
 						type="button"
 						className="text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
-						onClick={() =>
-							useTextRoomStore.setState((prev) => ({
-								messages: prev.messages.filter((m) => m.uuid !== msg.uuid),
-							}))
-						}
+						onClick={() => removeMessage(msg.uuid)}
 					>
 						删除
 					</button>

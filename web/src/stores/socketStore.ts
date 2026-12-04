@@ -17,12 +17,7 @@ import type { MessageDTO } from "@/types/message";
 import { useUserStore } from "@/stores/userStore";
 import { useDomainStore } from "@/stores/domainStore";
 import { create } from "zustand";
-import type {
-	ActivityEvent,
-	MemberInfo,
-	RoomInfo,
-	RoomPresenceEvent,
-} from "@/socket/types";
+import type { MemberInfo, RoomInfo, RoomPresenceEvent } from "@/socket/types";
 
 // 私聊/文字房/公告事件通过注册回调消费：全局监听一次，由各 store 自行驱动，
 // 避免 socketStore 与业务 store 互相 import 形成环依赖（socketStore 只负责连接）。
@@ -224,7 +219,6 @@ export function selectMembers(state: SocketState): MemberInfo[] {
 	);
 }
 
-const activityListeners = new Set<(event: ActivityEvent) => void>();
 const presenceListeners = new Set<(event: RoomPresenceEvent) => void>();
 const kickedListeners = new Set<() => void>();
 /** SFU provider 切换时的 voice session 原地重建回调（useVoiceSession 注册） */
@@ -235,10 +229,6 @@ export function onVoiceSessionRebuild(cb: () => void): () => void {
 	return () => {
 		voiceRebuildListeners.delete(cb);
 	};
-}
-
-function emitActivity(event: ActivityEvent) {
-	for (const listener of activityListeners) listener(event);
 }
 
 function emitPresence(event: RoomPresenceEvent) {
@@ -389,7 +379,6 @@ async function connectWithLock(url: string): Promise<string> {
 				currentRoom,
 				selectedRoomInfo: () => useSocketStore.getState().selectedRoomInfo,
 				currentDomainUUID,
-				emitActivity,
 				emitPresence,
 				emitKicked: () => {
 					for (const listener of kickedListeners) listener();
@@ -445,7 +434,6 @@ function resetRoomState() {
 
 function disconnect() {
 	useSocketStore.setState({ intentionalDisconnect: true });
-	activityListeners.clear();
 	presenceListeners.clear();
 	kickedListeners.clear();
 	adapter.offAllServerEvents();
@@ -461,22 +449,6 @@ function disconnect() {
 	}
 	resetRoomState();
 	useSocketStore.setState({ intentionalDisconnect: false });
-}
-
-function createRoom(name: string, password?: string) {
-	const domainUUID = currentDomainUUID();
-	if (!domainUUID) {
-		toast.warning("请先选择域");
-		return;
-	}
-	const sent = adapter.emitFireAndForget(EVENTS.ROOM_CREATE, {
-		room: name,
-		password,
-		domain_uuid: domainUUID,
-	});
-	if (!sent) {
-		toast.error("连接未就绪，房间创建请求未发送");
-	}
 }
 
 function signalEmit<E extends AckEventName>(
@@ -592,21 +564,8 @@ function joinRoomSFU(room: string, stream?: string, domain_uuid?: string) {
 					),
 				);
 			}
-			emitActivity({
-				type: "room_joined",
-				room: data.room,
-				identity: data.identity,
-				timestamp: Date.now(),
-			});
 			return data;
 		});
-}
-
-function onActivity(cb: (event: ActivityEvent) => void): () => void {
-	activityListeners.add(cb);
-	return () => {
-		activityListeners.delete(cb);
-	};
 }
 
 function onPresence(cb: (event: RoomPresenceEvent) => void): () => void {
@@ -714,26 +673,17 @@ useUserStore.subscribe((state) => {
 
 export const socketStore = {
 	connected: () => useSocketStore.getState().connected,
-	connecting: () => useSocketStore.getState().connecting,
-	socketState: () => useSocketStore.getState().socketState,
-	rooms: () => useSocketStore.getState().rooms,
 	currentRoom: () => useSocketStore.getState().currentRoom,
+	rooms: () => useSocketStore.getState().rooms,
 	currentDomainUUID,
-	members: () => selectMembers(useSocketStore.getState()),
 	selectedRoomInfo: () => useSocketStore.getState().selectedRoomInfo,
-	activeSFUProvider: () => useSocketStore.getState().activeSFUProvider,
-	speechRestricted: () => useSocketStore.getState().speechRestricted,
-	speechRestrictionInfo: () => useSocketStore.getState().speechRestrictionInfo,
-	speakingIdentities: () => useSocketStore.getState().speakingIdentities,
 	connect,
 	disconnect,
 	connectToWorker: (workerUrl: string) => connectWithLock(workerUrl),
-	createRoom,
 	joinRoom,
 	leaveRoom,
 	joinRoomSFU,
 	clearCurrentRoom,
-	onActivity,
 	onPresence,
 	onRoomKicked,
 	onVoiceSessionRebuild,

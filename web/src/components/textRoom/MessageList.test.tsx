@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MessageDTO } from "@/types/message";
 
@@ -9,6 +9,7 @@ interface VirtualizerOptions {
 
 const harness = vi.hoisted(() => ({
 	options: null as unknown as VirtualizerOptions,
+	setStateSpy: vi.fn(),
 }));
 
 // 用可控的假 virtualizer 渲染全部行：jsdom 没有布局高度，真实 virtualizer 不吐 item。
@@ -38,6 +39,7 @@ const chatState = vi.hoisted(() => ({
 	loading: false,
 	textRoomError: "",
 	textRoomNeedsPassword: false,
+	setIsAtBottom: vi.fn(),
 }));
 
 vi.mock("@/stores/textRoomStore", () => ({
@@ -46,6 +48,7 @@ vi.mock("@/stores/textRoomStore", () => ({
 		{
 			getState: () => chatState,
 			setState: (patch: unknown) => {
+				harness.setStateSpy(patch);
 				const next =
 					typeof patch === "function"
 						? (patch as (state: typeof chatState) => object)(chatState)
@@ -122,6 +125,8 @@ beforeEach(() => {
 	chatState.loading = false;
 	chatState.textRoomError = "";
 	chatState.textRoomNeedsPassword = false;
+	harness.setStateSpy.mockClear();
+	chatState.setIsAtBottom.mockClear();
 });
 
 afterEach(() => {
@@ -242,5 +247,31 @@ describe("MessageList 虚拟列表 key", () => {
 			2,
 		);
 		expect(messagesSpy).not.toHaveBeenCalled();
+	});
+
+	it("滚动只走 store action setIsAtBottom，不再直接 setState", () => {
+		chatState.messages = [second];
+		render(<MessageList />);
+
+		const scroller = document.querySelector<HTMLElement>(".ds-scroll");
+		if (!scroller) throw new Error("找不到滚动容器");
+		Object.defineProperty(scroller, "scrollHeight", {
+			value: 1000,
+			configurable: true,
+		});
+		Object.defineProperty(scroller, "clientHeight", {
+			value: 100,
+			configurable: true,
+		});
+		Object.defineProperty(scroller, "scrollTop", {
+			value: 900,
+			configurable: true,
+			writable: true,
+		});
+
+		fireEvent.scroll(scroller);
+
+		expect(chatState.setIsAtBottom).toHaveBeenCalledWith(true);
+		expect(harness.setStateSpy).not.toHaveBeenCalled();
 	});
 });

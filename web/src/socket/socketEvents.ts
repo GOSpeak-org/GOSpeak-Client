@@ -18,7 +18,6 @@ import {
 	mergeRoomUpdated,
 } from "@/socket/roomState";
 import type {
-	ActivityEvent,
 	MuteEvent,
 	RoomInfo,
 	RoomPresenceEvent,
@@ -55,7 +54,6 @@ export interface SocketEventDeps {
 	/** 用户选中的房间意图；切房期间可能已指向新房，而 currentRoom 仍是旧房 */
 	selectedRoomInfo: () => RoomInfo | null;
 	currentDomainUUID: () => string | null;
-	emitActivity: (event: ActivityEvent) => void;
 	emitPresence: (event: RoomPresenceEvent) => void;
 	emitKicked: () => void;
 	handleProviderChanged: (provider?: string) => void;
@@ -104,13 +102,6 @@ export function bindServerEvents(
 			// 只做计数增量：本地不拼装缺 name/avatar 的空壳成员，
 			// 服务端在 member:joined 后紧跟广播 room:updated 全量补齐成员明细。
 			deps.setRooms((prev) => applyMemberJoined(prev, data));
-			deps.emitActivity({
-				type: "member_joined",
-				room: data.room,
-				domain_uuid: data.domain_uuid,
-				identity: data.identity,
-				timestamp: Date.now(),
-			});
 			deps.emitPresence({
 				type: "member_joined",
 				room: data.room,
@@ -131,13 +122,6 @@ export function bindServerEvents(
 		}) => {
 			console.log("[Socket] member:left", data.identity);
 			deps.setRooms((prev) => applyMemberLeft(prev, data));
-			deps.emitActivity({
-				type: "member_left",
-				room: data.room,
-				domain_uuid: data.domain_uuid,
-				identity: data.identity,
-				timestamp: Date.now(),
-			});
 			deps.emitPresence({
 				type: "member_left",
 				room: data.room,
@@ -170,12 +154,6 @@ export function bindServerEvents(
 			if (!selected || stillSelected) {
 				deps.setSelectedRoomInfo(null);
 			}
-			deps.emitActivity({
-				type: "room_left",
-				room: data.room,
-				domain_uuid: data.domain_uuid,
-				timestamp: Date.now(),
-			});
 		},
 	);
 

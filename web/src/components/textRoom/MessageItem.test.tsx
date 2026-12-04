@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useTextRoomStore } from "@/stores/textRoomStore";
 import type { MessageDTO } from "@/types/message";
 import MessageItem from "./MessageItem";
 
@@ -133,5 +134,31 @@ describe("MessageItem 身份口径（user_uuid）", () => {
 		);
 		// 不是自己的消息 → 不应有「删除消息」按钮
 		expect(screen.queryByRole("button", { name: "删除消息" })).toBeNull();
+	});
+});
+
+describe("MessageItem 失败消息删除写入口", () => {
+	afterEach(() => {
+		cleanup();
+		vi.restoreAllMocks();
+	});
+
+	it("删除按钮只经 removeMessage action，不直接 setState", () => {
+		const failed = {
+			...msg,
+			_status: "failed" as const,
+			_error: "发送失败",
+		};
+		const setStateSpy = vi.spyOn(useTextRoomStore, "setState");
+		// 用 mock 取代真实 action：这样任何 setState 调用都只可能来自组件自身。
+		const removeSpy = vi
+			.spyOn(useTextRoomStore.getState(), "removeMessage")
+			.mockImplementation(() => {});
+
+		render(<MessageItem msg={failed} coarsePointer={false} />);
+		fireEvent.click(screen.getByRole("button", { name: "删除" }));
+
+		expect(removeSpy).toHaveBeenCalledWith(failed.uuid);
+		expect(setStateSpy).not.toHaveBeenCalled();
 	});
 });

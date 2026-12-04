@@ -63,10 +63,10 @@ interface TextRoomState {
 		emoji: string;
 	}) => void;
 	deleteMessage: (messageUUID: string) => void;
+	/** 本地失败消息的移除：乐观项从未上过服务端，直接过滤，不走 ACK 链路。 */
+	removeMessage: (uuid: string) => void;
 	/** 未读推送入口：来自 socketEvents 的全局 message:created。 */
 	applyIncoming: (dto: MessageDTO) => void;
-	/** 读取某房间的未读数（透传 unreadStore，方便测试与调用点）。 */
-	unreadFor: (roomUUID: string) => number | undefined;
 }
 
 export const useTextRoomStore = create<TextRoomState>(() => ({
@@ -96,8 +96,8 @@ export const useTextRoomStore = create<TextRoomState>(() => ({
 	applyDeleted,
 	applyReaction,
 	deleteMessage,
+	removeMessage,
 	applyIncoming,
-	unreadFor,
 }));
 
 // 显式标注返回类型：store 的 actions 与 getState 互相引用，
@@ -115,6 +115,16 @@ const getState = (): TextRoomState => useTextRoomStore.getState();
  * 切房时 bumpGeneration 一次性作废旧 nonce，迟到的 ACK / created 不会串进新房间。
  */
 const sendMachine: SendMachine = createSendMachine();
+
+/**
+ * 只读诊断出口（测试断言 nonce 生命周期用）。
+ * 不暴露 sendMachine 本身：外部若能调 clearAll()/bumpGeneration()，
+ * 就能绕过「切房由 leaveTextRoom 统一作废」的纪律。
+ */
+export const sendMachineDiagnostics = {
+	generation: () => sendMachine.generation(),
+	has: (nonce: string) => sendMachine.has(nonce),
+};
 
 // 当前房间绑定的 socket 监听解绑句柄：随 joinTextRoom / leaveTextRoom 绑定与解绑。
 let socketCleanups: Array<() => void> = [];
@@ -158,17 +168,6 @@ function incrementUnread(dto: MessageDTO) {
 		return;
 	}
 	unreadStore.increment(roomUUID);
-}
-
-/**
- * 进入频道 / 手动查看时清零该频道未读。
- *
- * 传入 `lastReadMessageUUID` 时顺带把「已读到哪条」推给服务端（跨端未读同步）；
- * 本地清零是乐观的，推送失败由 unreadStore 记日志、不回滚。
- */
-function markRoomRead(roomUUID: string, lastReadMessageUUID?: string) {
-	if (!roomUUID) return;
-	unreadStore.markRead(roomUUID, lastReadMessageUUID);
 }
 
 /**
@@ -235,7 +234,7 @@ async function joinTextRoom(room: {
 		nextBefore: null,
 		loading: true,
 	});
-	markRoomRead(room.uuid);
+	unreadStore.markRead(room.uuid);
 	addListeners();
 	try {
 		// room:join 走 ack（不能 fire-and-forget）：服务端只在带 id 的请求上回包，
@@ -384,10 +383,10 @@ async function loadInitial() {
 			textRoomError: "",
 			textRoomNeedsPassword: false,
 		});
-		// 历史加载出来才知道「已读到哪条」：进房那一刻 markRoomRead 只有 roomUUID，
+		// 历史加载出来才知道「已读到哪条」：进房那一刻只清了本地未读、还没拿到消息 uuid，
 		// 推不动服务端游标，必须在这里补推一次（跨端未读同步）。
 		const newest = lastConfirmedMessage(result.items);
-		if (newest) markRoomRead(room, newest.uuid);
+		if (newest) unreadStore.markRead(room, newest.uuid);
 	} catch (error) {
 		// catch 分支同样要判：旧房间的失败不能写进新房间的 textRoomError，
 		// 否则用户切到一个正常房间却看到上一间的报错。
@@ -827,8 +826,14 @@ function deleteMessage(messageUUID: string) {
 		});
 }
 
-function unreadFor(roomUUID: string): number | undefined {
-	return unreadStore.unreadByRoom()[roomUUID];
+/**
+ * 移除本地失败消息：乐观项从未发到服务端，直接过滤掉即可。
+ * 与 deleteMessage 的区别：后者软删除已落库消息并等 ACK，失败要回滚。
+ */
+function removeMessage(uuid: string) {
+	useTextRoomStore.setState((prev) => ({
+		messages: prev.messages.filter((m) => m.uuid !== uuid),
+	}));
 }
 
 // 模块级副作用：文字房 message:created 推送入口注册在这里（随 textRoomStore 一起加载），
@@ -873,43 +878,19 @@ if (typeof socketStore.onConnected === "function") {
  * 文字房模块门面。
  *
  * 与 `useTextRoomStore` 双形态并存：组件内用 hook + selector 订阅，
- * 非组件代码用门面调用，签名与迁移前 chatStore 保持一致。
- * `sendMachine` 只作为只读诊断出口暴露（不导出内部 Map），供测试断言其存在。
+ * 非组件代码用门面调用，只保留真实生产调用点需要的成员。
+ * 状态读取走 hook selector / getState；发送状态机的只读诊断走 sendMachineDiagnostics。
  */
 export const textRoomStore = {
 	textRoom: () => getState().textRoom,
 	textRoomName: () => getState().textRoomName,
-	textRoomDomainUUID: () => getState().textRoomDomainUUID,
 	messages: () => getState().messages,
-	hasMore: () => getState().hasMore,
-	nextBefore: () => getState().nextBefore,
-	isAtBottom: () => getState().isAtBottom,
-	setIsAtBottom,
-	loading: () => getState().loading,
-	reactions: () => getState().reactions,
 	joinTextRoom,
 	leaveTextRoom,
 	retryTextRoomWithPassword,
 	loadInitial,
 	loadMore,
-	replaySinceLastMessage,
 	send,
 	retryMessage,
-	applyCreated,
-	applyUpdated,
-	applyDeleted,
-	applyReaction,
 	deleteMessage,
-	/** 未读相关：转发 unreadStore（单一事实源）。 */
-	markRoomRead,
-	unreadByRoom: () => unreadStore.unreadByRoom(),
-	/**
-	 * 发送状态机的**只读**诊断出口。
-	 *
-	 * 不整体暴露 sendMachine：外部若能直接调 clearAll()/bumpGeneration()，
-	 * 就能绕过「切房由 leaveTextRoom 统一作废」的纪律，造成 nonce 生命周期错乱。
-	 * 需要观测时只读 generation / has，写操作一律走本模块内部。
-	 */
-	sendGeneration: () => sendMachine.generation(),
-	sendHasNonce: (nonce: string) => sendMachine.has(nonce),
 };

@@ -565,19 +565,10 @@ setPrivateNewHandler(handlePrivateNew);
  * 非组件代码（如 socket 事件层）通过门面调用。
  */
 export const directMessageStore = {
-	conversations: () => getState().conversations,
-	activeConversationID: () => getState().activeConversationID,
-	pmMessages: () => getState().pmMessages,
-	pmHasMore: () => getState().pmHasMore,
-	loadingList: () => getState().loadingList,
-	loadingMessages: () => getState().loadingMessages,
 	loadConversations,
 	selectConversation,
-	loadMoreMessages,
 	sendDirect,
 	retryDirect,
 	dismissFailed,
 	startConversation,
-	markRead,
-	handlePrivateNew,
 };

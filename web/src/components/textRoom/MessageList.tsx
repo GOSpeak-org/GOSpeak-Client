@@ -123,6 +123,7 @@ export default function MessageList({
 	});
 
 	const isAtBottom = useTextRoomStore((s) => s.isAtBottom);
+	const setIsAtBottom = useTextRoomStore((s) => s.setIsAtBottom);
 	const hasMore = useTextRoomStore((s) => s.hasMore);
 	const loading = useTextRoomStore((s) => s.loading);
 	const textRoomError = useTextRoomStore((s) => s.textRoomError);
@@ -145,7 +146,7 @@ export default function MessageList({
 		if (!el) return;
 
 		const scrollBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-		useTextRoomStore.setState({ isAtBottom: scrollBottom < 50 });
+		setIsAtBottom(scrollBottom < 50);
 
 		if (
 			el.scrollTop < 50 &&

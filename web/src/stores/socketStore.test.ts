@@ -210,13 +210,13 @@ describe("socketStore worker routing", () => {
 	});
 
 	it("socketState follows adapter state machine", () => {
-		expect(socketStore.socketState()).toBe("new");
+		expect(useSocketStore.getState().socketState).toBe("new");
 		onStateChangeCb?.("new", "connecting");
-		expect(socketStore.socketState()).toBe("connecting");
+		expect(useSocketStore.getState().socketState).toBe("connecting");
 		onStateChangeCb?.("connecting", "open");
-		expect(socketStore.socketState()).toBe("open");
+		expect(useSocketStore.getState().socketState).toBe("open");
 		onStateChangeCb?.("open", "closing");
-		expect(socketStore.socketState()).toBe("closing");
+		expect(useSocketStore.getState().socketState).toBe("closing");
 	});
 
 	it("clearCurrentRoom clears speaking identities", () => {

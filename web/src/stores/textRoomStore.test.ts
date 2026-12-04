@@ -55,7 +55,11 @@ vi.mock("@/stores/userStore", () => ({
 	useUserStore: { getState: () => ({ user: mocks.me }) },
 }));
 
-import { textRoomStore, useTextRoomStore } from "./textRoomStore";
+import {
+	sendMachineDiagnostics,
+	textRoomStore,
+	useTextRoomStore,
+} from "./textRoomStore";
 import { useUnreadStore } from "./unreadStore";
 
 // 模块级副作用在 import 时就已执行，但 beforeEach 的 clearAllMocks 会清掉调用记录，
@@ -136,7 +140,7 @@ describe("textRoomStore 消息写入守卫", () => {
 			user_id: "u1",
 			emoji: "👍",
 		});
-		expect(useTextRoomStore.getState().reactions["m1"]["👍"]).toEqual(["u1"]);
+		expect(useTextRoomStore.getState().reactions.m1["👍"]).toEqual(["u1"]);
 	});
 });
 
@@ -156,7 +160,7 @@ describe("textRoomStore 未读判重口径", () => {
 			author_id: "old-name",
 			author_uuid: "u-me",
 		} as never);
-		expect(useTextRoomStore.getState().unreadFor("room-9")).toBeUndefined();
+		expect(useUnreadStore.getState().unreadByRoom["room-9"]).toBeUndefined();
 	});
 
 	it("author_uuid 为空时保守计未读", () => {
@@ -167,7 +171,7 @@ describe("textRoomStore 未读判重口径", () => {
 			author_id: "alice",
 			author_uuid: "",
 		} as never);
-		expect(useTextRoomStore.getState().unreadFor("room-8")).toBe(1);
+		expect(useUnreadStore.getState().unreadByRoom["room-8"]).toBe(1);
 	});
 
 	it("他人消息按 room_uuid 累计未读", () => {
@@ -177,7 +181,7 @@ describe("textRoomStore 未读判重口径", () => {
 			room_uuid: "room-7",
 			author_uuid: "u-other",
 		} as never);
-		expect(useTextRoomStore.getState().unreadFor("room-7")).toBe(1);
+		expect(useUnreadStore.getState().unreadByRoom["room-7"]).toBe(1);
 	});
 });
 
@@ -205,12 +209,12 @@ describe("textRoomStore nonce 回收不破坏幂等（forget 后重复 created�
 
 		// 集成断言（不只是「列表条数没变」）：applyCreated 前 nonce 必须在状态机里，
 		// 之后必须被 forget 掉——这才真正覆盖 settle+forget 这一对动作。
-		expect(textRoomStore.sendHasNonce(nonce as string)).toBe(true);
+		expect(sendMachineDiagnostics.has(nonce as string)).toBe(true);
 
 		useTextRoomStore.getState().applyCreated(dtoWithNonce as never);
 		// 第一次：命中 nonce 分支 → settle + forget，列表替换为服务端消息
 		expect(useTextRoomStore.getState().messages).toHaveLength(1);
-		expect(textRoomStore.sendHasNonce(nonce as string)).toBe(false);
+		expect(sendMachineDiagnostics.has(nonce as string)).toBe(false);
 
 		// 第二次：nonce 已被 forget，不再进 nonce 分支，
 		// 落到 mergeMessages 按 uuid 去重，因此不会重复插入
@@ -233,8 +237,10 @@ describe("textRoomStore 模块副作用与发送状态机", () => {
 		// 门面只暴露只读诊断出口，不整体暴露 sendMachine——
 		// 否则外部可调 clearAll()/bumpGeneration() 绕过切房作废纪律。
 		expect("sendMachine" in mod.textRoomStore).toBe(false);
-		expect(typeof mod.textRoomStore.sendGeneration).toBe("function");
-		expect(typeof mod.textRoomStore.sendHasNonce).toBe("function");
+		expect("sendGeneration" in mod.textRoomStore).toBe(false);
+		expect("sendHasNonce" in mod.textRoomStore).toBe(false);
+		expect(typeof mod.sendMachineDiagnostics.generation).toBe("function");
+		expect(typeof mod.sendMachineDiagnostics.has).toBe("function");
 	});
 });
 
@@ -271,11 +277,13 @@ describe("textRoomStore joinTextRoom 切房竞态守卫", () => {
 
 	it("直接切房会 bump generation，旧房迟到的 nonce 与 created 不再串进新房", async () => {
 		mocks.socket.isConnected.mockReturnValue(true);
-		const generationBefore = textRoomStore.sendGeneration();
+		const generationBefore = sendMachineDiagnostics.generation();
 		await useTextRoomStore
 			.getState()
 			.joinTextRoom({ uuid: "room-B", name: "room-B" });
-		expect(textRoomStore.sendGeneration()).toBeGreaterThan(generationBefore);
+		expect(sendMachineDiagnostics.generation()).toBeGreaterThan(
+			generationBefore,
+		);
 
 		textRoomStore.send("old room message");
 		const staleNonce = useTextRoomStore.getState().messages[0]?.client_nonce;
@@ -284,7 +292,7 @@ describe("textRoomStore joinTextRoom 切房竞态守卫", () => {
 		await useTextRoomStore
 			.getState()
 			.joinTextRoom({ uuid: "room-C", name: "room-C" });
-		expect(textRoomStore.sendHasNonce(staleNonce as string)).toBe(false);
+		expect(sendMachineDiagnostics.has(staleNonce as string)).toBe(false);
 
 		useTextRoomStore.getState().applyCreated({
 			...baseDto,
@@ -666,5 +674,34 @@ describe("textRoomStore 重试幂等（R3-3 双键，服务端已按 nonce 查�
 			(socketMod.socketStore as { getSocket: () => unknown }).getSocket =
 				original;
 		}
+	});
+});
+
+describe("textRoomStore.removeMessage（本地失败消息移除）", () => {
+	it("按 uuid 移除失败乐观消息，不影响其它消息", () => {
+		useTextRoomStore.setState({
+			messages: [
+				{ ...baseDto, uuid: "m-keep" },
+				{ ...baseDto, uuid: "m-fail", _status: "failed" },
+			] as never,
+		});
+
+		useTextRoomStore.getState().removeMessage("m-fail");
+
+		expect(useTextRoomStore.getState().messages.map((m) => m.uuid)).toEqual([
+			"m-keep",
+		]);
+	});
+
+	it("uuid 不存在时列表内容保持不变", () => {
+		useTextRoomStore.setState({
+			messages: [{ ...baseDto, uuid: "m-keep" }] as never,
+		});
+
+		useTextRoomStore.getState().removeMessage("missing");
+
+		expect(useTextRoomStore.getState().messages.map((m) => m.uuid)).toEqual([
+			"m-keep",
+		]);
 	});
 });
