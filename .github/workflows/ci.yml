@@ -18,8 +18,19 @@ jobs:
   client:
     name: Lint, typecheck, build and test
     runs-on: ubuntu-latest
+    # proto 单一事实源在 server 仓；所有需要 proto 的步骤（build / test）都走这份检出。
+    env:
+      GOSPEAK_SERVER_PROTO: ${{ github.workspace }}/server-source/server/plugin/proto/plugin.proto
     steps:
       - uses: actions/checkout@v7
+      - name: Checkout server proto source
+        uses: actions/checkout@v7
+        with:
+          repository: GOSpeak-org/GOSpeak-Server
+          path: server-source
+          sparse-checkout: server/plugin/proto/plugin.proto
+          # 单文件路径要关掉 cone mode，否则 checkout 只认目录。
+          sparse-checkout-cone-mode: false
       - uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
