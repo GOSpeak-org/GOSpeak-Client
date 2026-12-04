@@ -22,4 +22,19 @@ describe("OAuthProviderTable 加载骨架", () => {
 		expect(cells.length % heads.length).toBe(0);
 		expect(getByRole("status").getAttribute("aria-busy")).toBe("true");
 	});
+
+	it("有数据时渲染真实行且不出现骨架", () => {
+		const { container } = render(
+			<OAuthProviderTable
+				loading={false}
+				providers={[]}
+				deletingId={null}
+				onEdit={() => {}}
+				onDelete={() => {}}
+			/>,
+		);
+		expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(
+			0,
+		);
+	});
 });

@@ -26,12 +26,12 @@ function NotificationListSkeleton({ rows = 6 }: { rows?: number }) {
 				>
 					<div className="flex w-full items-center gap-1.5">
 						<Skeleton className="size-1.5 shrink-0 rounded-full" />
-						<Skeleton className="h-4 w-2/3" />
+						<Skeleton className="h-5 w-2/3" />
 					</div>
 					<div className="flex w-full items-center gap-1.5">
-						<Skeleton className="h-3 w-10" />
-						<Skeleton className="h-3 w-10" />
-						<Skeleton className="ml-auto h-3 w-16" />
+						<Skeleton className="h-5 w-10" />
+						<Skeleton className="h-5 w-10" />
+						<Skeleton className="ml-auto h-5 w-16" />
 					</div>
 				</div>
 			))}

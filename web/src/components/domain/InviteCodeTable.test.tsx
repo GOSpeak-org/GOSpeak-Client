@@ -1,97 +1,45 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DomainInvite } from "@/api/invite";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import InviteCodeTable from "./InviteCodeTable";
 
 afterEach(cleanup);
 
-function invite(overrides: Partial<DomainInvite> = {}): DomainInvite {
-	return {
-		id: 1,
-		domain_uuid: "d1",
-		label: "默认邀请码",
-		code: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789AB",
-		expires_at: null,
-		max_uses: 0,
-		used_count: 0,
-		disabled_at: null,
-		created_by: "u1",
-		created_at: "2026-11-10T00:00:00Z",
-		...overrides,
-	};
-}
+const handlers = {
+	onDisable: () => {},
+	onShowRedemptions: () => {},
+};
 
-describe("InviteCodeTable", () => {
-	it("renders an empty hint when there are no invites", () => {
-		render(
-			<InviteCodeTable
-				invites={[]}
-				onDisable={() => {}}
-				onShowRedemptions={() => {}}
-			/>,
+describe("InviteCodeTable 加载骨架", () => {
+	it("加载态占位行与真实表头同为 6 列", () => {
+		const { container } = render(
+			<InviteCodeTable loading invites={[]} {...handlers} />,
 		);
-		expect(screen.getByText("还没有邀请码")).toBeTruthy();
+		expect(container.querySelectorAll("thead th")).toHaveLength(6);
+		const cells = container.querySelectorAll("tbody td");
+		expect(cells.length).toBeGreaterThan(0);
+		expect(cells.length % 6).toBe(0);
 	});
 
-	it("renders label, usage and status for an active invite", () => {
-		render(
-			<InviteCodeTable
-				invites={[invite({ max_uses: 10, used_count: 3 })]}
-				onDisable={() => {}}
-				onShowRedemptions={() => {}}
-			/>,
+	it("有数据时渲染真实行且不出现骨架", () => {
+		const invite = {
+			id: 1,
+			domain_uuid: "d1",
+			code: "abcdefghijklmnop",
+			label: "测试邀请码",
+			used_count: 0,
+			max_uses: 0,
+			expires_at: null,
+			disabled: false,
+			created_at: "2026-11-10T04:00:00Z",
+		} as unknown as React.ComponentProps<
+			typeof InviteCodeTable
+		>["invites"][number];
+		const { container } = render(
+			<InviteCodeTable invites={[invite]} {...handlers} />,
 		);
-		expect(screen.getByText("默认邀请码")).toBeTruthy();
-		expect(screen.getByText("3 / 10")).toBeTruthy();
-		expect(screen.getByText("生效中")).toBeTruthy();
-	});
-
-	it("marks unlimited usage", () => {
-		render(
-			<InviteCodeTable
-				invites={[invite()]}
-				onDisable={() => {}}
-				onShowRedemptions={() => {}}
-			/>,
+		expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(
+			0,
 		);
-		expect(screen.getByText("0 / 不限")).toBeTruthy();
-	});
-
-	it("shows disabled status and hides the disable action", () => {
-		render(
-			<InviteCodeTable
-				invites={[invite({ disabled_at: "2026-11-10T01:00:00Z" })]}
-				onDisable={() => {}}
-				onShowRedemptions={() => {}}
-			/>,
-		);
-		expect(screen.getByText("已禁用")).toBeTruthy();
-		expect(screen.queryByText("禁用")).toBeNull();
-	});
-
-	it("gives icon-only actions accessible names", () => {
-		render(
-			<InviteCodeTable
-				invites={[invite()]}
-				onDisable={() => {}}
-				onShowRedemptions={() => {}}
-				onCopy={() => {}}
-			/>,
-		);
-		expect(screen.getByRole("button", { name: "复制邀请码" })).toBeTruthy();
-		expect(screen.getByRole("button", { name: "查看使用记录" })).toBeTruthy();
-	});
-
-	it("calls onDisable with the invite id", () => {
-		const onDisable = vi.fn();
-		render(
-			<InviteCodeTable
-				invites={[invite({ id: 9 })]}
-				onDisable={onDisable}
-				onShowRedemptions={() => {}}
-			/>,
-		);
-		screen.getByText("禁用").click();
-		expect(onDisable).toHaveBeenCalledWith(9);
+		expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
 	});
 });

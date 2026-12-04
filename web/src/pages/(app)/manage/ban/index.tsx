@@ -48,6 +48,7 @@ function BanSkeletonTable({ rows }: { rows: number }) {
 			role="status"
 			aria-live="polite"
 			aria-busy="true"
+			className="overflow-x-auto"
 			aria-label="正在加载封禁用户"
 		>
 			<span className="sr-only">正在加载封禁用户</span>

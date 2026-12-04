@@ -19,24 +19,82 @@ type Row =
 
 const EMPTY_MESSAGES: PrivateMessageDTO[] = [];
 
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+/** 日期行与消息行的真实/加载两态共用同一根节点，仅替换叶子内容。 */
+function ChatDateRow({
+	label,
+	loading,
+}: {
+	label?: string;
+	loading?: boolean;
+}) {
+	return (
+		<div className="text-faint-foreground flex items-center gap-1.5 px-4 pt-4 pb-1 text-xs font-medium select-none">
+			{loading ? <Skeleton className="h-4 w-28" /> : <span>{label}</span>}
+		</div>
+	);
+}
 
-/** 消息区骨架：日期行 + 消息行（头像 36px + 昵称行 + 正文）与真实行同高。 */
+function ChatMessageRow({
+	msg,
+	loading,
+}: {
+	msg?: PrivateMessageDTO;
+	loading?: boolean;
+}) {
+	return (
+		<div className="hover:bg-muted flex gap-3 px-4 py-1">
+			{loading ? (
+				<Skeleton className="mt-0.5 size-9 shrink-0 rounded-full" />
+			) : (
+				msg && (
+					<Avatar
+						src={msg.author_avatar}
+						name={msg.author_name || msg.author_id}
+						alt={msg.author_name || msg.author_id}
+						className="mt-0.5 size-9 shrink-0"
+						textClass="text-xs"
+					/>
+				)
+			)}
+			<div className="min-w-0 flex-1">
+				<div className="flex items-baseline gap-2">
+					{loading ? (
+						<Skeleton className="h-5 w-24" />
+					) : (
+						<span className="text-foreground truncate text-sm font-semibold">
+							{msg?.author_name || msg?.author_id || "?"}
+						</span>
+					)}
+					{loading ? (
+						<Skeleton className="h-4 w-10" />
+					) : (
+						msg && (
+							<span className="text-muted-foreground shrink-0 text-2xs">
+								{formatMessageTime(msg.created_at)}
+							</span>
+						)
+					)}
+				</div>
+				<div className="text-foreground text-sm break-words">
+					{loading ? (
+						<Skeleton className="h-5 w-3/4" />
+					) : msg?.deleted ? (
+						"[消息已删除]"
+					) : (
+						msg?.content
+					)}
+				</div>
+			</div>
+		</div>
+	);
+}
+
 function ChatMessagesSkeleton({ rows }: { rows: number }) {
 	return (
 		<div data-skeleton="chat-messages" className="flex flex-col">
-			<Skeleton className="mt-4 mb-1 h-4 w-28" />
+			<ChatDateRow loading />
 			{Array.from({ length: rows }, (_, i) => (
-				<div key={i} className="flex h-[72px] gap-3 px-4 py-1">
-					<Skeleton className="mt-0.5 size-9 shrink-0 rounded-full" />
-					<div className="flex min-w-0 flex-1 flex-col gap-2">
-						<div className="flex items-baseline gap-2">
-							<Skeleton className="h-3.5 w-24" />
-							<Skeleton className="h-3 w-10" />
-						</div>
-						<Skeleton className="h-4 w-3/4" />
-					</div>
-				</div>
+				<ChatMessageRow key={i} loading />
 			))}
 		</div>
 	);
@@ -213,36 +271,9 @@ export default function ChatWindow() {
 											data-index={item.index}
 										>
 											{row.kind === "date" ? (
-												<div className="text-faint-foreground flex items-center gap-1.5 px-4 pt-4 pb-1 text-xs font-medium select-none">
-													<span>{row.label}</span>
-												</div>
+												<ChatDateRow label={row.label} />
 											) : (
-												<div className="hover:bg-muted flex gap-3 px-4 py-1">
-													<Avatar
-														src={row.msg.author_avatar}
-														name={row.msg.author_name || row.msg.author_id}
-														alt={row.msg.author_name || row.msg.author_id}
-														className="mt-0.5 size-9 shrink-0"
-														textClass="text-xs"
-													/>
-													<div className="min-w-0 flex-1">
-														<div className="flex items-baseline gap-2">
-															<span className="text-foreground truncate text-sm font-semibold">
-																{row.msg.author_name ||
-																	row.msg.author_id ||
-																	"?"}
-															</span>
-															<span className="text-muted-foreground shrink-0 text-2xs">
-																{formatMessageTime(row.msg.created_at)}
-															</span>
-														</div>
-														<div className="text-foreground text-sm break-words">
-															{row.msg.deleted
-																? "[消息已删除]"
-																: row.msg.content}
-														</div>
-													</div>
-												</div>
+												<ChatMessageRow msg={row.msg} />
 											)}
 										</div>
 									</div>

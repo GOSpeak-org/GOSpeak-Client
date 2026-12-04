@@ -82,6 +82,7 @@ function UsersSkeletonTable({
 			role="status"
 			aria-live="polite"
 			aria-busy="true"
+			className="overflow-x-auto"
 			aria-label="正在加载用户"
 		>
 			<span className="sr-only">正在加载用户</span>
@@ -139,6 +140,7 @@ function ActiveMutesSkeletonTable({ rows }: { rows: number }) {
 			role="status"
 			aria-live="polite"
 			aria-busy="true"
+			className="overflow-x-auto"
 			aria-label="正在加载活跃禁言"
 		>
 			<span className="sr-only">正在加载活跃禁言</span>

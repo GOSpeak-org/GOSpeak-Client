@@ -10,7 +10,7 @@ import {
 } from "@/stores/directMessageStore";
 import type { ConversationDTO } from "@/api/conversation";
 
-/** 会话项：加载态与真实态共用同一层 button / 头像 / 两行文字结构。 */
+/** 会话项：单一根节点，加载态只替换叶子内容，行高与真实态严格一致。 */
 function ConversationItem({
 	conv,
 	active,
@@ -22,23 +22,6 @@ function ConversationItem({
 	onSelect?: (id: string) => void;
 	loading?: boolean;
 }) {
-	if (loading) {
-		return (
-			<div className="flex w-full items-center gap-2 rounded-md px-2 py-2">
-				<Skeleton className="size-8 shrink-0 rounded-full" />
-				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
-					<div className="flex items-center justify-between">
-						<Skeleton className="h-3.5 w-24" />
-						<Skeleton className="h-3 w-8" />
-					</div>
-					<div className="flex items-center justify-between">
-						<Skeleton className="h-3 w-32" />
-					</div>
-				</div>
-			</div>
-		);
-	}
-	if (!conv) return null;
 	return (
 		<button
 			type="button"
@@ -46,33 +29,52 @@ function ConversationItem({
 				"flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left transition-colors",
 				active ? "bg-selected" : "hover:bg-muted",
 			)}
-			onClick={() => onSelect?.(conv.conversation_id)}
+			onClick={conv ? () => onSelect?.(conv.conversation_id) : undefined}
 		>
-			<Avatar
-				className="size-8 shrink-0"
-				textClass="text-xs"
-				src={conv.other_avatar}
-				name={conv.other_identity}
-			/>
+			{loading ? (
+				<Skeleton className="size-8 shrink-0 rounded-full" />
+			) : (
+				conv && (
+					<Avatar
+						className="size-8 shrink-0"
+						textClass="text-xs"
+						src={conv.other_avatar}
+						name={conv.other_identity}
+					/>
+				)
+			)}
 			<div className="flex min-w-0 flex-1 flex-col">
 				<div className="flex items-center justify-between">
-					<span className="truncate text-sm font-medium">
-						{conv.other_display_name || conv.other_identity}
-					</span>
-					{conv.last_message_at > 0 && (
-						<span className="text-muted-foreground ml-1 shrink-0 text-2xs">
-							{new Date(conv.last_message_at).toLocaleTimeString([], {
-								hour: "2-digit",
-								minute: "2-digit",
-							})}
+					{loading ? (
+						<Skeleton className="h-5 w-24" />
+					) : (
+						<span className="truncate text-sm font-medium">
+							{conv?.other_display_name || conv?.other_identity}
 						</span>
+					)}
+					{loading ? (
+						<Skeleton className="h-4 w-8" />
+					) : (
+						conv &&
+						conv.last_message_at > 0 && (
+							<span className="text-muted-foreground ml-1 shrink-0 text-2xs">
+								{new Date(conv.last_message_at).toLocaleTimeString([], {
+									hour: "2-digit",
+									minute: "2-digit",
+								})}
+							</span>
+						)
 					)}
 				</div>
 				<div className="flex items-center justify-between">
-					<span className="text-muted-foreground truncate text-xs">
-						{conv.last_content || "\u200b"}
-					</span>
-					{conv.unread_count > 0 && (
+					{loading ? (
+						<Skeleton className="h-4 w-32" />
+					) : (
+						<span className="text-muted-foreground truncate text-xs">
+							{conv?.last_content || "\u200b"}
+						</span>
+					)}
+					{!loading && conv && conv.unread_count > 0 && (
 						<Badge count={conv.unread_count} className="ml-1 shrink-0" />
 					)}
 				</div>
