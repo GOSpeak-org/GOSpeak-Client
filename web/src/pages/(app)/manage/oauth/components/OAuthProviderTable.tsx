@@ -26,13 +26,13 @@ function SkeletonRows({ rows }: { rows: number }) {
 			{Array.from({ length: rows }, (_, i) => (
 				<tr key={i} className={manageTableRowClass}>
 					<td className="px-3 py-2">
-						<Skeleton className="h-4 w-20" />
+						<Skeleton className="h-5 w-20" />
 					</td>
 					<td className="px-3 py-2">
-						<Skeleton className="h-4 w-24" />
+						<Skeleton className="h-5 w-24" />
 					</td>
 					<td className="px-3 py-2">
-						<Skeleton className="h-4 w-12" />
+						<Skeleton className="h-5 w-12" />
 					</td>
 					<td className="px-3 py-2">
 						<Skeleton className="h-4 w-32" />
@@ -41,7 +41,7 @@ function SkeletonRows({ rows }: { rows: number }) {
 						<Skeleton className="h-4 w-12" />
 					</td>
 					<td className="px-3 py-2">
-						<Skeleton className="ml-auto h-8 w-16" />
+						<Skeleton className="ml-auto size-11" />
 					</td>
 				</tr>
 			))}

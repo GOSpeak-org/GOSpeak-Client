@@ -362,7 +362,7 @@ function JoinStatus({
 				</>
 			) : (
 				<>
-					<Skeleton className="h-5 w-40" />
+					<Skeleton className="h-7 w-40" />
 					<div className="text-muted-foreground text-sm">{loadingLabel}</div>
 				</>
 			)}

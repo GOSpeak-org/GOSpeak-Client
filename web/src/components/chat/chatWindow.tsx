@@ -42,7 +42,11 @@ function ChatMessageRow({
 	loading?: boolean;
 }) {
 	return (
-		<div className="hover:bg-muted flex gap-3 px-4 py-1">
+		<div
+			className={
+				loading ? "flex gap-3 px-4 py-1" : "hover:bg-muted flex gap-3 px-4 py-1"
+			}
+		>
 			{loading ? (
 				<Skeleton className="mt-0.5 size-9 shrink-0 rounded-full" />
 			) : (

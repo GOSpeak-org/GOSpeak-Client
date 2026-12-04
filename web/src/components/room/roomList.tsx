@@ -43,7 +43,7 @@ function RoomItemSkeleton() {
 		<div className="flex w-full shrink-0 flex-col">
 			<div className="flex items-center justify-between border-0 px-1.5 py-2">
 				<div className="flex w-full items-center space-x-1">
-					<Skeleton className="h-4 flex-1 rounded-sm" />
+					<Skeleton className="h-3.5 flex-1 rounded-sm" />
 				</div>
 				<div className="flex items-center text-xs">
 					<Skeleton className="h-4 w-8 rounded-sm" />

@@ -42,9 +42,9 @@ function SkeletonRows({ rows }: { rows: number }) {
 			{Array.from({ length: rows }, (_, i) => (
 				<tr key={i} className="border-border hover:bg-muted/40 border-b">
 					<td className="px-3 py-2">
-						<div className="flex flex-col gap-1">
-							<Skeleton className="h-3.5 w-24" />
-							<Skeleton className="h-3 w-16" />
+						<div className="flex flex-col">
+							<Skeleton className="h-5 w-24" />
+							<Skeleton className="h-4 w-16" />
 						</div>
 					</td>
 					<td className="px-3 py-2">

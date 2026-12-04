@@ -82,10 +82,10 @@ export default function InviteRedemptionsPanel({
 								className="border-border border-b py-2 text-xs last:border-0"
 							>
 								<div className="flex items-center justify-between">
-									<Skeleton className="h-3 w-16" />
-									<Skeleton className="h-3 w-28" />
+									<Skeleton className="h-4 w-16" />
+									<Skeleton className="h-4 w-28" />
 								</div>
-								<Skeleton className="mt-1 h-3 w-full" />
+								<Skeleton className="mt-1 h-4 w-full" />
 							</li>
 						))
 					: items.map((item) => (

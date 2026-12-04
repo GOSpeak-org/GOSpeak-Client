@@ -20,8 +20,8 @@ function DomainRowSkeletonRows({ rows }: { rows: number }) {
 					className="flex items-center justify-between gap-3 px-4 py-3"
 				>
 					<div className="min-w-0">
-						<Skeleton className="h-4 w-24" />
-						<Skeleton className="mt-1 h-3 w-40" />
+						<Skeleton className="h-5 w-24" />
+						<Skeleton className="mt-1 h-4 w-40" />
 					</div>
 					<Skeleton className="h-9 w-16 rounded-sm" />
 				</div>

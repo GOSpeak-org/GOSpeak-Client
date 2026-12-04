@@ -19,8 +19,8 @@ function DomainCardSkeletonRows({ cards }: { cards: number }) {
 				>
 					<Skeleton className="size-12 shrink-0 rounded-xl" />
 					<div className="min-w-0 flex-1">
-						<Skeleton className="h-4 w-24" />
-						<Skeleton className="mt-0.5 h-3 w-32" />
+						<Skeleton className="h-5 w-24" />
+						<Skeleton className="mt-0.5 h-4 w-32" />
 					</div>
 					<Skeleton className="h-9 w-16 rounded-sm" />
 				</div>

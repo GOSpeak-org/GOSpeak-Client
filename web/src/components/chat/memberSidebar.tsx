@@ -23,9 +23,9 @@ function MemberRow({
 }) {
 	if (loading) {
 		return (
-			<div className="hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5">
+			<div className="flex w-full items-center gap-2 rounded-md px-2 py-1.5">
 				<Skeleton className="size-6 shrink-0 rounded-full" />
-				<Skeleton className="h-3 w-24 flex-1" />
+				<Skeleton className="h-4 w-24 flex-1" />
 			</div>
 		);
 	}

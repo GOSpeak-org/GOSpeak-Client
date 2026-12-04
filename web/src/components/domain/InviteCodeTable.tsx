@@ -29,7 +29,7 @@ function SkeletonRows({ rows }: { rows: number }) {
 			{Array.from({ length: rows }, (_, i) => (
 				<tr key={i} className="border-border border-b last:border-0">
 					<td className="py-2">
-						<Skeleton className="h-4 w-20" />
+						<Skeleton className="h-5 w-20" />
 					</td>
 					<td className="py-2">
 						<Skeleton className="h-4 w-24" />

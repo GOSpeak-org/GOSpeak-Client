@@ -26,8 +26,9 @@ function ConversationItem({
 		<button
 			type="button"
 			className={clsx(
-				"flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left transition-colors",
-				active ? "bg-selected" : "hover:bg-muted",
+				"flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors",
+				active ? "bg-selected" : loading ? "" : "hover:bg-muted",
+				loading ? "" : "cursor-pointer",
 			)}
 			onClick={conv ? () => onSelect?.(conv.conversation_id) : undefined}
 		>

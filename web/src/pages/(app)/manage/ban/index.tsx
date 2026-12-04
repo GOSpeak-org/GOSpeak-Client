@@ -63,13 +63,13 @@ function BanSkeletonTable({ rows }: { rows: number }) {
 								<Skeleton className="h-4 w-20" />
 							</td>
 							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-24" />
+								<Skeleton className="h-5 w-24" />
 							</td>
 							<td className="px-3 py-2">
 								<Skeleton className="h-4 w-24" />
 							</td>
 							<td className="px-3 py-2">
-								<Skeleton className="h-8 w-24" />
+								<Skeleton className="h-6 w-24" />
 							</td>
 						</tr>
 					))}

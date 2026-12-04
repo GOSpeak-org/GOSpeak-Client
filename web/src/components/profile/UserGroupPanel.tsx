@@ -22,7 +22,7 @@ function UserGroupSkeletonRows({ rows }: { rows: number }) {
 					key={i}
 					className="border-border flex items-center gap-2 rounded-lg border px-3 py-2.5"
 				>
-					<Skeleton className="h-4 w-24 flex-1" />
+					<Skeleton className="h-5 w-24 flex-1" />
 					<Skeleton className="size-7 rounded-sm" />
 					<Skeleton className="size-7 rounded-sm" />
 				</div>
