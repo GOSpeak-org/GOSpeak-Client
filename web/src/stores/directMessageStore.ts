@@ -482,7 +482,7 @@ function sendDirect(convID: string, content: string) {
 /** 重试失败消息：复用原 nonce，服务端按 nonce 幂等，不会产生重复消息。 */
 function retryDirect(convID: string, uuid: string) {
 	const msg = getState().pmMessages[convID]?.find((m) => m.uuid === uuid);
-	if (!msg || msg._status !== "failed") return;
+	if (msg?._status !== "failed") return;
 	const conv = getState().conversations.find(
 		(c) => c.conversation_id === convID,
 	);
