@@ -13,6 +13,8 @@ import type {
 	UpdateInfo,
 } from "@gospeak/desktop";
 import { Field, Page, Section, Toggle } from "./shared";
+import { HotkeyCapture } from "./HotkeyCapture";
+import { OverlayPreview } from "./OverlayPreview";
 import ServerUrlField from "@/components/common/serverUrlField";
 import { createDesktop } from "@gospeak/desktop";
 import { useEffect, useState } from "react";
@@ -66,38 +68,6 @@ const SCALE_OPTIONS: { value: number; label: string }[] = [
 	{ value: 1.25, label: "125%" },
 	{ value: 1.5, label: "150%" },
 ];
-
-function HotkeyField({
-	value,
-	placeholder,
-	onCommit,
-}: {
-	value: string;
-	placeholder: string;
-	onCommit: (v: string) => void;
-}) {
-	const [draft, setDraft] = useState(value);
-	// 外部值变化（如宿主加载完成）时同步草稿
-	useEffect(() => setDraft(value), [value]);
-
-	return (
-		<input
-			type="text"
-			value={draft}
-			placeholder={placeholder}
-			className="border-border bg-card h-9 w-full rounded-sm border px-2 text-sm"
-			onChange={(e) => setDraft(e.target.value)}
-			// 快捷键在失焦 / 回车时才注册：避免每敲一个字符就抢占一次全局热键
-			onBlur={() => {
-				const v = draft.trim();
-				if (v !== value) onCommit(v);
-			}}
-			onKeyDown={(e) => {
-				if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-			}}
-		/>
-	);
-}
 
 type UpdateStatus =
 	| "idle"
@@ -407,12 +377,17 @@ function DesktopForm() {
 						}}
 					/>
 				</Field>
+				<OverlayPreview
+					enabled={cfg?.enabled ?? false}
+					opacity={cfg?.opacity ?? 1}
+					scale={cfg?.scale ?? 0}
+				/>
 
 				<Field
 					label="显隐快捷键"
-					desc="全局快捷键，一键显示/隐藏覆盖层（如 Ctrl+Shift+O；失焦后生效）"
+					desc="全局快捷键，点击输入框后按下组合键即可设置；Esc 取消"
 				>
-					<HotkeyField
+					<HotkeyCapture
 						value={cfg?.hotkey ?? ""}
 						placeholder="Ctrl+Shift+O"
 						onCommit={(v) => {
@@ -424,9 +399,9 @@ function DesktopForm() {
 
 				<Field
 					label="锁定/解锁位置快捷键"
-					desc="解锁后可拖动覆盖层到任意位置，锁定后不拦截游戏鼠标（失焦后生效）"
+					desc="解锁后可拖动覆盖层到任意位置，锁定后不拦截游戏鼠标；点击输入框后按键设置"
 				>
-					<HotkeyField
+					<HotkeyCapture
 						value={cfg?.lockHotkey ?? ""}
 						placeholder="Ctrl+Shift+L"
 						onCommit={(v) => {
