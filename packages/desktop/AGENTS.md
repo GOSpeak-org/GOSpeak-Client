@@ -7,18 +7,18 @@
 | 文件 | 职责 |
 |------|------|
 | `runtime.ts` | `isDesktop()` / `runtime`（**仅供 SDK 内部与能力降级使用**） |
-| `conditional.ts` | `BUILD_TARGET` `DESKTOP_BUILD` `WEB_BUILD` `inDesktop()` `assertDesktop` `ifDesktop` `desktopOnly` `webOnly` `importDesktop` `importWeb` |
+| `conditional.ts` | `BUILD_TARGET` `DESKTOP_BUILD` `MOBILE_BUILD` `WEB_BUILD` `inDesktop()`（常量与类型 re-export 自 `@gospeak/platform`） |
 | `bridge.ts` | `bridge`：`mygo-runtime` 的 `call("<Struct>.<Method>")` / `on(event)` 封装 |
 | `capabilities/*` | window / tray / notification / autostart / overlay / deeplink / dialog / updater / server / clientlog / screenCapture |
 | `index.ts` | 具名导出 + `createDesktop()` 聚合对象 |
 
 ## 条件编译
 
-Vite 注入 `__GOSPEAK_TARGET__`（由 `GOSPEAK_TARGET=web|desktop|mobile` 决定）。桌面独享模块在 Web 与移动构建中被摇树剔除，因此：
+`__GOSPEAK_TARGET__` 的解析与 `BUILD_TARGET` / `DESKTOP_BUILD` / `MOBILE_BUILD` / `WEB_BUILD` 的唯一事实源是 `@gospeak/platform`；本包只 re-export 并保留 `inDesktop()`。Vite 注入该 token（由 `GOSPEAK_TARGET=web|desktop|mobile` 决定），桌面独享模块在 Web 与移动构建中被摇树剔除，因此：
 
 - **业务代码判定平台一律用 `inDesktop()`**；禁止新增裸 `isDesktop()` 调用点。
 - 改本包或 `desktop/` 后必须跑 `pnpm --filter @gospeak/web build:desktop` 验证（`tsc --noEmit` 会完整检查死分支）。
-- 惰性加载用 `importDesktop` / `importWeb`，不要写裸 `import()` + 运行时判断。
+- 模块级裁剪在调用处直接写 `if (__GOSPEAK_DESKTOP__)` + 动态 `import()`，不要新增 helper。
 
 ## 桥接契约
 

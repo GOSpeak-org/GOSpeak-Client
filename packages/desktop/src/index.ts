@@ -21,14 +21,9 @@ export type { Runtime } from "./runtime";
 export {
 	BUILD_TARGET,
 	DESKTOP_BUILD,
+	MOBILE_BUILD,
 	WEB_BUILD,
 	inDesktop,
-	assertDesktop,
-	ifDesktop,
-	desktopOnly,
-	webOnly,
-	importDesktop,
-	importWeb,
 } from "./conditional";
 export type { BuildTarget } from "./conditional";
 
@@ -94,10 +89,11 @@ export {
 } from "./capabilities/updater";
 
 export {
-	createServerConfig,
+	normalizeBaseUrl,
 	SERVER_BASE_URL_KEY,
 	type ServerConfig,
-} from "./capabilities/server";
+} from "@gospeak/platform";
+export { createServerConfig } from "./capabilities/server";
 
 export {
 	createClientLog,

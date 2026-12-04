@@ -6,14 +6,14 @@
 
 | 文件 | 职责 |
 |------|------|
-| `conditional.ts` | `BUILD_TARGET` `MOBILE_BUILD` `WEB_BUILD` `inMobile()` `assertMobile` `ifMobile` `importMobile` |
+| `conditional.ts` | `BUILD_TARGET` `MOBILE_BUILD` `WEB_BUILD` `inMobile()` `isCapacitor()`（常量与类型 re-export 自 `@gospeak/platform`） |
 | `bridge.ts` | `pluginMethod` / `getPlugin` / `listenPlugin`，动态加载 `@capacitor/core` |
 | `capabilities/*` | audio-session / audio-route / media-control / push / deeplink / lifecycle / local-notification / back-button / keyboard / server（本地反代目标） |
 | `index.ts` | 具名导出 + `createMobile()` 聚合对象 |
 
 ## 条件编译
 
-`GOSPEAK_TARGET=mobile` 时 Vite 注入 `__GOSPEAK_MOBILE__=true`。
+`GOSPEAK_TARGET=mobile` 时 Vite 注入 `__GOSPEAK_MOBILE__=true`。`BUILD_TARGET` / `DESKTOP_BUILD` / `MOBILE_BUILD` / `WEB_BUILD` 的唯一事实源是 `@gospeak/platform`（`WEB_BUILD = !DESKTOP_BUILD && !MOBILE_BUILD`），本包只 re-export。
 
 - 业务代码判定平台**一律用 `inMobile()`**；模块级裁剪写 `if (__GOSPEAK_MOBILE__)`。
 - `@capacitor/core` 只在 `__GOSPEAK_MOBILE__` 分支内动态 import，web/desktop 构建整段被剔除。

@@ -1,3 +1,4 @@
+import { normalizeBaseUrl } from "@gospeak/desktop";
 import { serverConfigForPlatform } from "./serverConfigForPlatform";
 import { useSyncExternalStore } from "react";
 
@@ -30,7 +31,7 @@ function notify() {
 }
 
 export function publicBaseUrl(): string {
-	const configured = cachedBaseUrl.trim().replace(/\/+$/, "");
+	const configured = normalizeBaseUrl(cachedBaseUrl);
 	return configured || window.location.origin;
 }
 

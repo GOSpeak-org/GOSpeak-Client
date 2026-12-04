@@ -3,6 +3,7 @@ import {
 	createClipboard,
 	createServerConfig,
 	inDesktop,
+	normalizeBaseUrl,
 } from "@gospeak/desktop";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -10,9 +11,6 @@ import { parseInviteLink, type ParsedInviteLink } from "@/utils/domainInvite";
 import { clearPendingInvite, setPendingInvite } from "@/utils/pendingInvite";
 import { createServerConfig as createMobileServerConfig } from "@gospeak/mobile-capabilities";
 import { setPublicBaseUrl } from "@/utils/publicBaseUrl";
-
-/** 输入值与持久化值统一成规范形式：不带末尾斜杠（与能力层同一规则）。 */
-const normalizeServerUrl = (raw: string) => raw.trim().replace(/\/+$/, "");
 
 /**
  * 服务器地址输入框。桌面端保存后由宿主切换回环代理并刷新；移动端直接让
@@ -32,7 +30,7 @@ export default function ServerUrlField({
 	const [config] = useState(() =>
 		mobile ? createMobileServerConfig() : createServerConfig(),
 	);
-	const readMirror = () => normalizeServerUrl(config.getBaseUrlSync());
+	const readMirror = () => normalizeBaseUrl(config.getBaseUrlSync());
 	const [value, setValue] = useState(readMirror);
 	const [saved, setSaved] = useState(readMirror);
 	const [status, setStatus] = useState<"idle" | "saving" | "success" | "error">(
@@ -45,8 +43,8 @@ export default function ServerUrlField({
 		void config
 			.getBaseUrl()
 			.then((v) => {
-				setValue(normalizeServerUrl(v));
-				setSaved(normalizeServerUrl(v));
+				setValue(normalizeBaseUrl(v));
+				setSaved(normalizeBaseUrl(v));
 			})
 			.catch(() => {});
 		if (mobile) return;
@@ -58,7 +56,7 @@ export default function ServerUrlField({
 				const parsed = parseInviteLink(text);
 				if (!parsed) return;
 				setInvite(parsed);
-				if (parsed.server) setValue(normalizeServerUrl(parsed.server));
+				if (parsed.server) setValue(normalizeBaseUrl(parsed.server));
 			} catch {
 				// 未授权读剪贴板：静默跳过，用户可手动粘贴。
 			}
@@ -68,8 +66,8 @@ export default function ServerUrlField({
 	const enterInvite = async (parsed: ParsedInviteLink) => {
 		setStatus("saving");
 		setInvite(null);
-		const current = normalizeServerUrl(saved);
-		const target = parsed.server ? normalizeServerUrl(parsed.server) : "";
+		const current = normalizeBaseUrl(saved);
+		const target = parsed.server ? normalizeBaseUrl(parsed.server) : "";
 		if (!target || target === current) {
 			navigate({ to: "/invite/d/$code", params: { code: parsed.code } });
 			return;
@@ -87,7 +85,7 @@ export default function ServerUrlField({
 	};
 
 	const persist = (viaBlur = false) => {
-		const next = normalizeServerUrl(value);
+		const next = normalizeBaseUrl(value);
 		if (!next || status === "saving") return;
 		if (mobile) {
 			if (viaBlur) return;

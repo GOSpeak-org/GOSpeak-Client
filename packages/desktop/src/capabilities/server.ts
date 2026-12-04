@@ -1,5 +1,16 @@
+import {
+	assertBaseUrl,
+	createWebServerConfig,
+	normalizeBaseUrl,
+	readMirror,
+	writeMirror,
+	type ServerConfig,
+} from "@gospeak/platform";
 import { bridge, command } from "../bridge";
 import { isDesktop } from "../runtime";
+
+export { SERVER_BASE_URL_KEY } from "@gospeak/platform";
+export type { ServerConfig } from "@gospeak/platform";
 
 /**
  * Backend base URL the client targets.
@@ -23,104 +34,9 @@ import { isDesktop } from "../runtime";
  *
  * JSON shape (keep in sync with app/desktop/server_config.go):
  *   { baseUrl: string }
- */
-export interface ServerConfig {
-	/**
-	 * Authoritative value: the host's persisted URL in the desktop client
-	 * (repairing the mirror on the way), the mirror in a browser. "" when unset.
-	 */
-	getBaseUrl(): Promise<string>;
-	/**
-	 * Synchronous mirror read. Same value as {@link getBaseUrl} in the common
-	 * case, possibly one change behind until the host answers. Safe to call
-	 * during render; "" when unavailable (SSR, storage disabled).
-	 */
-	getBaseUrlSync(): string;
-	/**
-	 * Persists a new URL ("" clears it). Rejects with an Error for anything
-	 * that is not an absolute http(s) URL, before touching either store.
-	 *
-	 * On desktop this also retargets the loopback proxy and reloads the
-	 * windows, so the call may never resolve.
-	 */
-	setBaseUrl(url: string): Promise<void>;
-}
-
-/** localStorage slot shared by both platforms. */
-export const SERVER_BASE_URL_KEY = "gospeak.server.baseUrl";
-
-/**
- * Canonical form of a server address: no surrounding whitespace, no trailing
- * slash. `https://gospeak.example.com/` and `https://gospeak.example.com` are
- * the same server, so only the latter may be persisted, echoed back or compared.
- * Mirrors `proxyrules.NormalizeBaseURL`, the rule the native hosts apply.
- */
-function normalizeBaseUrl(url: string): string {
-	return url.trim().replace(/\/+$/, "");
-}
-
-/** Reads the mirror. Guarded: SSR, SSR-like tests and private mode throw. */
-function readMirror(): string {
-	try {
-		if (typeof localStorage === "undefined") return "";
-		return (localStorage.getItem(SERVER_BASE_URL_KEY) ?? "").trim();
-	} catch {
-		return "";
-	}
-}
-
-/**
- * Rejects anything that is not "" or an absolute http(s) URL.
  *
- * The host validates too (`ServerConfig.SetBaseURL` returns an error since the
- * proxy target and the persisted file must never hold a bad value), but a
- * desktop build that predates that check accepts and persists *anything*:
- * MyGo resolves a bound method without an error return as `(nil, nil)`, so the
- * bridge promise never rejects and the rollback below would be unreachable.
- * Validating here keeps the failure local to the caller on every host build.
+ * 归一化、校验与镜像读写由 @gospeak/platform 统一提供；本文件只保留宿主实现。
  */
-function assertBaseUrl(url: string): void {
-	if (url === "") return;
-	let parsed: URL;
-	try {
-		parsed = new URL(url);
-	} catch {
-		throw new Error(`无效的服务器地址（需要完整 URL）：${url}`);
-	}
-	if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-		throw new Error(`服务器地址只支持 http/https：${parsed.protocol}`);
-	}
-}
-
-/** Writes (or clears) the mirror. Failures are ignored: it is a cache. */
-function writeMirror(url: string): void {
-	try {
-		if (typeof localStorage === "undefined") return;
-		const next = normalizeBaseUrl(url);
-		if (next === "") localStorage.removeItem(SERVER_BASE_URL_KEY);
-		else localStorage.setItem(SERVER_BASE_URL_KEY, next);
-	} catch {
-		// Private mode / quota: the cache simply stays cold.
-	}
-}
-
-/**
- * Browser implementation: the mirror is all there is. The page is served by the
- * backend itself, so the API client keeps talking to its own origin; storing the
- * address still matters for share links / diagnostics, and keeps one code path
- * with the desktop client.
- */
-const webStorage: ServerConfig = {
-	async getBaseUrl() {
-		return normalizeBaseUrl(readMirror());
-	},
-	getBaseUrlSync: () => normalizeBaseUrl(readMirror()),
-	async setBaseUrl(url) {
-		const next = normalizeBaseUrl(url);
-		assertBaseUrl(next);
-		writeMirror(next);
-	},
-};
 
 // 命令名与 app/desktop/server_config.go 中 mygo 绑定的方法逐字一致：
 // 结构体 `ServerConfig` + 方法 `GetBaseURL` / `SetBaseURL`。base URL 是单个位置参数。
@@ -158,5 +74,5 @@ const native: ServerConfig = {
 
 /** Returns native server-config controls inside the desktop host, storage otherwise. */
 export function createServerConfig(): ServerConfig {
-	return isDesktop() ? native : webStorage;
+	return isDesktop() ? native : createWebServerConfig();
 }
