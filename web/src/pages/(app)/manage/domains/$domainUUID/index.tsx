@@ -3,7 +3,7 @@ import { LoadingRegion } from "@/components/common/Skeletons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CirclePlus, Settings2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	type DomainDetail,
 	type DomainMember,
@@ -406,32 +406,31 @@ export function RouteComponent() {
 		}
 	}, [domain]);
 
-	async function fetchJoinRequests(
-		status: JoinRequestStatusFilter,
-		keyword: string,
-		page: number,
-	) {
-		if (!canReviewRequests) return;
-		setJoinRequestLoading(true);
-		setJoinRequestError("");
-		try {
-			const result = await listJoinRequests({
-				domain_uuid: uuid,
-				status,
-				keyword,
-				page,
-				page_size: 10,
-			});
-			setJoinRequests(result.items);
-			setJoinRequestTotal(result.total);
-			setJoinRequestCounts(result.counts);
-			setJoinRequestPage(page);
-		} catch (error) {
-			setJoinRequestError(toastActionError(error, "加入申请加载失败"));
-		} finally {
-			setJoinRequestLoading(false);
-		}
-	}
+	const fetchJoinRequests = useCallback(
+		async (status: JoinRequestStatusFilter, keyword: string, page: number) => {
+			if (!canReviewRequests) return;
+			setJoinRequestLoading(true);
+			setJoinRequestError("");
+			try {
+				const result = await listJoinRequests({
+					domain_uuid: uuid,
+					status,
+					keyword,
+					page,
+					page_size: 10,
+				});
+				setJoinRequests(result.items);
+				setJoinRequestTotal(result.total);
+				setJoinRequestCounts(result.counts);
+				setJoinRequestPage(page);
+			} catch (error) {
+				setJoinRequestError(toastActionError(error, "加入申请加载失败"));
+			} finally {
+				setJoinRequestLoading(false);
+			}
+		},
+		[canReviewRequests, uuid],
+	);
 	// 域角色用户的审核权限来自 loadMyPermissions，可能晚于本页挂载到达；
 	// 权限到达后补拉一次，按 uuid 去重避免重复请求。
 	const joinRequestsLoadedRef = useRef("");
@@ -439,7 +438,7 @@ export function RouteComponent() {
 		if (!canReviewRequests || joinRequestsLoadedRef.current === uuid) return;
 		joinRequestsLoadedRef.current = uuid;
 		void fetchJoinRequests("pending", "", 1);
-	}, [uuid, canReviewRequests]);
+	}, [uuid, canReviewRequests, fetchJoinRequests]);
 
 	async function handleReviewRequest(requestID: number, approve: boolean) {
 		setReviewingRequestID(requestID);
