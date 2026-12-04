@@ -245,7 +245,8 @@ describe("RoomDetail / 加入状态渲染在面板内", () => {
 		const { container } = render(<RoomDetail />);
 
 		expect(screen.getByText("测试")).toBeTruthy();
-		expect(screen.getByText("连接媒体...")).toBeTruthy();
+		// LoadingRegion 的 sr-only 文案与可见骨架文案各一份
+		expect(screen.getAllByText("连接媒体...").length).toBeGreaterThan(0);
 		// 旧的浮层是 absolute inset-0 + 圆角卡片 + 阴影
 		expect(container.querySelector(".shadow-xl")).toBeNull();
 		expect(container.querySelector('[class*="inset-0"]')).toBeNull();
@@ -264,6 +265,45 @@ describe("RoomDetail / 加入状态渲染在面板内", () => {
 		expect(screen.getByRole("button", { name: "重试" })).toBeTruthy();
 		// 不是密码错误，不应出现重新输入密码
 		expect(screen.queryByRole("button", { name: "重新输入密码" })).toBeNull();
+	});
+
+	it("加载态由 AsyncState 的 LoadingRegion 提供语义容器，文案仍可见", () => {
+		reset();
+		const { container } = render(<RoomDetail />);
+
+		const status = screen.getByRole("status");
+		expect(status.getAttribute("aria-busy")).toBe("true");
+		expect(status.getAttribute("aria-live")).toBe("polite");
+		expect(status.textContent).toContain("连接媒体...");
+		expect(container.querySelector(".animate-spin")).toBeNull();
+	});
+
+	it("失败态由 AsyncState 渲染 role=alert，重试仍走会话 retry", () => {
+		reset({
+			phase: "failed",
+			phaseLabel: "加入失败",
+			isLoading: false,
+			error: "socket connect timeout",
+		});
+		render(<RoomDetail />);
+
+		const alert = screen.getByRole("alert");
+		expect(alert.textContent).toContain("socket connect timeout");
+		fireEvent.click(screen.getByRole("button", { name: "重试" }));
+		expect(session.retry).toHaveBeenCalledTimes(1);
+	});
+
+	it("密码错误时重新输入密码与重试两个入口都保留", () => {
+		reset({
+			phase: "failed",
+			phaseLabel: "加入失败",
+			isLoading: false,
+			error: "wrong room password",
+		});
+		render(<RoomDetail />);
+
+		expect(screen.getByRole("button", { name: "重新输入密码" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "重试" })).toBeTruthy();
 	});
 
 	it("已加入但没有成员时提示等待，而不是继续显示加载态", () => {

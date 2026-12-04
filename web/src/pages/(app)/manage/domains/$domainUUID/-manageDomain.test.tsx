@@ -1,10 +1,23 @@
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomRecord } from "@/api/room";
+import { registerErrorReporter } from "@/utils/errorReport";
 
 const h = vi.hoisted(() => ({
 	canReview: false,
 	uuid: "d1",
+	permissionsError: "" as string,
+	domainError: "" as string,
+	domainMissing: false,
+	throwInRooms: false,
 	tableProps: null as null | {
 		rooms: RoomRecord[];
 		loading: boolean;
@@ -13,6 +26,8 @@ const h = vi.hoisted(() => ({
 	},
 	listRooms: vi.fn(),
 	listJoinRequests: vi.fn(),
+	loadMyPermissions: vi.fn(async () => []),
+	setCurrentDomain: vi.fn(),
 	resolveRefresh: null as null | ((value: unknown) => void),
 	resolveSwitch: null as null | ((value: unknown) => void),
 }));
@@ -44,7 +59,45 @@ vi.mock("@tanstack/react-query", () => ({
 }));
 vi.mock("@gospeak/components", () => ({
 	Skeleton: () => <span />,
+	Button: ({ children }: { children: React.ReactNode }) => (
+		<button type="button">{children}</button>
+	),
 	toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() },
+}));
+
+// AsyncState 作为标记组件渲染，直接断言页面把三态交给了统一容器。
+vi.mock("@/components/common/AsyncState", () => ({
+	default: (props: {
+		loading?: boolean;
+		error?: string | null;
+		empty?: boolean;
+		emptyText?: React.ReactNode;
+		loadingText?: React.ReactNode;
+		skeleton?: React.ReactNode;
+		onRetry?: () => void;
+		children?: React.ReactNode;
+	}) => (
+		<div
+			data-testid="async-state"
+			data-loading={props.loading ? "true" : "false"}
+			data-error={props.error ?? ""}
+			data-empty={props.empty ? "true" : "false"}
+			data-loading-text={
+				typeof props.loadingText === "string" ? props.loadingText : ""
+			}
+			data-empty-text={
+				typeof props.emptyText === "string" ? props.emptyText : ""
+			}
+		>
+			{props.skeleton}
+			{props.loading || props.error || props.empty ? null : props.children}
+			{props.error && props.onRetry ? (
+				<button type="button" onClick={props.onRetry}>
+					重试
+				</button>
+			) : null}
+		</div>
+	),
 }));
 vi.mock("@/api/domain", () => ({
 	getRoomLayout: vi.fn(async () => ({ groups: [], items: [] })),
@@ -66,20 +119,22 @@ vi.mock("@/api/room", () => ({
 vi.mock("@/stores/domainStore", () => ({
 	useDomainStore: (selector: (s: unknown) => unknown) =>
 		selector({
-			domainCache: {
-				d1: { uuid: "d1", name: "Domain", owner_uuid: "u-other" },
-				d2: { uuid: "d2", name: "Domain 2", owner_uuid: "u-other" },
-			},
+			domainCache: h.domainMissing
+				? {}
+				: {
+						d1: { uuid: "d1", name: "Domain", owner_uuid: "u-other" },
+						d2: { uuid: "d2", name: "Domain 2", owner_uuid: "u-other" },
+					},
 			memberCache: {},
-			domainErrors: {},
+			domainErrors: h.domainError ? { d1: h.domainError } : {},
 			memberLoading: {},
 			memberErrors: {},
-			myPermissionsErrors: {},
+			myPermissionsErrors: h.permissionsError ? { d1: h.permissionsError } : {},
 		}),
 	domainStore: {
-		setCurrentDomain: vi.fn(),
+		setCurrentDomain: h.setCurrentDomain,
 		loadMembers: vi.fn(async () => []),
-		loadMyPermissions: vi.fn(async () => []),
+		loadMyPermissions: h.loadMyPermissions,
 		setMemberCache: vi.fn(),
 		updateCachedDomain: vi.fn(),
 	},
@@ -99,6 +154,7 @@ vi.mock("@/hooks/useUpload", () => ({
 }));
 vi.mock("@/components/domain/DomainRoomTable", () => ({
 	default: (props: typeof h.tableProps) => {
+		if (h.throwInRooms) throw new Error("room table boom");
 		h.tableProps = props;
 		return <div data-testid="room-table" />;
 	},
@@ -113,10 +169,10 @@ vi.mock("@/components/domain/DomainMemberTable", () => ({
 }));
 vi.mock("@/components/manage/ManageShell", () => ({
 	ManagePage: ({ children }: { children: React.ReactNode }) => (
-		<div>{children}</div>
+		<div data-testid="manage-page">{children}</div>
 	),
 	ManageSection: ({ children }: { children: React.ReactNode }) => (
-		<div>{children}</div>
+		<div data-testid="manage-section">{children}</div>
 	),
 	ManageHeader: () => null,
 }));
@@ -145,6 +201,10 @@ function tableStatus(): string {
 beforeEach(() => {
 	h.canReview = false;
 	h.uuid = "d1";
+	h.permissionsError = "";
+	h.domainError = "";
+	h.domainMissing = false;
+	h.throwInRooms = false;
 	h.resolveRefresh = null;
 	h.resolveSwitch = null;
 	h.tableProps = null;
@@ -246,5 +306,75 @@ describe("域管理页数据加载", () => {
 			expect(h.tableProps?.rooms).toEqual([room(4), room(5)]),
 		);
 		expect(tableStatus()).toBe("ready");
+	});
+});
+
+describe("域管理页异步态统一（AsyncState）", () => {
+	it("权限加载失败交给 AsyncState 的 error 槽，重试重新拉权限", () => {
+		h.permissionsError = "权限加载失败";
+		render(<Page />);
+
+		const state = screen
+			.getAllByTestId("async-state")
+			.filter((node) => node.getAttribute("data-error") === "权限加载失败")[0];
+		expect(state.getAttribute("data-error")).toBe("权限加载失败");
+		fireEvent.click(within(state).getByRole("button", { name: "重试" }));
+		expect(h.loadMyPermissions).toHaveBeenCalledWith("d1");
+	});
+
+	it("域加载失败交给 AsyncState 的 error 槽，重试重新设置当前域", () => {
+		h.domainMissing = true;
+		h.domainError = "网络错误";
+		render(<Page />);
+
+		const state = screen.getByTestId("async-state");
+		expect(state.getAttribute("data-error")).toBe("域加载失败：网络错误");
+		fireEvent.click(within(state).getByRole("button", { name: "重试" }));
+		expect(h.setCurrentDomain).toHaveBeenCalledWith("d1");
+	});
+
+	it("域加载中交给 AsyncState 的 loading 槽并带骨架", () => {
+		h.domainMissing = true;
+		render(<Page />);
+
+		const state = screen.getByTestId("async-state");
+		expect(state.getAttribute("data-loading")).toBe("true");
+		expect(state.getAttribute("data-loading-text")).toBe("正在加载域");
+		expect(state.querySelector("span")).not.toBeNull();
+	});
+});
+
+describe("域管理页组件级错误边界", () => {
+	it("房间表格抛错只卸载该区块，页面壳与兄弟区块保留并上报", () => {
+		const reports: Array<{
+			scope?: string;
+			source?: string;
+			message?: string;
+		}> = [];
+		const unregister = registerErrorReporter((payload) => {
+			reports.push({
+				scope: payload.scope,
+				source: payload.source,
+				message: payload.error.message,
+			});
+		});
+		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		h.throwInRooms = true;
+		render(<Page />);
+
+		expect(screen.getByText("模块加载失败")).toBeTruthy();
+		expect(screen.getByTestId("manage-page")).toBeTruthy();
+		expect(screen.getByTestId("member-table")).toBeTruthy();
+		expect(screen.queryByTestId("room-table")).toBeNull();
+		expect(reports).toEqual([
+			{
+				scope: "component",
+				source: "domain-rooms",
+				message: "room table boom",
+			},
+		]);
+
+		unregister();
+		consoleSpy.mockRestore();
 	});
 });

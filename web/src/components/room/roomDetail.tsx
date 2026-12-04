@@ -21,6 +21,7 @@ import type { RemoteVideoTrackLike } from "@gospeak/sfu-client/types";
 import { createMute } from "@/api/mute";
 import { fetchUserInfo } from "@/api/user";
 import Avatar from "@/components/common/avatar";
+import AsyncState from "@/components/common/AsyncState";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import PasswordModal from "@/components/room/components/passwordModal";
 import { setMutedByIdentity, setVolumeByIdentity } from "@/handler_audio";
@@ -340,37 +341,28 @@ function JoinStatus({
 	return (
 		<div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
 			<div className="text-foreground text-lg font-bold">{roomName}</div>
-			{failed ? (
-				<>
-					<div className="text-destructive max-w-md text-sm">{message}</div>
-					<div className="flex items-center gap-2">
-						{needsPassword && (
-							<button
-								type="button"
-								className="bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
-								onClick={onReenterPassword}
-							>
-								重新输入密码
-							</button>
-						)}
-						<button
-							type="button"
-							className={
-								needsPassword
-									? "border-border hover:bg-muted inline-flex h-9 cursor-pointer items-center rounded-sm border px-4 text-sm transition-colors"
-									: "bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
-							}
-							onClick={onRetry}
-						>
-							重试
-						</button>
-					</div>
-				</>
-			) : (
-				<>
-					<Skeleton className="h-7 w-40" />
-					<div className="text-muted-foreground text-sm">{loadingLabel}</div>
-				</>
+			<AsyncState
+				loading={!failed}
+				loadingText={loadingLabel}
+				skeleton={
+					<>
+						<Skeleton className="h-7 w-40" />
+						<div className="text-muted-foreground text-sm">{loadingLabel}</div>
+					</>
+				}
+				error={failed ? message : null}
+				onRetry={onRetry}
+				retryText="重试"
+			/>
+			{/* 密码错误时只点「重试」会继续用旧密码，保留重新输入入口 */}
+			{failed && needsPassword && (
+				<button
+					type="button"
+					className="bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
+					onClick={onReenterPassword}
+				>
+					重新输入密码
+				</button>
 			)}
 		</div>
 	);

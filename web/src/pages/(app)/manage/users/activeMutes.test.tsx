@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MuteRecord } from "@/api/mute";
+import { registerErrorReporter } from "@/utils/errorReport";
 
 interface VirtualOptions {
 	count: number;
@@ -11,11 +13,15 @@ interface VirtualOptions {
 
 const harness = vi.hoisted(() => ({
 	options: null as VirtualOptions | null,
+	canManageMute: true,
+	mutesNonEmpty: false,
+	throwInVirtualizer: false,
 }));
 
 // jsdom 没有布局高度，用可控假 virtualizer 只吐可视窗口内的 10 行。
 vi.mock("@tanstack/react-virtual", () => ({
 	useVirtualizer: (options: VirtualOptions) => {
+		if (harness.throwInVirtualizer) throw new Error("active mutes boom");
 		harness.options = options;
 		const size = options.estimateSize(0);
 		const visible = Math.min(options.count, 10);
@@ -36,7 +42,80 @@ vi.mock("@tanstack/react-virtual", () => ({
 	},
 }));
 
-import { ActiveMutesTable } from "./index";
+vi.mock("@tanstack/react-router", () => ({
+	createFileRoute: () => (opts: Record<string, unknown>) => opts,
+	lazyRouteComponent: () => () => null,
+	Link: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@tanstack/react-query", () => ({
+	useQueryClient: () => ({
+		invalidateQueries: vi.fn(),
+		setQueriesData: vi.fn(),
+		setQueryData: vi.fn(),
+		getQueryData: vi.fn(),
+	}),
+	useQuery: ({ queryKey }: { queryKey: unknown[] }) => ({
+		data:
+			queryKey[0] === "manage-users"
+				? { users: [], total: 0 }
+				: harness.mutesNonEmpty
+					? [
+							{
+								id: 1,
+								uuid: "m1",
+								user_uuid: "u-1",
+								muter_uuid: "u-admin",
+								duration: 3600,
+								permanent: false,
+								expires_at: null,
+								reason: "",
+								created_at: "2026-01-01T00:00:00.000Z",
+								updated_at: "2026-01-01T00:00:00.000Z",
+							},
+						]
+					: [],
+		isLoading: false,
+	}),
+}));
+vi.mock("@/stores/userStore", () => ({
+	useUserStore: (selector: (s: unknown) => unknown) =>
+		selector({ user: { uuid: "self" } }),
+}));
+vi.mock("@/utils/permissions", () => ({
+	hasPermission: (code: string) =>
+		code === "mute:manage" && harness.canManageMute,
+}));
+vi.mock("@/utils/accessDenied", () => ({ denyAccess: vi.fn() }));
+vi.mock("@/components/common/ConfirmModal", () => ({ default: () => null }));
+vi.mock("@/components/manage/MuteDurationPicker", () => ({
+	default: () => null,
+}));
+// AsyncState 作为标记组件渲染，直接断言两处空态是否交给统一容器。
+vi.mock("@/components/common/AsyncState", () => ({
+	default: (props: {
+		loading?: boolean;
+		error?: string | null;
+		empty?: boolean;
+		emptyText?: ReactNode;
+		skeleton?: ReactNode;
+		children?: ReactNode;
+	}) => (
+		<div
+			data-testid="async-state"
+			data-loading={props.loading ? "true" : "false"}
+			data-error={props.error ?? ""}
+			data-empty={props.empty ? "true" : "false"}
+			data-empty-text={
+				typeof props.emptyText === "string" ? props.emptyText : ""
+			}
+		>
+			{props.skeleton}
+			{props.loading || props.error || props.empty ? null : props.children}
+		</div>
+	),
+}));
+
+import { ActiveMutesTable, UsersPage } from "./index";
 
 function mute(i: number): MuteRecord {
 	return {
@@ -56,6 +135,9 @@ function mute(i: number): MuteRecord {
 afterEach(() => {
 	cleanup();
 	harness.options = null;
+	harness.throwInVirtualizer = false;
+	harness.mutesNonEmpty = false;
+	harness.canManageMute = true;
 });
 
 describe("用户管理 / 活跃禁言大列表", () => {
@@ -96,5 +178,66 @@ describe("用户管理 / 活跃禁言大列表", () => {
 		expect(buttons).toHaveLength(2);
 		fireEvent.click(buttons[1]);
 		expect(onCancel).toHaveBeenCalledWith("u-1");
+	});
+});
+
+describe("用户管理页异步态统一（AsyncState）", () => {
+	it("用户列表空态交给 AsyncState 的 empty 槽", () => {
+		render(<UsersPage />);
+
+		expect(
+			screen
+				.getAllByTestId("async-state")
+				.some((node) => node.getAttribute("data-empty-text") === "暂无用户"),
+		).toBe(true);
+	});
+
+	it("活跃禁言空态交给 AsyncState 的 empty 槽", () => {
+		render(<UsersPage />);
+
+		expect(
+			screen
+				.getAllByTestId("async-state")
+				.some(
+					(node) => node.getAttribute("data-empty-text") === "暂无活跃禁言",
+				),
+		).toBe(true);
+	});
+});
+
+describe("用户管理页组件级错误边界", () => {
+	it("活跃禁言表格抛错只卸载该区块，页面壳与用户列表保留并上报", () => {
+		const reports: Array<{
+			scope?: string;
+			source?: string;
+			message?: string;
+		}> = [];
+		const unregister = registerErrorReporter((payload) => {
+			reports.push({
+				scope: payload.scope,
+				source: payload.source,
+				message: payload.error.message,
+			});
+		});
+		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		harness.mutesNonEmpty = true;
+		harness.throwInVirtualizer = true;
+		render(<UsersPage />);
+
+		expect(screen.getByText("模块加载失败")).toBeTruthy();
+		expect(screen.getByText("用户管理")).toBeTruthy();
+		expect(
+			screen.getByPlaceholderText("搜索用户名、显示名、邮箱"),
+		).toBeTruthy();
+		expect(reports).toEqual([
+			{
+				scope: "component",
+				source: "users-active-mutes",
+				message: "active mutes boom",
+			},
+		]);
+
+		unregister();
+		consoleSpy.mockRestore();
 	});
 });

@@ -4,7 +4,6 @@ import {
 	Fragment,
 	useEffect,
 	useRef,
-	type ComponentType,
 	type ErrorInfo,
 	type ReactNode,
 } from "react";
@@ -145,13 +144,6 @@ export class ErrorBoundary extends Component<
 	}
 }
 
-/** 页面级边界：包住整页内容，出错时展示全屏兜底页而不是白屏。 */
-export function PageErrorBoundary(
-	props: Omit<ErrorBoundaryProps, "level">,
-): ReactNode {
-	return <ErrorBoundary {...props} level="page" />;
-}
-
 export interface RouteErrorComponentProps extends ErrorComponentProps {
 	/**
 	 * 重试前的额外动作。路由 loader 抛错时单靠 reset 不会重新请求，
@@ -202,21 +194,4 @@ export function RouteErrorComponent({
 			description={description}
 		/>
 	);
-}
-
-/** 给已有组件套一层组件级边界，适合列表项、面板等重复出现的高风险模块。 */
-export function withErrorBoundary<P extends object>(
-	WrappedComponent: ComponentType<P>,
-	boundaryProps?: Omit<ErrorBoundaryProps, "children">,
-): ComponentType<P> {
-	const displayName = WrappedComponent.displayName ?? "Component";
-	function WithErrorBoundary(props: P): ReactNode {
-		return (
-			<ErrorBoundary {...boundaryProps}>
-				<WrappedComponent {...props} />
-			</ErrorBoundary>
-		);
-	}
-	WithErrorBoundary.displayName = `withErrorBoundary(${displayName})`;
-	return WithErrorBoundary;
 }

@@ -5,12 +5,7 @@ import {
 	type ErrorReportPayload,
 	registerErrorReporter,
 } from "@/utils/errorReport";
-import {
-	ErrorBoundary,
-	PageErrorBoundary,
-	RouteErrorComponent,
-	withErrorBoundary,
-} from "./errorBoundary";
+import { ErrorBoundary, RouteErrorComponent } from "./errorBoundary";
 
 let shouldThrow = true;
 
@@ -140,30 +135,6 @@ describe("ErrorBoundary", () => {
 	});
 });
 
-describe("PageErrorBoundary", () => {
-	beforeEach(() => {
-		shouldThrow = true;
-		vi.spyOn(console, "error").mockImplementation(() => {});
-	});
-
-	afterEach(() => {
-		cleanup();
-		vi.restoreAllMocks();
-	});
-
-	it("shows a full-page fallback with navigation actions", () => {
-		render(
-			<PageErrorBoundary name="app-shell">
-				<Flaky />
-			</PageErrorBoundary>,
-		);
-
-		expect(screen.getByText("页面出错了")).toBeTruthy();
-		expect(screen.getByRole("button", { name: "刷新页面" })).toBeTruthy();
-		expect(screen.getByRole("link", { name: "返回首页" })).toBeTruthy();
-	});
-});
-
 describe("RouteErrorComponent", () => {
 	let reports: ErrorReportPayload[];
 	let unregister: () => void;
@@ -211,26 +182,5 @@ describe("RouteErrorComponent", () => {
 		);
 		expect(screen.getByRole("alert")).toBeTruthy();
 		expect(reports[0].error.message).toBe("后端返回了字符串");
-	});
-});
-
-describe("withErrorBoundary", () => {
-	beforeEach(() => {
-		shouldThrow = true;
-		vi.spyOn(console, "error").mockImplementation(() => {});
-	});
-
-	afterEach(() => {
-		cleanup();
-		vi.restoreAllMocks();
-	});
-
-	it("wraps a component with a component-level boundary", () => {
-		const SafeFlaky = withErrorBoundary(Flaky, { name: "safe-flaky" });
-		expect(SafeFlaky.displayName).toContain("withErrorBoundary");
-
-		render(<SafeFlaky />);
-		expect(screen.getByRole("alert")).toBeTruthy();
-		expect(screen.getByText("模块加载失败")).toBeTruthy();
 	});
 });

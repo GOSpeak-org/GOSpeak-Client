@@ -1,5 +1,6 @@
 import { Skeleton, toast } from "@gospeak/components";
-import { LoadingRegion } from "@/components/common/Skeletons";
+import AsyncState from "@/components/common/AsyncState";
+import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CirclePlus, Settings2 } from "lucide-react";
@@ -611,268 +612,267 @@ export function RouteComponent() {
 				/>
 
 				{myPermissionsError && (
-					<div
-						role="alert"
-						className="border-warning/40 bg-warning/10 text-warning mb-1 flex flex-wrap items-center gap-2 rounded-sm border px-3 py-2 text-xs"
-					>
-						<span>{myPermissionsError}</span>
-						<button
-							type="button"
-							className="underline underline-offset-2"
-							onClick={() =>
-								void domainStore.loadMyPermissions(uuid).catch(() => {})
-							}
-						>
-							重试
-						</button>
-					</div>
+					<AsyncState
+						error={myPermissionsError}
+						onRetry={() =>
+							void domainStore.loadMyPermissions(uuid).catch(() => {})
+						}
+						retryText="重试"
+						compact
+						className="border-warning/40 bg-warning/10 mb-1 rounded-sm border"
+					/>
 				)}
 
 				{domain && (
 					<>
 						<div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(360px,400px)_minmax(0,1fr)]">
-							<ManageSection
-								title="域设置"
-								description="调整域名称、描述与公开状态"
-								className="min-w-0"
-							>
-								<DomainSettingsForm
-									canManage={canManage}
-									domain={domain}
-									name={name}
-									setName={setName}
-									nameError={nameError}
-									setNameError={setNameError}
-									description={description}
-									setDescription={setDescription}
-									isPublic={isPublic}
-									setIsPublic={setIsPublic}
-									requireJoinApproval={requireJoinApproval}
-									setRequireJoinApproval={(next) =>
-										void handleToggleApproval(next)
-									}
-									iconUrl={iconURL}
-									iconUploading={iconUploading}
-									iconProgress={iconProgress}
-									iconError={iconError}
-									onUploadIcon={(file) => void handleIconUpload(file)}
-									onRemoveIcon={handleIconRemove}
-									saving={saving}
-									formError={formError}
-									onSave={handleSave}
-								/>
-							</ManageSection>
+							<ErrorBoundary name="domain-settings" resetKeys={[uuid]}>
+								<ManageSection
+									title="域设置"
+									description="调整域名称、描述与公开状态"
+									className="min-w-0"
+								>
+									<DomainSettingsForm
+										canManage={canManage}
+										domain={domain}
+										name={name}
+										setName={setName}
+										nameError={nameError}
+										setNameError={setNameError}
+										description={description}
+										setDescription={setDescription}
+										isPublic={isPublic}
+										setIsPublic={setIsPublic}
+										requireJoinApproval={requireJoinApproval}
+										setRequireJoinApproval={(next) =>
+											void handleToggleApproval(next)
+										}
+										iconUrl={iconURL}
+										iconUploading={iconUploading}
+										iconProgress={iconProgress}
+										iconError={iconError}
+										onUploadIcon={(file) => void handleIconUpload(file)}
+										onRemoveIcon={handleIconRemove}
+										saving={saving}
+										formError={formError}
+										onSave={handleSave}
+									/>
+								</ManageSection>
+							</ErrorBoundary>
 
-							<ManageSection
-								title="成员管理"
-								description={`${members.length} 位成员`}
-								className="min-w-0"
-								padded={false}
-								actions={
-									<button
-										type="button"
-										className={btnGhostXs}
-										disabled={memberLoading || kicking}
-										onClick={() =>
+							<ErrorBoundary name="domain-members" resetKeys={[uuid]}>
+								<ManageSection
+									title="成员管理"
+									description={`${members.length} 位成员`}
+									className="min-w-0"
+									padded={false}
+									actions={
+										<button
+											type="button"
+											className={btnGhostXs}
+											disabled={memberLoading || kicking}
+											onClick={() =>
+												void domainStore.loadMembers(uuid).catch(() => {})
+											}
+										>
+											刷新
+										</button>
+									}
+								>
+									<DomainMemberTable
+										members={members}
+										ownerUUID={domain?.owner_uuid}
+										currentUserUUID={currentUser?.uuid}
+										canKick={canKick}
+										kickDisabled={kicking}
+										loading={memberLoading && members.length === 0}
+										refreshing={
+											(memberLoading || kicking) && members.length > 0
+										}
+										error={memberError}
+										roles={domainRoles.map((role) => role.name)}
+										canChangeRole={canManageRoles}
+										onChangeRole={(userUUID, roleName) =>
+											void handleMemberRoleChange(userUUID, roleName)
+										}
+										onRefresh={() =>
 											void domainStore.loadMembers(uuid).catch(() => {})
 										}
-									>
-										刷新
-									</button>
-								}
-							>
-								<DomainMemberTable
-									members={members}
-									ownerUUID={domain?.owner_uuid}
-									currentUserUUID={currentUser?.uuid}
-									canKick={canKick}
-									kickDisabled={kicking}
-									loading={memberLoading && members.length === 0}
-									refreshing={(memberLoading || kicking) && members.length > 0}
-									error={memberError}
-									roles={domainRoles.map((role) => role.name)}
-									canChangeRole={canManageRoles}
-									onChangeRole={(userUUID, roleName) =>
-										void handleMemberRoleChange(userUUID, roleName)
-									}
-									onRefresh={() =>
-										void domainStore.loadMembers(uuid).catch(() => {})
-									}
-									onKick={(userUUID) => {
-										const target = members.find(
-											(member) => member.user_uuid === userUUID,
-										);
-										if (!target) return;
-										setKickError("");
-										setKickTarget(target);
-									}}
-								/>
-							</ManageSection>
+										onKick={(userUUID) => {
+											const target = members.find(
+												(member) => member.user_uuid === userUUID,
+											);
+											if (!target) return;
+											setKickError("");
+											setKickTarget(target);
+										}}
+									/>
+								</ManageSection>
+							</ErrorBoundary>
 						</div>
 
 						{canReviewRequests && (
-							<ManageSection
-								title="加入申请"
-								description={`${joinRequestCounts.pending ?? 0} 条待审核`}
-								className="min-w-0"
-							>
-								<JoinRequestTable
-									items={joinRequests}
-									total={joinRequestTotal}
-									counts={joinRequestCounts}
-									status={joinRequestStatus}
-									keyword={joinRequestKeyword}
-									page={joinRequestPage}
-									pageSize={10}
-									loading={joinRequestLoading}
-									error={joinRequestError}
-									reviewing={reviewingRequestID}
-									onStatusChange={(status) => {
-										setJoinRequestStatus(status);
-										void fetchJoinRequests(status, joinRequestKeyword, 1);
-									}}
-									onKeywordChange={setJoinRequestKeyword}
-									onSearch={() =>
-										void fetchJoinRequests(
-											joinRequestStatus,
-											joinRequestKeyword,
-											1,
-										)
-									}
-									onPageChange={(page) =>
-										void fetchJoinRequests(
-											joinRequestStatus,
-											joinRequestKeyword,
-											page,
-										)
-									}
-									onReview={(id, approve) =>
-										void handleReviewRequest(id, approve)
-									}
-								/>
-							</ManageSection>
+							<ErrorBoundary name="domain-join-requests" resetKeys={[uuid]}>
+								<ManageSection
+									title="加入申请"
+									description={`${joinRequestCounts.pending ?? 0} 条待审核`}
+									className="min-w-0"
+								>
+									<JoinRequestTable
+										items={joinRequests}
+										total={joinRequestTotal}
+										counts={joinRequestCounts}
+										status={joinRequestStatus}
+										keyword={joinRequestKeyword}
+										page={joinRequestPage}
+										pageSize={10}
+										loading={joinRequestLoading}
+										error={joinRequestError}
+										reviewing={reviewingRequestID}
+										onStatusChange={(status) => {
+											setJoinRequestStatus(status);
+											void fetchJoinRequests(status, joinRequestKeyword, 1);
+										}}
+										onKeywordChange={setJoinRequestKeyword}
+										onSearch={() =>
+											void fetchJoinRequests(
+												joinRequestStatus,
+												joinRequestKeyword,
+												1,
+											)
+										}
+										onPageChange={(page) =>
+											void fetchJoinRequests(
+												joinRequestStatus,
+												joinRequestKeyword,
+												page,
+											)
+										}
+										onReview={(id, approve) =>
+											void handleReviewRequest(id, approve)
+										}
+									/>
+								</ManageSection>
+							</ErrorBoundary>
 						)}
 
 						{canManageRoles && (
-							<ManageSection
-								title="角色与权限"
-								description="配置域内角色的独立权限"
-								padded={false}
-								className="min-w-0"
-								actions={
-									<button
-										type="button"
-										className={btnGhostXs}
-										disabled={rolesLoading}
-										onClick={() => void fetchRoles()}
-									>
-										刷新
-									</button>
-								}
-							>
-								<DomainRolePanel
-									layout="panel"
-									roles={domainRoles}
-									assignable={assignableCodes}
-									loading={rolesLoading}
-									saving={rolesSaving}
-									error={rolesError}
-									onCreate={handleCreateRole}
-									onUpdate={handleUpdateRole}
-									onDelete={handleDeleteRole}
-								/>
-							</ManageSection>
-						)}
-
-						<ManageSection
-							title="房间管理"
-							description={`${roomTotal} 个房间`}
-							padded={false}
-							actions={
-								<>
-									<button
-										type="button"
-										className={btnGhostXs}
-										disabled={roomLoading || roomRefreshing}
-										onClick={() => void fetchRooms(1)}
-									>
-										刷新
-									</button>
-									{canManageRooms && (
+							<ErrorBoundary name="domain-roles" resetKeys={[uuid]}>
+								<ManageSection
+									title="角色与权限"
+									description="配置域内角色的独立权限"
+									padded={false}
+									className="min-w-0"
+									actions={
 										<button
 											type="button"
-											className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity"
-											onClick={() => setCreateRoomOpen(true)}
+											className={btnGhostXs}
+											disabled={rolesLoading}
+											onClick={() => void fetchRoles()}
 										>
-											<CirclePlus size={14} />
-											新建房间
+											刷新
 										</button>
-									)}
-								</>
-							}
-						>
-							<DomainRoomTable
-								rooms={rooms}
-								loading={roomLoading}
-								refreshing={roomRefreshing}
-								error={roomError}
-								page={roomPage}
-								totalPages={totalRoomPages}
-								onPageChange={(page) => void fetchRooms(page)}
-								onRefresh={() => void fetchRooms(1)}
-								onEdit={setEditingRoom}
-								onDelete={setDeletingRoom}
-							/>
-						</ManageSection>
-						<ManageSection
-							title="分组与排序"
-							description="自定义房间在侧边栏的分组与显示顺序"
-							className="min-w-0"
-						>
-							{roomLayoutQuery.data ? (
-								<DomainRoomLayoutPanel
-									domainUUID={uuid}
-									layout={roomLayoutQuery.data}
-									onSaved={() =>
-										void queryClient.invalidateQueries({
-											queryKey: ["room-layout", uuid],
-										})
 									}
+								>
+									<DomainRolePanel
+										layout="panel"
+										roles={domainRoles}
+										assignable={assignableCodes}
+										loading={rolesLoading}
+										saving={rolesSaving}
+										error={rolesError}
+										onCreate={handleCreateRole}
+										onUpdate={handleUpdateRole}
+										onDelete={handleDeleteRole}
+									/>
+								</ManageSection>
+							</ErrorBoundary>
+						)}
+
+						<ErrorBoundary name="domain-rooms" resetKeys={[uuid]}>
+							<ManageSection
+								title="房间管理"
+								description={`${roomTotal} 个房间`}
+								padded={false}
+								actions={
+									<>
+										<button
+											type="button"
+											className={btnGhostXs}
+											disabled={roomLoading || roomRefreshing}
+											onClick={() => void fetchRooms(1)}
+										>
+											刷新
+										</button>
+										{canManageRooms && (
+											<button
+												type="button"
+												className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity"
+												onClick={() => setCreateRoomOpen(true)}
+											>
+												<CirclePlus size={14} />
+												新建房间
+											</button>
+										)}
+									</>
+								}
+							>
+								<DomainRoomTable
+									rooms={rooms}
+									loading={roomLoading}
+									refreshing={roomRefreshing}
+									error={roomError}
+									page={roomPage}
+									totalPages={totalRoomPages}
+									onPageChange={(page) => void fetchRooms(page)}
+									onRefresh={() => void fetchRooms(1)}
+									onEdit={setEditingRoom}
+									onDelete={setDeletingRoom}
 								/>
-							) : (
-								<div className="text-muted-foreground px-3 py-4 text-xs">
-									{roomLayoutQuery.isError
-										? apiErrorMessage(roomLayoutQuery.error)
-										: "正在加载分组布局..."}
-								</div>
-							)}
-						</ManageSection>
+							</ManageSection>
+						</ErrorBoundary>
+						<ErrorBoundary name="domain-room-layout" resetKeys={[uuid]}>
+							<ManageSection
+								title="分组与排序"
+								description="自定义房间在侧边栏的分组与显示顺序"
+								className="min-w-0"
+							>
+								{roomLayoutQuery.data ? (
+									<DomainRoomLayoutPanel
+										domainUUID={uuid}
+										layout={roomLayoutQuery.data}
+										onSaved={() =>
+											void queryClient.invalidateQueries({
+												queryKey: ["room-layout", uuid],
+											})
+										}
+									/>
+								) : (
+									<div className="text-muted-foreground px-3 py-4 text-xs">
+										{roomLayoutQuery.isError
+											? apiErrorMessage(roomLayoutQuery.error)
+											: "正在加载分组布局..."}
+									</div>
+								)}
+							</ManageSection>
+						</ErrorBoundary>
 					</>
 				)}
 
-				{!domain && domainError && (
-					<div className="flex flex-col items-center gap-4 py-16 text-center">
-						<p role="alert" className="text-destructive">
-							域加载失败：{domainError}
-						</p>
-						<button
-							type="button"
-							className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-8 cursor-pointer items-center rounded-sm px-3 text-sm transition-opacity"
-							onClick={retryDomain}
-						>
-							重试
-						</button>
-					</div>
-				)}
-				{!domain && !domainError && (
-					<LoadingRegion label="正在加载域">
+				<AsyncState
+					loading={!domain && !domainError}
+					loadingText="正在加载域"
+					skeleton={
 						<div className="flex flex-col gap-4 p-2">
 							<Skeleton className="h-7 w-56" />
 							<Skeleton className="h-28 w-full rounded-lg" />
 							<Skeleton className="h-28 w-full rounded-lg" />
 						</div>
-					</LoadingRegion>
-				)}
+					}
+					error={!domain && domainError ? `域加载失败：${domainError}` : null}
+					onRetry={retryDomain}
+					retryText="重试"
+				/>
 			</ManagePage>
 
 			<ConfirmModal
