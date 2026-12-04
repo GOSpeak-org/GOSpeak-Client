@@ -1,44 +1,30 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { toast } from "@gospeak/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-	Button,
-	Skeleton,
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-	toast,
-} from "@gospeak/components";
 import { createFileRoute } from "@tanstack/react-router";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-	Clock,
-	Gavel,
-	Infinity as InfinityIcon,
-	Search,
-	Trash,
-	UserCheck,
-	Users,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import type { BackendUser } from "@/api/auth";
 import { cancelMute, createMute, listMutes, type MuteRecord } from "@/api/mute";
 import { deleteUser, listUsers, updateUserRole } from "@/api/user";
-import type { BackendUser } from "@/api/auth";
 import AsyncState from "@/components/common/AsyncState";
-import ConfirmModal from "@/components/common/ConfirmModal";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
-import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
+import { ActiveMutesTable } from "@/components/manage/users/ActiveMutesTable";
+import { QuickMuteForm } from "@/components/manage/users/QuickMuteForm";
+import {
+	UsersPagination,
+	UsersSearchBar,
+} from "@/components/manage/users/TableControls";
+import {
+	ActiveMutesSkeletonTable,
+	UsersSkeletonTable,
+} from "@/components/manage/users/UsersSkeletons";
+import { UsersConfirmModals } from "@/components/manage/users/UsersConfirmModals";
+import { UsersTable } from "@/components/manage/users/UsersTable";
+import { USER_PAGE_SIZE, roleLabel } from "@/components/manage/users/shared";
 import {
 	ManageHeader,
 	ManagePage,
 	ManageSection,
-	ManageTag,
-	manageTableHeadClass,
-	manageTableRowClass,
 } from "@/components/manage/ManageShell";
 import { useUserStore } from "@/stores/userStore";
-import { formatRemaining } from "@/utils/format";
 import { denyAccess } from "@/utils/accessDenied";
 import {
 	invalidateQueries,
@@ -49,233 +35,9 @@ import {
 } from "@/utils/optimistic";
 import { hasPermission } from "@/utils/permissions";
 import { toastActionError } from "@/utils/toast";
-
-const ROLES = ["user", "admin", "ban"];
-const USER_PAGE_SIZE = 20;
-
-function roleLabel(role: string) {
-	if (role === "admin") return "管理员";
-	if (role === "ban") return "封禁";
-	return "用户";
-}
-
-/** 真实表头与骨架表头共用，列数随权限一致。 */
-function UsersTableHead({ canManageMute }: { canManageMute: boolean }) {
-	return (
-		<tr className={manageTableHeadClass}>
-			<th className="w-16 px-3 py-2 text-left">ID</th>
-			<th className="px-3 py-2 text-left">用户名</th>
-			<th className="px-3 py-2 text-left">显示名</th>
-			<th className="w-24 px-3 py-2 text-left">角色</th>
-			{canManageMute && <th className="w-28 px-3 py-2 text-left">禁言</th>}
-			<th className="w-48 px-3 py-2 text-left">操作</th>
-		</tr>
-	);
-}
-
-function UsersSkeletonTable({
-	rows,
-	canManageMute,
-}: {
-	rows: number;
-	canManageMute: boolean;
-}) {
-	return (
-		<div
-			role="status"
-			aria-live="polite"
-			aria-busy="true"
-			className="overflow-x-auto"
-			aria-label="正在加载用户"
-		>
-			<span className="sr-only">正在加载用户</span>
-			<table className="w-full min-w-max text-sm">
-				<thead>
-					<UsersTableHead canManageMute={canManageMute} />
-				</thead>
-				<tbody>
-					{Array.from({ length: rows }, (_, i) => (
-						<tr key={i} className={manageTableRowClass}>
-							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-12" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-16" />
-							</td>
-							{canManageMute && (
-								<td className="px-3 py-2">
-									<Skeleton className="h-5 w-14" />
-								</td>
-							)}
-							<td className="px-3 py-2">
-								<Skeleton className="h-8 w-32" />
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
-	);
-}
-
-function ActiveMutesTableHead() {
-	return (
-		<tr className={manageTableHeadClass}>
-			<th className="px-3 py-2 text-left">用户</th>
-			<th className="w-20 px-3 py-2 text-left">类型</th>
-			<th className="w-32 px-3 py-2 text-left">剩余时间</th>
-			<th className="px-3 py-2 text-left">原因</th>
-			<th className="w-32 px-3 py-2 text-left">操作者</th>
-			<th className="w-24 px-3 py-2 text-left">操作</th>
-		</tr>
-	);
-}
-
-function ActiveMutesSkeletonTable({ rows }: { rows: number }) {
-	return (
-		<div
-			role="status"
-			aria-live="polite"
-			aria-busy="true"
-			className="overflow-x-auto"
-			aria-label="正在加载活跃禁言"
-		>
-			<span className="sr-only">正在加载活跃禁言</span>
-			<table className="w-full min-w-max text-sm">
-				<thead>
-					<ActiveMutesTableHead />
-				</thead>
-				<tbody>
-					{Array.from({ length: rows }, (_, i) => (
-						<tr key={i} className={manageTableRowClass}>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-14" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-28" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-20" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-7 w-16" />
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
-	);
-}
-
-export interface ActiveMutesTableProps {
-	mutes: MuteRecord[];
-	userMap: Map<string, string>;
-	cancellingId: string | null;
-	onCancel: (userUUID: string) => void;
-}
-
-/** 固定行高，避免虚拟滚动时逐行测量。 */
-const MUTE_ROW_HEIGHT = 36;
-
-/**
- * 活跃禁言列表：listMutes 接口无分页，条数可能很大。
- * 用虚拟滚动只渲染可视窗口内的行；表头 sticky，解除操作保持原样。
- */
-export function ActiveMutesTable({
-	mutes,
-	userMap,
-	cancellingId,
-	onCancel,
-}: ActiveMutesTableProps) {
-	const scrollRef = useRef<HTMLDivElement>(null);
-	const virtualizer = useVirtualizer({
-		count: mutes.length,
-		getScrollElement: () => scrollRef.current,
-		estimateSize: () => MUTE_ROW_HEIGHT,
-		getItemKey: (index) => mutes[index]?.user_uuid ?? index,
-		overscan: 8,
-	});
-	const virtualRows = virtualizer.getVirtualItems();
-	const paddingTop = virtualRows.length ? virtualRows[0].start : 0;
-	const paddingBottom = virtualRows.length
-		? virtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end
-		: 0;
-
-	return (
-		<div ref={scrollRef} className="max-h-[360px] overflow-auto">
-			<table className="w-full min-w-max text-sm">
-				<thead className={`${manageTableHeadClass} bg-card sticky top-0 z-10`}>
-					<ActiveMutesTableHead />
-				</thead>
-				<tbody>
-					{paddingTop > 0 && (
-						<tr style={{ height: paddingTop }}>
-							<td colSpan={6} />
-						</tr>
-					)}
-					{virtualRows.map((row) => {
-						const mute = mutes[row.index];
-						if (!mute) return null;
-						return (
-							<tr
-								key={row.key}
-								className={manageTableRowClass}
-								style={{ height: MUTE_ROW_HEIGHT }}
-							>
-								<td className="px-3 py-2 font-medium">
-									{userMap.get(mute.user_uuid) || `#${mute.user_uuid}`}
-								</td>
-								<td className="px-3 py-2">
-									<ManageTag>{mute.permanent ? "永久" : "定时"}</ManageTag>
-								</td>
-								<td className="text-muted-foreground px-3 py-2 text-sm">
-									{mute.permanent
-										? "—"
-										: formatRemaining(mute.expires_at ?? null)}
-								</td>
-								<td className="text-muted-foreground max-w-48 truncate px-3 py-2 text-sm">
-									{mute.reason || "—"}
-								</td>
-								<td className="text-muted-foreground px-3 py-2 text-sm">
-									{userMap.get(mute.muter_uuid) || `#${mute.muter_uuid}`}
-								</td>
-								<td className="px-3 py-2">
-									<button
-										type="button"
-										className="text-muted-foreground hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-										disabled={cancellingId === mute.user_uuid}
-										onClick={() => onCancel(mute.user_uuid)}
-									>
-										<UserCheck size={14} />
-										解除
-									</button>
-								</td>
-							</tr>
-						);
-					})}
-					{paddingBottom > 0 && (
-						<tr style={{ height: paddingBottom }}>
-							<td colSpan={6} />
-						</tr>
-					)}
-				</tbody>
-			</table>
-		</div>
-	);
-}
+import { Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useQuickMuteForm } from "./hooks/-useQuickMuteForm";
 
 export const Route = createFileRoute("/(app)/manage/users/")({
 	beforeLoad: () => {
@@ -288,15 +50,6 @@ export const Route = createFileRoute("/(app)/manage/users/")({
 		title: "用户管理",
 	},
 });
-
-const selectClass =
-	"h-8 w-auto gap-1 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-50";
-
-// Radix Select 不允许空字符串作为 value，用哨兵值表示「未选择」
-const NONE_USER = "__none__";
-
-const iconBtnClass =
-	"text-muted-foreground hover:bg-muted inline-flex size-11 min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 export function UsersPage() {
 	const queryClient = useQueryClient();
@@ -315,6 +68,12 @@ export function UsersPage() {
 	);
 	const [banningRole, setBanningRole] = useState(false);
 	const [banRoleError, setBanRoleError] = useState("");
+	const quickMute = useQuickMuteForm();
+	const [submitting, setSubmitting] = useState(false);
+	const [cancellingId, setCancellingId] = useState<string | null>(null);
+	const [deletingUser, setDeletingUser] = useState<BackendUser | null>(null);
+	const [deleting, setDeleting] = useState(false);
+	const [deletingError, setDeletingError] = useState("");
 
 	const { data: usersData, isLoading: usersLoading } = useQuery({
 		queryKey: ["manage-users", userPage, userKeyword],
@@ -348,16 +107,6 @@ export function UsersPage() {
 			{ queryKey: MUTES_KEY },
 		]);
 	type UserList = { users: BackendUser[]; total: number };
-
-	const [muteUserId, setMuteUserId] = useState<string | "">("");
-	const [muteDuration, setMuteDuration] = useState(3600);
-	const [mutePerm, setMutePerm] = useState(false);
-	const [muteReason, setMuteReason] = useState("");
-	const [submitting, setSubmitting] = useState(false);
-	const [cancellingId, setCancellingId] = useState<string | null>(null);
-	const [deletingUser, setDeletingUser] = useState<BackendUser | null>(null);
-	const [deleting, setDeleting] = useState(false);
-	const [deletingError, setDeletingError] = useState("");
 
 	const users = (usersData?.users || []).filter((u) => !u.is_bot);
 	const userMap = new Map<string, string>(
@@ -468,7 +217,12 @@ export function UsersPage() {
 	};
 
 	const handleMute = async () => {
-		const uid = muteUserId;
+		const {
+			userId: uid,
+			duration: muteDuration,
+			permanent: mutePerm,
+			reason: muteReason,
+		} = quickMute.value;
 		if (!uid) return;
 		if (!mutePerm && muteDuration <= 0) return;
 		setMuteError("");
@@ -512,10 +266,7 @@ export function UsersPage() {
 				onError: (error) => setMuteError(toastActionError(error, "禁言失败")),
 				onSuccess: () => {
 					setConfirmMute(false);
-					setMuteUserId("");
-					setMuteDuration(3600);
-					setMutePerm(false);
-					setMuteReason("");
+					quickMute.reset();
 					toast.success(mutePerm ? "已永久禁言该用户" : "用户已被禁言");
 				},
 			});
@@ -560,33 +311,16 @@ export function UsersPage() {
 					description={`共 ${userTotal} 人`}
 					padded={false}
 				>
-					<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-						<form
-							className="flex min-w-72 flex-1 items-center gap-2"
-							onSubmit={(e) => {
-								e.preventDefault();
-								setUserPage(1);
-								setUserKeyword(userSearchInput.trim());
-							}}
-						>
-							<label className="border-input bg-card flex h-9 min-w-0 flex-1 items-center gap-2 rounded-sm border px-3">
-								<Search size={14} className="text-faint-foreground shrink-0" />
-								<input
-									type="search"
-									className="min-w-0 grow bg-transparent text-sm outline-none"
-									placeholder="搜索用户名、显示名、邮箱"
-									value={userSearchInput}
-									onChange={(e) => setUserSearchInput(e.currentTarget.value)}
-								/>
-							</label>
-							<Button type="submit" variant="outline">
-								搜索
-							</Button>
-						</form>
-						<span className="text-faint-foreground text-xs">
-							第 {userPage} / {userTotalPages} 页
-						</span>
-					</div>
+					<UsersSearchBar
+						value={userSearchInput}
+						page={userPage}
+						totalPages={userTotalPages}
+						onValueChange={setUserSearchInput}
+						onSubmit={() => {
+							setUserPage(1);
+							setUserKeyword(userSearchInput.trim());
+						}}
+					/>
 					<div className="overflow-x-auto">
 						<AsyncState
 							loading={usersLoading}
@@ -598,233 +332,48 @@ export function UsersPage() {
 							emptyText="暂无用户"
 							className="border-border bg-muted/40 m-4 rounded-lg border border-dashed py-10 text-center text-sm"
 						>
-							<table className="w-full min-w-max text-sm">
-								<thead>
-									<UsersTableHead canManageMute={canManageMute} />
-								</thead>
-								<tbody>
-									{users.map((user) => {
-										const mute = muteMap.get(user.uuid);
-										const muted = !!mute;
-										const isSelf = selfUUID === user.uuid;
-										return (
-											<tr
-												key={user.uuid}
-												className={`${manageTableRowClass} ${muted ? "bg-muted/40" : ""}`}
-											>
-												<td className="text-muted-foreground px-3 py-2 font-mono text-xs">
-													{user.uuid.slice(0, 8)}
-												</td>
-												<td className="px-3 py-2">
-													<div className="text-foreground font-medium">
-														{user.name}
-													</div>
-												</td>
-												<td className="text-muted-foreground px-3 py-2">
-													{user.display_name || "—"}
-												</td>
-												<td className="px-3 py-2">
-													<ManageTag>{roleLabel(user.role)}</ManageTag>
-												</td>
-												{canManageMute && (
-													<td className="px-3 py-2">
-														{muted ? (
-															<ManageTag>
-																<span className="inline-flex items-center gap-1">
-																	{mute?.permanent ? (
-																		<InfinityIcon size={12} />
-																	) : (
-																		<Clock size={12} />
-																	)}
-																	{mute?.permanent
-																		? "永久"
-																		: formatRemaining(mute?.expires_at ?? null)}
-																</span>
-															</ManageTag>
-														) : (
-															<ManageTag>正常</ManageTag>
-														)}
-													</td>
-												)}
-												<td className="px-3 py-2">
-													<div className="flex items-center gap-1.5">
-														{canUpdateUser && (
-															<Select
-																value={user.role}
-																disabled={isSelf}
-																onValueChange={(next) =>
-																	void handleRoleChange(user.uuid, next)
-																}
-															>
-																<SelectTrigger
-																	className={selectClass}
-																	aria-label={`角色 ${user.display_name || user.name}`}
-																>
-																	<SelectValue placeholder="—" />
-																</SelectTrigger>
-																<SelectContent>
-																	{ROLES.map((r) => (
-																		<SelectItem key={r} value={r}>
-																			{roleLabel(r)}
-																		</SelectItem>
-																	))}
-																</SelectContent>
-															</Select>
-														)}
-														{canManageMute &&
-															(muted ? (
-																<button
-																	type="button"
-																	className={iconBtnClass}
-																	title="解除禁言"
-																	disabled={cancellingId === user.uuid}
-																	onClick={() =>
-																		void handleCancelMute(user.uuid)
-																	}
-																>
-																	<UserCheck size={14} />
-																</button>
-															) : (
-																<button
-																	type="button"
-																	className={iconBtnClass}
-																	title="禁言"
-																	onClick={() => {
-																		setMuteUserId(user.uuid);
-																		setMutePerm(false);
-																		setMuteDuration(3600);
-																	}}
-																>
-																	<Gavel size={14} />
-																</button>
-															))}
-														{canDeleteUser && !isSelf && (
-															<button
-																type="button"
-																className={iconBtnClass}
-																title="删除用户"
-																onClick={() => void handleDeleteUser(user.uuid)}
-															>
-																<Trash size={14} />
-															</button>
-														)}
-													</div>
-												</td>
-											</tr>
-										);
-									})}
-								</tbody>
-							</table>
+							<UsersTable
+								users={users}
+								muteMap={muteMap}
+								canManageMute={canManageMute}
+								canUpdateUser={canUpdateUser}
+								canDeleteUser={canDeleteUser}
+								selfUUID={selfUUID}
+								cancellingId={cancellingId}
+								onRoleChange={(userUUID, newRole) => {
+									void handleRoleChange(userUUID, newRole);
+								}}
+								onMute={(userUUID) =>
+									quickMute.change({
+										userId: userUUID,
+										permanent: false,
+										duration: 3600,
+									})
+								}
+								onUnmute={(userUUID) => void handleCancelMute(userUUID)}
+								onDelete={(userUUID) => void handleDeleteUser(userUUID)}
+							/>
 						</AsyncState>
 					</div>
-					<div className="border-border flex items-center justify-between gap-3 border-t px-4 py-3">
-						<span className="text-faint-foreground text-xs">
-							共 {userTotal} 人
-						</span>
-						<div className="flex items-center gap-1.5">
-							<button
-								type="button"
-								className="hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-								disabled={userPage <= 1}
-								onClick={() => setUserPage(Math.max(1, userPage - 1))}
-							>
-								上一页
-							</button>
-							<button
-								type="button"
-								className="hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-								disabled={userPage >= userTotalPages}
-								onClick={() => setUserPage(userPage + 1)}
-							>
-								下一页
-							</button>
-						</div>
-					</div>
+					<UsersPagination
+						page={userPage}
+						totalPages={userTotalPages}
+						total={userTotal}
+						onPageChange={setUserPage}
+					/>
 				</ManageSection>
 			</ErrorBoundary>
 
 			{canManageMute && (
 				<>
-					<ManageSection
-						title="快速禁言"
-						description="选择用户与时长后立即生效"
-						actions={
-							<Button
-								type="button"
-								variant="destructive"
-								disabled={!muteUserId || submitting}
-								onClick={() => setConfirmMute(true)}
-							>
-								<Gavel size={16} />
-								确认禁言
-							</Button>
-						}
-					>
-						<div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(280px,340px)_minmax(220px,280px)_minmax(200px,260px)]">
-							<div>
-								<label
-									className="text-muted-foreground mb-1 block py-1 text-xs font-medium"
-									htmlFor="mute-user"
-								>
-									用户
-								</label>
-								<Select
-									value={muteUserId === "" ? NONE_USER : muteUserId}
-									onValueChange={(next) =>
-										setMuteUserId(next === NONE_USER ? "" : next)
-									}
-								>
-									<SelectTrigger id="mute-user" className="h-9">
-										<SelectValue placeholder="选择用户" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value={NONE_USER}>选择用户</SelectItem>
-										{users.map((u) => (
-											<SelectItem key={u.uuid || u.id} value={u.uuid}>
-												{u.display_name || u.name} ({u.name})
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								<div className="border-border bg-muted/40 text-muted-foreground mt-3 rounded-lg border px-3 py-2 text-xs">
-									{muteUserId
-										? `将禁言：${userMap.get(muteUserId) ?? `#${muteUserId}`}`
-										: "请先选择要禁言的用户"}
-								</div>
-							</div>
-
-							<div className="min-w-0">
-								<div className="text-muted-foreground mb-1 py-1 text-xs font-medium">
-									禁言时长
-								</div>
-								<MuteDurationPicker
-									permanent={mutePerm}
-									duration={muteDuration}
-									onChange={(value) => {
-										setMutePerm(value.permanent);
-										setMuteDuration(value.duration);
-									}}
-								/>
-							</div>
-
-							<div>
-								<label
-									className="text-muted-foreground mb-1 block py-1 text-xs font-medium"
-									htmlFor="mute-reason"
-								>
-									原因
-								</label>
-								<input
-									id="mute-reason"
-									type="text"
-									className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
-									placeholder="违规发言"
-									value={muteReason}
-									onChange={(e) => setMuteReason(e.currentTarget.value)}
-								/>
-							</div>
-						</div>
-					</ManageSection>
+					<QuickMuteForm
+						users={users}
+						userMap={userMap}
+						value={quickMute.value}
+						submitting={submitting}
+						onChange={quickMute.change}
+						onConfirm={() => setConfirmMute(true)}
+					/>
 
 					<ErrorBoundary
 						name="users-active-mutes"
@@ -847,7 +396,7 @@ export function UsersPage() {
 									mutes={mutes}
 									userMap={userMap}
 									cancellingId={cancellingId}
-									onCancel={handleCancelMute}
+									onCancel={(userUUID) => void handleCancelMute(userUUID)}
 								/>
 							</AsyncState>
 						</ManageSection>
@@ -855,86 +404,41 @@ export function UsersPage() {
 				</>
 			)}
 
-			<ConfirmModal
-				open={!!deletingUser}
-				title="删除用户"
-				message={
-					<span>
-						确认删除用户
-						{deletingUser
-							? `「${deletingUser.display_name || deletingUser.name}」`
-							: ""}
-						？该用户的账号与登录凭据将被永久移除，此操作不可恢复。
-						{deletingError && (
-							<span className="text-destructive mt-2 block">
-								{deletingError}
-							</span>
-						)}
-					</span>
-				}
-				confirmText="永久删除"
-				confirmPhrase={
-					deletingUser
-						? deletingUser.display_name || deletingUser.name
-						: undefined
-				}
-				loading={deleting}
-				onClose={() => {
-					setDeletingUser(null);
-					setDeletingError("");
+			<UsersConfirmModals
+				deleteModal={{
+					target: deletingUser,
+					error: deletingError,
+					loading: deleting,
+					onClose: () => {
+						setDeletingUser(null);
+						setDeletingError("");
+					},
+					onConfirm: confirmDeleteUser,
 				}}
-				onConfirm={confirmDeleteUser}
-			/>
-
-			<ConfirmModal
-				open={confirmMute}
-				title="禁言用户"
-				message={
-					<span>
-						确认对「
-						{userMap.get(muteUserId) ?? `#${muteUserId}`}」
-						{mutePerm
-							? "永久禁言"
-							: `禁言 ${Math.max(1, Math.round(muteDuration / 60))} 分钟`}
-						？该用户在禁言期间无法发言，可在下方列表提前解除。
-						{muteError && (
-							<span className="text-destructive mt-2 block">{muteError}</span>
-						)}
-					</span>
-				}
-				confirmText="禁言"
-				loading={submitting}
-				onClose={() => {
-					setConfirmMute(false);
-					setMuteError("");
+				muteModal={{
+					open: confirmMute,
+					userId: quickMute.value.userId,
+					userMap,
+					permanent: quickMute.value.permanent,
+					duration: quickMute.value.duration,
+					error: muteError,
+					loading: submitting,
+					onClose: () => {
+						setConfirmMute(false);
+						setMuteError("");
+					},
+					onConfirm: handleMute,
 				}}
-				onConfirm={handleMute}
-			/>
-
-			<ConfirmModal
-				open={!!pendingBanUser}
-				title="封禁用户"
-				message={
-					<span>
-						确认封禁「
-						{pendingBanUser?.display_name ||
-							pendingBanUser?.name ||
-							`#${pendingBanUser?.uuid.slice(0, 8) ?? ""}`}
-						」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。
-						{banRoleError && (
-							<span className="text-destructive mt-2 block">
-								{banRoleError}
-							</span>
-						)}
-					</span>
-				}
-				confirmText="封禁"
-				loading={banningRole}
-				onClose={() => {
-					setPendingBanUser(null);
-					setBanRoleError("");
+				banModal={{
+					target: pendingBanUser,
+					error: banRoleError,
+					loading: banningRole,
+					onClose: () => {
+						setPendingBanUser(null);
+						setBanRoleError("");
+					},
+					onConfirm: confirmBanRole,
 				}}
-				onConfirm={confirmBanRole}
 			/>
 		</ManagePage>
 	);

@@ -1,0 +1,677 @@
+{
+	"perm.mute=0/update=0/delete=0": {
+		"header": ["ID", "用户名", "显示名", "角色", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", ""],
+				"titledButtons": [],
+				"roleSelect": null
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", ""],
+				"titledButtons": [],
+				"roleSelect": null
+			}
+		],
+		"quickMuteVisible": false,
+		"activeMutesVisible": false,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=1/update=0/delete=0": {
+		"header": ["ID", "用户名", "显示名", "角色", "禁言", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", "正常", ""],
+				"titledButtons": [
+					{
+						"title": "禁言",
+						"disabled": false
+					}
+				],
+				"roleSelect": null
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", "—", ""],
+				"titledButtons": [
+					{
+						"title": "解除禁言",
+						"disabled": false
+					}
+				],
+				"roleSelect": null
+			}
+		],
+		"quickMuteVisible": true,
+		"activeMutesVisible": true,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=0/update=1/delete=0": {
+		"header": ["ID", "用户名", "显示名", "角色", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", "—"],
+				"titledButtons": [],
+				"roleSelect": {
+					"value": "admin",
+					"disabled": "true",
+					"ariaLabel": "角色 自己"
+				}
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", "—"],
+				"titledButtons": [],
+				"roleSelect": {
+					"value": "user",
+					"disabled": "false",
+					"ariaLabel": "角色 他人"
+				}
+			}
+		],
+		"quickMuteVisible": false,
+		"activeMutesVisible": false,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=0/update=0/delete=1": {
+		"header": ["ID", "用户名", "显示名", "角色", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", ""],
+				"titledButtons": [],
+				"roleSelect": null
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", ""],
+				"titledButtons": [
+					{
+						"title": "删除用户",
+						"disabled": false
+					}
+				],
+				"roleSelect": null
+			}
+		],
+		"quickMuteVisible": false,
+		"activeMutesVisible": false,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=1/update=1/delete=0": {
+		"header": ["ID", "用户名", "显示名", "角色", "禁言", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", "正常", "—"],
+				"titledButtons": [
+					{
+						"title": "禁言",
+						"disabled": false
+					}
+				],
+				"roleSelect": {
+					"value": "admin",
+					"disabled": "true",
+					"ariaLabel": "角色 自己"
+				}
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", "—", "—"],
+				"titledButtons": [
+					{
+						"title": "解除禁言",
+						"disabled": false
+					}
+				],
+				"roleSelect": {
+					"value": "user",
+					"disabled": "false",
+					"ariaLabel": "角色 他人"
+				}
+			}
+		],
+		"quickMuteVisible": true,
+		"activeMutesVisible": true,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=1/update=0/delete=1": {
+		"header": ["ID", "用户名", "显示名", "角色", "禁言", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", "正常", ""],
+				"titledButtons": [
+					{
+						"title": "禁言",
+						"disabled": false
+					}
+				],
+				"roleSelect": null
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", "—", ""],
+				"titledButtons": [
+					{
+						"title": "解除禁言",
+						"disabled": false
+					},
+					{
+						"title": "删除用户",
+						"disabled": false
+					}
+				],
+				"roleSelect": null
+			}
+		],
+		"quickMuteVisible": true,
+		"activeMutesVisible": true,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=0/update=1/delete=1": {
+		"header": ["ID", "用户名", "显示名", "角色", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", "—"],
+				"titledButtons": [],
+				"roleSelect": {
+					"value": "admin",
+					"disabled": "true",
+					"ariaLabel": "角色 自己"
+				}
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", "—"],
+				"titledButtons": [
+					{
+						"title": "删除用户",
+						"disabled": false
+					}
+				],
+				"roleSelect": {
+					"value": "user",
+					"disabled": "false",
+					"ariaLabel": "角色 他人"
+				}
+			}
+		],
+		"quickMuteVisible": false,
+		"activeMutesVisible": false,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"perm.mute=1/update=1/delete=1": {
+		"header": ["ID", "用户名", "显示名", "角色", "禁言", "操作"],
+		"rows": [
+			{
+				"cells": ["u-self", "self", "自己", "管理员", "正常", "—"],
+				"titledButtons": [
+					{
+						"title": "禁言",
+						"disabled": false
+					}
+				],
+				"roleSelect": {
+					"value": "admin",
+					"disabled": "true",
+					"ariaLabel": "角色 自己"
+				}
+			},
+			{
+				"cells": ["u-other", "other", "他人", "用户", "—", "—"],
+				"titledButtons": [
+					{
+						"title": "解除禁言",
+						"disabled": false
+					},
+					{
+						"title": "删除用户",
+						"disabled": false
+					}
+				],
+				"roleSelect": {
+					"value": "user",
+					"disabled": "false",
+					"ariaLabel": "角色 他人"
+				}
+			}
+		],
+		"quickMuteVisible": true,
+		"activeMutesVisible": true,
+		"pagination": "第 1 / 1 页",
+		"modals": [
+			{
+				"open": "false",
+				"title": "删除用户",
+				"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+				"confirmText": "永久删除",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "禁言用户",
+				"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+				"confirmText": "禁言",
+				"confirmPhrase": ""
+			},
+			{
+				"open": "false",
+				"title": "封禁用户",
+				"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+				"confirmText": "封禁",
+				"confirmPhrase": ""
+			}
+		]
+	},
+	"modal.delete": [
+		{
+			"open": "true",
+			"title": "删除用户",
+			"message": "确认删除用户「他人」？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+			"confirmText": "永久删除",
+			"confirmPhrase": "他人"
+		},
+		{
+			"open": "false",
+			"title": "禁言用户",
+			"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+			"confirmText": "禁言",
+			"confirmPhrase": ""
+		},
+		{
+			"open": "false",
+			"title": "封禁用户",
+			"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+			"confirmText": "封禁",
+			"confirmPhrase": ""
+		}
+	],
+	"modal.mute": [
+		{
+			"open": "false",
+			"title": "删除用户",
+			"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+			"confirmText": "永久删除",
+			"confirmPhrase": ""
+		},
+		{
+			"open": "true",
+			"title": "禁言用户",
+			"message": "确认对「自己」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+			"confirmText": "禁言",
+			"confirmPhrase": ""
+		},
+		{
+			"open": "false",
+			"title": "封禁用户",
+			"message": "确认封禁「#」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+			"confirmText": "封禁",
+			"confirmPhrase": ""
+		}
+	],
+	"modal.ban": [
+		{
+			"open": "false",
+			"title": "删除用户",
+			"message": "确认删除用户？该用户的账号与登录凭据将被永久移除，此操作不可恢复。",
+			"confirmText": "永久删除",
+			"confirmPhrase": ""
+		},
+		{
+			"open": "false",
+			"title": "禁言用户",
+			"message": "确认对「#」禁言 60 分钟？该用户在禁言期间无法发言，可在下方列表提前解除。",
+			"confirmText": "禁言",
+			"confirmPhrase": ""
+		},
+		{
+			"open": "true",
+			"title": "封禁用户",
+			"message": "确认封禁「他人」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。",
+			"confirmText": "封禁",
+			"confirmPhrase": ""
+		}
+	],
+	"virtual.window200": {
+		"options": {
+			"count": 200,
+			"size": 36,
+			"overscan": 8,
+			"keys": ["u-0", "u-1", "u-9"]
+		},
+		"sticky": {
+			"sticky": true,
+			"top0": true,
+			"z10": true,
+			"bgCard": true
+		},
+		"header": "用户类型剩余时间原因操作者操作",
+		"rows": [
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-0", "定时", "—", "原因0", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["张三", "定时", "—", "原因1", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-2", "定时", "—", "原因2", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-3", "定时", "—", "原因3", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-4", "定时", "—", "原因4", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-5", "定时", "—", "原因5", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-6", "定时", "—", "原因6", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-7", "定时", "—", "原因7", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-8", "定时", "—", "原因8", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-9", "定时", "—", "原因9", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			},
+			{
+				"height": "6840px",
+				"colSpan": "6",
+				"cells": [""],
+				"buttons": []
+			}
+		]
+	},
+	"virtual.permanentAndCancelling": {
+		"options": {
+			"count": 2,
+			"size": 36,
+			"overscan": 8,
+			"keys": ["u-0", "u-1", 9]
+		},
+		"sticky": {
+			"sticky": true,
+			"top0": true,
+			"z10": true,
+			"bgCard": true
+		},
+		"header": "用户类型剩余时间原因操作者操作",
+		"rows": [
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-0", "永久", "—", "—", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": true
+					}
+				]
+			},
+			{
+				"height": "36px",
+				"colSpan": null,
+				"cells": ["#u-1", "定时", "—", "原因1", "#u-admin", "解除"],
+				"buttons": [
+					{
+						"text": "解除",
+						"disabled": false
+					}
+				]
+			}
+		]
+	},
+	"virtual.empty": {
+		"options": {
+			"count": 0,
+			"size": 36,
+			"overscan": 8,
+			"keys": [0, 1, 9]
+		},
+		"sticky": {
+			"sticky": true,
+			"top0": true,
+			"z10": true,
+			"bgCard": true
+		},
+		"header": "用户类型剩余时间原因操作者操作",
+		"rows": []
+	}
+}

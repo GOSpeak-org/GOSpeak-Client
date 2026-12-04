@@ -115,7 +115,8 @@ vi.mock("@/components/common/AsyncState", () => ({
 	),
 }));
 
-import { ActiveMutesTable, UsersPage } from "./index";
+import { ActiveMutesTable } from "@/components/manage/users/ActiveMutesTable";
+import { UsersPage } from "./index";
 
 function mute(i: number): MuteRecord {
 	return {
