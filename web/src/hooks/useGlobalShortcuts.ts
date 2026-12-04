@@ -1,10 +1,6 @@
 import { useEffect } from "react";
-import { socketStore, useSocketStore } from "@/stores/socketStore";
-import { useUserStore } from "@/stores/userStore";
-import {
-	useVoiceChatActions,
-	useVoiceChatStore,
-} from "@/stores/voiceChatStore";
+import { useSocketStore } from "@/stores/socketStore";
+import { toggleInputMute } from "./useInputMuteToggle";
 
 /** 焦点在可输入元素上时不劫持按键 */
 function isTypingTarget(el: EventTarget | null): boolean {
@@ -27,8 +23,6 @@ function isTypingTarget(el: EventTarget | null): boolean {
  */
 export function useGlobalShortcuts() {
 	const currentRoom = useSocketStore((s) => s.currentRoom);
-	const speechRestricted = useSocketStore((s) => s.speechRestricted);
-	const { setIsInputMute } = useVoiceChatActions();
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
@@ -37,22 +31,13 @@ export function useGlobalShortcuts() {
 			if (e.key.toLowerCase() !== "m") return;
 			// 只在语音房间里有意义：不在房间时静音/取消静音会造成困惑
 			if (!currentRoom) return;
-			// 被禁言时不允许用快捷键改麦
-			if (speechRestricted) return;
-
-			const next = !useVoiceChatStore.getState().isInputMute;
-			setIsInputMute(next);
-			const roomName = socketStore.currentRoom();
-			const myName = useUserStore.getState().user?.name;
-			if (roomName && myName) {
-				socketStore.emitMicState(roomName, next);
-			}
-			e.preventDefault();
+			// 禁言与状态/信令同步都收敛在 toggleInputMute 内
+			if (toggleInputMute(currentRoom)) e.preventDefault();
 		};
 
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [currentRoom, speechRestricted, setIsInputMute]);
+	}, [currentRoom]);
 }
 
 export default useGlobalShortcuts;

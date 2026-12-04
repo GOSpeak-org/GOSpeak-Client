@@ -53,7 +53,14 @@ import {
 	useVoiceChatActions,
 	useVoiceChatStore,
 } from "@/stores/voiceChatStore";
+import { toggleInputMute } from "./useInputMuteToggle";
 import { useTrayPanel } from "./useTrayPanel";
+
+// 包一层 spy，验证托盘入口复用的是与快捷键相同的共享命令。
+vi.mock("./useInputMuteToggle", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("./useInputMuteToggle")>();
+	return { toggleInputMute: vi.fn(actual.toggleInputMute) };
+});
 
 /** 最近一次推给宿主的语音状态。 */
 function lastPushedState(): TrayVoiceState {
@@ -73,6 +80,7 @@ function panelHandler(): (action: TrayAction) => void {
 const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
+	vi.clearAllMocks();
 	trayMock.actionHandlers.length = 0;
 	trayMock.instance.setVoiceState.mockClear();
 	trayMock.instance.onAction.mockClear();
@@ -134,6 +142,7 @@ describe("useTrayPanel", () => {
 		panelHandler()({ kind: "toggleInput" });
 
 		expect(useVoiceChatStore.getState().isInputMute).toBe(false);
+		expect(toggleInputMute).toHaveBeenCalledWith();
 		unmount();
 	});
 
@@ -148,6 +157,7 @@ describe("useTrayPanel", () => {
 		panelHandler()({ kind: "toggleInput" });
 
 		expect(emitMicState).toHaveBeenCalledWith("room-1", true);
+		expect(toggleInputMute).toHaveBeenCalledWith();
 		unmount();
 	});
 });

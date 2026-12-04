@@ -9,7 +9,6 @@ import {
 	getEffectiveSFUConfig,
 	getSFUConfigByProvider,
 	getSFUEnforcementProfile,
-	getSFUProviderCapabilities,
 	listSFUProviders,
 	type UpdateSFUConfigParams,
 	updateSFUConfig,
@@ -157,15 +156,14 @@ function SFUPage() {
 			});
 	}, [selected, providersResponse]);
 
-	const capabilities = () => {
-		const fromAPI = providersResponse?.capabilities?.[selected];
-		return getSFUProviderCapabilities(selected, fromAPI);
-	};
-
 	const enforcementProfile = () => {
 		const fromAPI = providersResponse?.capabilities?.[selected];
 		return getSFUEnforcementProfile(selected, fromAPI);
 	};
+
+	// 能力是否可用以 profile 的 level 为唯一事实源：none 之外均可用（soft 为信令底座）。
+	const capabilityLevel = (key: "serverMute" | "serverKick") =>
+		enforcementProfile().details.find((d) => d.key === key)?.level ?? "none";
 
 	const updateField = <K extends keyof UpdateSFUConfigParams>(
 		key: K,
@@ -259,11 +257,11 @@ function SFUPage() {
 							<div className="flex flex-wrap items-center gap-1.5">
 								<CapabilityBadge
 									label="服务端静音"
-									active={!!capabilities().serverMute}
+									active={capabilityLevel("serverMute") !== "none"}
 								/>
 								<CapabilityBadge
 									label="服务端踢人"
-									active={!!capabilities().serverKick}
+									active={capabilityLevel("serverKick") !== "none"}
 								/>
 							</div>
 						</div>

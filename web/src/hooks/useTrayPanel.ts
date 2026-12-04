@@ -2,21 +2,21 @@ import { useEffect } from "react";
 import { createAppTheme, createSystemTray, inDesktop } from "@gospeak/desktop";
 import type { TrayAction, TrayVoiceState } from "@gospeak/desktop";
 import { setMasterMuted, setMasterVolume } from "@/handler_audio";
-import { socketStore, useSocketStore } from "@/stores/socketStore";
+import { useSocketStore } from "@/stores/socketStore";
 import { useThemeStore } from "@/stores/themeStore";
-import { useUserStore } from "@/stores/userStore";
 import {
 	useVoiceChatActions,
 	useVoiceChatStore,
 } from "@/stores/voiceChatStore";
 import { resolveThemeTokens } from "@/utils/themeTokens";
+import { toggleInputMute } from "./useInputMuteToggle";
 
 /**
  * 托盘面板的双向桥。
  *
  * 页面是语音状态的唯一事实源：这个 hook 把 `voiceChatStore` / `socketStore`
- * 的状态推给宿主绘制，把面板上的操作回放到与主体组件同一批 action
- * （`setIsInputMute` + `emitMicState`、`setIsOutMute` + `setMasterMuted`），
+ * 的状态推给宿主绘制，把面板上的操作回放给与主体组件同一批 action
+ * （静音切走共享的 `toggleInputMute`，输出走 `setIsOutMute` + `setMasterMuted`），
  * 并把当前主题的 token 推给宿主，让原生面板与覆盖层 HUD 跟随换肤。
  *
  * 只挂在 (app) Layout，整个会话生命周期内不卸载；Web 构建里 inDesktop()
@@ -36,12 +36,7 @@ export function useTrayPanel() {
 		const applyAction = (action: TrayAction) => {
 			switch (action.kind) {
 				case "toggleInput": {
-					if (useSocketStore.getState().speechRestricted) return;
-					const next = !useVoiceChatStore.getState().isInputMute;
-					actions.setIsInputMute(next);
-					const room = socketStore.currentRoom();
-					const name = useUserStore.getState().user?.name;
-					if (room && name) socketStore.emitMicState(room, next);
+					toggleInputMute();
 					return;
 				}
 				case "toggleOutput": {
