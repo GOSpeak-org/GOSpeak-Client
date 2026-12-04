@@ -1,3 +1,4 @@
+// ui-token-ignore-file — 缺失变量的哨兵色是解析哨兵，不是 UI 样式字面色
 import { parseCssColor, toHex } from "./cssColor";
 
 /**

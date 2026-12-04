@@ -37,8 +37,8 @@ pre-push:
         else
           node scripts/check-protocol-sync.mjs
         fi
-    "radius tokens":
-      run: node scripts/check-radius-tokens.mjs
+    "ui tokens":
+      run: node scripts/check-ui-tokens.mjs
     "desktop bridge contract":
       run: node scripts/check-desktop-commands.mjs
     "mobile bridge contract":

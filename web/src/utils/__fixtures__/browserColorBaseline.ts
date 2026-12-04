@@ -1,3 +1,4 @@
+// ui-token-ignore-file — 浏览器实测色值基准夹具，字面 oklch 是测试输入而非 UI 样式
 /**
  * theme.css 里每个颜色在浏览器里的 sRGB 浮点值，**由真实 Chrome 生成**：
  * `color-mix(in srgb, <颜色> 100%, transparent)` 会让样式系统输出

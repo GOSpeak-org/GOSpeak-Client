@@ -130,13 +130,6 @@ func newProxyTransport(proxy func(*http.Request) (*url.URL, error)) *http.Transp
 	}
 }
 
-// proxyHTTP2Transport carries the traffic that is not a protocol upgrade:
-// ordinary API/upload/RTC requests keep HTTP/2 multiplexing when the backend
-// speaks it.
-func proxyHTTP2Transport() *http.Transport {
-	return newHTTP2Transport(nil)
-}
-
 func newHTTP2Transport(proxy func(*http.Request) (*url.URL, error)) *http.Transport {
 	tr := newProxyTransport(proxy)
 	tr.ForceAttemptHTTP2 = true

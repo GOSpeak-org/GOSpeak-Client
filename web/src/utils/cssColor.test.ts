@@ -1,3 +1,4 @@
+// ui-token-ignore-file — 颜色解析器测试，字面颜色是测试输入而非 UI 样式
 import { describe, expect, it } from "vitest";
 import { parseCssColor, toHex } from "./cssColor";
 

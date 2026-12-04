@@ -1,3 +1,4 @@
+// ui-token-ignore-file — 颜色解析器对照测试，字面 oklch 是测试输入而非 UI 样式
 import { describe, expect, it } from "vitest";
 import { BROWSER_SRGB_BASELINE } from "./__fixtures__/browserColorBaseline";
 import { parseCssColor, toHex } from "./cssColor";

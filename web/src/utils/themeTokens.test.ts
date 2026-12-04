@@ -1,3 +1,4 @@
+// ui-token-ignore-file — 主题 token 测试，字面 oklch 是测试输入而非 UI 样式
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveThemeTokens } from "./themeTokens";
 

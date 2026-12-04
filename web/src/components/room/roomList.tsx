@@ -34,7 +34,6 @@ import {
 } from "@/stores/socketStore";
 import type { WSConnectionState } from "@/socket/wsClient";
 import { hasPermission } from "@/utils/permissions";
-import { useNavigate } from "@tanstack/react-router";
 import { apiErrorMessage } from "@/utils/apiError";
 import { toastActionError } from "@/utils/toast";
 
@@ -154,7 +153,6 @@ function RoomListHeader({
 
 export default function RoomList() {
 	const queryClient = useQueryClient();
-	const _navigate = useNavigate();
 	const [selectedMember, setSelectedMember] = useState<{
 		identity: string;
 		x: number;

@@ -68,7 +68,7 @@ export function OverlayPreview({
 					{MEMBERS.map((m) => (
 						<div key={m.name} className="flex items-center gap-1.5">
 							<span
-								className={`flex size-4 shrink-0 items-center justify-center rounded-full border-2 text-[9px] leading-none ${
+								className={`flex size-4 shrink-0 items-center justify-center rounded-full border-2 text-2xs leading-none ${
 									m.speaking ? "border-[var(--success)]" : "border-transparent"
 								}`}
 								style={{
@@ -99,7 +99,7 @@ export function OverlayPreview({
 									color: m.speaking
 										? "var(--foreground)"
 										: "var(--muted-foreground)",
-									textShadow: "0 1px 3px rgb(0 0 0 / 0.9)",
+									textShadow: "0 1px 3px var(--overlay-scrim)",
 								}}
 							>
 								{m.name}

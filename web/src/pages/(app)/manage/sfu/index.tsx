@@ -1,7 +1,7 @@
 import { buttonVariants, toast } from "@gospeak/components";
 import { DEFAULT_SFU_PROVIDER, PROVIDER_LABELS } from "@gospeak/sfu-client";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Info, RefreshCcw, Save, ServerCog } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -55,7 +55,6 @@ export const Route = createFileRoute("/(app)/manage/sfu/")({
 const btn = buttonVariants({ variant: "outline" });
 
 function SFUPage() {
-	const queryClient = useQueryClient();
 	const {
 		data: providersResponse,
 		isLoading,
@@ -212,9 +211,6 @@ function SFUPage() {
 			setSaving(false);
 		}
 	};
-
-	const _invalidate = () =>
-		void queryClient.invalidateQueries({ queryKey: ["sfu-providers-manage"] });
 
 	return (
 		<ManagePage>

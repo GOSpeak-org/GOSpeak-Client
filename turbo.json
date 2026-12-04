@@ -1,6 +1,12 @@
 {
 	"$schema": "https://turbo.build/schema.json",
-	"globalEnv": ["CI", "NODE_ENV", "VITE_*"],
+	"globalEnv": [
+		"CI",
+		"NODE_ENV",
+		"VITE_*",
+		"GOSPEAK_TARGET",
+		"GOSPEAK_MOBILE_PLATFORM"
+	],
 	"globalDependencies": [
 		"biome.json",
 		"pnpm-lock.yaml",
@@ -13,11 +19,11 @@
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
-			"outputs": ["dist/**"]
+			"outputs": ["dist/**", "dist-desktop/**"]
 		},
 		"build:mobile": {
 			"dependsOn": ["^build"],
-			"outputs": ["dist-mobile/**"]
+			"outputs": ["dist-mobile-android/**", "dist-mobile-ios/**"]
 		},
 		"cap:sync": {
 			"dependsOn": ["^build"],
