@@ -9,5 +9,8 @@
 declare const __GOSPEAK_TARGET__: "web" | "desktop" | "mobile";
 declare const __GOSPEAK_DESKTOP__: boolean;
 declare const __GOSPEAK_MOBILE__: boolean;
+/** 移动端平台编译期常量：仅 mobile 构建有效，未设置时为 android。 */
+declare const __GOSPEAK_IOS__: boolean;
+declare const __GOSPEAK_ANDROID__: boolean;
 /** 前端版本号（取自 app/web/package.json），导出日志时写进报告头。 */
 declare const __APP_VERSION__: string;

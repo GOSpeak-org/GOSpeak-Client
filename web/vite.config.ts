@@ -34,12 +34,20 @@ export default defineConfig(async ({ mode }) => {
   const gospeakTarget: "web" | "desktop" | "mobile" =
     rawTarget === "desktop" ? "desktop" : rawTarget === "mobile" ? "mobile" : "web";
 
+  // 移动端平台：仅 mobile 构建区分 iOS / Android，未设置时默认 android。
+  // iOS 构建里由 __GOSPEAK_IOS__ 守卫的 UI 块会被摇树剔除。
+  const mobilePlatform = process.env.GOSPEAK_MOBILE_PLATFORM === "ios" ? "ios" : "android";
+  const isIos = gospeakTarget === "mobile" && mobilePlatform === "ios";
+  const isAndroid = gospeakTarget === "mobile" && mobilePlatform === "android";
+
   return {
     // 条件编译注入常量（app/web/types/gospeak-build.d.ts 提供类型）
     define: {
       __GOSPEAK_TARGET__: JSON.stringify(gospeakTarget),
       __GOSPEAK_DESKTOP__: String(gospeakTarget === "desktop"),
       __GOSPEAK_MOBILE__: String(gospeakTarget === "mobile"),
+      __GOSPEAK_IOS__: String(isIos),
+      __GOSPEAK_ANDROID__: String(isAndroid),
       // 导出日志的版本头用；与 package.json 的 version 同步。
       __APP_VERSION__: JSON.stringify(
         JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"))
@@ -168,7 +176,9 @@ export default defineConfig(async ({ mode }) => {
         gospeakTarget === "desktop"
           ? "dist-desktop"
           : gospeakTarget === "mobile"
-            ? "dist-mobile"
+            ? isIos
+              ? "dist-mobile-ios"
+              : "dist-mobile-android"
             : "dist",
       target: "es2022",
       cssMinify: isProduction ? "lightningcss" : false,

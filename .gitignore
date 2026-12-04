@@ -11,6 +11,8 @@ artifacts/
 !desktop/webui/dist/
 **/dist-desktop/
 **/dist-mobile/
+**/dist-mobile-android/
+**/dist-mobile-ios/
 .tanstack/
 *.tsbuildinfo
 web/src/routeTree.gen.ts

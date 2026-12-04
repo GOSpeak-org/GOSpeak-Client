@@ -23,6 +23,7 @@ pnpm test             # vitest run
 | `__GOSPEAK_TARGET__` | `GOSPEAK_TARGET` | `"web"` / `"desktop"` / `"mobile"` |
 | `__GOSPEAK_DESKTOP__` | 同上 | 布尔，桌面分支开关 |
 | `__GOSPEAK_MOBILE__` | 同上 | 布尔，移动分支开关 |
+| `__GOSPEAK_IOS__` / `__GOSPEAK_ANDROID__` | `GOSPEAK_MOBILE_PLATFORM`（默认 android） | 移动端平台，iOS 块用它做编译期剔除 |
 | `__APP_VERSION__` | `package.json` version | 导出日志版本头 |
 
 类型声明在 `types/gospeak-build.d.ts`。
