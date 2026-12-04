@@ -265,19 +265,7 @@ describe("directMessageStore 模块副作用", () => {
 	});
 });
 
-describe("directMessageStore 15s 失败清理判据", () => {
-	/**
-	 * 这三条用例锁的是 t33 引入、t34 发现的回归：
-	 * t33 把「回读状态机」改成纯本地 confirmed 标记后，丢掉了「created 已到达」
-	 * 这个信号，导致 ACK 失败但消息已落库时，15s 后被误删。
-	 *
-	 * 修复判据（两个都要看，缺一不可）：
-	 *   · confirmed     —— ACK 成功但 created 未到
-	 *   · placeholderAlive —— 占位（uuid===clientNonce）是否还在列表里
-	 * created 落库后真实消息 uuid 已换成服务端 uuid，placeholderAlive 为 false，
-	 * 因此不会误删；而真实失败时占位还在，会正常清掉。
-	 */
-
+describe("directMessageStore 发送失败留存", () => {
 	function seedConversation(convID: string) {
 		useDirectMessageStore.setState({
 			conversations: [
@@ -297,171 +285,100 @@ describe("directMessageStore 15s 失败清理判据", () => {
 		});
 	}
 
-	/**
-	 * 把挂起的微任务跑完。
-	 *
-	 * emitAck 返回 rejected Promise，catch(markFailed) 在微任务阶段执行，
-	 * 15s 定时器直到那一刻才被注册。若不先 flush 就 advanceTimersByTime，
-	 * 推的是一个还不存在的定时器——用例会假红（占位看起来没被清理）。
-	 */
 	async function flushMicrotasks(times = 8) {
 		for (let i = 0; i < times; i += 1) await Promise.resolve();
 	}
 
-	it("ACK 失败但 created 已到达：15s 后真实消息必须仍在列表", async () => {
-		vi.useFakeTimers();
-		try {
-			const convID = "conv-ack-fail";
-			seedConversation(convID);
+	it("ACK 失败但 created 已到达：真实消息保留且不被标失败", async () => {
+		const convID = "conv-ack-fail";
+		seedConversation(convID);
+		mocks.socket = {
+			isConnected: () => true,
+			emitAck: () => Promise.reject(new Error("ack timeout")),
+		};
 
-			// socket 未连接 → sendDirect 走 HTTP 兜底；这里让 ACK 路径生效，
-			// 用一个 emitAck reject 的 socket 模拟「ACK 失败」。
-			// 由于模块内 socketStore 被 mock 成 getSocket: () => null，
-			// 我们直接走 HTTP 兜底路径并让它 reject，等价于 ACK 失败语义。
-			mocks.socket = {
-				isConnected: () => true,
-				emitAck: () => Promise.reject(new Error("ack timeout")),
-			};
+		useDirectMessageStore.getState().sendDirect(convID, "hello");
+		const nonce = useDirectMessageStore.getState().pmMessages[convID]?.[0]
+			?.uuid as string;
+		useDirectMessageStore.getState().handlePrivateNew({
+			uuid: "server-uuid-1",
+			author_id: "admin",
+			author_name: "管理员",
+			author_avatar: "",
+			content: "hello",
+			deleted: false,
+			created_at: new Date().toISOString(),
+			conversation_id: convID,
+			target_identity: "bob",
+			client_nonce: nonce,
+		} as never);
+		await flushMicrotasks();
 
-			useDirectMessageStore.getState().sendDirect(convID, "hello");
-			const placeholder =
-				useDirectMessageStore.getState().pmMessages[convID]?.[0];
-			expect(placeholder?.uuid).toBeDefined();
-			const nonce = placeholder?.uuid as string;
-
-			// created 已到达：真实消息以服务端 uuid 合入，仍带同一个 client_nonce
-			useDirectMessageStore.getState().handlePrivateNew({
-				uuid: "server-uuid-1",
-				author_id: "admin",
-				author_name: "管理员",
-				author_avatar: "",
-				content: "hello",
-				deleted: false,
-				created_at: new Date().toISOString(),
-				conversation_id: convID,
-				target_identity: "bob",
-				client_nonce: nonce,
-			} as never);
-
-			// 先让 reject 的 catch(markFailed) 跑完，定时器才被注册
-			await flushMicrotasks();
-			vi.advanceTimersByTime(15001);
-
-			const list = useDirectMessageStore.getState().pmMessages[convID] ?? [];
-			// 真实消息必须还在（这正是 t33 丢掉的保证）
-			expect(list.some((m) => m.uuid === "server-uuid-1")).toBe(true);
-		} finally {
-			vi.useRealTimers();
-		}
+		const list = useDirectMessageStore.getState().pmMessages[convID] ?? [];
+		expect(list.some((m) => m.uuid === "server-uuid-1")).toBe(true);
+		expect(
+			list.find((m) => m.uuid === "server-uuid-1")?._status,
+		).toBeUndefined();
 	});
 
-	it("真实失败且 created 未到：15s 后占位必须被清掉（不残留）", async () => {
-		vi.useFakeTimers();
-		try {
-			const convID = "conv-real-fail";
-			seedConversation(convID);
-			// 已连接 + ACK reject：走 emitAck 分支，进入 markFailed 的 15s 定时器
-			mocks.socket = {
-				isConnected: () => true,
-				emitAck: () => Promise.reject(new Error("ack error")),
-			};
+	it("真实失败且 created 未到：消息保留并标记失败态，不自动删除", async () => {
+		const convID = "conv-real-fail";
+		seedConversation(convID);
+		mocks.socket = {
+			isConnected: () => true,
+			emitAck: () => Promise.reject(new Error("ack error")),
+		};
 
-			useDirectMessageStore.getState().sendDirect(convID, "hi");
-			const placeholder =
-				useDirectMessageStore.getState().pmMessages[convID]?.[0];
-			expect(placeholder).toBeDefined();
+		useDirectMessageStore.getState().sendDirect(convID, "hi");
+		await flushMicrotasks();
 
-			await flushMicrotasks();
-			vi.advanceTimersByTime(15001);
-
-			const list = useDirectMessageStore.getState().pmMessages[convID] ?? [];
-			// 没有 created 到达 → 占位应当被清掉，不能永久残留
-			expect(list).toHaveLength(0);
-		} finally {
-			vi.useRealTimers();
-		}
+		const list = useDirectMessageStore.getState().pmMessages[convID] ?? [];
+		expect(list).toHaveLength(1);
+		expect(list[0]?._status).toBe("failed");
+		expect(list[0]?._error).toBeTruthy();
 	});
 
-	it("占位已被替换为真实消息但列表仍有该 nonce 消息时，不误删", async () => {
-		vi.useFakeTimers();
-		try {
-			const convID = "conv-replaced";
-			seedConversation(convID);
-			mocks.socket = {
-				isConnected: () => true,
-				emitAck: () => Promise.reject(new Error("ack timeout")),
-			};
+	it("重试失败消息：复用原 nonce 重新发送，状态回到 pending", async () => {
+		const convID = "conv-retry";
+		seedConversation(convID);
+		const emitAck = vi.fn((..._args: unknown[]) =>
+			Promise.reject(new Error("first fail")),
+		);
+		mocks.socket = { isConnected: () => true, emitAck };
 
-			useDirectMessageStore.getState().sendDirect(convID, "hi");
-			const nonce = useDirectMessageStore.getState().pmMessages[convID]?.[0]
-				?.uuid as string;
+		useDirectMessageStore.getState().sendDirect(convID, "hi");
+		await flushMicrotasks();
+		const failed = useDirectMessageStore.getState().pmMessages[convID]?.[0];
+		expect(failed?._status).toBe("failed");
+		const nonce = failed?.client_nonce as string;
 
-			// 直接构造「真实消息已落库、但占位因故仍在」的中间态：
-			// 这是 placeholderAlive 判据唯一能独立生效的场景——
-			// 若只靠 filter(uuid!==clientNonce)，占位会被删掉，
-			// 但真实消息（uuid=server-uuid）不受影响；
-			// 而 placeholderAlive 在这里直接判定「占位还在 → 该清理」，语义更明确。
-			useDirectMessageStore.setState((prev) => ({
-				pmMessages: {
-					...prev.pmMessages,
-					[convID]: [
-						...(prev.pmMessages[convID] ?? []),
-						{
-							uuid: "server-uuid-2",
-							author_id: "admin",
-							author_name: "管理员",
-							author_avatar: "",
-							content: "hi",
-							deleted: false,
-							created_at: new Date().toISOString(),
-							conversation_id: convID,
-							target_identity: "bob",
-							client_nonce: nonce,
-						} as never,
-					],
-				},
-			}));
+		emitAck.mockImplementation(() => new Promise(() => {}));
+		useDirectMessageStore.getState().retryDirect(convID, failed?.uuid ?? "");
 
-			await flushMicrotasks();
-			vi.advanceTimersByTime(15001);
-
-			const list = useDirectMessageStore.getState().pmMessages[convID] ?? [];
-			// 真实消息必须保留，占位被清理
-			expect(list.some((m) => m.uuid === "server-uuid-2")).toBe(true);
-			expect(list.some((m) => m.uuid === nonce)).toBe(false);
-		} finally {
-			vi.useRealTimers();
-		}
+		const retried = useDirectMessageStore.getState().pmMessages[convID]?.[0];
+		expect(retried?._status).toBe("pending");
+		expect(retried?._error).toBeUndefined();
+		expect(emitAck).toHaveBeenCalledTimes(2);
+		const retryArgs = emitAck.mock.calls[1]?.[1] as
+			| { client_nonce?: string }
+			| undefined;
+		expect(retryArgs?.client_nonce).toBe(nonce);
 	});
 
-	it("失败后切会话（bumpGeneration 清空状态机）：占位仍能被正确清理", async () => {
-		vi.useFakeTimers();
-		try {
-			const convID = "conv-switch";
-			seedConversation(convID);
-			mocks.socket = {
-				isConnected: () => true,
-				emitAck: () => Promise.reject(new Error("boom")),
-			};
+	it("用户主动删除失败消息：dismissFailed 只移除该条", async () => {
+		const convID = "conv-dismiss";
+		seedConversation(convID);
+		mocks.socket = {
+			isConnected: () => true,
+			emitAck: () => Promise.reject(new Error("boom")),
+		};
 
-			useDirectMessageStore.getState().sendDirect(convID, "yo");
-			expect(useDirectMessageStore.getState().pmMessages[convID]).toHaveLength(
-				1,
-			);
+		useDirectMessageStore.getState().sendDirect(convID, "yo");
+		await flushMicrotasks();
+		const uuid = useDirectMessageStore.getState().pmMessages[convID]?.[0]
+			?.uuid as string;
+		useDirectMessageStore.getState().dismissFailed(convID, uuid);
 
-			// 切到另一个会话 → bumpGeneration 作废在途 nonce
-			useDirectMessageStore.setState({
-				activeConversationID: "conv-other",
-			});
-
-			await flushMicrotasks();
-			vi.advanceTimersByTime(15001);
-
-			const list = useDirectMessageStore.getState().pmMessages[convID] ?? [];
-			// 判据不依赖状态机，因此切会话后依然能凭列表内容清理占位
-			expect(list).toHaveLength(0);
-		} finally {
-			vi.useRealTimers();
-		}
+		expect(useDirectMessageStore.getState().pmMessages[convID]).toHaveLength(0);
 	});
 });

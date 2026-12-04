@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Domain, DomainMember } from "@/api/domain";
+import type { Domain, DomainDetail, DomainMember } from "@/api/domain";
 import { createDomainStore } from "./domainStore";
 
 const {
-	myDomainsMock,
+	getMyDomainsDetailedMock,
 	getDomainMock,
 	domainMembersMock,
 	myDomainPermissionsMock,
 	leaveDomainMock,
 	deleteDomainMock,
 } = vi.hoisted(() => ({
-	myDomainsMock: vi.fn(),
+	getMyDomainsDetailedMock: vi.fn(),
 	getDomainMock: vi.fn(),
 	domainMembersMock: vi.fn(),
 	myDomainPermissionsMock: vi.fn(),
@@ -22,7 +22,7 @@ vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
 vi.mock("@/api/domain", () => ({
-	myDomains: myDomainsMock,
+	getMyDomainsDetailed: getMyDomainsDetailedMock,
 	getDomain: getDomainMock,
 	domainMembers: domainMembersMock,
 	myDomainPermissions: myDomainPermissionsMock,
@@ -42,6 +42,10 @@ function makeDomain(overrides: Partial<Domain> = {}): Domain {
 		created_at: "2026-01-01T00:00:00Z",
 		...overrides,
 	};
+}
+
+function makeDetail(overrides: Partial<DomainDetail> = {}): DomainDetail {
+	return { ...makeDomain(), member_count: 1, room_count: 1, ...overrides };
 }
 
 function makeMembers(): DomainMember[] {
@@ -269,7 +273,10 @@ describe("domainStore", () => {
 	});
 
 	it("loads my domain UUIDs and resets global loading", async () => {
-		myDomainsMock.mockResolvedValue(["g-1", "g-2"]);
+		getMyDomainsDetailedMock.mockResolvedValue([
+			makeDetail({ uuid: "g-1" }),
+			makeDetail({ uuid: "g-2" }),
+		]);
 		const store = createDomainStore();
 
 		const promise = store.loadMyDomains();
@@ -281,9 +288,9 @@ describe("domainStore", () => {
 	});
 
 	it("keeps loading true until the newest overlapping loadMyDomains resolves", async () => {
-		const first = deferred<string[]>();
-		const second = deferred<string[]>();
-		myDomainsMock
+		const first = deferred<DomainDetail[]>();
+		const second = deferred<DomainDetail[]>();
+		getMyDomainsDetailedMock
 			.mockReturnValueOnce(first.promise)
 			.mockReturnValueOnce(second.promise);
 		const store = createDomainStore();
@@ -292,18 +299,18 @@ describe("domainStore", () => {
 		const secondPromise = store.loadMyDomains();
 		expect(store.state.loading).toBe(true);
 
-		first.resolve(["g-1"]);
+		first.resolve([makeDetail({ uuid: "g-1" })]);
 		await firstPromise;
 		expect(store.state.loading).toBe(true);
 
-		second.resolve(["g-1", "g-2"]);
+		second.resolve([makeDetail({ uuid: "g-1" }), makeDetail({ uuid: "g-2" })]);
 		await secondPromise;
 		expect(store.state.myDomainUUIDs).toEqual(["g-1", "g-2"]);
 		expect(store.state.loading).toBe(false);
 	});
 
 	it("resets global loading when loadMyDomains fails", async () => {
-		myDomainsMock.mockRejectedValue(new Error("network"));
+		getMyDomainsDetailedMock.mockRejectedValue(new Error("network"));
 		const store = createDomainStore();
 
 		await expect(store.loadMyDomains()).rejects.toThrow("network");
@@ -380,13 +387,13 @@ describe("domainStore", () => {
 	});
 
 	it("does not let a stale my domains response re-add a removed domain", async () => {
-		const { promise, resolve } = deferred<string[]>();
-		myDomainsMock.mockReturnValueOnce(promise);
+		const { promise, resolve } = deferred<DomainDetail[]>();
+		getMyDomainsDetailedMock.mockReturnValueOnce(promise);
 		const store = createDomainStore();
 
 		const loading = store.loadMyDomains();
 		store.removeDomain("g-1");
-		resolve(["g-1"]);
+		resolve([makeDetail({ uuid: "g-1" })]);
 		await loading;
 
 		expect(store.state.myDomainUUIDs).not.toContain("g-1");
@@ -394,8 +401,8 @@ describe("domainStore", () => {
 	});
 
 	it("does not let a stale my domains response drop a freshly added domain", async () => {
-		const { promise, resolve } = deferred<string[]>();
-		myDomainsMock.mockReturnValueOnce(promise);
+		const { promise, resolve } = deferred<DomainDetail[]>();
+		getMyDomainsDetailedMock.mockReturnValueOnce(promise);
 		const store = createDomainStore();
 
 		const loading = store.loadMyDomains();
@@ -458,7 +465,7 @@ describe("domainStore permissions", () => {
 
 it("logs and resets loading when loadMyDomains rejects", async () => {
 	const store = createDomainStore();
-	myDomainsMock.mockRejectedValue(new Error("network"));
+	getMyDomainsDetailedMock.mockRejectedValue(new Error("network"));
 	const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
 	await expect(store.loadMyDomains()).rejects.toThrow("network");

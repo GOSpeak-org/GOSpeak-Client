@@ -1,13 +1,14 @@
 import { create } from "zustand";
 import {
 	type Domain,
+	type DomainDetail,
 	type DomainMember,
 	getDomain,
 	domainMembers,
 	deleteDomain,
 	leaveDomain,
 	myDomainPermissions,
-	myDomains,
+	getMyDomainsDetailed,
 } from "@/api/domain";
 import {
 	clearBackgroundFailure,
@@ -16,6 +17,8 @@ import {
 
 interface DomainState {
 	myDomainUUIDs: string[];
+	/** 与 myDomainUUIDs 同源的详情列表，由 loadMyDomains 一次请求写入。 */
+	myDomainDetails: DomainDetail[];
 	currentDomainUUID: string | null;
 	domainCache: Record<string, Domain | undefined>;
 	memberCache: Record<string, DomainMember[] | undefined>;
@@ -72,6 +75,7 @@ const currentGeneration = (uuid: string) => loadGenerations.get(uuid) ?? 0;
 
 export const useDomainStore = create<DomainState>(() => ({
 	myDomainUUIDs: [],
+	myDomainDetails: [],
 	currentDomainUUID: readLastDomain(),
 	domainCache: {},
 	memberCache: {},
@@ -89,7 +93,8 @@ const loadMyDomains = async () => {
 	myDomainsPending += 1;
 	useDomainStore.setState({ loading: true });
 	try {
-		const uuids = await myDomains();
+		const details = await getMyDomainsDetailed();
+		const uuids = details.map((d) => d.uuid);
 		if (version === myDomainsVersion) {
 			clearBackgroundFailure("my-domains");
 			// 内容未变化时保留原数组引用：避免下游以数组为依赖的 effect 因引用变化重复触发
@@ -99,6 +104,7 @@ const loadMyDomains = async () => {
 					prev.myDomainUUIDs.every((u, i) => u === uuids[i])
 						? prev.myDomainUUIDs
 						: uuids,
+				myDomainDetails: details,
 			}));
 		}
 	} catch (error) {
@@ -257,6 +263,12 @@ const addDomain = (domain: Domain) => {
 		myDomainUUIDs: prev.myDomainUUIDs.includes(domain.uuid)
 			? prev.myDomainUUIDs
 			: [...prev.myDomainUUIDs, domain.uuid],
+		myDomainDetails: prev.myDomainDetails.some((d) => d.uuid === domain.uuid)
+			? prev.myDomainDetails
+			: [
+					...prev.myDomainDetails,
+					{ ...domain, member_count: 0, room_count: 0 },
+				],
 	}));
 };
 
@@ -272,6 +284,9 @@ const updateCachedDomain = (domain: Domain) => {
 		domainCache: { ...prev.domainCache, [domain.uuid]: domain },
 		domainErrors: { ...prev.domainErrors, [domain.uuid]: null },
 		domainLoading: { ...prev.domainLoading, [domain.uuid]: false },
+		myDomainDetails: prev.myDomainDetails.map((d) =>
+			d.uuid === domain.uuid ? { ...d, ...domain } : d,
+		),
 	}));
 };
 
@@ -281,6 +296,7 @@ const removeDomain = (uuid: string) => {
 	removedUUIDs.add(uuid);
 	useDomainStore.setState((prev) => ({
 		myDomainUUIDs: prev.myDomainUUIDs.filter((u) => u !== uuid),
+		myDomainDetails: prev.myDomainDetails.filter((d) => d.uuid !== uuid),
 		domainCache: { ...prev.domainCache, [uuid]: undefined },
 		memberCache: { ...prev.memberCache, [uuid]: undefined },
 		myRolePermissions: { ...prev.myRolePermissions, [uuid]: undefined },
@@ -312,6 +328,7 @@ const deleteAndClear = async (uuid: string) => {
 export function createDomainStore() {
 	persistLastDomain(null);
 	useDomainStore.setState({
+		myDomainDetails: [],
 		myDomainUUIDs: [],
 		currentDomainUUID: null,
 		domainCache: {},

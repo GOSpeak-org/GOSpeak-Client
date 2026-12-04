@@ -3,21 +3,21 @@ import { Skeleton } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CornerDownLeft, MessageSquareText } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { PrivateMessageDTO } from "@/api/conversation";
 import ChatEmptyState from "@/components/chat/chatEmptyState";
 import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
 import {
 	directMessageStore,
+	type PrivateMessageView,
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
 import { dayKey, formatDateLabel, formatMessageTime } from "@/utils/chatTime";
 
 type Row =
 	| { kind: "date"; key: string; label: string }
-	| { kind: "msg"; key: string; msg: PrivateMessageDTO };
+	| { kind: "msg"; key: string; msg: PrivateMessageView };
 
-const EMPTY_MESSAGES: PrivateMessageDTO[] = [];
+const EMPTY_MESSAGES: PrivateMessageView[] = [];
 
 /** 日期行与消息行的真实/加载两态共用同一根节点，仅替换叶子内容。 */
 function ChatDateRow({
@@ -37,14 +37,21 @@ function ChatDateRow({
 function ChatMessageRow({
 	msg,
 	loading,
+	convID,
 }: {
-	msg?: PrivateMessageDTO;
+	msg?: PrivateMessageView;
 	loading?: boolean;
+	convID: string;
 }) {
+	const isFailed = !loading && msg?._status === "failed";
 	return (
 		<div
 			className={
-				loading ? "flex gap-3 px-4 py-1" : "hover:bg-muted flex gap-3 px-4 py-1"
+				loading
+					? "flex gap-3 px-4 py-1"
+					: isFailed
+						? "bg-destructive/5 flex gap-3 px-4 py-1"
+						: "hover:bg-muted flex gap-3 px-4 py-1"
 			}
 		>
 			{loading ? (
@@ -88,6 +95,28 @@ function ChatMessageRow({
 						msg?.content
 					)}
 				</div>
+				{isFailed && msg && (
+					<div
+						role="alert"
+						className="text-destructive mt-1 flex items-center gap-3 text-xs"
+					>
+						<span>发送失败：{msg._error || "请稍后重试"}</span>
+						<button
+							type="button"
+							className="underline underline-offset-2"
+							onClick={() => directMessageStore.retryDirect(convID, msg.uuid)}
+						>
+							重试
+						</button>
+						<button
+							type="button"
+							className="text-muted-foreground underline underline-offset-2"
+							onClick={() => directMessageStore.dismissFailed(convID, msg.uuid)}
+						>
+							删除
+						</button>
+					</div>
+				)}
 			</div>
 		</div>
 	);
@@ -98,13 +127,13 @@ function ChatMessagesSkeleton({ rows }: { rows: number }) {
 		<div data-skeleton="chat-messages" className="flex flex-col">
 			<ChatDateRow loading />
 			{Array.from({ length: rows }, (_, i) => (
-				<ChatMessageRow key={i} loading />
+				<ChatMessageRow key={i} loading convID="" />
 			))}
 		</div>
 	);
 }
 
-function buildRows(list: PrivateMessageDTO[]): Row[] {
+function buildRows(list: PrivateMessageView[]): Row[] {
 	const rows: Row[] = [];
 	let lastKey = "";
 	for (const msg of list) {
@@ -277,7 +306,7 @@ export default function ChatWindow() {
 											{row.kind === "date" ? (
 												<ChatDateRow label={row.label} />
 											) : (
-												<ChatMessageRow msg={row.msg} />
+												<ChatMessageRow msg={row.msg} convID={active} />
 											)}
 										</div>
 									</div>

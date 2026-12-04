@@ -17,7 +17,6 @@ import {
 	useSortable,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
 import { Home, MessageSquare, Plus, Settings, ShieldCheck } from "lucide-react";
@@ -28,7 +27,7 @@ import DomainIcon from "@/components/domain/DomainIcon";
 import DomainGroupTile from "@/components/domain/DomainGroupTile";
 import DomainLayoutContextMenu from "@/components/domain/DomainLayoutContextMenu";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
-import { getMyDomainsDetailed, type DomainDetail } from "@/api/domain";
+import type { DomainDetail } from "@/api/domain";
 import {
 	domainLayoutStore,
 	useDomainLayoutStore,
@@ -114,6 +113,8 @@ export default function Sidebar({
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
+	const myDomainDetails = useDomainStore((s) => s.myDomainDetails);
+	const domainListLoading = useDomainStore((s) => s.loading);
 	const currentDomainUUID = useDomainStore((s) => s.currentDomainUUID);
 	const groups = useDomainLayoutStore((s) => s.groups);
 	const items = useDomainLayoutStore((s) => s.items);
@@ -124,8 +125,12 @@ export default function Sidebar({
 		(draggingId.startsWith(DOMAIN_PREFIX) ||
 			draggingId.startsWith(INNER_PREFIX));
 
+	const [domainsReady, setDomainsReady] = useState(false);
 	useEffect(() => {
-		void domainStore.loadMyDomains().catch(() => {});
+		void domainStore
+			.loadMyDomains()
+			.catch(() => {})
+			.finally(() => setDomainsReady(true));
 	}, []);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: 成员列表变化时重新拉取个人布局
@@ -133,15 +138,9 @@ export default function Sidebar({
 		void domainLayoutStore.load().catch(() => {});
 	}, [joinedKey]);
 
-	const { data: domains, isLoading } = useQuery({
-		queryKey: ["my-domains-detailed", joinedKey],
-		queryFn: async () => {
-			const rows = await getMyDomainsDetailed();
-			return rows.filter((row) =>
-				useDomainStore.getState().myDomainUUIDs.includes(row.uuid),
-			);
-		},
-	});
+	// 域列表与详情同源：loadMyDomains 是唯一入口，这里只做派生订阅。
+	const domains = myDomainDetails;
+	const isLoading = !domainsReady || domainListLoading;
 
 	const domainMap = useMemo(
 		() => new Map((domains ?? []).map((domain) => [domain.uuid, domain])),

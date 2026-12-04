@@ -76,7 +76,7 @@ const ROOM_PAGE_SIZE = 10;
 const btnGhostXs =
 	"hover:bg-muted inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 
-function RouteComponent() {
+export function RouteComponent() {
 	const { domainUUID: uuid } = Route.useParams();
 	const queryClient = useQueryClient();
 
@@ -289,7 +289,7 @@ function RouteComponent() {
 	const [formError, setFormError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [requireJoinApproval, setRequireJoinApproval] = useState(false);
-	const [_approvalSaving, setApprovalSaving] = useState(false);
+	const [, setApprovalSaving] = useState(false);
 	const [iconURL, setIconURL] = useState("");
 	const [iconError, setIconError] = useState("");
 	const syncedIconRef = useRef("");
@@ -334,13 +334,6 @@ function RouteComponent() {
 		}
 	}
 
-	function resetRooms() {
-		setRooms([]);
-		setRoomTotal(0);
-		setRoomPage(1);
-		setRoomError("");
-	}
-
 	async function handleDeleteRoom() {
 		const room = deletingRoom;
 		if (!room) return;
@@ -380,12 +373,16 @@ function RouteComponent() {
 		setLoadedUUID(uuid);
 		domainStore.setCurrentDomain(uuid);
 		void domainStore.loadMembers(uuid).catch(() => {});
-		resetRooms();
+		// 切换域时旧房间属于上一个域：先清空并显式置 loading，
+		// 不能依赖 fetchRooms —— 它按闭包里 rooms.length 决定 loading/refreshing。
+		// 刷新路径（刷新按钮 / onRefresh / onCreated）仍需保留旧数据，不走这里。
+		setRooms([]);
+		setRoomTotal(0);
+		setRoomPage(1);
+		setRoomError("");
+		setRoomLoading(true);
 		void fetchRooms(1);
 		void fetchRoles();
-		if (canReviewRequests) {
-			void fetchJoinRequests("pending", "", 1);
-		}
 		void domainStore.loadMyPermissions(uuid).catch(() => {});
 	}, [uuid, loadedUUID]);
 
@@ -435,6 +432,14 @@ function RouteComponent() {
 			setJoinRequestLoading(false);
 		}
 	}
+	// 域角色用户的审核权限来自 loadMyPermissions，可能晚于本页挂载到达；
+	// 权限到达后补拉一次，按 uuid 去重避免重复请求。
+	const joinRequestsLoadedRef = useRef("");
+	useEffect(() => {
+		if (!canReviewRequests || joinRequestsLoadedRef.current === uuid) return;
+		joinRequestsLoadedRef.current = uuid;
+		void fetchJoinRequests("pending", "", 1);
+	}, [uuid, canReviewRequests]);
 
 	async function handleReviewRequest(requestID: number, approve: boolean) {
 		setReviewingRequestID(requestID);
@@ -689,9 +694,7 @@ function RouteComponent() {
 									roles={domainRoles.map((role) => role.name)}
 									canChangeRole={canManageRoles}
 									onChangeRole={(userUUID, roleName) =>
-										void handleMemberRoleChange(userUUID, roleName).catch(
-											(error) => toastActionError(error, "成员角色更新失败"),
-										)
+										void handleMemberRoleChange(userUUID, roleName)
 									}
 									onRefresh={() =>
 										void domainStore.loadMembers(uuid).catch(() => {})
@@ -792,10 +795,7 @@ function RouteComponent() {
 										type="button"
 										className={btnGhostXs}
 										disabled={roomLoading || roomRefreshing}
-										onClick={() => {
-											resetRooms();
-											void fetchRooms(1);
-										}}
+										onClick={() => void fetchRooms(1)}
 									>
 										刷新
 									</button>
@@ -820,10 +820,7 @@ function RouteComponent() {
 								page={roomPage}
 								totalPages={totalRoomPages}
 								onPageChange={(page) => void fetchRooms(page)}
-								onRefresh={() => {
-									resetRooms();
-									void fetchRooms(1);
-								}}
+								onRefresh={() => void fetchRooms(1)}
 								onEdit={setEditingRoom}
 								onDelete={setDeletingRoom}
 							/>
@@ -903,10 +900,7 @@ function RouteComponent() {
 				open={createRoomOpen}
 				domainUUID={uuid}
 				onClose={() => setCreateRoomOpen(false)}
-				onCreated={() => {
-					resetRooms();
-					void fetchRooms(1);
-				}}
+				onCreated={() => void fetchRooms(1)}
 			/>
 			{editingRoom && (
 				<EditRoomModal

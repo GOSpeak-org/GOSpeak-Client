@@ -24,10 +24,16 @@ import {
 import { localizedApiMessage } from "@/utils/errorMessages";
 import { chatCache } from "@/utils/idb-cache";
 
+/** 私聊消息视图 DTO：服务端字段 + 本地发送状态。 */
+export type PrivateMessageView = PrivateMessageDTO & {
+	_status?: "pending" | "failed";
+	_error?: string;
+};
+
 interface DirectMessageState {
 	conversations: ConversationDTO[];
 	activeConversationID: string | null;
-	pmMessages: Record<string, PrivateMessageDTO[]>;
+	pmMessages: Record<string, PrivateMessageView[]>;
 	pmHasMore: Record<string, boolean>;
 	pmNextCursor: Record<string, string | null>;
 	loadingList: boolean;
@@ -36,6 +42,8 @@ interface DirectMessageState {
 	selectConversation: (convID: string) => Promise<void>;
 	loadMoreMessages: (convID: string) => Promise<void>;
 	sendDirect: (convID: string, content: string) => void;
+	retryDirect: (convID: string, uuid: string) => void;
+	dismissFailed: (convID: string, uuid: string) => void;
 	startConversation: (
 		identity: string,
 		displayName?: string,
@@ -59,6 +67,8 @@ export const useDirectMessageStore = create<DirectMessageState>(() => ({
 	selectConversation,
 	loadMoreMessages,
 	sendDirect,
+	retryDirect,
+	dismissFailed,
 	startConversation,
 	markRead,
 	handlePrivateNew,
@@ -370,6 +380,73 @@ async function loadMoreMessages(convID: string) {
 	}
 }
 
+function markDirectFailed(convID: string, nonce: string, error: string) {
+	sendMachine.fail(nonce);
+	useDirectMessageStore.setState((prev) => ({
+		pmMessages: {
+			...prev.pmMessages,
+			[convID]: (prev.pmMessages[convID] ?? []).map((m) =>
+				m.client_nonce === nonce &&
+				(m.uuid === nonce || m._status === "pending" || m._status === "failed")
+					? { ...m, _status: "failed" as const, _error: error }
+					: m,
+			),
+		},
+	}));
+}
+
+/** 用户主动删除失败消息；发送失败本身不再触发超时静默删除。 */
+function dismissFailed(convID: string, uuid: string) {
+	sendMachine.forget(uuid);
+	useDirectMessageStore.setState((prev) => ({
+		pmMessages: {
+			...prev.pmMessages,
+			[convID]: (prev.pmMessages[convID] ?? []).filter((m) => m.uuid !== uuid),
+		},
+	}));
+}
+
+function dispatchDirect(
+	convID: string,
+	targetIdentity: string,
+	content: string,
+	clientNonce: string,
+) {
+	const socket = socketStore.getSocket();
+	if (!socket?.isConnected()) {
+		// WS 离线时走 HTTP 兜底：失败也保留消息并标记失败态，由用户重试/删除。
+		void sendDirectMessage({
+			target_identity: targetIdentity,
+			content,
+			client_nonce: clientNonce,
+		})
+			.then((dto) => acceptPrivateMessage(dto))
+			.catch((err: unknown) => {
+				const message = localizedApiMessage(err, "消息发送失败，请检查网络");
+				markDirectFailed(convID, clientNonce, message);
+				toast.error(message);
+			});
+		return;
+	}
+	void socket
+		.emitAck(EVENTS.PRIVATE_SEND, {
+			target_identity: targetIdentity,
+			content,
+			client_nonce: clientNonce,
+		})
+		.then((resp) => {
+			if (!resp.conversation_id) {
+				markDirectFailed(convID, clientNonce, "消息发送失败，请稍后重试");
+				return;
+			}
+			sendMachine.settle(clientNonce);
+			acceptPrivateMessage(resp);
+		})
+		.catch(() => {
+			markDirectFailed(convID, clientNonce, "消息发送失败，请检查网络");
+		});
+}
+
 function sendDirect(convID: string, content: string) {
 	if (!content.trim()) return;
 	const conv = getState().conversations.find(
@@ -380,7 +457,7 @@ function sendDirect(convID: string, content: string) {
 	const clientNonce = crypto.randomUUID();
 
 	const me = useUserStore.getState().user;
-	const pending: PrivateMessageDTO = {
+	const pending: PrivateMessageView = {
 		uuid: clientNonce,
 		author_id: me?.name ?? "",
 		author_name: me?.display_name || me?.name || "",
@@ -399,84 +476,30 @@ function sendDirect(convID: string, content: string) {
 			pmMessages: { ...prev.pmMessages, [convID]: [...existing, pending] },
 		};
 	});
+	dispatchDirect(convID, targetIdentity, content, clientNonce);
+}
 
-	const removeOptimistic = () => {
-		useDirectMessageStore.setState((prev) => {
-			const existing = prev.pmMessages[convID] || [];
-			return {
-				pmMessages: {
-					...prev.pmMessages,
-					[convID]: existing.filter((m) => m.client_nonce !== clientNonce),
-				},
-			};
-		});
-	};
-
-	const socket = socketStore.getSocket();
-	if (!socket?.isConnected()) {
-		// WS 离线时走 HTTP 兜底：既不清空用户输入，也不让乐观消息永久停在 UI。
-		void sendDirectMessage({
-			target_identity: targetIdentity,
-			content,
-			client_nonce: clientNonce,
-		})
-			.then((dto) => {
-				acceptPrivateMessage(dto);
-			})
-			.catch((err: unknown) => {
-				sendMachine.forget(clientNonce);
-				removeOptimistic();
-				toast.error(localizedApiMessage(err, "消息发送失败，请检查网络"));
-			});
-		return;
-	}
-	// 用本地标记而不是回读状态机：切会话会 bumpGeneration 清空 Map，
-	// 回读会拿到 undefined，导致乐观消息永久残留在列表里。
-	let confirmed = false;
-	const markFailed = () => {
-		sendMachine.fail(clientNonce);
-		setTimeout(() => {
-			// 两个判据都要看，缺一不可：
-			//  · confirmed：ACK 成功但 created 迟迟未到（服务端已落库）——不能删。
-			//  · placeholderAlive：占位是否还在列表里。占位消息的 uuid 就是 clientNonce，
-			//    而 created 落库后真实消息的 uuid 已换成服务端 uuid（虽然它仍带
-			//    client_nonce 字段）。所以按 uuid===clientNonce 判断，既不会误删
-			//    已经替换成功的真实消息，也不依赖状态机——切会话 bumpGeneration
-			//    清空 nonce 记录后，这里依然能凭列表内容正确判断。
-			const placeholderAlive = (getState().pmMessages[convID] ?? []).some(
-				(m) => m.uuid === clientNonce,
-			);
-			if (confirmed || !placeholderAlive) return;
-			useDirectMessageStore.setState((prev) => {
-				const existing = prev.pmMessages[convID] || [];
-				return {
-					pmMessages: {
-						...prev.pmMessages,
-						[convID]: existing.filter((m) => m.uuid !== clientNonce),
-					},
-				};
-			});
-			sendMachine.forget(clientNonce);
-		}, 15000);
-	};
-	void socket
-		.emitAck(EVENTS.PRIVATE_SEND, {
-			target_identity: targetIdentity,
-			content,
-			client_nonce: clientNonce,
-		})
-		.then((resp) => {
-			// 服务端错误走 reject（ACK error 通道），由 catch markFailed；
-			// 成功结果的类型来自协议生成物（AckDataMap["private:send"] = MessageDTO）。
-			if (!resp.conversation_id) {
-				markFailed();
-				return;
-			}
-			confirmed = true;
-			sendMachine.settle(clientNonce);
-			acceptPrivateMessage(resp);
-		})
-		.catch(markFailed);
+/** 重试失败消息：复用原 nonce，服务端按 nonce 幂等，不会产生重复消息。 */
+function retryDirect(convID: string, uuid: string) {
+	const msg = getState().pmMessages[convID]?.find((m) => m.uuid === uuid);
+	if (!msg || msg._status !== "failed") return;
+	const conv = getState().conversations.find(
+		(c) => c.conversation_id === convID,
+	);
+	if (!conv) return;
+	const nonce = msg.client_nonce || msg.uuid;
+	sendMachine.track(nonce);
+	useDirectMessageStore.setState((prev) => ({
+		pmMessages: {
+			...prev.pmMessages,
+			[convID]: (prev.pmMessages[convID] ?? []).map((m) =>
+				m.uuid === uuid
+					? { ...m, _status: "pending" as const, _error: undefined }
+					: m,
+			),
+		},
+	}));
+	dispatchDirect(convID, conv.other_identity, msg.content, nonce);
 }
 
 async function startConversation(
@@ -531,15 +554,15 @@ async function markRead(convID: string) {
 	}
 }
 
-// 模块级副作用：私聊推送入口注册在这里（随 directMessageStore 一起加载），
-// 不留在 chatStore，避免删门面时把副作用一起删掉。
+// 模块级副作用：私聊推送入口随 directMessageStore 一起注册；
+// 消息写入与发送状态由本模块统一管理，文字房走 textRoomStore。
 setPrivateNewHandler(handlePrivateNew);
 
 /**
  * 私聊模块门面。
  *
  * 与 `useDirectMessageStore` 双形态并存：组件内用 hook + selector 订阅，
- * 非组件代码用门面调用，签名与迁移前 chatStore 保持一致。
+ * 非组件代码（如 socket 事件层）通过门面调用。
  */
 export const directMessageStore = {
 	conversations: () => getState().conversations,
@@ -552,6 +575,8 @@ export const directMessageStore = {
 	selectConversation,
 	loadMoreMessages,
 	sendDirect,
+	retryDirect,
+	dismissFailed,
 	startConversation,
 	markRead,
 	handlePrivateNew,

@@ -325,8 +325,8 @@ export function bindServerEvents(
 		deps.handlePrivateNew(dto);
 	});
 
-	// 文字房新消息：全局监听（不随房间加入/离开注销），chatStore 负责分流到
-	// 当前房间消息或「其它频道未读计数」。
+	// 文字房新消息：全局监听（不随房间加入/离开注销），由 textRoomStore 负责
+	// 分流到当前房间消息或「其它频道未读计数」。
 	adapter.onServerEvent(EVENTS.MESSAGE_CREATED, (dto: MessageDTO) => {
 		deps.handleMessageCreated(dto);
 	});
