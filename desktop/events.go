@@ -11,4 +11,5 @@ const (
 	eventNotificationClick = "notification.click"
 	eventUpdaterProgress   = "updater.progress"
 	eventTrayMenuClick     = "tray.menuClick"
+	eventTrayAction        = "tray.action"
 )

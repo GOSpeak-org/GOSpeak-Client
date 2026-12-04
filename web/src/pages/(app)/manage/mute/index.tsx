@@ -1,6 +1,7 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Button, toast } from "@gospeak/components";
+import { Button, Skeleton, toast } from "@gospeak/components";
 import {
 	Clock,
 	Gavel,
@@ -14,17 +15,15 @@ import { listUsers } from "@/api/user";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import {
+	ManageEmpty,
 	ManageHeader,
 	ManagePage,
 	ManageSection,
+	ManageSkeletonTable,
 	ManageTag,
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
-import {
-	LoadingRegion,
-	SkeletonTableRows,
-} from "@/components/common/Skeletons";
 import UserSearchSelect from "@/components/manage/UserSearchSelect";
 import { formatRemaining } from "@/utils/format";
 import {
@@ -37,6 +36,53 @@ import {
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/utils/permissions";
 import { toastActionError } from "@/utils/toast";
+
+/** 真实表头与骨架表头共用，列数不会漂移。 */
+function MutesTableHead() {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="px-3 py-2 text-left">用户</th>
+			<th className="px-3 py-2 text-left">类型</th>
+			<th className="px-3 py-2 text-left">剩余时间</th>
+			<th className="px-3 py-2 text-left">原因</th>
+			<th className="px-3 py-2 text-left">操作者</th>
+			<th className="px-3 py-2 text-left">操作</th>
+		</tr>
+	);
+}
+
+function MutesSkeletonTable({ rows }: { rows: number }) {
+	return (
+		<ManageSkeletonTable
+			label="正在加载禁言列表"
+			ariaLabel="正在加载禁言列表"
+			head={<MutesTableHead />}
+		>
+			{Array.from({ length: rows }, (_, i) => (
+				<tr key={i} className={manageTableRowClass}>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-16" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-28" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-20" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-6 w-16" />
+					</td>
+				</tr>
+			))}
+		</ManageSkeletonTable>
+	);
+}
 
 export const Route = createFileRoute("/(app)/manage/mute/")({
 	beforeLoad: () => {
@@ -187,25 +233,14 @@ export default function MutePage() {
 				}
 			>
 				{mutesLoading ? (
-					<LoadingRegion label="正在加载禁言列表">
-						<SkeletonTableRows rows={4} cols={6} />
-					</LoadingRegion>
+					<MutesSkeletonTable rows={4} />
 				) : (mutes?.length || 0) === 0 ? (
-					<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
-						暂无禁言记录
-					</div>
+					<ManageEmpty>暂无禁言记录</ManageEmpty>
 				) : (
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-max text-sm">
 							<thead>
-								<tr className={manageTableHeadClass}>
-									<th className="px-3 py-2 text-left">用户</th>
-									<th className="px-3 py-2 text-left">类型</th>
-									<th className="px-3 py-2 text-left">剩余时间</th>
-									<th className="px-3 py-2 text-left">原因</th>
-									<th className="px-3 py-2 text-left">操作者</th>
-									<th className="px-3 py-2 text-left">操作</th>
-								</tr>
+								<MutesTableHead />
 							</thead>
 							<tbody>
 								{mutes.map((mute) => (

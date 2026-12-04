@@ -1,10 +1,10 @@
 # mobile — 移动宿主（Capacitor）
 
-Capacitor 8 原生壳。**不自带前端**：加载 `web` 的 mobile 目标产物（`GOSPEAK_TARGET=mobile` → `web/dist-mobile`）。
+Capacitor 8 原生壳。**不自带前端**：加载 `web` 的 mobile 目标产物，按平台分目录（`GOSPEAK_TARGET=mobile` → `web/dist-mobile-android` / `web/dist-mobile-ios`，默认 android）。
 
 ## 构建链
 
-1. `pnpm --filter @gospeak/web build:mobile` 产出 `web/dist-mobile`。
+1. `pnpm --filter @gospeak/web build:mobile:android` / `build:mobile:ios` 产出 `web/dist-mobile-android` / `web/dist-mobile-ios`；`build:mobile` 是 android 别名。
 2. `cap sync` 把产物拷进 `ios/`、`android/` 并安装原生插件。
 3. dev：设 `GOSPEAK_MOBILE_DEV_URL=http://<局域网IP>:3000` 走真机热重载；release：加载内嵌 bundle。
 
@@ -66,7 +66,7 @@ node scripts/mobile-bind-proxyrules.mjs --target=all   # 默认 all；另有 and
 ## 约束
 
 - 原生插件方法名与 `@gospeak/mobile-capabilities` 的 `pluginMethod()` 必须逐字一致，`scripts/check-mobile-bridge.mjs` 会拦。
-- 改 `web` 后要重跑 `build:mobile` + `cap sync`，否则真机看到的是旧包。
+- 改 `web` 后要重跑对应平台的 `build:mobile:android` / `build:mobile:ios` + `cap sync`，否则真机看到的是旧包。
 - 服务器地址在登录页填：移动端与桌面端一样内置本地反代（Android/iOS 的 `LocalProxyServer`），在 `47900-47919` 内挑选可用端口并持久化，WebView 地址由原生层在启动时注入，始终同源；反代托管前端并转发 `/api/v1`、`/uploads`、`/livekit`、`/ws`、`/wsworker` 到配置的服务器，地址由 `ServerConfig` 插件持久化，切换后原生 reload。
-- 移动产物在 `web/dist-mobile`（与 `dist` 平级）：Vite 会清空自己的 outDir，放进 `dist/` 里会被一次 web 构建删掉。
+- 移动产物在 `web/dist-mobile-android` / `web/dist-mobile-ios`（与 `dist` 平级）：Vite 会清空自己的 outDir，放进 `dist/` 里会被一次 web 构建删掉。
 - 后台音频成立与否由真机 PoC 结论决定，见 `agent_test_logs/` 记录。

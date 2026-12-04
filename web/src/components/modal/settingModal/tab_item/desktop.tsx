@@ -7,11 +7,15 @@ import {
 	SelectValue,
 } from "@gospeak/components";
 import type {
+	CloseAction,
 	OverlayConfig,
 	OverlayPolicy,
 	UpdateInfo,
 } from "@gospeak/desktop";
 import { Field, Page, Section, Toggle } from "./shared";
+import { createBrowser } from "@gospeak/desktop";
+import { HotkeyCapture } from "./HotkeyCapture";
+import { OverlayPreview } from "./OverlayPreview";
 import ServerUrlField from "@/components/common/serverUrlField";
 import { createDesktop } from "@gospeak/desktop";
 import { useEffect, useState } from "react";
@@ -36,6 +40,28 @@ const POLICY_OPTIONS: { value: OverlayPolicy; label: string; desc: string }[] =
 		},
 	];
 
+const CLOSE_ACTION_OPTIONS: {
+	value: CloseAction;
+	label: string;
+	desc: string;
+}[] = [
+	{
+		value: "ask",
+		label: "每次询问",
+		desc: "关闭窗口时弹出确认框，可选择隐藏到托盘或退出应用",
+	},
+	{
+		value: "tray",
+		label: "隐藏到托盘",
+		desc: "GOSpeak 继续在后台运行，通话与消息提醒不受影响",
+	},
+	{
+		value: "quit",
+		label: "退出应用",
+		desc: "关闭窗口即结束 GOSpeak，断开当前语音房间",
+	},
+];
+
 const SCALE_OPTIONS: { value: number; label: string }[] = [
 	{ value: 0, label: "自动（按显示器）" },
 	{ value: 0.8, label: "80%" },
@@ -43,38 +69,6 @@ const SCALE_OPTIONS: { value: number; label: string }[] = [
 	{ value: 1.25, label: "125%" },
 	{ value: 1.5, label: "150%" },
 ];
-
-function HotkeyField({
-	value,
-	placeholder,
-	onCommit,
-}: {
-	value: string;
-	placeholder: string;
-	onCommit: (v: string) => void;
-}) {
-	const [draft, setDraft] = useState(value);
-	// 外部值变化（如宿主加载完成）时同步草稿
-	useEffect(() => setDraft(value), [value]);
-
-	return (
-		<input
-			type="text"
-			value={draft}
-			placeholder={placeholder}
-			className="border-border bg-card h-9 w-full rounded-sm border px-2 text-sm"
-			onChange={(e) => setDraft(e.target.value)}
-			// 快捷键在失焦 / 回车时才注册：避免每敲一个字符就抢占一次全局热键
-			onBlur={() => {
-				const v = draft.trim();
-				if (v !== value) onCommit(v);
-			}}
-			onKeyDown={(e) => {
-				if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-			}}
-		/>
-	);
-}
 
 type UpdateStatus =
 	| "idle"
@@ -267,8 +261,16 @@ function DesktopForm() {
 
 	const [cfg, setCfg] = useState<OverlayConfig | null>(null);
 	const [autostartEnabled, setAutostartEnabled] = useState(false);
+	const [closeAction, setCloseActionState] = useState<CloseAction>("ask");
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: 挂载时读取一次自启动与覆盖层配置，后续由 patch 显式刷新，不应随每次渲染重读
+	// 开机自启跳转目标：让系统设置成为唯一入口，应用内不做开关。
+	const autostartSettingsUrl = /Mac/i.test(navigator.platform)
+		? "x-apple.systempreferences:com.apple.LoginItems-Settings.extension"
+		: /Win/i.test(navigator.platform)
+			? "ms-settings:startupapps"
+			: "";
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: 挂载时读取一次自启动、覆盖层与关闭行为配置，后续由 patch 显式刷新，不应随每次渲染重读
 	useEffect(() => {
 		void desktop.overlay
 			.getConfig()
@@ -277,6 +279,10 @@ function DesktopForm() {
 		void desktop.autostart
 			.isEnabled()
 			.then(setAutostartEnabled)
+			.catch(() => {});
+		void desktop.appConfig
+			.getCloseAction()
+			.then(setCloseActionState)
 			.catch(() => {});
 	}, []);
 
@@ -379,12 +385,17 @@ function DesktopForm() {
 						}}
 					/>
 				</Field>
+				<OverlayPreview
+					enabled={cfg?.enabled ?? false}
+					opacity={cfg?.opacity ?? 1}
+					scale={cfg?.scale ?? 0}
+				/>
 
 				<Field
 					label="显隐快捷键"
-					desc="全局快捷键，一键显示/隐藏覆盖层（如 Ctrl+Shift+O；失焦后生效）"
+					desc="全局快捷键，点击输入框后按下组合键即可设置；Esc 取消"
 				>
-					<HotkeyField
+					<HotkeyCapture
 						value={cfg?.hotkey ?? ""}
 						placeholder="Ctrl+Shift+O"
 						onCommit={(v) => {
@@ -396,9 +407,9 @@ function DesktopForm() {
 
 				<Field
 					label="锁定/解锁位置快捷键"
-					desc="解锁后可拖动覆盖层到任意位置，锁定后不拦截游戏鼠标（失焦后生效）"
+					desc="解锁后可拖动覆盖层到任意位置，锁定后不拦截游戏鼠标；点击输入框后按键设置"
 				>
-					<HotkeyField
+					<HotkeyCapture
 						value={cfg?.lockHotkey ?? ""}
 						placeholder="Ctrl+Shift+L"
 						onCommit={(v) => {
@@ -415,16 +426,64 @@ function DesktopForm() {
 			</Section>
 
 			<Section title="启动与常驻">
-				<Toggle
-					label="开机自动启动"
-					desc="登录系统后自动打开 GOSpeak"
-					checked={autostartEnabled}
-					onChange={(v) => {
-						setAutostartEnabled(v);
-						if (v) void desktop.autostart.enable();
-						else void desktop.autostart.disable();
-					}}
-				/>
+				<div className="border-border flex flex-col gap-2 border-t py-3">
+					<div className="text-sm font-medium">
+						开机自动启动
+						<span className="text-muted-foreground ml-2 font-normal text-xs">
+							{autostartEnabled ? "已开启" : "未开启"}
+						</span>
+					</div>
+					<p className="text-muted-foreground text-xs">
+						登录系统后自动打开 GOSpeak。请在系统设置中管理开机自启项。
+					</p>
+					{autostartSettingsUrl ? (
+						<Button
+							variant="outline"
+							size="sm"
+							className="self-start"
+							aria-label="去系统设置开启自启动"
+							onClick={() =>
+								void createBrowser().openExternal(autostartSettingsUrl)
+							}
+						>
+							去系统设置开启
+						</Button>
+					) : null}
+				</div>
+
+				<Field
+					label="关闭主窗口时"
+					desc="与关闭弹窗里的「记住我的选择」是同一个设置"
+				>
+					<Select
+						value={closeAction}
+						onValueChange={(value) => {
+							const action = value as CloseAction;
+							setCloseActionState(action);
+							void desktop.appConfig.setCloseAction(action).catch(() => {
+								// 宿主拒绝写入时回滚显示，避免 UI 与实际行为不一致
+								void desktop.appConfig
+									.getCloseAction()
+									.then(setCloseActionState)
+									.catch(() => {});
+							});
+						}}
+					>
+						<SelectTrigger>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{CLOSE_ACTION_OPTIONS.map((o) => (
+								<SelectItem key={o.value} value={o.value}>
+									{o.label}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</Field>
+				<p className="text-muted-foreground text-xs">
+					{CLOSE_ACTION_OPTIONS.find((o) => o.value === closeAction)?.desc}
+				</p>
 			</Section>
 
 			<UpdateSection />

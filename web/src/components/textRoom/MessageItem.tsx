@@ -1,3 +1,4 @@
+import { Skeleton } from "@gospeak/components";
 import {
 	CornerDownRight,
 	MessageSquarePlus,
@@ -15,8 +16,11 @@ import MarkdownText from "./MarkdownText";
 import ReactionBar from "./ReactionBar";
 
 interface MessageItemProps {
-	msg: MessageDTO;
+	msg?: MessageDTO;
+	loading?: boolean;
 	coarsePointer: boolean;
+	/** 由 MessageList 按 visibleMessages 一次性预建；回复引用 O(1) 命中。 */
+	messageByUuid?: Map<string, MessageDTO>;
 	onReply?: (uuid: string) => void;
 	onOpenThread?: (uuid: string) => void;
 }
@@ -24,13 +28,32 @@ interface MessageItemProps {
 /** Discord 风格消息行：左侧 40px 头像、用户名+时间戳、hover 浮出操作条 */
 function MessageItem({
 	msg,
+	loading,
 	coarsePointer,
+	messageByUuid,
 	onReply,
 	onOpenThread,
 }: MessageItemProps) {
 	const user = useUserStore((s) => s.user);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const [actionsOpen, setActionsOpen] = useState(false);
+	const removeMessage = useTextRoomStore((s) => s.removeMessage);
+
+	if (loading) {
+		return (
+			<div className="group relative py-1 pr-4 pl-[72px] leading-[1.375rem]">
+				<Skeleton className="absolute top-1 left-4 size-10 rounded-full" />
+				<div className="flex items-baseline gap-2">
+					<Skeleton className="h-[22px] w-24" />
+					<Skeleton className="h-[22px] w-10" />
+				</div>
+				<div className="mt-1">
+					<Skeleton className="h-[22px] w-3/4" />
+				</div>
+			</div>
+		);
+	}
+	if (!msg) return null;
 
 	// 身份口径统一到 user_uuid（与未读判重、发送乐观消息一致）：
 	// author_id 是昵称派生的，用户改昵称后自己的历史消息会被误判成他人。
@@ -45,7 +68,7 @@ function MessageItem({
 	const avatarUrl = msg.author_avatar || "";
 
 	const replyMessage = msg.reply_to
-		? textRoomStore.messages().find((m) => m.uuid === msg.reply_to)
+		? messageByUuid?.get(msg.reply_to)
 		: undefined;
 
 	const time = formatMessageTime(msg.created_at);
@@ -127,11 +150,7 @@ function MessageItem({
 					<button
 						type="button"
 						className="text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
-						onClick={() =>
-							useTextRoomStore.setState((prev) => ({
-								messages: prev.messages.filter((m) => m.uuid !== msg.uuid),
-							}))
-						}
+						onClick={() => removeMessage(msg.uuid)}
 					>
 						删除
 					</button>

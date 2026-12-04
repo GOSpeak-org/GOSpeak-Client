@@ -1,15 +1,16 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { Pencil, Trash2 } from "lucide-react";
 import type { OAuthProvider } from "@/api/oauth";
 import {
+	ManageEmpty,
 	ManageSection,
+	ManageSkeletonRegion,
+	ManageSkeletonTable,
 	ManageTag,
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
-import {
-	LoadingRegion,
-	SkeletonTableRows,
-} from "@/components/common/Skeletons";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { NATIVE_PROVIDERS } from "./presets";
 
@@ -19,6 +20,50 @@ export interface OAuthProviderTableProps {
 	deletingId: number | null;
 	onEdit: (p: OAuthProvider) => void;
 	onDelete: (p: OAuthProvider) => void;
+}
+
+/** 占位行复用真实表格的 tr/td 与列宽，加载完成时列数不会塌陷。 */
+function SkeletonRows({ rows }: { rows: number }) {
+	return (
+		<>
+			{Array.from({ length: rows }, (_, i) => (
+				<tr key={i} className={manageTableRowClass}>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-20" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-12" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-32" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-12" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="ml-auto size-11" />
+					</td>
+				</tr>
+			))}
+		</>
+	);
+}
+
+/** 真实表头与骨架表头共用，列数不会漂移。 */
+function OAuthTableHead() {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="px-3 py-2 text-left">名称</th>
+			<th className="px-3 py-2 text-left">显示名称</th>
+			<th className="px-3 py-2 text-left">类型</th>
+			<th className="px-3 py-2 text-left">回调 URL</th>
+			<th className="px-3 py-2 text-left">状态</th>
+			<th className="px-3 py-2 text-left">操作</th>
+		</tr>
+	);
 }
 
 export default function OAuthProviderTable({
@@ -35,26 +80,20 @@ export default function OAuthProviderTable({
 
 	return (
 		<ManageSection title="已配置提供商" padded={false}>
-			{loading ? (
-				<LoadingRegion label="正在加载 OAuth 提供商">
-					<SkeletonTableRows rows={4} cols={5} />
-				</LoadingRegion>
-			) : providers.length === 0 ? (
-				<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
-					暂无 OAuth 提供商配置，点击「添加」开始配置
-				</div>
+			{!loading && providers.length === 0 ? (
+				<ManageEmpty>暂无 OAuth 提供商配置，点击「添加」开始配置</ManageEmpty>
+			) : loading ? (
+				<ManageSkeletonTable
+					label="正在加载 OAuth 提供商"
+					head={<OAuthTableHead />}
+				>
+					<SkeletonRows rows={4} />
+				</ManageSkeletonTable>
 			) : (
-				<div className="overflow-x-auto">
+				<ManageSkeletonRegion className="overflow-x-auto">
 					<table className="w-full min-w-max text-sm">
 						<thead>
-							<tr className={manageTableHeadClass}>
-								<th className="px-3 py-2 text-left">名称</th>
-								<th className="px-3 py-2 text-left">显示名称</th>
-								<th className="px-3 py-2 text-left">类型</th>
-								<th className="px-3 py-2 text-left">回调 URL</th>
-								<th className="px-3 py-2 text-left">状态</th>
-								<th className="px-3 py-2 text-left">操作</th>
-							</tr>
+							<OAuthTableHead />
 						</thead>
 						<tbody>
 							{providers.map((p) => (
@@ -112,7 +151,7 @@ export default function OAuthProviderTable({
 							))}
 						</tbody>
 					</table>
-				</div>
+				</ManageSkeletonRegion>
 			)}
 		</ManageSection>
 	);

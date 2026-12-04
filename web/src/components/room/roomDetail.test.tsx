@@ -49,6 +49,8 @@ const mocks = vi.hoisted(() => ({
 			{ outputVolume: number; isMute: boolean }
 		>,
 	},
+	user: { name: "me" } as { name?: string; display_name?: string } | null,
+	staleUserSnapshot: false,
 	share: {
 		remote: [] as Array<{
 			identity: string;
@@ -99,8 +101,12 @@ vi.mock("@/stores/socketStore", () => ({
 }));
 vi.mock("@/stores/userStore", () => {
 	const hook = (selector: (s: unknown) => unknown) =>
-		selector({ user: { name: "me" } });
-	Object.assign(hook, { getState: () => ({ user: { name: "me" } }) });
+		selector({ user: mocks.user });
+	Object.assign(hook, {
+		getState: () => ({
+			user: mocks.staleUserSnapshot ? { name: "me" } : mocks.user,
+		}),
+	});
 	return { useUserStore: hook, default: hook };
 });
 vi.mock("@/stores/voiceChatStore", () => ({
@@ -211,6 +217,8 @@ function joinWithMembers() {
 }
 
 beforeEach(() => {
+	mocks.user = { name: "me" };
+	mocks.staleUserSnapshot = false;
 	mocks.socket.rooms = [];
 	mocks.socket.currentRoom = "测试";
 	mocks.socketStoreCurrentRoom.mockReturnValue("测试");
@@ -237,7 +245,8 @@ describe("RoomDetail / 加入状态渲染在面板内", () => {
 		const { container } = render(<RoomDetail />);
 
 		expect(screen.getByText("测试")).toBeTruthy();
-		expect(screen.getByText("连接媒体...")).toBeTruthy();
+		// LoadingRegion 的 sr-only 文案与可见骨架文案各一份
+		expect(screen.getAllByText("连接媒体...").length).toBeGreaterThan(0);
 		// 旧的浮层是 absolute inset-0 + 圆角卡片 + 阴影
 		expect(container.querySelector(".shadow-xl")).toBeNull();
 		expect(container.querySelector('[class*="inset-0"]')).toBeNull();
@@ -256,6 +265,45 @@ describe("RoomDetail / 加入状态渲染在面板内", () => {
 		expect(screen.getByRole("button", { name: "重试" })).toBeTruthy();
 		// 不是密码错误，不应出现重新输入密码
 		expect(screen.queryByRole("button", { name: "重新输入密码" })).toBeNull();
+	});
+
+	it("加载态由 AsyncState 的 LoadingRegion 提供语义容器，文案仍可见", () => {
+		reset();
+		const { container } = render(<RoomDetail />);
+
+		const status = screen.getByRole("status");
+		expect(status.getAttribute("aria-busy")).toBe("true");
+		expect(status.getAttribute("aria-live")).toBe("polite");
+		expect(status.textContent).toContain("连接媒体...");
+		expect(container.querySelector(".animate-spin")).toBeNull();
+	});
+
+	it("失败态由 AsyncState 渲染 role=alert，重试仍走会话 retry", () => {
+		reset({
+			phase: "failed",
+			phaseLabel: "加入失败",
+			isLoading: false,
+			error: "socket connect timeout",
+		});
+		render(<RoomDetail />);
+
+		const alert = screen.getByRole("alert");
+		expect(alert.textContent).toContain("socket connect timeout");
+		fireEvent.click(screen.getByRole("button", { name: "重试" }));
+		expect(session.retry).toHaveBeenCalledTimes(1);
+	});
+
+	it("密码错误时重新输入密码与重试两个入口都保留", () => {
+		reset({
+			phase: "failed",
+			phaseLabel: "加入失败",
+			isLoading: false,
+			error: "wrong room password",
+		});
+		render(<RoomDetail />);
+
+		expect(screen.getByRole("button", { name: "重新输入密码" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "重试" })).toBeTruthy();
 	});
 
 	it("已加入但没有成员时提示等待，而不是继续显示加载态", () => {
@@ -822,5 +870,17 @@ describe("RoomDetail / 共享观看与切换", () => {
 		expect(
 			screen.getByRole("button", { name: "观看 我 的屏幕共享" }),
 		).toBeTruthy();
+	});
+});
+
+describe("RoomDetail / 本人身份判定", () => {
+	it("成员卡片的本人展示名取自响应式 user selector，而非 getState 快照", () => {
+		joinWithMembers();
+		mocks.user = { name: "bob", display_name: "Bob Local" };
+		mocks.staleUserSnapshot = true;
+		render(<RoomDetail />);
+
+		expect(screen.getByText("Bob Local")).toBeTruthy();
+		expect(screen.queryByText("Bob")).toBeNull();
 	});
 });

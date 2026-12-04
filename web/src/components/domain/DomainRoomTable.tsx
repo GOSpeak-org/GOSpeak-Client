@@ -2,6 +2,7 @@
 import { Skeleton } from "@gospeak/components";
 import { Pencil, Trash2 } from "lucide-react";
 import type { RoomRecord } from "@/api/room";
+import { ManagePagination } from "@/components/manage/ManageShell";
 import { canManageRoom } from "@/utils/roomPermissions";
 import { formatDate } from "./DomainMemberTable";
 
@@ -81,9 +82,15 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 							Array.from({ length: 5 }).map((_, i) => (
 								<tr key={`sk-${i}`} className="border-border border-b">
 									{Array.from({ length: 6 }).map((__, c) => (
-										<td key={c} className="px-3 py-2.5">
+										<td key={c} className="px-3 py-2">
 											<Skeleton
-												className={c === 5 ? "ml-auto h-4 w-16" : "h-4 w-20"}
+												className={
+													c === 0
+														? "h-5 w-20"
+														: c === 5
+															? "ml-auto h-8 w-16"
+															: "h-4 w-20"
+												}
 											/>
 										</td>
 									))}
@@ -195,27 +202,11 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 				</div>
 			)}
 
-			<div className="border-border flex items-center justify-between border-t px-4 py-3">
-				<button
-					type="button"
-					className={btnSm}
-					disabled={props.page <= 1}
-					onClick={() => props.onPageChange(props.page - 1)}
-				>
-					上一页
-				</button>
-				<span className="text-muted-foreground text-sm">
-					{props.page} / {props.totalPages}
-				</span>
-				<button
-					type="button"
-					className={btnSm}
-					disabled={props.page >= props.totalPages}
-					onClick={() => props.onPageChange(props.page + 1)}
-				>
-					下一页
-				</button>
-			</div>
+			<ManagePagination
+				page={props.page}
+				totalPages={props.totalPages}
+				onPageChange={props.onPageChange}
+			/>
 		</div>
 	);
 }

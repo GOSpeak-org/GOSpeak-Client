@@ -1,18 +1,5 @@
 import type { SFUProvider } from "@gospeak/sfu-client/types";
 
-export interface SFUProviderCapabilities {
-	/** @deprecated use server-side media capabilities instead */
-	supportsParticipants: boolean;
-	/** @deprecated kick always goes through signal; use serverKick for media force */
-	kickViaSignal: boolean;
-	// Media-layer hard-enforcement (from backend sfu.Capabilities)
-	serverMute?: boolean;
-	serverKick?: boolean;
-	deleteRoom?: boolean;
-	listRooms?: boolean;
-	listMembers?: boolean;
-}
-
 export type SFUEnforcementLevel = "hard" | "degraded" | "soft" | "none";
 
 export interface SFUMediaCapabilities {
@@ -26,8 +13,6 @@ export interface SFUMediaCapabilities {
 	deleteLevel?: SFUEnforcementLevel;
 	listLevel?: SFUEnforcementLevel;
 }
-
-/** hard = media forced; degraded = forced via substitute API; soft = signal/policy only */
 
 /** hard = media forced; degraded = forced via substitute API; soft = signal/policy only */
 
@@ -145,38 +130,5 @@ export function getSFUEnforcementProfile(
 			...d,
 			level: map[d.key] ?? d.level,
 		})),
-	};
-}
-
-/** Frontend adapter flags + defaults for media capabilities. */
-export const SFU_PROVIDER_CAPABILITIES: Record<
-	SFUProvider,
-	SFUProviderCapabilities
-> = {
-	livekit: {
-		supportsParticipants: true,
-		kickViaSignal: true,
-		serverMute: true,
-		serverKick: true,
-		deleteRoom: true,
-		listRooms: true,
-		listMembers: true,
-	},
-};
-
-export function getSFUProviderCapabilities(
-	provider: SFUProvider,
-	override?: SFUMediaCapabilities | null,
-): SFUProviderCapabilities {
-	const base = SFU_PROVIDER_CAPABILITIES[provider];
-	if (!override) return base;
-	return {
-		...base,
-		serverMute: override.serverMute,
-		serverKick: override.serverKick,
-		deleteRoom: override.deleteRoom,
-		listRooms: override.listRooms,
-		listMembers: override.listMembers,
-		supportsParticipants: override.listMembers,
 	};
 }

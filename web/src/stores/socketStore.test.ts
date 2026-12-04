@@ -75,7 +75,16 @@ vi.mock("@/stores/domainStore", () => ({
 
 import { EVENTS } from "@/socket/events";
 import type { MemberInfo, RoomInfo } from "@/socket/types";
-import { socketStore, useSocketStore } from "./socketStore";
+import socketStoreDefault, {
+	EVENTS as reExportedEvents,
+	onVoiceSessionRebuild,
+	selectMembers,
+	setAnnouncementHandler,
+	setMessageCreatedHandler,
+	setPrivateNewHandler,
+	socketStore,
+	useSocketStore,
+} from "./socketStore";
 
 const SERVER_EVENT_BINDINGS = 18;
 
@@ -210,13 +219,13 @@ describe("socketStore worker routing", () => {
 	});
 
 	it("socketState follows adapter state machine", () => {
-		expect(socketStore.socketState()).toBe("new");
+		expect(useSocketStore.getState().socketState).toBe("new");
 		onStateChangeCb?.("new", "connecting");
-		expect(socketStore.socketState()).toBe("connecting");
+		expect(useSocketStore.getState().socketState).toBe("connecting");
 		onStateChangeCb?.("connecting", "open");
-		expect(socketStore.socketState()).toBe("open");
+		expect(useSocketStore.getState().socketState).toBe("open");
 		onStateChangeCb?.("open", "closing");
-		expect(socketStore.socketState()).toBe("closing");
+		expect(useSocketStore.getState().socketState).toBe("closing");
 	});
 
 	it("clearCurrentRoom clears speaking identities", () => {
@@ -299,5 +308,47 @@ describe("socketStore worker routing", () => {
 		const state = useSocketStore.getState();
 		expect(state.rooms.map((r) => r.name)).toEqual(["a", "b"]);
 		expect(state.roomsLoading).toBe(false);
+	});
+
+	it("preserves every public export and facade member", () => {
+		expect(socketStoreDefault).toBe(socketStore);
+		expect(reExportedEvents).toBe(EVENTS);
+		for (const fn of [
+			setPrivateNewHandler,
+			setMessageCreatedHandler,
+			setAnnouncementHandler,
+			onVoiceSessionRebuild,
+			selectMembers,
+		]) {
+			expect(typeof fn).toBe("function");
+		}
+		expect(Object.keys(socketStore).sort()).toEqual(
+			[
+				"clearCurrentRoom",
+				"clearSelectedRoom",
+				"connect",
+				"connectToWorker",
+				"connected",
+				"currentDomainUUID",
+				"currentRoom",
+				"disconnect",
+				"emitMicState",
+				"emitTyping",
+				"getSocket",
+				"joinRoom",
+				"joinRoomSFU",
+				"kickMember",
+				"leaveRoom",
+				"listRooms",
+				"onConnected",
+				"onPresence",
+				"onRoomKicked",
+				"onVoiceSessionRebuild",
+				"rooms",
+				"selectRoom",
+				"selectedRoomInfo",
+				"setCurrentSFUProvider",
+			].sort(),
+		);
 	});
 });

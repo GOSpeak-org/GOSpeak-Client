@@ -36,6 +36,7 @@ import {
 	useNotificationStore,
 } from "@/stores/notificationStore";
 import { useOverlayRelay } from "@/hooks/useOverlayRelay";
+import { useTrayPanel } from "@/hooks/useTrayPanel";
 import DynamicRender from "@/components/common/dynamicRender";
 import ManageNav from "@/components/manage/manageNav";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
@@ -371,6 +372,9 @@ export default function Layout({ children }: { children: ReactNode }) {
 	useGlobalShortcuts();
 	// 把主窗口的房间/成员/发言状态接力推给原生覆盖层 HUD（仅桌面端生效）。
 	useOverlayRelay();
+	// 托盘面板的双向桥：语音状态推给宿主绘制，面板操作回放到同一批 action，
+	// 主题 token 同步给原生界面（仅桌面端生效）。
+	useTrayPanel();
 	// Android 硬件返回键：有历史回退、无历史退到后台（仅移动端生效）。
 	useMobileBackButton();
 	useMobilePush();

@@ -1,13 +1,88 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import clsx from "clsx";
 import { useEffect } from "react";
-import { Badge } from "@gospeak/components";
+import { Badge, Skeleton } from "@gospeak/components";
 import AsyncState from "@/components/common/AsyncState";
-import { SkeletonListRows } from "@/components/common/Skeletons";
 import Avatar from "@/components/common/avatar";
 import {
 	directMessageStore,
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
+import type { ConversationDTO } from "@/api/conversation";
+
+/** 会话项：单一根节点，加载态只替换叶子内容，行高与真实态严格一致。 */
+function ConversationItem({
+	conv,
+	active,
+	onSelect,
+	loading,
+}: {
+	conv?: ConversationDTO;
+	active?: boolean;
+	onSelect?: (id: string) => void;
+	loading?: boolean;
+}) {
+	return (
+		<button
+			type="button"
+			className={clsx(
+				"flex w-full items-center gap-2 rounded-md px-2 py-2 text-left transition-colors",
+				active ? "bg-selected" : loading ? "" : "hover:bg-muted",
+				loading ? "" : "cursor-pointer",
+			)}
+			onClick={conv ? () => onSelect?.(conv.conversation_id) : undefined}
+		>
+			{loading ? (
+				<Skeleton className="size-8 shrink-0 rounded-full" />
+			) : (
+				conv && (
+					<Avatar
+						className="size-8 shrink-0"
+						textClass="text-xs"
+						src={conv.other_avatar}
+						name={conv.other_identity}
+					/>
+				)
+			)}
+			<div className="flex min-w-0 flex-1 flex-col">
+				<div className="flex items-center justify-between">
+					{loading ? (
+						<Skeleton className="h-5 w-24" />
+					) : (
+						<span className="truncate text-sm font-medium">
+							{conv?.other_display_name || conv?.other_identity}
+						</span>
+					)}
+					{loading ? (
+						<Skeleton className="h-4 w-8" />
+					) : (
+						conv &&
+						conv.last_message_at > 0 && (
+							<span className="text-muted-foreground ml-1 shrink-0 text-2xs">
+								{new Date(conv.last_message_at).toLocaleTimeString([], {
+									hour: "2-digit",
+									minute: "2-digit",
+								})}
+							</span>
+						)
+					)}
+				</div>
+				<div className="flex items-center justify-between">
+					{loading ? (
+						<Skeleton className="h-4 w-32" />
+					) : (
+						<span className="text-muted-foreground truncate text-xs">
+							{conv?.last_content || "\u200b"}
+						</span>
+					)}
+					{!loading && conv && conv.unread_count > 0 && (
+						<Badge count={conv.unread_count} className="ml-1 shrink-0" />
+					)}
+				</div>
+			</div>
+		</button>
+	);
+}
 
 export default function ConversationList() {
 	const conversations = useDirectMessageStore((s) => s.conversations);
@@ -27,58 +102,20 @@ export default function ConversationList() {
 				<AsyncState
 					loading={loadingList && conversations.length === 0}
 					loadingText="正在加载会话…"
-					skeleton={<SkeletonListRows rows={6} />}
+					skeleton={Array.from({ length: 6 }, (_, i) => (
+						<ConversationItem key={i} loading />
+					))}
 					empty={conversations.length === 0 && !loadingList}
 					emptyText="暂无会话"
 					compact
 				>
 					{conversations.map((conv) => (
-						<button
+						<ConversationItem
 							key={conv.conversation_id}
-							type="button"
-							className={clsx(
-								"flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left transition-colors",
-								activeID === conv.conversation_id
-									? "bg-selected"
-									: "hover:bg-muted",
-							)}
-							onClick={() =>
-								directMessageStore.selectConversation(conv.conversation_id)
-							}
-						>
-							<Avatar
-								className="size-8 shrink-0"
-								textClass="text-xs"
-								src={conv.other_avatar}
-								name={conv.other_identity}
-							/>
-							<div className="flex min-w-0 flex-1 flex-col">
-								<div className="flex items-center justify-between">
-									<span className="truncate text-sm font-medium">
-										{conv.other_display_name || conv.other_identity}
-									</span>
-									{conv.last_message_at > 0 && (
-										<span className="text-muted-foreground ml-1 shrink-0 text-2xs">
-											{new Date(conv.last_message_at).toLocaleTimeString([], {
-												hour: "2-digit",
-												minute: "2-digit",
-											})}
-										</span>
-									)}
-								</div>
-								<div className="flex items-center justify-between">
-									<span className="text-muted-foreground truncate text-xs">
-										{conv.last_content || "\u200B"}
-									</span>
-									{conv.unread_count > 0 && (
-										<Badge
-											count={conv.unread_count}
-											className="ml-1 shrink-0"
-										/>
-									)}
-								</div>
-							</div>
-						</button>
+							conv={conv}
+							active={activeID === conv.conversation_id}
+							onSelect={(id) => directMessageStore.selectConversation(id)}
+						/>
 					))}
 				</AsyncState>
 			</div>

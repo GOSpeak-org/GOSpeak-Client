@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { DomainMember } from "@/api/domain";
 import type { MemberInfo } from "@/socket/types";
 import { buildMemberRoster, type RosterInput } from "./memberRoster";
@@ -143,6 +143,26 @@ describe("buildMemberRoster", () => {
 		const me = [...roster.online, ...roster.offline].find((m) => m.is_me);
 		expect(me?.avatar).toBe("/uploads/avatar.png");
 		expect(me?.display_name).toBe("管理员(本地)");
+	});
+
+	it("在线成员回查域成员走 O(1) 索引，不对全量名单逐条 find", () => {
+		const domainMembers = Array.from({ length: 40 }, (_, i) =>
+			domainMember(`u${i}`),
+		);
+		const liveMembers = Array.from({ length: 40 }, (_, i) =>
+			liveMember(`u${i}`),
+		);
+		const findSpy = vi.spyOn(domainMembers, "find");
+
+		const roster = buildMemberRoster(
+			input({ domainMembers, liveMembers, myName: "u0" }),
+		);
+
+		expect(roster.total).toBe(40);
+		expect(
+			roster.online.every((m) => m.user_uuid === `uuid-${m.identity}`),
+		).toBe(true);
+		expect(findSpy).not.toHaveBeenCalled();
 	});
 
 	it("socket 已连接时自己视为在线，即使不在任何房间", () => {

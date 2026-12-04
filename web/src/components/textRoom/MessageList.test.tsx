@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MessageDTO } from "@/types/message";
 
@@ -9,6 +9,7 @@ interface VirtualizerOptions {
 
 const harness = vi.hoisted(() => ({
 	options: null as unknown as VirtualizerOptions,
+	setStateSpy: vi.fn(),
 }));
 
 // 用可控的假 virtualizer 渲染全部行：jsdom 没有布局高度，真实 virtualizer 不吐 item。
@@ -38,6 +39,7 @@ const chatState = vi.hoisted(() => ({
 	loading: false,
 	textRoomError: "",
 	textRoomNeedsPassword: false,
+	setIsAtBottom: vi.fn(),
 }));
 
 vi.mock("@/stores/textRoomStore", () => ({
@@ -46,6 +48,7 @@ vi.mock("@/stores/textRoomStore", () => ({
 		{
 			getState: () => chatState,
 			setState: (patch: unknown) => {
+				harness.setStateSpy(patch);
 				const next =
 					typeof patch === "function"
 						? (patch as (state: typeof chatState) => object)(chatState)
@@ -63,6 +66,9 @@ vi.mock("@/stores/textRoomStore", () => ({
 	},
 }));
 
+import { textRoomStore } from "@/stores/textRoomStore";
+// MessageList 用例只关心行复用与引用解析，ReactionBar 的内部 store 形状由它自己的用例覆盖。
+vi.mock("./ReactionBar", () => ({ default: () => null }));
 import MessageList from "./MessageList";
 
 function message(uuid: string, content: string, createdAt: string): MessageDTO {
@@ -119,9 +125,14 @@ beforeEach(() => {
 	chatState.loading = false;
 	chatState.textRoomError = "";
 	chatState.textRoomNeedsPassword = false;
+	harness.setStateSpy.mockClear();
+	chatState.setIsAtBottom.mockClear();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	vi.restoreAllMocks();
+});
 
 describe("MessageList 虚拟列表 key", () => {
 	it("加载更早消息插入头部后，同一条消息的 key 不变（key 取自 row.key 而非索引）", () => {
@@ -215,5 +226,52 @@ describe("MessageList 虚拟列表 key", () => {
 		expect(screen.queryByText("第二条")).toBeNull();
 		expect(screen.getByText("第三条")).toBeTruthy();
 		expect(secondNodeBefore.isConnected).toBe(false);
+	});
+	it("回复引用由 MessageList 预建的 uuid Map 解析，MessageItem 不逐行查 store", () => {
+		const parent = message(
+			"m-parent",
+			"被回复的内容",
+			"2026-01-01T08:00:00.000Z",
+		);
+		const child = {
+			...message("m-child", "这条是回复", "2026-01-02T12:00:00.000Z"),
+			reply_to: "m-parent",
+		};
+		chatState.messages = [parent, child];
+		const messagesSpy = vi.spyOn(textRoomStore, "messages");
+
+		render(<MessageList />);
+
+		// 原消息正文 + 子消息的引用预览都会展示这段文本
+		expect(screen.getAllByText("被回复的内容").length).toBeGreaterThanOrEqual(
+			2,
+		);
+		expect(messagesSpy).not.toHaveBeenCalled();
+	});
+
+	it("滚动只走 store action setIsAtBottom，不再直接 setState", () => {
+		chatState.messages = [second];
+		render(<MessageList />);
+
+		const scroller = document.querySelector<HTMLElement>(".ds-scroll");
+		if (!scroller) throw new Error("找不到滚动容器");
+		Object.defineProperty(scroller, "scrollHeight", {
+			value: 1000,
+			configurable: true,
+		});
+		Object.defineProperty(scroller, "clientHeight", {
+			value: 100,
+			configurable: true,
+		});
+		Object.defineProperty(scroller, "scrollTop", {
+			value: 900,
+			configurable: true,
+			writable: true,
+		});
+
+		fireEvent.scroll(scroller);
+
+		expect(chatState.setIsAtBottom).toHaveBeenCalledWith(true);
+		expect(harness.setStateSpy).not.toHaveBeenCalled();
 	});
 });

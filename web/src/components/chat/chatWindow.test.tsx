@@ -45,13 +45,6 @@ vi.mock("@tanstack/react-virtual", () => ({
 		scrollToIndex: mocks.scrollToIndex,
 	}),
 }));
-vi.mock("@/components/common/Skeletons", () => ({
-	LoadingRegion: ({ children }: { children?: React.ReactNode }) => (
-		<div data-loading-region>{children}</div>
-	),
-	SkeletonChatMessages: () => <div data-skeleton="chat-messages" />,
-	SkeletonListRows: () => <div data-skeleton="list" />,
-}));
 
 import ChatWindow from "./chatWindow";
 

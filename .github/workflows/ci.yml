@@ -18,8 +18,18 @@ jobs:
   client:
     name: Lint, typecheck, build and test
     runs-on: ubuntu-latest
+    # proto 单一事实源在 server 仓；所有需要 proto 的步骤（build / test）都走这份检出。
+    env:
+      GOSPEAK_SERVER_PROTO: ${{ github.workspace }}/server-source/server/plugin/proto/plugin.proto
     steps:
       - uses: actions/checkout@v7
+      - name: Checkout server proto source
+        # 单文件 sparse pattern 在 checkout v7 下没检出 plugin.proto，copy:proto 直接失败；
+        # proto 来源是 server 仓，这里完整检出，避免依赖 sparse 行为。
+        uses: actions/checkout@v7
+        with:
+          repository: GOSpeak-org/GOSpeak-Server
+          path: server-source
       - uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
@@ -30,6 +40,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Lint
         run: pnpm exec biome ci .
+      - name: UI token check
+        run: node scripts/check-ui-tokens.mjs
       - name: Typecheck
         run: pnpm typecheck
       - name: Build

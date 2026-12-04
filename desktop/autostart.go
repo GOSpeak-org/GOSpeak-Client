@@ -2,19 +2,14 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
 	"strings"
 )
 
-// AutoStart controls whether GOSpeak launches on OS login.
-//
-// macOS uses a System Events login item pointing at the running executable
-// (works for both `go build` binaries and packaged .app bundles). Other
-// platforms report a clear "not implemented" error until wired (Linux:
-// ~/.config/autostart; Windows: HKCU Run key).
+// AutoStart reports whether GOSpeak launches on OS login.
+// Changing the login item is done in the OS settings, not in the app.
 type AutoStart struct{}
 
 func autostartAppName() string {
@@ -53,30 +48,4 @@ func (AutoStart) IsEnabled(ctx context.Context) bool {
 		}
 	}
 	return false
-}
-
-func (AutoStart) Enable(ctx context.Context) error {
-	if runtime.GOOS != "darwin" {
-		return unsupportedError("auto-start")
-	}
-	exe, err := os.Executable()
-	if err != nil {
-		return err
-	}
-	name := autostartAppName()
-	// Replace any existing item so the path stays current.
-	_, _ = runOscript(fmt.Sprintf(
-		`tell application "System Events" to delete login item %q`, name))
-	_, err = runOscript(fmt.Sprintf(
-		`tell application "System Events" to make login item at end with properties {path:%q, hidden:false}`, exe))
-	return err
-}
-
-func (AutoStart) Disable(ctx context.Context) error {
-	if runtime.GOOS != "darwin" {
-		return unsupportedError("auto-start")
-	}
-	_, err := runOscript(fmt.Sprintf(
-		`tell application "System Events" to delete login item %q`, autostartAppName()))
-	return err
 }

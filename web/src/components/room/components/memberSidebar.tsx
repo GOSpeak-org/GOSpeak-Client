@@ -1,7 +1,9 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { MicOff } from "lucide-react";
 import { useState } from "react";
 import Avatar from "@/components/common/avatar";
-import { LoadingRegion, SkeletonListRows } from "@/components/common/Skeletons";
+import { LoadingRegion } from "@/components/common/Skeletons";
 import { type RosterMember, useMemberRoster } from "@/hooks/useMemberRoster";
 import { useSocketStore } from "@/stores/socketStore";
 import MemberActionsMenu from "./memberActionsMenu";
@@ -9,14 +11,26 @@ import UserInfoPopover from "./userInfoPopover";
 
 // ---------- MemberListItem ----------
 interface MemberItemProps {
-	member: RosterMember;
+	member?: RosterMember;
+	loading?: boolean;
 	onSelect: (member: RosterMember, x: number, y: number) => void;
 	isSelected: boolean;
 	onContextMenu: (member: RosterMember, x: number, y: number) => void;
 }
 
 function MemberListItem(props: MemberItemProps) {
-	const { member } = props;
+	if (props.loading) {
+		return (
+			<div className="flex w-full items-center gap-1 rounded-md px-2 py-1.5">
+				<div className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left">
+					<Skeleton className="size-6 shrink-0 rounded-full" />
+					<Skeleton className="h-4 w-24 flex-1" />
+				</div>
+			</div>
+		);
+	}
+	const member = props.member;
+	if (!member) return null;
 	const displayName = member.display_name || member.identity;
 
 	return (
@@ -69,6 +83,23 @@ function MemberListItem(props: MemberItemProps) {
 				)}
 			</button>
 		</div>
+	);
+}
+
+/** 骨架成员行复用真实 MemberListItem 的布局。 */
+function MemberSkeletonRows({ rows }: { rows: number }) {
+	return (
+		<>
+			{Array.from({ length: rows }, (_, i) => (
+				<MemberListItem
+					key={i}
+					loading
+					isSelected={false}
+					onSelect={() => {}}
+					onContextMenu={() => {}}
+				/>
+			))}
+		</>
 	);
 }
 
@@ -164,7 +195,7 @@ export default function MemberSidebar({
 			<div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{roster.loading && !hasGroups ? (
 					<LoadingRegion label="正在加载成员">
-						<SkeletonListRows rows={6} />
+						<MemberSkeletonRows rows={6} />
 					</LoadingRegion>
 				) : hasGroups ? (
 					<>

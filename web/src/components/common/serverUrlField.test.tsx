@@ -18,14 +18,18 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => h.navigate }));
-vi.mock("@gospeak/desktop", () => ({
-	inDesktop: () => false,
-	createServerConfig: () => ({
-		getBaseUrlSync: () => h.baseUrl,
-		getBaseUrl: async () => h.baseUrl,
-		setBaseUrl: h.setBaseUrl,
-	}),
-}));
+vi.mock("@gospeak/desktop", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@gospeak/desktop")>();
+	return {
+		...actual,
+		inDesktop: () => false,
+		createServerConfig: () => ({
+			getBaseUrlSync: () => h.baseUrl,
+			getBaseUrl: async () => h.baseUrl,
+			setBaseUrl: h.setBaseUrl,
+		}),
+	};
+});
 vi.mock("@gospeak/mobile-capabilities", () => ({
 	createServerConfig: () => ({
 		getBaseUrlSync: () => h.baseUrl,

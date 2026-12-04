@@ -109,6 +109,9 @@ func orderMembers(members []OverlayMember, speaking map[string]bool) []OverlayMe
 func hudView(s *hudState) func(*ui.Context) {
 	return func(c *ui.Context) {
 		snap := s.snapshot()
+		// The HUD draws in the app's own palette (see apptheme.go), not the
+		// system's: the same tokens the page resolved from theme.css.
+		c.SetTheme(nativeTheme())
 		t := c.Theme()
 		c.SetZoom(float32(hudScale()))
 		root := c.Root().Background(ui.Transparent)

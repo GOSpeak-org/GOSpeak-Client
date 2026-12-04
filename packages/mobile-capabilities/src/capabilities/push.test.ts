@@ -6,6 +6,7 @@ const { listeners, plugin, registerPlugin } = vi.hoisted(() => {
 	const listeners = new Map<string, (payload: unknown) => void>();
 	const plugin = {
 		requestPermissions: vi.fn(async () => ({ receive: "granted" })),
+		checkPermissions: vi.fn(async () => ({ receive: "granted" })),
 		register: vi.fn(async () => {}),
 		addListener: vi.fn(
 			async (event: string, handler: (payload: unknown) => void) => {
@@ -25,6 +26,10 @@ beforeEach(() => {
 	registerPlugin.mockImplementation(() => plugin);
 	plugin.requestPermissions.mockReset();
 	plugin.requestPermissions.mockImplementation(async () => ({
+		receive: "granted",
+	}));
+	plugin.checkPermissions.mockReset();
+	plugin.checkPermissions.mockImplementation(async () => ({
 		receive: "granted",
 	}));
 	plugin.register.mockReset();
@@ -83,6 +88,11 @@ describe.skipIf(MOBILE_BUILD)("createPush in web fallback", () => {
 		push.onNotificationOpened(() => {});
 		expect(registerPlugin).not.toHaveBeenCalled();
 	});
+
+	it("checkPermissions reports denied without a native runtime", async () => {
+		await expect(createPush().checkPermissions()).resolves.toBe("denied");
+		expect(registerPlugin).not.toHaveBeenCalled();
+	});
 });
 
 describe.runIf(MOBILE_BUILD)("createPush on the native plugin", () => {
@@ -93,6 +103,12 @@ describe.runIf(MOBILE_BUILD)("createPush on the native plugin", () => {
 		expect(registerPlugin).toHaveBeenCalledWith("PushNotifications");
 		expect(plugin.requestPermissions).toHaveBeenCalledTimes(1);
 		expect(plugin.register).toHaveBeenCalledTimes(1);
+	});
+
+	it("checkPermissions returns the receive state", async () => {
+		plugin.checkPermissions.mockResolvedValueOnce({ receive: "denied" });
+		await expect(createPush().checkPermissions()).resolves.toBe("denied");
+		expect(registerPlugin).toHaveBeenCalledWith("PushNotifications");
 	});
 
 	it("subscribes to the registration and action events", async () => {

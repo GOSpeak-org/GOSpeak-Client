@@ -1,10 +1,8 @@
-import { Button } from "@gospeak/components";
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Button, Skeleton } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { JoinRequestListItem } from "@/api/inviteJoin";
-import {
-	LoadingRegion,
-	SkeletonTableRows,
-} from "@/components/common/Skeletons";
+import { ManagePagination } from "@/components/manage/ManageShell";
 
 export type JoinRequestStatusFilter = "pending" | "approved" | "rejected";
 
@@ -36,6 +34,33 @@ function formatTime(raw: string): string {
 	const date = new Date(raw);
 	if (Number.isNaN(date.getTime())) return "";
 	return date.toLocaleString("zh-CN", { hour12: false });
+}
+
+/** 占位行复用真实表格的 tr/td 与 4 列布局。 */
+function SkeletonRows({ rows }: { rows: number }) {
+	return (
+		<>
+			{Array.from({ length: rows }, (_, i) => (
+				<tr key={i} className="border-border hover:bg-muted/40 border-b">
+					<td className="px-3 py-2">
+						<div className="flex flex-col">
+							<Skeleton className="h-5 w-24" />
+							<Skeleton className="h-4 w-16" />
+						</div>
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-28" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-12" />
+					</td>
+					<td className="px-3 py-2 text-right">
+						<Skeleton className="ml-auto h-7 w-24" />
+					</td>
+				</tr>
+			))}
+		</>
+	);
 }
 
 export function JoinRequestTable(props: JoinRequestTableProps) {
@@ -91,17 +116,22 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 				</p>
 			)}
 
-			{props.loading ? (
-				<LoadingRegion label="正在加载加入申请">
-					<SkeletonTableRows rows={5} cols={6} />
-				</LoadingRegion>
-			) : props.items.length === 0 ? (
+			{!props.loading && props.items.length === 0 ? (
 				<div className="text-faint-foreground flex items-center justify-center py-8 text-sm">
 					暂无加入申请
 				</div>
 			) : (
-				<div className="min-w-0 overflow-x-auto">
-					<table className="w-full min-w-[520px] border-collapse text-sm">
+				<div
+					className="min-w-0 overflow-x-auto"
+					role={props.loading ? "status" : undefined}
+					aria-live={props.loading ? "polite" : undefined}
+					aria-busy={props.loading || undefined}
+				>
+					{props.loading && <span className="sr-only">正在加载加入申请</span>}
+					<table
+						className="w-full min-w-[520px] border-collapse text-sm"
+						aria-busy={props.loading}
+					>
 						<thead>
 							<tr className="border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold">
 								<th className="px-3 py-2 text-left">申请人</th>
@@ -111,85 +141,72 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 							</tr>
 						</thead>
 						<tbody>
-							{props.items.map((item) => {
-								const pending = item.status === "pending";
-								return (
-									<tr
-										key={item.id}
-										className="border-border hover:bg-muted/40 border-b"
-									>
-										<td className="px-3 py-2">
-											<div className="font-medium">
-												{item.display_name || item.name}
-											</div>
-											<div className="text-faint-foreground text-xs">
-												@{item.name}
-											</div>
-										</td>
-										<td className="text-muted-foreground px-3 py-2 text-xs">
-											{formatTime(item.created_at)}
-										</td>
-										<td className="px-3 py-2 text-xs">
-											{item.status === "pending"
-												? "待审核"
-												: item.status === "approved"
-													? "已通过"
-													: "已拒绝"}
-										</td>
-										<td className="px-3 py-2 text-right">
-											{pending && (
-												<div className="inline-flex gap-1">
-													<Button
-														variant="outline"
-														size="xs"
-														disabled={props.reviewing === item.id}
-														onClick={() => props.onReview(item.id, true)}
-													>
-														通过
-													</Button>
-													<Button
-														variant="outline"
-														size="xs"
-														disabled={props.reviewing === item.id}
-														onClick={() => props.onReview(item.id, false)}
-													>
-														拒绝
-													</Button>
+							{props.loading ? (
+								<SkeletonRows rows={5} />
+							) : (
+								props.items.map((item) => {
+									const pending = item.status === "pending";
+									return (
+										<tr
+											key={item.id}
+											className="border-border hover:bg-muted/40 border-b"
+										>
+											<td className="px-3 py-2">
+												<div className="font-medium">
+													{item.display_name || item.name}
 												</div>
-											)}
-										</td>
-									</tr>
-								);
-							})}
+												<div className="text-faint-foreground text-xs">
+													@{item.name}
+												</div>
+											</td>
+											<td className="text-muted-foreground px-3 py-2 text-xs">
+												{formatTime(item.created_at)}
+											</td>
+											<td className="px-3 py-2 text-xs">
+												{item.status === "pending"
+													? "待审核"
+													: item.status === "approved"
+														? "已通过"
+														: "已拒绝"}
+											</td>
+											<td className="px-3 py-2 text-right">
+												{pending && (
+													<div className="inline-flex gap-1">
+														<Button
+															variant="outline"
+															size="xs"
+															disabled={props.reviewing === item.id}
+															onClick={() => props.onReview(item.id, true)}
+														>
+															通过
+														</Button>
+														<Button
+															variant="outline"
+															size="xs"
+															disabled={props.reviewing === item.id}
+															onClick={() => props.onReview(item.id, false)}
+														>
+															拒绝
+														</Button>
+													</div>
+												)}
+											</td>
+										</tr>
+									);
+								})
+							)}
 						</tbody>
 					</table>
 				</div>
 			)}
 
 			{props.total > props.pageSize && (
-				<div className="flex items-center justify-between text-xs">
-					<span className="text-faint-foreground">
-						第 {props.page} / {totalPages} 页，共 {props.total} 条
-					</span>
-					<div className="flex gap-2">
-						<Button
-							variant="outline"
-							size="xs"
-							disabled={props.page <= 1}
-							onClick={() => props.onPageChange(props.page - 1)}
-						>
-							上一页
-						</Button>
-						<Button
-							variant="outline"
-							size="xs"
-							disabled={props.page >= totalPages}
-							onClick={() => props.onPageChange(props.page + 1)}
-						>
-							下一页
-						</Button>
-					</div>
-				</div>
+				<ManagePagination
+					page={props.page}
+					totalPages={totalPages}
+					total={props.total}
+					onPageChange={props.onPageChange}
+				/>
 			)}
 		</div>
 	);

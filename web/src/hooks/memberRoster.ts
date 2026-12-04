@@ -47,6 +47,11 @@ export function buildMemberRoster({
 	connected,
 }: RosterInput): MemberRoster {
 	const liveByIdentity = new Map(liveMembers.map((m) => [m.identity, m]));
+	// 回查 user_uuid 用 O(1) 索引；重名时保留名单里靠前的那条，与 Array.find 同语义。
+	const domainByName = new Map<string, DomainMember>();
+	for (const dm of domainMembers ?? []) {
+		if (!domainByName.has(dm.name)) domainByName.set(dm.name, dm);
+	}
 	const onlineSet = new Set(onlineIdentities);
 	for (const m of liveMembers) onlineSet.add(m.identity);
 
@@ -85,9 +90,7 @@ export function buildMemberRoster({
 		const isMe = m.identity === myName;
 		push({
 			identity: m.identity,
-			user_uuid:
-				(domainMembers ?? []).find((d) => d.name === m.identity)?.user_uuid ||
-				"",
+			user_uuid: domainByName.get(m.identity)?.user_uuid || "",
 			name: m.name,
 			display_name: isMe
 				? myUser?.display_name || m.display_name || m.name || m.identity

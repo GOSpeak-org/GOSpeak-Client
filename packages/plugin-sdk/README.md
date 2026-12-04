@@ -27,6 +27,6 @@ SDK 读取该文件并建立本地回环 gRPC channel。
 
 ## proto 单一事实源
 
-`proto/plugin.proto` 由 `pnpm copy:proto` 从 GOSpeak-Server 仓的 `server/plugin/proto/plugin.proto` 复制而来
-（三仓拆分前为 `app/server/plugin/proto/plugin.proto`）；可用 `GOSPEAK_SERVER_PROTO` 指定服务端检出位置。
-`build` / `test` 脚本会自动执行复制；没有服务端检出时退回本仓已版本化的快照，请勿手写修改副本。
+`proto/plugin.proto` 是生成物，不在本仓版本化。`pnpm copy:proto` 只从服务端检出的 `server/plugin/proto/plugin.proto` 复制：
+优先取 `GOSPEAK_SERVER_PROTO` 显式指定的路径，否则取同级 `../server` 检出。
+运行 `build` / `test` 前必须先有 server 检出或设置 `GOSPEAK_SERVER_PROTO`；两者都不存在时脚本报错退出，不会退回仓内快照。请勿手写修改副本。

@@ -6,10 +6,15 @@
 
 ```
 scripts/
+├── build-defines.mjs                # 构建期 define 单一事实源（vite 与包级 vitest 共用）
 ├── capture-storybook-baseline.mjs   # Storybook 组件级基线截图（历史对照工具，已归档）
 ├── extract-theme-tokens.mjs         # 主题 token 实测值提取（历史对照工具，已归档）
 └── AGENTS.md
 ```
+
+## build-defines.mjs
+
+导出 `createBuildDefines(env = process.env)`，统一解析 `GOSPEAK_TARGET` / `GOSPEAK_MOBILE_PLATFORM` 并输出完整 6 个 define（`__GOSPEAK_TARGET__` / `DESKTOP` / `MOBILE` / `IOS` / `ANDROID` / `APP_VERSION`）。`web/vite.config.ts` 与 `packages/{desktop,mobile-capabilities}/vitest.config.ts` 从这里 import；`web/vitest.config.ts` 经 `mergeConfig` 继承 vite 配置，不重复注入。新增构建常量时只改这一处。
 
 ## capture-storybook-baseline.mjs
 

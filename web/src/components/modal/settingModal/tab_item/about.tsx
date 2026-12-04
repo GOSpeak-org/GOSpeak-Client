@@ -31,12 +31,12 @@ type UpdateState =
 const REPO_URL = "https://github.com/GOSpeak-org/GOSpeak-Client";
 
 /**
- * 关于 / 日志。
+ * 关于/日志的可复用内容（不含 Page 壳），供桌面 tab 与移动端设置页共用。
  *
  * 导出按钮在 Web 与桌面端共用同一个实现（exportLogFile），差异只在交付方式：
  * Web 走浏览器下载，桌面端由宿主接管下载并落到下载目录。
  */
-function AboutForm() {
+export function AboutContent() {
 	const [state, setState] = useState<ExportState>({ status: "idle" });
 	const [count, setCount] = useState(0);
 	const [logsPath, setLogsPath] = useState("");
@@ -133,10 +133,7 @@ function AboutForm() {
 	};
 
 	return (
-		<Page
-			title="关于"
-			desc="版本信息与客户端日志。遇到问题时导出日志文件附在反馈里，能显著加快定位。"
-		>
+		<>
 			<Section title="版本">
 				<div className="border-border bg-muted/40 flex flex-col gap-1 rounded-lg border p-4 text-sm">
 					<div className="flex items-center justify-between gap-4">
@@ -279,6 +276,17 @@ function AboutForm() {
 					当前已记录 {count} 条{logsPath ? `；宿主日志目录：${logsPath}` : ""}
 				</p>
 			</Section>
+		</>
+	);
+}
+
+function AboutForm() {
+	return (
+		<Page
+			title="关于"
+			desc="版本信息与客户端日志。遇到问题时导出日志文件附在反馈里，能显著加快定位。"
+		>
+			<AboutContent />
 		</Page>
 	);
 }

@@ -206,11 +206,16 @@ export function InviteLandingPage() {
 
 				{phase === "loading" && (
 					<LoadingRegion label="正在打开邀请">
-						<div className="flex flex-col gap-3 py-2">
-							<Skeleton className="h-5 w-32" />
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-2/3" />
-							<Skeleton className="mt-2 h-10 w-full rounded-sm" />
+						<div className="flex flex-col gap-5 py-2">
+							<div className="flex items-center gap-3">
+								<Skeleton className="size-14 shrink-0 rounded-xl" />
+								<div className="min-w-0">
+									<Skeleton className="h-7 w-40" />
+									<Skeleton className="mt-1 h-4 w-32" />
+								</div>
+							</div>
+							<Skeleton className="h-5 w-full" />
+							<Skeleton className="h-9 w-32 rounded-sm" />
 						</div>
 					</LoadingRegion>
 				)}

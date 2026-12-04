@@ -7,28 +7,22 @@ const packageRoot = resolve(here, "..");
 const repoRoot = resolve(packageRoot, "../..");
 const destination = resolve(packageRoot, "proto/plugin.proto");
 
-// 三仓拆分后 proto 单一事实源在 GOSpeak-Server 仓（旧路径 app/server → server/server）。
-// 优先用 GOSPEAK_SERVER_PROTO 显式指定的服务端检出，其次同级的 server 仓；
-// 两者都不在时退回本仓已版本化的快照，保证 CI 与无服务端检出时 test/build 可用。
+// proto 单一事实源只认服务端检出：GOSPEAK_SERVER_PROTO 显式指定优先，其次同级 server 仓。
+// 旧 app/server 路径与仓内快照都不再是来源；找不到就失败，不再静默退回。
 const candidates = [
 	process.env.GOSPEAK_SERVER_PROTO,
 	resolve(repoRoot, "../server/server/plugin/proto/plugin.proto"),
-	resolve(repoRoot, "../app/server/plugin/proto/plugin.proto"),
 ].filter((candidate) => typeof candidate === "string" && candidate.length > 0);
 
 const source = candidates.find((candidate) => existsSync(candidate));
 
-mkdirSync(dirname(destination), { recursive: true });
-if (source) {
-	copyFileSync(source, destination);
-	console.log(`copied plugin.proto from ${source} (single source of truth)`);
-} else if (existsSync(destination)) {
-	console.log(
-		"server proto checkout not found; using checked-in proto/plugin.proto snapshot",
-	);
-} else {
+if (!source) {
 	console.error(
-		"plugin.proto missing: no server checkout found and no checked-in snapshot",
+		"plugin.proto source missing: set GOSPEAK_SERVER_PROTO to the server checkout's server/plugin/proto/plugin.proto, or place the server checkout at ../server/",
 	);
 	process.exit(1);
 }
+
+mkdirSync(dirname(destination), { recursive: true });
+copyFileSync(source, destination);
+console.log(`copied plugin.proto from ${source} (single source of truth)`);

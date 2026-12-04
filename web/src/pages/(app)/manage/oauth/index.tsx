@@ -1,5 +1,5 @@
 import { Button, toast } from "@gospeak/components";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { LogIn, Plus, RefreshCcw, X } from "lucide-react";
 import { useState } from "react";
@@ -33,7 +33,6 @@ export const Route = createFileRoute("/(app)/manage/oauth/")({
 });
 
 function OAuthPage() {
-	const _queryClient = useQueryClient();
 	const {
 		data: providersData,
 		isLoading,

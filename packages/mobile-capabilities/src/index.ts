@@ -12,9 +12,6 @@ export {
 	DESKTOP_BUILD,
 	MOBILE_BUILD,
 	WEB_BUILD,
-	assertMobile,
-	ifMobile,
-	importMobile,
 	inMobile,
 	isCapacitor,
 } from "./conditional";
@@ -61,8 +58,9 @@ export { createLifecycle, isAppState } from "./capabilities/lifecycle";
 export type { AppState, Lifecycle } from "./capabilities/lifecycle";
 
 export { createLocalNotification } from "./capabilities/local-notification";
-export { createServerConfig, SERVER_BASE_URL_KEY } from "./capabilities/server";
-export type { ServerConfig } from "./capabilities/server";
+export { SERVER_BASE_URL_KEY } from "@gospeak/platform";
+export type { ServerConfig } from "@gospeak/platform";
+export { createServerConfig } from "./capabilities/server";
 export type {
 	LocalNotification,
 	LocalNotificationOptions,

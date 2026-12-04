@@ -1,24 +1,139 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CornerDownLeft, MessageSquareText } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { PrivateMessageDTO } from "@/api/conversation";
 import ChatEmptyState from "@/components/chat/chatEmptyState";
 import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
-import { SkeletonChatMessages } from "@/components/common/Skeletons";
 import {
 	directMessageStore,
+	type PrivateMessageView,
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
 import { dayKey, formatDateLabel, formatMessageTime } from "@/utils/chatTime";
 
 type Row =
 	| { kind: "date"; key: string; label: string }
-	| { kind: "msg"; key: string; msg: PrivateMessageDTO };
+	| { kind: "msg"; key: string; msg: PrivateMessageView };
 
-const EMPTY_MESSAGES: PrivateMessageDTO[] = [];
+const EMPTY_MESSAGES: PrivateMessageView[] = [];
 
-function buildRows(list: PrivateMessageDTO[]): Row[] {
+/** 日期行与消息行的真实/加载两态共用同一根节点，仅替换叶子内容。 */
+function ChatDateRow({
+	label,
+	loading,
+}: {
+	label?: string;
+	loading?: boolean;
+}) {
+	return (
+		<div className="text-faint-foreground flex items-center gap-1.5 px-4 pt-4 pb-1 text-xs font-medium select-none">
+			{loading ? <Skeleton className="h-4 w-28" /> : <span>{label}</span>}
+		</div>
+	);
+}
+
+function ChatMessageRow({
+	msg,
+	loading,
+	convID,
+}: {
+	msg?: PrivateMessageView;
+	loading?: boolean;
+	convID: string;
+}) {
+	const isFailed = !loading && msg?._status === "failed";
+	return (
+		<div
+			className={
+				loading
+					? "flex gap-3 px-4 py-1"
+					: isFailed
+						? "bg-destructive/5 flex gap-3 px-4 py-1"
+						: "hover:bg-muted flex gap-3 px-4 py-1"
+			}
+		>
+			{loading ? (
+				<Skeleton className="mt-0.5 size-9 shrink-0 rounded-full" />
+			) : (
+				msg && (
+					<Avatar
+						src={msg.author_avatar}
+						name={msg.author_name || msg.author_id}
+						alt={msg.author_name || msg.author_id}
+						className="mt-0.5 size-9 shrink-0"
+						textClass="text-xs"
+					/>
+				)
+			)}
+			<div className="min-w-0 flex-1">
+				<div className="flex items-baseline gap-2">
+					{loading ? (
+						<Skeleton className="h-5 w-24" />
+					) : (
+						<span className="text-foreground truncate text-sm font-semibold">
+							{msg?.author_name || msg?.author_id || "?"}
+						</span>
+					)}
+					{loading ? (
+						<Skeleton className="h-4 w-10" />
+					) : (
+						msg && (
+							<span className="text-muted-foreground shrink-0 text-2xs">
+								{formatMessageTime(msg.created_at)}
+							</span>
+						)
+					)}
+				</div>
+				<div className="text-foreground text-sm break-words">
+					{loading ? (
+						<Skeleton className="h-5 w-3/4" />
+					) : msg?.deleted ? (
+						"[消息已删除]"
+					) : (
+						msg?.content
+					)}
+				</div>
+				{isFailed && msg && (
+					<div
+						role="alert"
+						className="text-destructive mt-1 flex items-center gap-3 text-xs"
+					>
+						<span>发送失败：{msg._error || "请稍后重试"}</span>
+						<button
+							type="button"
+							className="underline underline-offset-2"
+							onClick={() => directMessageStore.retryDirect(convID, msg.uuid)}
+						>
+							重试
+						</button>
+						<button
+							type="button"
+							className="text-muted-foreground underline underline-offset-2"
+							onClick={() => directMessageStore.dismissFailed(convID, msg.uuid)}
+						>
+							删除
+						</button>
+					</div>
+				)}
+			</div>
+		</div>
+	);
+}
+
+function ChatMessagesSkeleton({ rows }: { rows: number }) {
+	return (
+		<div data-skeleton="chat-messages" className="flex flex-col">
+			<ChatDateRow loading />
+			{Array.from({ length: rows }, (_, i) => (
+				<ChatMessageRow key={i} loading convID="" />
+			))}
+		</div>
+	);
+}
+
+function buildRows(list: PrivateMessageView[]): Row[] {
 	const rows: Row[] = [];
 	let lastKey = "";
 	for (const msg of list) {
@@ -159,7 +274,7 @@ export default function ChatWindow() {
 				<AsyncState
 					loading={isLoading && messages.length === 0}
 					loadingText="正在加载消息…"
-					skeleton={<SkeletonChatMessages rows={6} />}
+					skeleton={<ChatMessagesSkeleton rows={6} />}
 					empty={messages.length === 0 && !isLoading}
 					emptyText="发送一条消息开始对话"
 				>
@@ -189,36 +304,9 @@ export default function ChatWindow() {
 											data-index={item.index}
 										>
 											{row.kind === "date" ? (
-												<div className="text-faint-foreground flex items-center gap-1.5 px-4 pt-4 pb-1 text-xs font-medium select-none">
-													<span>{row.label}</span>
-												</div>
+												<ChatDateRow label={row.label} />
 											) : (
-												<div className="hover:bg-muted flex gap-3 px-4 py-1">
-													<Avatar
-														src={row.msg.author_avatar}
-														name={row.msg.author_name || row.msg.author_id}
-														alt={row.msg.author_name || row.msg.author_id}
-														className="mt-0.5 size-9 shrink-0"
-														textClass="text-xs"
-													/>
-													<div className="min-w-0 flex-1">
-														<div className="flex items-baseline gap-2">
-															<span className="text-foreground truncate text-sm font-semibold">
-																{row.msg.author_name ||
-																	row.msg.author_id ||
-																	"?"}
-															</span>
-															<span className="text-muted-foreground shrink-0 text-2xs">
-																{formatMessageTime(row.msg.created_at)}
-															</span>
-														</div>
-														<div className="text-foreground text-sm break-words">
-															{row.msg.deleted
-																? "[消息已删除]"
-																: row.msg.content}
-														</div>
-													</div>
-												</div>
+												<ChatMessageRow msg={row.msg} convID={active} />
 											)}
 										</div>
 									</div>

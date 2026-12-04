@@ -1,0 +1,543 @@
+{
+	"permissions": {
+		"perm-owner": {
+			"sections": [
+				"域设置",
+				"成员管理",
+				"加入申请",
+				"角色与权限",
+				"房间管理",
+				"分组与排序"
+			],
+			"settingsCanManage": true,
+			"memberCanKick": true,
+			"memberCanChangeRole": true,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": false,
+			"hasJoinSection": true,
+			"hasRoleSection": true,
+			"hasMessageSection": true
+		},
+		"perm-admin-role": {
+			"sections": ["域设置", "成员管理", "加入申请", "房间管理", "分组与排序"],
+			"settingsCanManage": true,
+			"memberCanKick": true,
+			"memberCanChangeRole": false,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": false,
+			"hasJoinSection": true,
+			"hasRoleSection": false,
+			"hasMessageSection": true
+		},
+		"perm-global-manage": {
+			"sections": ["域设置", "成员管理", "房间管理", "分组与排序"],
+			"settingsCanManage": true,
+			"memberCanKick": false,
+			"memberCanChangeRole": false,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": false,
+			"hasJoinSection": false,
+			"hasRoleSection": false,
+			"hasMessageSection": true
+		},
+		"perm-review-domain": {
+			"sections": ["域设置", "成员管理", "加入申请", "房间管理", "分组与排序"],
+			"settingsCanManage": false,
+			"memberCanKick": false,
+			"memberCanChangeRole": false,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": false,
+			"hasJoinSection": true,
+			"hasRoleSection": false,
+			"hasMessageSection": true
+		},
+		"perm-role-manage-domain": {
+			"sections": [
+				"域设置",
+				"成员管理",
+				"角色与权限",
+				"房间管理",
+				"分组与排序"
+			],
+			"settingsCanManage": false,
+			"memberCanKick": false,
+			"memberCanChangeRole": true,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": false,
+			"hasJoinSection": false,
+			"hasRoleSection": true,
+			"hasMessageSection": true
+		},
+		"perm-room-update-domain": {
+			"sections": ["域设置", "成员管理", "房间管理", "分组与排序"],
+			"settingsCanManage": false,
+			"memberCanKick": false,
+			"memberCanChangeRole": false,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": true,
+			"hasJoinSection": false,
+			"hasRoleSection": false,
+			"hasMessageSection": true
+		},
+		"perm-room-delete-domain": {
+			"sections": ["域设置", "成员管理", "房间管理", "分组与排序"],
+			"settingsCanManage": false,
+			"memberCanKick": false,
+			"memberCanChangeRole": false,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": true,
+			"hasJoinSection": false,
+			"hasRoleSection": false,
+			"hasMessageSection": true
+		},
+		"perm-none": {
+			"sections": ["域设置", "成员管理", "房间管理", "分组与排序"],
+			"settingsCanManage": false,
+			"memberCanKick": false,
+			"memberCanChangeRole": false,
+			"memberRoles": ["admin"],
+			"hasNewRoomButton": false,
+			"hasJoinSection": false,
+			"hasRoleSection": false,
+			"hasMessageSection": true
+		}
+	},
+	"validateDomainForm": [
+		{
+			"value": "",
+			"errors": {
+				"name": "域名称不能为空"
+			}
+		},
+		{
+			"value": "   ",
+			"errors": {
+				"name": "域名称不能为空"
+			}
+		},
+		{
+			"value": "ok",
+			"errors": {}
+		},
+		{
+			"value": "  ok  ",
+			"errors": {}
+		},
+		{
+			"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"errors": {}
+		}
+	],
+	"optimistic": {
+		"optimistic-create-role-success": {
+			"steps": ["snapshot", "apply", "request", "onSuccess", "settle"],
+			"snapshot": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "createDomainRole",
+					"args": ["d1", "new-role", ["domain:kick"]]
+				}
+			],
+			"restoreValue": null,
+			"errorMessage": "",
+			"successToast": "success:角色「new-role」已创建",
+			"settleCalls": [
+				{
+					"api": "listDomainRoles",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-update-role-success": {
+			"steps": ["snapshot", "apply", "request", "onSuccess", "settle"],
+			"snapshot": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "updateDomainRolePermissions",
+					"args": ["d1", "admin", ["domain:kick"]]
+				}
+			],
+			"restoreValue": null,
+			"errorMessage": "",
+			"successToast": "success:角色权限已保存",
+			"settleCalls": [
+				{
+					"api": "listDomainRoles",
+					"args": ["d1"]
+				},
+				{
+					"api": "loadMyPermissions",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-delete-role-success": {
+			"steps": ["snapshot", "apply", "request", "onSuccess", "settle"],
+			"snapshot": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "deleteDomainRole",
+					"args": ["d1", "admin"]
+				}
+			],
+			"restoreValue": null,
+			"errorMessage": "",
+			"successToast": "success:角色「admin」已删除",
+			"settleCalls": [
+				{
+					"api": "listDomainRoles",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-member-role-success": {
+			"steps": ["snapshot", "apply", "request", "onSuccess", "settle"],
+			"snapshot": [
+				{
+					"user_uuid": "u-me",
+					"role_name": "admin"
+				},
+				{
+					"user_uuid": "u-other",
+					"role_name": "member"
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "updateDomainMemberRole",
+					"args": ["d1", "u-other", "admin"]
+				}
+			],
+			"restoreValue": null,
+			"errorMessage": "",
+			"successToast": "success:成员角色已更新",
+			"settleCalls": [
+				{
+					"api": "loadMembers",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-delete-room-success": {
+			"steps": ["snapshot", "apply", "request", "onSuccess", "settle"],
+			"snapshot": {
+				"rooms": [
+					{
+						"id": 1,
+						"uuid": "room-1",
+						"name": "Room 1",
+						"description": "",
+						"limit": 10,
+						"audio_only": false,
+						"allow_audience": false
+					},
+					{
+						"id": 2,
+						"uuid": "room-2",
+						"name": "Room 2",
+						"description": "",
+						"limit": 10,
+						"audio_only": false,
+						"allow_audience": false
+					}
+				],
+				"total": 2
+			},
+			"requestCalls": [
+				{
+					"api": "deleteRoom",
+					"args": [1]
+				}
+			],
+			"restoreValue": null,
+			"errorMessage": "",
+			"successToast": "success:房间已删除",
+			"settleCalls": [
+				{
+					"api": "listRooms",
+					"args": [1, 10, "d1"]
+				}
+			]
+		},
+		"optimistic-kick-member-success": {
+			"steps": ["snapshot", "apply", "request", "onSuccess", "settle"],
+			"snapshot": [
+				{
+					"user_uuid": "u-me",
+					"role_name": "admin"
+				},
+				{
+					"user_uuid": "u-other",
+					"role_name": "member"
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "kickDomainMember",
+					"args": ["d1", "u-other"]
+				}
+			],
+			"restoreValue": null,
+			"errorMessage": "",
+			"successToast": "success:成员已移出域",
+			"settleCalls": [
+				{
+					"api": "loadMembers",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-create-role-failure": {
+			"steps": ["snapshot", "apply", "request", "restore", "onError", "settle"],
+			"snapshot": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "createDomainRole",
+					"args": ["d1", "new-role", ["domain:kick"]]
+				}
+			],
+			"restoreValue": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"errorMessage": "error:boom",
+			"successToast": "",
+			"settleCalls": [
+				{
+					"api": "listDomainRoles",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-update-role-failure": {
+			"steps": ["snapshot", "apply", "request", "restore", "onError", "settle"],
+			"snapshot": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "updateDomainRolePermissions",
+					"args": ["d1", "admin", ["domain:kick"]]
+				}
+			],
+			"restoreValue": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"errorMessage": "error:boom",
+			"successToast": "",
+			"settleCalls": [
+				{
+					"api": "listDomainRoles",
+					"args": ["d1"]
+				},
+				{
+					"api": "loadMyPermissions",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-delete-role-failure": {
+			"steps": ["snapshot", "apply", "request", "restore", "onError", "settle"],
+			"snapshot": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "deleteDomainRole",
+					"args": ["d1", "admin"]
+				}
+			],
+			"restoreValue": [
+				{
+					"name": "admin",
+					"is_system": false,
+					"permissions": ["domain:manage"]
+				}
+			],
+			"errorMessage": "error:boom",
+			"successToast": "",
+			"settleCalls": [
+				{
+					"api": "listDomainRoles",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-member-role-failure": {
+			"steps": ["snapshot", "apply", "request", "restore", "onError", "settle"],
+			"snapshot": [
+				{
+					"user_uuid": "u-me",
+					"role_name": "admin"
+				},
+				{
+					"user_uuid": "u-other",
+					"role_name": "member"
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "updateDomainMemberRole",
+					"args": ["d1", "u-other", "admin"]
+				}
+			],
+			"restoreValue": [
+				{
+					"user_uuid": "u-me",
+					"role_name": "admin"
+				},
+				{
+					"user_uuid": "u-other",
+					"role_name": "member"
+				}
+			],
+			"errorMessage": "error:boom",
+			"successToast": "",
+			"settleCalls": [
+				{
+					"api": "loadMembers",
+					"args": ["d1"]
+				}
+			]
+		},
+		"optimistic-delete-room-failure": {
+			"steps": ["snapshot", "apply", "request", "restore", "onError", "settle"],
+			"snapshot": {
+				"rooms": [
+					{
+						"id": 1,
+						"uuid": "room-1",
+						"name": "Room 1",
+						"description": "",
+						"limit": 10,
+						"audio_only": false,
+						"allow_audience": false
+					},
+					{
+						"id": 2,
+						"uuid": "room-2",
+						"name": "Room 2",
+						"description": "",
+						"limit": 10,
+						"audio_only": false,
+						"allow_audience": false
+					}
+				],
+				"total": 2
+			},
+			"requestCalls": [
+				{
+					"api": "deleteRoom",
+					"args": [1]
+				}
+			],
+			"restoreValue": {
+				"rooms": [
+					{
+						"id": 1,
+						"uuid": "room-1",
+						"name": "Room 1",
+						"description": "",
+						"limit": 10,
+						"audio_only": false,
+						"allow_audience": false
+					},
+					{
+						"id": 2,
+						"uuid": "room-2",
+						"name": "Room 2",
+						"description": "",
+						"limit": 10,
+						"audio_only": false,
+						"allow_audience": false
+					}
+				],
+				"total": 2
+			},
+			"errorMessage": "error:boom",
+			"successToast": "",
+			"settleCalls": [
+				{
+					"api": "listRooms",
+					"args": [1, 10, "d1"]
+				}
+			]
+		},
+		"optimistic-kick-member-failure": {
+			"steps": ["snapshot", "apply", "request", "restore", "onError", "settle"],
+			"snapshot": [
+				{
+					"user_uuid": "u-me",
+					"role_name": "admin"
+				},
+				{
+					"user_uuid": "u-other",
+					"role_name": "member"
+				}
+			],
+			"requestCalls": [
+				{
+					"api": "kickDomainMember",
+					"args": ["d1", "u-other"]
+				}
+			],
+			"restoreValue": [
+				{
+					"user_uuid": "u-me",
+					"role_name": "admin"
+				},
+				{
+					"user_uuid": "u-other",
+					"role_name": "member"
+				}
+			],
+			"errorMessage": "error:boom",
+			"successToast": "",
+			"settleCalls": [
+				{
+					"api": "loadMembers",
+					"args": ["d1"]
+				}
+			]
+		}
+	}
+}

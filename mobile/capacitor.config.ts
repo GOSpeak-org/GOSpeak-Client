@@ -3,17 +3,22 @@ import type { CapacitorConfig } from "@capacitor/cli";
 /**
  * 移动端宿主配置。
  *
- * - webDir 指向 app/web 的 mobile 目标产物（见 app/web/vite.config.ts 的 outDir）。
+ * - webDir 指向 app/web 的 mobile 目标产物（见 app/web/vite.config.ts 的 outDir）：
+ *   按 GOSPEAK_MOBILE_PLATFORM 选 dist-mobile-ios / dist-mobile-android，默认 android。
  * - dev：设 GOSPEAK_MOBILE_DEV_URL 后窗口直接加载局域网 Vite（真机热重载），
  *   与桌面端 GOSPEAK_DESKTOP_DEV 的思路一致。
  * - release：加载内嵌 bundle。
  */
 const devUrl = process.env.GOSPEAK_MOBILE_DEV_URL;
+const webDir =
+	process.env.GOSPEAK_MOBILE_PLATFORM === "ios"
+		? "../web/dist-mobile-ios"
+		: "../web/dist-mobile-android";
 
 const config: CapacitorConfig = {
 	appId: "dev.gospeak.mobile",
 	appName: "GOSpeak",
-	webDir: "../web/dist-mobile",
+	webDir,
 	// release 不写死端口：原生反代在 47900-47919 内挑一个可用端口并持久化，
 	// WebView 地址由原生层在启动时注入；dev 仍可直接加载局域网 Vite。
 	server: {

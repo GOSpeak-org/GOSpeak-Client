@@ -54,150 +54,165 @@ function openDB(): Promise<IDBDatabase> {
 	});
 }
 
+async function withDB<T>(run: (db: IDBDatabase) => Promise<T>): Promise<T> {
+	const db = await openDB();
+	try {
+		return await run(db);
+	} finally {
+		db.close();
+	}
+}
+
 export const chatCache = {
 	async getConversations(): Promise<CachedConversation[]> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction("conversations", "readonly");
-			const store = tx.objectStore("conversations");
-			const req = store.getAll();
-			req.onsuccess = () => resolve(req.result as CachedConversation[]);
-			req.onerror = () => reject(req.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction("conversations", "readonly");
+					const store = tx.objectStore("conversations");
+					const req = store.getAll();
+					req.onsuccess = () => resolve(req.result as CachedConversation[]);
+					req.onerror = () => reject(req.error);
+				}),
+		);
 	},
 
 	async setConversations(list: CachedConversation[]): Promise<void> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction("conversations", "readwrite");
-			const store = tx.objectStore("conversations");
-			store.clear();
-			for (const item of list) {
-				store.put(item);
-			}
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => reject(tx.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction("conversations", "readwrite");
+					const store = tx.objectStore("conversations");
+					store.clear();
+					for (const item of list) {
+						store.put(item);
+					}
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 
 	async getMessages(convID: string): Promise<CachedMessage[]> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction("messages", "readonly");
-			const store = tx.objectStore("messages");
-			const index = store.index("by_conv");
-			const req = index.getAll(convID);
-			req.onsuccess = () => resolve(req.result as CachedMessage[]);
-			req.onerror = () => reject(req.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction("messages", "readonly");
+					const store = tx.objectStore("messages");
+					const index = store.index("by_conv");
+					const req = index.getAll(convID);
+					req.onsuccess = () => resolve(req.result as CachedMessage[]);
+					req.onerror = () => reject(req.error);
+				}),
+		);
 	},
 
 	async appendMessages(convID: string, msgs: CachedMessage[]): Promise<void> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction("messages", "readwrite");
-			const store = tx.objectStore("messages");
-			for (const msg of msgs) {
-				store.put(msg);
-			}
-			// Shift old messages out if over limit
-			const index = store.index("by_conv");
-			const countReq = index.count(convID);
-			countReq.onsuccess = () => {
-				if (countReq.result > MAX_MSGS_PER_CONV) {
-					const cursorReq = index.openCursor(convID, "next");
-					const excess = countReq.result - MAX_MSGS_PER_CONV;
-					let deleted = 0;
-					cursorReq.onsuccess = () => {
-						const cursor = cursorReq.result;
-						if (cursor && deleted < excess) {
-							cursor.delete();
-							deleted++;
-							cursor.continue();
-						} else {
-							// Deletion complete (or cursor exhausted)
-							resolve();
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction("messages", "readwrite");
+					const store = tx.objectStore("messages");
+					for (const msg of msgs) {
+						store.put(msg);
+					}
+					// by_conv 只按 conversation_id 建索引，游标实际按主键 id（随机 UUID）
+					// 排序；淘汰必须显式按 timestamp 取最旧的几条。
+					const allReq = store.index("by_conv").getAll(convID);
+					allReq.onsuccess = () => {
+						const items = allReq.result as CachedMessage[];
+						const excess = items.length - MAX_MSGS_PER_CONV;
+						if (excess <= 0) return;
+						for (const msg of items
+							.sort((a, b) => a.timestamp - b.timestamp)
+							.slice(0, excess)) {
+							store.delete(msg.id);
 						}
 					};
-					cursorReq.onerror = () => reject(cursorReq.error);
-				} else {
-					resolve();
-				}
-			};
-			countReq.onerror = () => reject(countReq.error);
-			tx.onerror = () => reject(tx.error);
-		});
+					allReq.onerror = () => reject(allReq.error);
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 
 	async renameConversation(oldID: string, newID: string): Promise<void> {
 		if (!oldID || !newID || oldID === newID) return;
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction(["conversations", "messages"], "readwrite");
-			const convStore = tx.objectStore("conversations");
-			const msgStore = tx.objectStore("messages");
-			const index = msgStore.index("by_conv");
-			const msgReq = index.getAll(oldID);
-			msgReq.onerror = () => reject(msgReq.error);
-			msgReq.onsuccess = () => {
-				const messages = msgReq.result as CachedMessage[];
-				const convReq = convStore.get(oldID);
-				convReq.onerror = () => reject(convReq.error);
-				convReq.onsuccess = () => {
-					const conv = convReq.result as CachedConversation | undefined;
-					if (conv) {
-						convStore.delete(oldID);
-						convStore.put({ ...conv, conversation_id: newID });
-					}
-					for (const msg of messages) {
-						msgStore.delete(msg.id);
-						msgStore.put({ ...msg, conversation_id: newID });
-					}
-				};
-			};
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => reject(tx.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction(["conversations", "messages"], "readwrite");
+					const convStore = tx.objectStore("conversations");
+					const msgStore = tx.objectStore("messages");
+					const index = msgStore.index("by_conv");
+					const msgReq = index.getAll(oldID);
+					msgReq.onerror = () => reject(msgReq.error);
+					msgReq.onsuccess = () => {
+						const messages = msgReq.result as CachedMessage[];
+						const convReq = convStore.get(oldID);
+						convReq.onerror = () => reject(convReq.error);
+						convReq.onsuccess = () => {
+							const conv = convReq.result as CachedConversation | undefined;
+							if (conv) {
+								convStore.delete(oldID);
+								convStore.put({ ...conv, conversation_id: newID });
+							}
+							for (const msg of messages) {
+								msgStore.delete(msg.id);
+								msgStore.put({ ...msg, conversation_id: newID });
+							}
+						};
+					};
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 
 	async prependMessages(_convID: string, msgs: CachedMessage[]): Promise<void> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction("messages", "readwrite");
-			const store = tx.objectStore("messages");
-			for (const msg of msgs) {
-				store.put(msg);
-			}
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => reject(tx.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction("messages", "readwrite");
+					const store = tx.objectStore("messages");
+					for (const msg of msgs) {
+						store.put(msg);
+					}
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 
 	async getCursor(convID: string): Promise<string | null> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction("messages", "readonly");
-			const index = tx.objectStore("messages").index("by_conv");
-			const req = index.openCursor(convID, "prev");
-			req.onsuccess = () => {
-				if (req.result) {
-					resolve((req.result.value as CachedMessage).id);
-				} else {
-					resolve(null);
-				}
-			};
-			req.onerror = () => reject(req.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction("messages", "readonly");
+					const index = tx.objectStore("messages").index("by_conv");
+					const req = index.openCursor(convID, "prev");
+					req.onsuccess = () => {
+						if (req.result) {
+							resolve((req.result.value as CachedMessage).id);
+						} else {
+							resolve(null);
+						}
+					};
+					req.onerror = () => reject(req.error);
+				}),
+		);
 	},
 
 	async clear(): Promise<void> {
-		const db = await openDB();
-		return new Promise((resolve, reject) => {
-			const tx = db.transaction(["conversations", "messages"], "readwrite");
-			tx.objectStore("conversations").clear();
-			tx.objectStore("messages").clear();
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => reject(tx.error);
-		});
+		return withDB(
+			(db) =>
+				new Promise((resolve, reject) => {
+					const tx = db.transaction(["conversations", "messages"], "readwrite");
+					tx.objectStore("conversations").clear();
+					tx.objectStore("messages").clear();
+					tx.oncomplete = () => resolve();
+					tx.onerror = () => reject(tx.error);
+				}),
+		);
 	},
 };

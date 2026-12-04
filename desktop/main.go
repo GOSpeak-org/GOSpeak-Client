@@ -54,6 +54,7 @@ func main() {
 	// below map to the command surface used by packages/desktop.
 	mygo.Bind(Window{})
 	mygo.Bind(Tray{})
+	mygo.Bind(AppTheme{})
 	mygo.Bind(Notification{})
 	mygo.Bind(AutoStart{})
 	mygo.Bind(DeepLink{})
@@ -62,6 +63,7 @@ func main() {
 	mygo.Bind(Updater{})
 	mygo.Bind(Overlay{})
 	mygo.Bind(ServerConfig{})
+	mygo.Bind(AppConfig{})
 	mygo.Bind(ClientLog{})
 	mygo.Bind(ScreenCapture{})
 	mygo.Bind(Browser{})
@@ -81,6 +83,9 @@ func main() {
 		// Load the persisted backend base URL before any window opens.
 		loadServerConfig()
 		startupMark("server config loaded")
+		// What the main window's close button does, before the window exists.
+		loadAppConfig()
+		startupMark("app config loaded")
 
 		if !isDevMode() {
 			// Release: boot the loopback proxy and load the frontend from it,

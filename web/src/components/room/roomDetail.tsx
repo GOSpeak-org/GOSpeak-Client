@@ -16,11 +16,12 @@ import {
 	Volume2,
 	VolumeX,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RemoteVideoTrackLike } from "@gospeak/sfu-client/types";
 import { createMute } from "@/api/mute";
 import { fetchUserInfo } from "@/api/user";
 import Avatar from "@/components/common/avatar";
+import AsyncState from "@/components/common/AsyncState";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import PasswordModal from "@/components/room/components/passwordModal";
 import { setMutedByIdentity, setVolumeByIdentity } from "@/handler_audio";
@@ -53,6 +54,9 @@ interface ShareEntry {
 	isLocal: boolean;
 }
 
+/** 空成员列表保持同一引用，让 sortedMembers 的 useMemo 真正生效。 */
+const NO_MEMBERS: MemberInfo[] = [];
+
 /** Discord 语音频道视图：参与者卡片网格 + 底部断开按钮 */
 export default function RoomDetail() {
 	// 语音会话由常驻 Provider 持有，切到文字频道不会中断通话
@@ -70,18 +74,25 @@ export default function RoomDetail() {
 			(r) =>
 				r.name === currentRoomName &&
 				(r.domain_uuid || "") === (currentDomainUUID || ""),
-		)?.members ?? [];
+		)?.members ?? NO_MEMBERS;
 
-	const sortedMembers = [...roomMembers].sort((a, b) => {
-		if (a.identity === myName) return -1;
-		if (b.identity === myName) return 1;
-		return 0;
-	});
+	const sortedMembers = useMemo(
+		() =>
+			[...roomMembers].sort((a, b) => {
+				if (a.identity === myName) return -1;
+				if (b.identity === myName) return 1;
+				return 0;
+			}),
+		[roomMembers, myName],
+	);
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	// 成员操作菜单的展开状态提到父层：同一时刻只允许一个卡片展开菜单。
 	const [openMemberMenu, setOpenMemberMenu] = useState<string | null>(null);
 	const closeMemberMenu = useCallback(() => setOpenMemberMenu(null), []);
+	const toggleMemberMenu = useCallback((identity: string) => {
+		setOpenMemberMenu((current) => (current === identity ? null : identity));
+	}, []);
 
 	// 屏幕共享：候选来自远端屏幕共享 + 本人共享，切换条只展示头像与名字。
 	const remoteVideos = useScreenShareStore((s) => s.remote);
@@ -271,14 +282,10 @@ export default function RoomDetail() {
 									key={member.identity}
 									member={member}
 									menuOpen={openMemberMenu === member.identity}
-									onToggleMenu={() =>
-										setOpenMemberMenu((current) =>
-											current === member.identity ? null : member.identity,
-										)
-									}
+									onToggleMenu={toggleMemberMenu}
 									onCloseMenu={closeMemberMenu}
 									sharing={sharingIdentities.has(member.identity)}
-									onWatchShare={() => handleWatchShare(member.identity)}
+									onWatchShare={handleWatchShare}
 									pending={pendingIdentity === member.identity}
 								/>
 							))
@@ -334,43 +341,34 @@ function JoinStatus({
 	return (
 		<div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
 			<div className="text-foreground text-lg font-bold">{roomName}</div>
-			{failed ? (
-				<>
-					<div className="text-destructive max-w-md text-sm">{message}</div>
-					<div className="flex items-center gap-2">
-						{needsPassword && (
-							<button
-								type="button"
-								className="bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
-								onClick={onReenterPassword}
-							>
-								重新输入密码
-							</button>
-						)}
-						<button
-							type="button"
-							className={
-								needsPassword
-									? "border-border hover:bg-muted inline-flex h-9 cursor-pointer items-center rounded-sm border px-4 text-sm transition-colors"
-									: "bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
-							}
-							onClick={onRetry}
-						>
-							重试
-						</button>
-					</div>
-				</>
-			) : (
-				<>
-					<Skeleton className="h-5 w-40" />
-					<div className="text-muted-foreground text-sm">{loadingLabel}</div>
-				</>
+			<AsyncState
+				loading={!failed}
+				loadingText={loadingLabel}
+				skeleton={
+					<>
+						<Skeleton className="h-7 w-40" />
+						<div className="text-muted-foreground text-sm">{loadingLabel}</div>
+					</>
+				}
+				error={failed ? message : null}
+				onRetry={onRetry}
+				retryText="重试"
+			/>
+			{/* 密码错误时只点「重试」会继续用旧密码，保留重新输入入口 */}
+			{failed && needsPassword && (
+				<button
+					type="button"
+					className="bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
+					onClick={onReenterPassword}
+				>
+					重新输入密码
+				</button>
 			)}
 		</div>
 	);
 }
 
-function MemberCard({
+const MemberCard = memo(function MemberCard({
 	member,
 	menuOpen,
 	onToggleMenu,
@@ -381,14 +379,14 @@ function MemberCard({
 }: {
 	member: MemberInfo;
 	menuOpen: boolean;
-	onToggleMenu: () => void;
+	onToggleMenu: (identity: string) => void;
 	onCloseMenu: () => void;
 	sharing: boolean;
-	onWatchShare: () => void;
+	onWatchShare: (identity: string) => void;
 	pending: boolean;
 }) {
-	const isMe = member.identity === useUserStore.getState().user?.name;
 	const user = useUserStore((s) => s.user);
+	const isMe = member.identity === user?.name;
 	const displayName = isMe
 		? user?.display_name ||
 			member.display_name ||
@@ -461,7 +459,7 @@ function MemberCard({
 						disabled={pending}
 						className="bg-primary text-primary-foreground absolute right-2 bottom-9 flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
 						aria-label={`观看 ${displayName} 的屏幕共享`}
-						onClick={onWatchShare}
+						onClick={() => onWatchShare(member.identity)}
 					>
 						<MonitorUp size={12} />
 						<span>{pending ? "正在订阅共享..." : "正在共享屏幕"}</span>
@@ -481,7 +479,7 @@ function MemberCard({
 					<DropdownMenu
 						open={menuOpen}
 						onOpenChange={(open: boolean) =>
-							open ? onToggleMenu() : onCloseMenu()
+							open ? onToggleMenu(member.identity) : onCloseMenu()
 						}
 					>
 						<DropdownMenuTrigger asChild>
@@ -604,4 +602,4 @@ function MemberCard({
 			/>
 		</>
 	);
-}
+});

@@ -36,7 +36,6 @@ function fakeDeps(): SocketEventDeps {
 		currentRoom: () => null,
 		selectedRoomInfo: () => null,
 		currentDomainUUID: () => null,
-		emitActivity: vi.fn(),
 		emitPresence: vi.fn(),
 		emitKicked: vi.fn(),
 		handleProviderChanged: vi.fn(),
@@ -115,13 +114,6 @@ describe("room socket events", () => {
 
 		expect(deps.setCurrentRoom).toHaveBeenCalledWith(null);
 		expect(deps.setSelectedRoomInfo).toHaveBeenCalledWith(null);
-		expect(deps.emitActivity).toHaveBeenCalledWith(
-			expect.objectContaining({
-				type: "room_left",
-				room: "lobby",
-				domain_uuid: "domain-1",
-			}),
-		);
 	});
 
 	it("room:left for another room does not clear the new room state", async () => {
@@ -135,7 +127,6 @@ describe("room socket events", () => {
 
 		expect(deps.setCurrentRoom).not.toHaveBeenCalled();
 		expect(deps.setSelectedRoomInfo).not.toHaveBeenCalled();
-		expect(deps.emitActivity).not.toHaveBeenCalled();
 	});
 
 	it("room:left for the old room during a switch keeps the new selection", async () => {
@@ -156,9 +147,6 @@ describe("room socket events", () => {
 
 		expect(deps.setCurrentRoom).toHaveBeenCalledWith(null);
 		expect(deps.setSelectedRoomInfo).not.toHaveBeenCalled();
-		expect(deps.emitActivity).toHaveBeenCalledWith(
-			expect.objectContaining({ type: "room_left", room: "old-room" }),
-		);
 	});
 
 	it("room:left for the selected room still clears the selection", async () => {

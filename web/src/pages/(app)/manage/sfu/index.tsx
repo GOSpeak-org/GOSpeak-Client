@@ -1,7 +1,7 @@
 import { buttonVariants, toast } from "@gospeak/components";
 import { DEFAULT_SFU_PROVIDER, PROVIDER_LABELS } from "@gospeak/sfu-client";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Info, RefreshCcw, Save, ServerCog } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -9,7 +9,6 @@ import {
 	getEffectiveSFUConfig,
 	getSFUConfigByProvider,
 	getSFUEnforcementProfile,
-	getSFUProviderCapabilities,
 	listSFUProviders,
 	type UpdateSFUConfigParams,
 	updateSFUConfig,
@@ -55,7 +54,6 @@ export const Route = createFileRoute("/(app)/manage/sfu/")({
 const btn = buttonVariants({ variant: "outline" });
 
 function SFUPage() {
-	const queryClient = useQueryClient();
 	const {
 		data: providersResponse,
 		isLoading,
@@ -158,15 +156,14 @@ function SFUPage() {
 			});
 	}, [selected, providersResponse]);
 
-	const capabilities = () => {
-		const fromAPI = providersResponse?.capabilities?.[selected];
-		return getSFUProviderCapabilities(selected, fromAPI);
-	};
-
 	const enforcementProfile = () => {
 		const fromAPI = providersResponse?.capabilities?.[selected];
 		return getSFUEnforcementProfile(selected, fromAPI);
 	};
+
+	// 能力是否可用以 profile 的 level 为唯一事实源：none 之外均可用（soft 为信令底座）。
+	const capabilityLevel = (key: "serverMute" | "serverKick") =>
+		enforcementProfile().details.find((d) => d.key === key)?.level ?? "none";
 
 	const updateField = <K extends keyof UpdateSFUConfigParams>(
 		key: K,
@@ -212,9 +209,6 @@ function SFUPage() {
 			setSaving(false);
 		}
 	};
-
-	const _invalidate = () =>
-		void queryClient.invalidateQueries({ queryKey: ["sfu-providers-manage"] });
 
 	return (
 		<ManagePage>
@@ -263,11 +257,11 @@ function SFUPage() {
 							<div className="flex flex-wrap items-center gap-1.5">
 								<CapabilityBadge
 									label="服务端静音"
-									active={!!capabilities().serverMute}
+									active={capabilityLevel("serverMute") !== "none"}
 								/>
 								<CapabilityBadge
 									label="服务端踢人"
-									active={!!capabilities().serverKick}
+									active={capabilityLevel("serverKick") !== "none"}
 								/>
 							</div>
 						</div>

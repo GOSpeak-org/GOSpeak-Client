@@ -21,14 +21,9 @@ export type { Runtime } from "./runtime";
 export {
 	BUILD_TARGET,
 	DESKTOP_BUILD,
+	MOBILE_BUILD,
 	WEB_BUILD,
 	inDesktop,
-	assertDesktop,
-	ifDesktop,
-	desktopOnly,
-	webOnly,
-	importDesktop,
-	importWeb,
 } from "./conditional";
 export type { BuildTarget } from "./conditional";
 
@@ -40,8 +35,16 @@ export {
 export {
 	createSystemTray,
 	type SystemTray,
+	type TrayAction,
 	type TrayMenuItem,
+	type TrayVoiceState,
 } from "./capabilities/tray";
+
+export {
+	createAppTheme,
+	type AppTheme,
+	type ThemeTokens,
+} from "./capabilities/theme";
 
 export {
 	showNotification,
@@ -51,6 +54,12 @@ export {
 } from "./capabilities/notification";
 
 export { createAutoStart, type AutoStart } from "./capabilities/autostart";
+
+export {
+	createAppConfig,
+	type AppConfig,
+	type CloseAction,
+} from "./capabilities/appConfig";
 
 export {
 	createOverlay,
@@ -80,10 +89,11 @@ export {
 } from "./capabilities/updater";
 
 export {
-	createServerConfig,
+	normalizeBaseUrl,
 	SERVER_BASE_URL_KEY,
 	type ServerConfig,
-} from "./capabilities/server";
+} from "@gospeak/platform";
+export { createServerConfig } from "./capabilities/server";
 
 export {
 	createClientLog,
@@ -103,7 +113,9 @@ export {
 
 import { createWindowControls } from "./capabilities/window";
 import { createSystemTray } from "./capabilities/tray";
+import { createAppTheme } from "./capabilities/theme";
 import { createAutoStart } from "./capabilities/autostart";
+import { createAppConfig } from "./capabilities/appConfig";
 import { createUpdater } from "./capabilities/updater";
 import { createOverlay } from "./capabilities/overlay";
 import { createClientLog } from "./capabilities/clientlog";
@@ -111,9 +123,9 @@ import { isDesktop } from "./runtime";
 
 /**
  * Single object that bundles the commonly used capabilities: window, tray,
- * autostart, updater, overlay and clientLog. Notification, deep link, dialog,
- * server-config, clipboard and screen-recording helpers stay standalone exports
- * so this surface does not grow with every new capability.
+ * autostart, appConfig, updater, overlay and clientLog. Notification, deep
+ * link, dialog, server-config, clipboard and screen-recording helpers stay
+ * standalone exports so this surface does not grow with every new capability.
  *
  * In the browser all members are inert fallbacks; in the desktop host they map
  * to native implementations.
@@ -123,7 +135,9 @@ export function createDesktop() {
 		isDesktop: isDesktop(),
 		window: createWindowControls(),
 		tray: createSystemTray(),
+		appTheme: createAppTheme(),
 		autostart: createAutoStart(),
+		appConfig: createAppConfig(),
 		updater: createUpdater(),
 		overlay: createOverlay(),
 		clientLog: createClientLog(),

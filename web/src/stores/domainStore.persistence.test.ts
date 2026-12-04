@@ -6,7 +6,7 @@ vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
 vi.mock("@/api/domain", () => ({
-	myDomains: vi.fn(async () => []),
+	getMyDomainsDetailed: vi.fn(async () => []),
 	getDomain: vi.fn(async () => undefined),
 	domainMembers: vi.fn(async () => []),
 	myDomainPermissions: vi.fn(async () => ({ permissions: [] })),

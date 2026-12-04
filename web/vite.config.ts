@@ -5,8 +5,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import net from "node:net";
-import { readFileSync } from "node:fs";
 import { visualizer } from "rollup-plugin-visualizer";
+import { createBuildDefines } from "./scripts/build-defines.mjs";
 
 function findAvailablePort(startPort: number): Promise<number> {
   if (startPort >= 65536) {
@@ -28,24 +28,19 @@ export default defineConfig(async ({ mode }) => {
   const isProduction = mode === "production";
   const devtoolsPort = isProduction ? 42069 : await findAvailablePort(42069);
 
-  // 条件编译目标：GOSPEAK_TARGET=desktop 构建桌面端，=mobile 构建移动端
-  // （分别由 MyGo / Capacitor 壳装载），默认 web。见 @gospeak/desktop 的 conditional.ts。
-  const rawTarget = process.env.GOSPEAK_TARGET;
-  const gospeakTarget: "web" | "desktop" | "mobile" =
-    rawTarget === "desktop" ? "desktop" : rawTarget === "mobile" ? "mobile" : "web";
+  // 条件编译常量由 scripts/build-defines.mjs 统一生成（SSOT）：
+  // GOSPEAK_TARGET 决定 web / desktop / mobile；仅 mobile 区分 iOS / Android，
+  // 未设置平台时默认 android，iOS 构建里 __GOSPEAK_IOS__ 守卫的 UI 块会被摇树剔除。
+  const define = createBuildDefines(process.env);
+  const gospeakTarget = JSON.parse(define.__GOSPEAK_TARGET__) as "web" | "desktop" | "mobile";
+  const isIos = define.__GOSPEAK_IOS__ === "true";
+
+  // 后端源可配置，默认沿用本地开发地址；四处代理统一引用。
+  const backendOrigin = process.env.GOSPEAK_API_ORIGIN ?? "http://localhost:8998";
 
   return {
     // 条件编译注入常量（app/web/types/gospeak-build.d.ts 提供类型）
-    define: {
-      __GOSPEAK_TARGET__: JSON.stringify(gospeakTarget),
-      __GOSPEAK_DESKTOP__: String(gospeakTarget === "desktop"),
-      __GOSPEAK_MOBILE__: String(gospeakTarget === "mobile"),
-      // 导出日志的版本头用；与 package.json 的 version 同步。
-      __APP_VERSION__: JSON.stringify(
-        JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"))
-          .version,
-      ),
-    },
+    define,
     base,
     plugins: [
       devtools({
@@ -89,21 +84,21 @@ export default defineConfig(async ({ mode }) => {
       host: "0.0.0.0",
       proxy: {
         "/api/v1": {
-          target: "http://localhost:8998",
+          target: backendOrigin,
           changeOrigin: true,
           ws: true,
         },
         "/ws": {
-          target: "http://localhost:8998",
+          target: backendOrigin,
           changeOrigin: true,
           ws: true,
         },
         "/uploads": {
-          target: "http://localhost:8998",
+          target: backendOrigin,
           changeOrigin: true,
         },
         "/plugins": {
-          target: "http://localhost:8998",
+          target: backendOrigin,
           changeOrigin: true,
         },
       },
@@ -168,7 +163,9 @@ export default defineConfig(async ({ mode }) => {
         gospeakTarget === "desktop"
           ? "dist-desktop"
           : gospeakTarget === "mobile"
-            ? "dist-mobile"
+            ? isIos
+              ? "dist-mobile-ios"
+              : "dist-mobile-android"
             : "dist",
       target: "es2022",
       cssMinify: isProduction ? "lightningcss" : false,

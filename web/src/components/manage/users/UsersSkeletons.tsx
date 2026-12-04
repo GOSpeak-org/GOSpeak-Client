@@ -1,0 +1,127 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { Skeleton } from "@gospeak/components";
+import {
+	manageTableHeadClass,
+	manageTableRowClass,
+} from "@/components/manage/ManageShell";
+
+/** 真实表头与骨架表头共用，列数随权限一致。 */
+export function UsersTableHead({ canManageMute }: { canManageMute: boolean }) {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="w-16 px-3 py-2 text-left">ID</th>
+			<th className="px-3 py-2 text-left">用户名</th>
+			<th className="px-3 py-2 text-left">显示名</th>
+			<th className="w-24 px-3 py-2 text-left">角色</th>
+			{canManageMute && <th className="w-28 px-3 py-2 text-left">禁言</th>}
+			<th className="w-48 px-3 py-2 text-left">操作</th>
+		</tr>
+	);
+}
+
+export function UsersSkeletonTable({
+	rows,
+	canManageMute,
+}: {
+	rows: number;
+	canManageMute: boolean;
+}) {
+	return (
+		<div
+			role="status"
+			aria-live="polite"
+			aria-busy="true"
+			className="overflow-x-auto"
+			aria-label="正在加载用户"
+		>
+			<span className="sr-only">正在加载用户</span>
+			<table className="w-full min-w-max text-sm">
+				<thead>
+					<UsersTableHead canManageMute={canManageMute} />
+				</thead>
+				<tbody>
+					{Array.from({ length: rows }, (_, i) => (
+						<tr key={i} className={manageTableRowClass}>
+							<td className="px-3 py-2">
+								<Skeleton className="h-4 w-12" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-16" />
+							</td>
+							{canManageMute && (
+								<td className="px-3 py-2">
+									<Skeleton className="h-5 w-14" />
+								</td>
+							)}
+							<td className="px-3 py-2">
+								<Skeleton className="h-8 w-32" />
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
+}
+
+export function ActiveMutesTableHead() {
+	return (
+		<tr className={manageTableHeadClass}>
+			<th className="px-3 py-2 text-left">用户</th>
+			<th className="w-20 px-3 py-2 text-left">类型</th>
+			<th className="w-32 px-3 py-2 text-left">剩余时间</th>
+			<th className="px-3 py-2 text-left">原因</th>
+			<th className="w-32 px-3 py-2 text-left">操作者</th>
+			<th className="w-24 px-3 py-2 text-left">操作</th>
+		</tr>
+	);
+}
+
+export function ActiveMutesSkeletonTable({ rows }: { rows: number }) {
+	return (
+		<div
+			role="status"
+			aria-live="polite"
+			aria-busy="true"
+			className="overflow-x-auto"
+			aria-label="正在加载活跃禁言"
+		>
+			<span className="sr-only">正在加载活跃禁言</span>
+			<table className="w-full min-w-max text-sm">
+				<thead>
+					<ActiveMutesTableHead />
+				</thead>
+				<tbody>
+					{Array.from({ length: rows }, (_, i) => (
+						<tr key={i} className={manageTableRowClass}>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-14" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-24" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-28" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-5 w-20" />
+							</td>
+							<td className="px-3 py-2">
+								<Skeleton className="h-7 w-16" />
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	);
+}

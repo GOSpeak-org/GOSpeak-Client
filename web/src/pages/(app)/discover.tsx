@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogTitle } from "@gospeak/components";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2, RefreshCw } from "lucide-react";
@@ -40,7 +40,6 @@ const clipboard = createClipboard();
 export function DiscoverPage() {
 	const isActive = useKeepAliveActive();
 	const navigate = useNavigate();
-	const _queryClient = useQueryClient();
 	const [keyword, setKeyword] = useState("");
 	const [heroInput, setHeroInput] = useState("");
 	const [page, setPage] = useState(1);

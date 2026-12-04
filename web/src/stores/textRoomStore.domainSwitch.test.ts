@@ -79,7 +79,7 @@ vi.mock("@/stores/domainStore", () => {
 });
 
 import { domainStore } from "@/stores/domainStore";
-import { textRoomStore, useTextRoomStore } from "./textRoomStore";
+import { sendMachineDiagnostics, useTextRoomStore } from "./textRoomStore";
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -135,11 +135,11 @@ describe("textRoomStore 切域自动离开文字房", () => {
 			textRoomName: "room-a",
 			textRoomDomainUUID: "domain-A",
 		});
-		const before = textRoomStore.sendGeneration();
+		const before = sendMachineDiagnostics.generation();
 
 		domainStore.setCurrentDomain("domain-B");
 
-		const after = textRoomStore.sendGeneration();
+		const after = sendMachineDiagnostics.generation();
 		expect(after).toBe(before + 1);
 	});
 
@@ -149,12 +149,12 @@ describe("textRoomStore 切域自动离开文字房", () => {
 			textRoomName: null,
 			textRoomDomainUUID: null,
 		});
-		const before = textRoomStore.sendGeneration();
+		const before = sendMachineDiagnostics.generation();
 
 		domainStore.setCurrentDomain("domain-C");
 
 		// 未进房时不应调用 leaveTextRoom，generation 保持不变
-		expect(textRoomStore.sendGeneration()).toBe(before);
+		expect(sendMachineDiagnostics.generation()).toBe(before);
 		expect(useTextRoomStore.getState().textRoom).toBeNull();
 	});
 
@@ -164,12 +164,12 @@ describe("textRoomStore 切域自动离开文字房", () => {
 			textRoomName: "room-a",
 			textRoomDomainUUID: "domain-A",
 		});
-		const before = textRoomStore.sendGeneration();
+		const before = sendMachineDiagnostics.generation();
 
 		// 同域重设：roomDomain === domain，守卫短路
 		domainStore.setCurrentDomain("domain-A");
 
 		expect(useTextRoomStore.getState().textRoom).toBe("room-a");
-		expect(textRoomStore.sendGeneration()).toBe(before);
+		expect(sendMachineDiagnostics.generation()).toBe(before);
 	});
 });
