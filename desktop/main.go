@@ -63,6 +63,7 @@ func main() {
 	mygo.Bind(Updater{})
 	mygo.Bind(Overlay{})
 	mygo.Bind(ServerConfig{})
+	mygo.Bind(AppConfig{})
 	mygo.Bind(ClientLog{})
 	mygo.Bind(ScreenCapture{})
 	mygo.Bind(Browser{})
@@ -82,6 +83,9 @@ func main() {
 		// Load the persisted backend base URL before any window opens.
 		loadServerConfig()
 		startupMark("server config loaded")
+		// What the main window's close button does, before the window exists.
+		loadAppConfig()
+		startupMark("app config loaded")
 
 		if !isDevMode() {
 			// Release: boot the loopback proxy and load the frontend from it,

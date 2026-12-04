@@ -7,6 +7,7 @@ import {
 	SelectValue,
 } from "@gospeak/components";
 import type {
+	CloseAction,
 	OverlayConfig,
 	OverlayPolicy,
 	UpdateInfo,
@@ -35,6 +36,28 @@ const POLICY_OPTIONS: { value: OverlayPolicy; label: string; desc: string }[] =
 			desc: "只由快捷键或托盘控制显隐",
 		},
 	];
+
+const CLOSE_ACTION_OPTIONS: {
+	value: CloseAction;
+	label: string;
+	desc: string;
+}[] = [
+	{
+		value: "ask",
+		label: "每次询问",
+		desc: "关闭窗口时弹出确认框，可选择隐藏到托盘或退出应用",
+	},
+	{
+		value: "tray",
+		label: "隐藏到托盘",
+		desc: "GOSpeak 继续在后台运行，通话与消息提醒不受影响",
+	},
+	{
+		value: "quit",
+		label: "退出应用",
+		desc: "关闭窗口即结束 GOSpeak，断开当前语音房间",
+	},
+];
 
 const SCALE_OPTIONS: { value: number; label: string }[] = [
 	{ value: 0, label: "自动（按显示器）" },
@@ -267,8 +290,9 @@ function DesktopForm() {
 
 	const [cfg, setCfg] = useState<OverlayConfig | null>(null);
 	const [autostartEnabled, setAutostartEnabled] = useState(false);
+	const [closeAction, setCloseActionState] = useState<CloseAction>("ask");
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: 挂载时读取一次自启动与覆盖层配置，后续由 patch 显式刷新，不应随每次渲染重读
+	// biome-ignore lint/correctness/useExhaustiveDependencies: 挂载时读取一次自启动、覆盖层与关闭行为配置，后续由 patch 显式刷新，不应随每次渲染重读
 	useEffect(() => {
 		void desktop.overlay
 			.getConfig()
@@ -277,6 +301,10 @@ function DesktopForm() {
 		void desktop.autostart
 			.isEnabled()
 			.then(setAutostartEnabled)
+			.catch(() => {});
+		void desktop.appConfig
+			.getCloseAction()
+			.then(setCloseActionState)
 			.catch(() => {});
 	}, []);
 
@@ -425,6 +453,40 @@ function DesktopForm() {
 						else void desktop.autostart.disable();
 					}}
 				/>
+
+				<Field
+					label="关闭主窗口时"
+					desc="与关闭弹窗里的「记住我的选择」是同一个设置"
+				>
+					<Select
+						value={closeAction}
+						onValueChange={(value) => {
+							const action = value as CloseAction;
+							setCloseActionState(action);
+							void desktop.appConfig.setCloseAction(action).catch(() => {
+								// 宿主拒绝写入时回滚显示，避免 UI 与实际行为不一致
+								void desktop.appConfig
+									.getCloseAction()
+									.then(setCloseActionState)
+									.catch(() => {});
+							});
+						}}
+					>
+						<SelectTrigger>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{CLOSE_ACTION_OPTIONS.map((o) => (
+								<SelectItem key={o.value} value={o.value}>
+									{o.label}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</Field>
+				<p className="text-muted-foreground text-xs">
+					{CLOSE_ACTION_OPTIONS.find((o) => o.value === closeAction)?.desc}
+				</p>
 			</Section>
 
 			<UpdateSection />

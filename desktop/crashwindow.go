@@ -47,6 +47,15 @@ var (
 	crashShown bool
 )
 
+// hasFatalCrash reports whether the app has already hit an unrecoverable
+// failure. The main window's close then quits instead of hiding: the page is
+// gone, so hiding it would leave a dead tray icon behind.
+func hasFatalCrash() bool {
+	crashWinMu.Lock()
+	defer crashWinMu.Unlock()
+	return crashState != nil
+}
+
 // reportFatal opens the native crash window. Safe to call from any goroutine;
 // window construction happens on the main thread.
 func reportFatal(reason, detail string) {
@@ -78,9 +87,6 @@ func reportFatal(reason, detail string) {
 	})
 	log.Printf("[GOSpeak] fatal: %s", reason)
 
-	// A crash must not be swallowed by the tray: let the app be closable again.
-	quitting.endQuit()
-
 	mygo.App.WhenReady(func() {
 		crashWinMu.Lock()
 		if crashWin != nil {
@@ -102,17 +108,23 @@ func reportFatal(reason, detail string) {
 		crashWinMu.Unlock()
 
 		// Closing the crash window quits: the app is in an unrecoverable state.
-		w.OnClose(func(*mygo.CloseEvent) {
-			quitting.beginQuit()
-		})
-		w.OnClosed(func() {
-			mygo.App.Quit()
+		// The close is prevented here so requestQuit stays the one exit, and
+		// the quit it starts closes this window through the same handler — a
+		// prevent there would veto that very quit.
+		w.OnClose(func(e *mygo.CloseEvent) {
+			if !quitting.hidesWindowClose() {
+				return
+			}
+			e.PreventDefault()
+			requestQuit()
 		})
 	})
 }
 
 // crashView draws the crash report and its actions.
 func crashView(c *ui.Context) {
+	// Same palette as the rest of the app (see apptheme.go).
+	c.SetTheme(nativeTheme())
 	t := c.Theme()
 	state := crashState
 	if state == nil {
@@ -229,8 +241,9 @@ func invalidateCrashWindow() {
 	}
 }
 
-// restartApp relaunches the process; the crash state resets with it.
+// restartApp relaunches the process; the crash state resets with it. Relaunch
+// runs the quit sequence itself, so OnBeforeQuit raises the quit flag and every
+// window closes without this having to.
 func restartApp() {
-	quitting.beginQuit()
 	mygo.App.Relaunch()
 }

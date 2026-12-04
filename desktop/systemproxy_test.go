@@ -63,13 +63,13 @@ func TestIsDirectHost(t *testing.T) {
 func TestHostExcluded(t *testing.T) {
 	rules := []string{"127.0.0.1", "192.168.0.0/16", "*.corp.example", ".internal", "<local>", ""}
 	cases := map[string]bool{
-		"127.0.0.1":            true,
-		"192.168.10.9":         true,
-		"10.9.9.9":             false,
-		"api.corp.example":     true,
-		"example.com":          false,
-		"a.internal":           true,
-		"internal":             false,
+		"127.0.0.1":           true,
+		"192.168.10.9":        true,
+		"10.9.9.9":            false,
+		"api.corp.example":    true,
+		"example.com":         false,
+		"a.internal":          true,
+		"internal":            false,
 		"gospeak.example.com": false,
 	}
 	for host, want := range cases {

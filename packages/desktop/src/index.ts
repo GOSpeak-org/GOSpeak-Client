@@ -61,6 +61,12 @@ export {
 export { createAutoStart, type AutoStart } from "./capabilities/autostart";
 
 export {
+	createAppConfig,
+	type AppConfig,
+	type CloseAction,
+} from "./capabilities/appConfig";
+
+export {
 	createOverlay,
 	type Overlay,
 	type OverlayMember,
@@ -113,6 +119,7 @@ import { createWindowControls } from "./capabilities/window";
 import { createSystemTray } from "./capabilities/tray";
 import { createAppTheme } from "./capabilities/theme";
 import { createAutoStart } from "./capabilities/autostart";
+import { createAppConfig } from "./capabilities/appConfig";
 import { createUpdater } from "./capabilities/updater";
 import { createOverlay } from "./capabilities/overlay";
 import { createClientLog } from "./capabilities/clientlog";
@@ -120,9 +127,9 @@ import { isDesktop } from "./runtime";
 
 /**
  * Single object that bundles the commonly used capabilities: window, tray,
- * autostart, updater, overlay and clientLog. Notification, deep link, dialog,
- * server-config, clipboard and screen-recording helpers stay standalone exports
- * so this surface does not grow with every new capability.
+ * autostart, appConfig, updater, overlay and clientLog. Notification, deep
+ * link, dialog, server-config, clipboard and screen-recording helpers stay
+ * standalone exports so this surface does not grow with every new capability.
  *
  * In the browser all members are inert fallbacks; in the desktop host they map
  * to native implementations.
@@ -134,6 +141,7 @@ export function createDesktop() {
 		tray: createSystemTray(),
 		appTheme: createAppTheme(),
 		autostart: createAutoStart(),
+		appConfig: createAppConfig(),
 		updater: createUpdater(),
 		overlay: createOverlay(),
 		clientLog: createClientLog(),

@@ -5,9 +5,9 @@ Go 1.27 + MyGo 0.8.3 原生宿主。**自带前端**（embed `webui/dist`），�
 ## 启动链（`main.go`）
 
 1. `RequestSingleInstanceLock`：第二实例把命令行交给已运行实例后退出。
-2. `mygo.Bind(...)` × 13：Window / Tray / Notification / AutoStart / DeepLink / Dialog / Clipboard / Browser / Updater / Overlay / ServerConfig / ClientLog / ScreenCapture —— 每个导出方法都会变成 TS 侧 `"<Struct>.<Method>"` 命令。
+2. `mygo.Bind(...)` × 15：Window / Tray / AppTheme / Notification / AutoStart / DeepLink / Dialog / Clipboard / Browser / Updater / Overlay / ServerConfig / AppConfig / ClientLog / ScreenCapture —— 每个导出方法都会变成 TS 侧 `"<Struct>.<Method>"` 命令。
 3. `registerDeepLink()`（`gospeak://invite/d/<CODE>`，必须在 Run 之前）。
-4. `WhenReady`：`initHostLog` → `loadServerConfig` → release 下 `ensureProxyStarted` → `openMainWindow`。
+4. `WhenReady`：`initHostLog` → `loadServerConfig` → `loadAppConfig` → release 下 `ensureProxyStarted` → `openMainWindow`。
 
 ## 窗口与页面
 
@@ -30,13 +30,21 @@ Go 1.27 + MyGo 0.8.3 原生宿主。**自带前端**（embed `webui/dist`），�
 - **不再永久挂起**：非升级请求有 12s 响应头上限（`upstreamHeaderTimeout`）；HTTP/2 通道配 `HTTP2Config.SendPingTimeout` / `PingTimeout`，半开连接由 ping 探测关闭。升级请求（`/ws`、`/wsworker`）不受响应头上限约束，靠 `ResponseHeaderTimeout`。
 - 新增行为有对应单测：`proxyroute_test.go`（直连 / 回退 / 不重放 body / 探针恢复 / 内网直连）、`systemproxy_test.go`（scutil 解析、绕过规则、PAC 兜底）。
 
+## 关闭与退出（`lifecycle.go` / `close_dialog.go` / `app_config.go`）
+
+- **关闭窗口 ≠ 退出进程**：主窗口 OnClose 由 `handleMainWindowClose` 决策 —— 原生退出中放行、已崩溃则退出、否则按 `closeAction` 执行。
+- `closeAction` 三态持久化在 `app-config.json`（`AppConfig` 绑定，设置页与关闭弹窗共用同一值）：`ask` 每次询问、`tray` 隐藏到托盘、`quit` 退出。
+- 询问弹窗是 **MyGo ui 画的独立 Modal 子窗口**（`close_dialog.go`），不是系统 MessageBox：确认按钮在左、勾选「不再询问」、Esc/Enter 都取安全答案（隐藏）。
+- **退出入口唯一**：所有路径都走 `requestQuit()` → `App.Quit()` → `OnBeforeQuit` 置位（`quitting` 单向不可逆，无 `endQuit`）→ 各窗口 OnClose 放行 → `OnWillQuit` 刷盘。
+- 任何 `OnClose` 里的 `PreventDefault` 都会否决整个退出，所以崩溃窗/覆盖层/弹窗都必须在退出中放行。
+
 ## 自愈
 
 `supervisor.go`（重启预算与退避）、`crashwindow.go`（页面加载失败/渲染进程崩溃的独立崩溃窗）、`watchMainWindowFailures` 把失败映射成 supervisor 事件。
 
 ## 其余能力
 
-`overlay*` 原生覆盖层（Panel + 原生重绘）、`tray.go`、`autostart.go`、`notification.go`、`dialog.go`、`clipboard.go`、`updater.go`、`deeplink.go`、`server_config.go`、`clientlog.go`、`screencapture.go`（屏幕录制权限检查/引导，`ScreenCapture.Check/Guide`）+ `preload_*.js`。
+`overlay*` 原生覆盖层（Panel + 原生重绘）、`tray.go` + `tray_panel.go`（托盘图标与原生面板）、`apptheme.go`（主题 token 桥）、`autostart.go`、`notification.go`、`dialog.go`、`clipboard.go`、`updater.go`、`deeplink.go`、`server_config.go`、`clientlog.go`、`screencapture.go`（屏幕录制权限检查/引导，`ScreenCapture.Check/Guide`）+ `preload_*.js`。
 
 ## 构建
 

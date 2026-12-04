@@ -1,14 +1,20 @@
 package main
 
 import (
+	"log"
 	"sync/atomic"
 
 	"github.com/egoist/mygo"
 )
 
-// quitPermission distinguishes quitting the app from closing its window.
-// Native quit reaches OnBeforeQuit on every platform, before MyGo asks any
-// window to close. Until then, closing the main window hides it to the tray.
+// quitPermission records that the application is on its way out.
+//
+// A native quit reaches OnBeforeQuit on every platform, before MyGo asks any
+// window to close, and that is the only place the flag is raised: closing a
+// window never ends the app, so the flag stays down until something asks for a
+// real quit. It never goes back down either — MyGo treats a prevented OnClose
+// as a veto of the whole quit, so every window must let its close through once
+// the quit has started, and the crash window relies on that.
 type quitPermission struct {
 	active atomic.Bool
 }
@@ -16,8 +22,6 @@ type quitPermission struct {
 func newQuitPermission() *quitPermission { return &quitPermission{} }
 
 func (p *quitPermission) beginQuit() { p.active.Store(true) }
-
-func (p *quitPermission) endQuit() { p.active.Store(false) }
 
 func (p *quitPermission) hidesWindowClose() bool { return !p.active.Load() }
 
@@ -36,6 +40,87 @@ func hideOnClose(hide func()) func(*mygo.CloseEvent) {
 		e.PreventDefault()
 		hide()
 	}
+}
+
+// closeOutcome is what closing the main window does.
+type closeOutcome int
+
+const (
+	// closeOutcomeAsk asks the user: hide to tray, or quit.
+	closeOutcomeAsk closeOutcome = iota
+	// closeOutcomeHide hides the window and keeps the app in the tray.
+	closeOutcomeHide
+	// closeOutcomeQuit ends the app.
+	closeOutcomeQuit
+	// closeOutcomeAllow lets the window close as part of a quit already under
+	// way; preventing it here would cancel that quit.
+	closeOutcomeAllow
+)
+
+// decideMainWindowClose picks what a close of the main window does.
+//
+// A native quit always wins: the window must close or the quit is cancelled. A
+// fatal crash comes next — the page is gone and hiding it would leave the user
+// with a dead tray icon, so the window closes for real. Only then does the
+// persisted preference apply.
+func decideMainWindowClose(nativeQuit, crashed bool, action CloseAction) closeOutcome {
+	switch {
+	case nativeQuit:
+		return closeOutcomeAllow
+	case crashed:
+		return closeOutcomeQuit
+	case action == CloseActionTray:
+		return closeOutcomeHide
+	case action == CloseActionQuit:
+		return closeOutcomeQuit
+	default:
+		return closeOutcomeAsk
+	}
+}
+
+// handleMainWindowClose decides what the main window's close button does.
+//
+// The handler returns before the dialog is answered: MyGo needs a synchronous
+// verdict on the close, so the window is kept open here and the answer decides
+// what happens next.
+func handleMainWindowClose(e *mygo.CloseEvent) {
+	outcome := decideMainWindowClose(
+		!quitting.hidesWindowClose(),
+		hasFatalCrash(),
+		currentCloseAction(),
+	)
+	switch outcome {
+	case closeOutcomeAllow:
+		return
+	case closeOutcomeHide:
+		e.PreventDefault()
+		hideMainWindow()
+	case closeOutcomeQuit:
+		e.PreventDefault()
+		requestQuit()
+	default:
+		e.PreventDefault()
+		askCloseAction(applyCloseAnswer)
+	}
+}
+
+// applyCloseAnswer acts on the close dialog's answer and remembers it when the
+// user asked to. A quit that started while the dialog was open wins: acting on
+// a stale answer would re-hide a window the quit already closed.
+func applyCloseAnswer(action CloseAction, remember bool) {
+	if !quitting.hidesWindowClose() {
+		return
+	}
+	if remember {
+		if err := setCloseAction(action); err != nil {
+			log.Printf("[GOSpeak] failed to save close action: %v", err)
+		}
+	}
+	if action == CloseActionQuit {
+		requestQuit()
+		return
+	}
+	hideMainWindow()
 }
 
 // showMainWindow brings the main window back from the tray, restoring it when
@@ -57,29 +142,6 @@ func hideMainWindow() {
 	}
 }
 
-// trayMenu builds the tray menu: open the window, hide it, or quit for real.
-func trayMenu() *mygo.Menu {
-	return mygo.NewMenu([]*mygo.MenuItem{
-		{
-			Label: "打开 GOSpeak",
-			Click: func(*mygo.MenuItem, *mygo.Window) { showMainWindow() },
-		},
-		{
-			Label: "隐藏到托盘",
-			Click: func(*mygo.MenuItem, *mygo.Window) { hideMainWindow() },
-		},
-		{
-			Label: "锁定/解锁覆盖层位置",
-			Click: func(*mygo.MenuItem, *mygo.Window) { toggleOverlayLock() },
-		},
-		mygo.Separator(),
-		{
-			Label: "退出",
-			Click: func(*mygo.MenuItem, *mygo.Window) { requestQuit() },
-		},
-	})
-}
-
 // initLifecycle wires the "close hides, tray keeps running" behaviour and the
 // entry points that bring the window back.
 func initLifecycle() {
@@ -88,7 +150,7 @@ func initLifecycle() {
 
 	// MyGo fires this for Cmd+Q, Dock Quit, the app menu and system logout on
 	// every platform. It runs before any window close, so window handlers can
-	// tell a real quit from the user merely closing the window to the tray.
+	// tell a real quit from the user merely closing the window.
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { quitting.beginQuit() })
 
 	// Overlay configuration writes are debounced (overlay.go); quitting must
@@ -96,7 +158,7 @@ func initLifecycle() {
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) { flushOverlayConfig() })
 
 	if mainWindow != nil {
-		mainWindow.OnClose(hideOnClose(hideMainWindow))
+		mainWindow.OnClose(handleMainWindowClose)
 	}
 
 	// Dock icon click (macOS) reopens the hidden window.
@@ -111,8 +173,9 @@ func initLifecycle() {
 	mygo.App.OnSecondInstance(func([]string, string) { showMainWindow() })
 }
 
-// requestQuit starts the normal application quit sequence. OnBeforeQuit marks
-// the quit before MyGo closes windows, so the tray close handler lets it through.
+// requestQuit starts the normal application quit sequence and is the only way
+// the app ends. OnBeforeQuit marks the quit before MyGo closes windows, so
+// every close handler lets its window go.
 func requestQuit() {
 	mygo.App.Quit()
 }
