@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"runtime"
+	"sync"
 
 	"github.com/egoist/mygo"
 )
@@ -19,13 +20,53 @@ type TrayItem struct {
 	Disabled  bool   `json:"disabled,omitempty"`
 }
 
+// TrayVoiceState is the voice state the main window relays to the host so the
+// tray panel can draw it. The page owns this state: the host only renders it
+// and reports back the changes it gets. Keep the JSON tags in sync with
+// TrayVoiceState in packages/desktop/src/capabilities/tray.ts.
+type TrayVoiceState struct {
+	Connected               bool    `json:"connected"`
+	RoomName                string  `json:"roomName"`
+	InputMuted              bool    `json:"inputMuted"`
+	OutputMuted             bool    `json:"outputMuted"`
+	InputVolume             float64 `json:"inputVolume"`
+	OutputVolume            float64 `json:"outputVolume"`
+	SpeechRestricted        bool    `json:"speechRestricted"`
+	SpeechRestrictionReason string  `json:"speechRestrictionReason"`
+}
+
+// Kinds of change the tray panel reports back to the page.
+const (
+	trayActionToggleInput     = "toggleInput"
+	trayActionToggleOutput    = "toggleOutput"
+	trayActionSetInputVolume  = "setInputVolume"
+	trayActionSetOutputVolume = "setOutputVolume"
+)
+
+// TrayAction is one change made in the tray panel. The page applies it to its
+// own stores (the single source of truth) and pushes the resulting state back
+// through Tray.SetVoiceState, so a change it refuses simply reverts.
+type TrayAction struct {
+	Kind  string  `json:"kind"`
+	Value float64 `json:"value,omitempty"`
+}
+
 // trayMenuClickEvent carries the clicked item's ID to the pages; the web side
 // listens on "tray.menuClick" (packages/desktop tray.onMenuClick).
 var trayMenuClickEvent = mygo.NewEvent[string](eventTrayMenuClick)
 
+// trayActionEvent carries a tray panel change to the pages.
+var trayActionEvent = mygo.NewEvent[TrayAction](eventTrayAction)
+
 // trayHandle is the system tray icon, created once in WhenReady with the app
 // favicon embedded in the frontend dist.
 var trayHandle *mygo.Tray
+
+// trayVoice is the last state the page pushed; the panel draws from it.
+var trayVoice = struct {
+	mu    sync.RWMutex
+	state TrayVoiceState
+}{}
 
 // ensureTray creates the system tray icon (macOS menu bar / Windows taskbar /
 // Linux appindicator). Platforms without tray support are ignored: NewTray
@@ -47,17 +88,24 @@ func ensureTray() {
 		Icon:           icon,
 		IconIsTemplate: true,
 		ToolTip:        "GOSpeak",
-		Menu:           trayMenu(),
+		// macOS and Windows open the themed panel on a click (tray_panel.go).
+		// Linux's AppIndicator reports neither clicks nor where the icon is,
+		// so there the menu stays and its first item opens the panel.
+		Menu: trayMenuForPlatform(),
 	})
 	if err != nil {
 		log.Printf("[GOSpeak] tray unavailable: %v", err)
 		return
 	}
 	trayHandle = t
+	if runtime.GOOS != "linux" {
+		t.OnClick(toggleTrayPanel)
+	}
 }
 
 // Tray exposes the system tray to the embedded web frontend. The icon itself
-// is created at startup (ensureTray); these methods adjust tooltip and menu.
+// is created at startup (ensureTray); these methods adjust the tooltip, the
+// menu and the voice state its panel draws.
 type Tray struct{}
 
 func (Tray) SetTooltip(ctx context.Context, tooltip string) {
@@ -66,6 +114,8 @@ func (Tray) SetTooltip(ctx context.Context, tooltip string) {
 	}
 }
 
+// SetMenu replaces the tray's menu. A menu takes clicks away from the panel,
+// so the frontend only sets one where the platform needs it.
 func (Tray) SetMenu(ctx context.Context, items []TrayItem) {
 	if trayHandle == nil {
 		return
@@ -89,14 +139,40 @@ func (Tray) SetMenu(ctx context.Context, items []TrayItem) {
 	trayHandle.SetMenu(mygo.NewMenu(mis))
 }
 
+// SetVoiceState receives the voice state the main window relays and redraws
+// the panel when it changes.
+func (Tray) SetVoiceState(ctx context.Context, state TrayVoiceState) {
+	trayVoice.mu.Lock()
+	changed := trayVoice.state != state
+	trayVoice.state = state
+	trayVoice.mu.Unlock()
+	if changed {
+		invalidateTrayPanel()
+	}
+}
+
+func currentTrayVoiceState() TrayVoiceState {
+	trayVoice.mu.RLock()
+	defer trayVoice.mu.RUnlock()
+	return trayVoice.state
+}
+
 func (Tray) Show(ctx context.Context) { ensureTray() }
 
 func (Tray) Hide(ctx context.Context) {
+	closeTrayPanel()
 	if trayHandle == nil {
 		return
 	}
 	trayHandle.Destroy()
 	trayHandle = nil
+}
+
+// emitTrayAction hands a panel change to the page, which owns the state.
+func emitTrayAction(action TrayAction) {
+	if err := trayActionEvent.Broadcast(action); err != nil {
+		log.Printf("[GOSpeak] tray action %q: %v", action.Kind, err)
+	}
 }
 
 // unsupportedError 构造带平台的未实现错误。

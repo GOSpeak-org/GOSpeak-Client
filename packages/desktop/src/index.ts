@@ -40,8 +40,16 @@ export {
 export {
 	createSystemTray,
 	type SystemTray,
+	type TrayAction,
 	type TrayMenuItem,
+	type TrayVoiceState,
 } from "./capabilities/tray";
+
+export {
+	createAppTheme,
+	type AppTheme,
+	type ThemeTokens,
+} from "./capabilities/theme";
 
 export {
 	showNotification,
@@ -103,6 +111,7 @@ export {
 
 import { createWindowControls } from "./capabilities/window";
 import { createSystemTray } from "./capabilities/tray";
+import { createAppTheme } from "./capabilities/theme";
 import { createAutoStart } from "./capabilities/autostart";
 import { createUpdater } from "./capabilities/updater";
 import { createOverlay } from "./capabilities/overlay";
@@ -123,6 +132,7 @@ export function createDesktop() {
 		isDesktop: isDesktop(),
 		window: createWindowControls(),
 		tray: createSystemTray(),
+		appTheme: createAppTheme(),
 		autostart: createAutoStart(),
 		updater: createUpdater(),
 		overlay: createOverlay(),

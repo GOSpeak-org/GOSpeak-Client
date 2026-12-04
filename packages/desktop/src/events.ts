@@ -11,4 +11,5 @@ export const desktopEvents = {
 	notificationClick: "notification.click",
 	updaterProgress: "updater.progress",
 	trayMenuClick: "tray.menuClick",
+	trayAction: "tray.action",
 } as const;

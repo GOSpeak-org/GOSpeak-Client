@@ -54,6 +54,7 @@ func main() {
 	// below map to the command surface used by packages/desktop.
 	mygo.Bind(Window{})
 	mygo.Bind(Tray{})
+	mygo.Bind(AppTheme{})
 	mygo.Bind(Notification{})
 	mygo.Bind(AutoStart{})
 	mygo.Bind(DeepLink{})
