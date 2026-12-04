@@ -1,3 +1,4 @@
+import type { PermissionState } from "@capacitor/core";
 import { getPlugin, listenPlugin } from "../bridge";
 
 /**
@@ -9,10 +10,13 @@ import { getPlugin, listenPlugin } from "../bridge";
 
 interface PushPlugin {
 	requestPermissions(): Promise<{ receive: string }>;
+	checkPermissions(): Promise<{ receive: PermissionState }>;
 	register(): Promise<void>;
 }
 
 export interface Push {
+	/** 读系统通知权限状态；web 环境降级为 "denied"。 */
+	checkPermissions(): Promise<PermissionState>;
 	register(): Promise<string | null>;
 	onToken(handler: (token: string) => void): () => void;
 	onNotificationOpened(
@@ -79,6 +83,11 @@ export function createPush(): Push {
 	};
 
 	return {
+		async checkPermissions() {
+			if (!__GOSPEAK_MOBILE__) return "denied";
+			const plugin = await getPlugin<PushPlugin>("PushNotifications");
+			return (await plugin.checkPermissions()).receive;
+		},
 		async register() {
 			await start();
 			return cachedToken;
