@@ -13,6 +13,7 @@ import type {
 	UpdateInfo,
 } from "@gospeak/desktop";
 import { Field, Page, Section, Toggle } from "./shared";
+import { createBrowser } from "@gospeak/desktop";
 import { HotkeyCapture } from "./HotkeyCapture";
 import { OverlayPreview } from "./OverlayPreview";
 import ServerUrlField from "@/components/common/serverUrlField";
@@ -262,6 +263,13 @@ function DesktopForm() {
 	const [autostartEnabled, setAutostartEnabled] = useState(false);
 	const [closeAction, setCloseActionState] = useState<CloseAction>("ask");
 
+	// 开机自启跳转目标：让系统设置成为唯一入口，应用内不做开关。
+	const autostartSettingsUrl = /Mac/i.test(navigator.platform)
+		? "x-apple.systempreferences:com.apple.LoginItems-Settings.extension"
+		: /Win/i.test(navigator.platform)
+			? "ms-settings:startupapps"
+			: "";
+
 	// biome-ignore lint/correctness/useExhaustiveDependencies: 挂载时读取一次自启动、覆盖层与关闭行为配置，后续由 patch 显式刷新，不应随每次渲染重读
 	useEffect(() => {
 		void desktop.overlay
@@ -418,16 +426,30 @@ function DesktopForm() {
 			</Section>
 
 			<Section title="启动与常驻">
-				<Toggle
-					label="开机自动启动"
-					desc="登录系统后自动打开 GOSpeak"
-					checked={autostartEnabled}
-					onChange={(v) => {
-						setAutostartEnabled(v);
-						if (v) void desktop.autostart.enable();
-						else void desktop.autostart.disable();
-					}}
-				/>
+				<div className="border-border flex flex-col gap-2 border-t py-3">
+					<div className="text-sm font-medium">
+						开机自动启动
+						<span className="text-muted-foreground ml-2 font-normal text-xs">
+							{autostartEnabled ? "已开启" : "未开启"}
+						</span>
+					</div>
+					<p className="text-muted-foreground text-xs">
+						登录系统后自动打开 GOSpeak。请在系统设置中管理开机自启项。
+					</p>
+					{autostartSettingsUrl ? (
+						<Button
+							variant="outline"
+							size="sm"
+							className="self-start"
+							aria-label="去系统设置开启自启动"
+							onClick={() =>
+								void createBrowser().openExternal(autostartSettingsUrl)
+							}
+						>
+							去系统设置开启
+						</Button>
+					) : null}
+				</div>
 
 				<Field
 					label="关闭主窗口时"
