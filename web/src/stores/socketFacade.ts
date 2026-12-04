@@ -1,0 +1,55 @@
+// 命令式门面：既有 import 路径 @/stores/socketStore 保持不变，实现见 socketFacade.ts。
+import {
+	connect,
+	connectWithLock,
+	currentDomainUUID,
+	disconnect,
+	getSocket,
+	onConnected,
+	onPresence,
+	onRoomKicked,
+	onVoiceSessionRebuild,
+} from "@/socket/lifecycle";
+import {
+	clearCurrentRoom,
+	clearSelectedRoom,
+	emitMicState,
+	emitTyping,
+	joinRoom,
+	joinRoomSFU,
+	kickMember,
+	leaveRoom,
+	listRooms,
+	selectRoom,
+	setCurrentSFUProvider,
+	useSocketStore,
+} from "@/stores/socketStore";
+
+export const socketStore = {
+	connected: () => useSocketStore.getState().connected,
+	currentRoom: () => useSocketStore.getState().currentRoom,
+	rooms: () => useSocketStore.getState().rooms,
+	currentDomainUUID,
+	selectedRoomInfo: () => useSocketStore.getState().selectedRoomInfo,
+	connect,
+	disconnect,
+	connectToWorker: (workerUrl: string) => connectWithLock(workerUrl),
+	joinRoom,
+	leaveRoom,
+	joinRoomSFU,
+	clearCurrentRoom,
+	onPresence,
+	onRoomKicked,
+	onVoiceSessionRebuild,
+	getSocket,
+	onConnected,
+	listRooms,
+	kickMember,
+	emitMicState,
+	emitTyping,
+	selectRoom,
+	clearSelectedRoom,
+	setCurrentSFUProvider,
+};
+
+export default socketStore;
