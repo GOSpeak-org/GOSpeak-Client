@@ -7,9 +7,11 @@ import { useState } from "react";
 import { listUsers, updateUserRole } from "@/api/user";
 import type { BackendUser } from "@/api/auth";
 import {
+	ManageEmpty,
 	ManageHeader,
 	ManagePage,
 	ManageSection,
+	ManageSkeletonTable,
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
@@ -44,38 +46,28 @@ function BanTableHead() {
 /** 占位行与真实行同为 4 列，进入同一张 table 的 tbody。 */
 function BanSkeletonTable({ rows }: { rows: number }) {
 	return (
-		<div
-			role="status"
-			aria-live="polite"
-			aria-busy="true"
-			className="overflow-x-auto"
-			aria-label="正在加载封禁用户"
+		<ManageSkeletonTable
+			label="正在加载封禁用户"
+			ariaLabel="正在加载封禁用户"
+			head={<BanTableHead />}
 		>
-			<span className="sr-only">正在加载封禁用户</span>
-			<table className="w-full min-w-max text-sm">
-				<thead>
-					<BanTableHead />
-				</thead>
-				<tbody>
-					{Array.from({ length: rows }, (_, i) => (
-						<tr key={i} className={manageTableRowClass}>
-							<td className="text-muted-foreground px-3 py-2 font-mono text-xs">
-								<Skeleton className="h-4 w-20" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-6 w-24" />
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
+			{Array.from({ length: rows }, (_, i) => (
+				<tr key={i} className={manageTableRowClass}>
+					<td className="text-muted-foreground px-3 py-2 font-mono text-xs">
+						<Skeleton className="h-4 w-20" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-6 w-24" />
+					</td>
+				</tr>
+			))}
+		</ManageSkeletonTable>
 	);
 }
 
@@ -189,9 +181,7 @@ export default function BanPage() {
 				{isLoading ? (
 					<BanSkeletonTable rows={4} />
 				) : bannedUsers.length === 0 ? (
-					<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
-						暂无封禁用户
-					</div>
+					<ManageEmpty>暂无封禁用户</ManageEmpty>
 				) : (
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-max text-sm">

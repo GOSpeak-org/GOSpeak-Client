@@ -2,6 +2,7 @@
 import { Button, Skeleton } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { JoinRequestListItem } from "@/api/inviteJoin";
+import { ManagePagination } from "@/components/manage/ManageShell";
 
 export type JoinRequestStatusFilter = "pending" | "approved" | "rejected";
 
@@ -200,29 +201,12 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 			)}
 
 			{props.total > props.pageSize && (
-				<div className="flex items-center justify-between text-xs">
-					<span className="text-faint-foreground">
-						第 {props.page} / {totalPages} 页，共 {props.total} 条
-					</span>
-					<div className="flex gap-2">
-						<Button
-							variant="outline"
-							size="xs"
-							disabled={props.page <= 1}
-							onClick={() => props.onPageChange(props.page - 1)}
-						>
-							上一页
-						</Button>
-						<Button
-							variant="outline"
-							size="xs"
-							disabled={props.page >= totalPages}
-							onClick={() => props.onPageChange(props.page + 1)}
-						>
-							下一页
-						</Button>
-					</div>
-				</div>
+				<ManagePagination
+					page={props.page}
+					totalPages={totalPages}
+					total={props.total}
+					onPageChange={props.onPageChange}
+				/>
 			)}
 		</div>
 	);

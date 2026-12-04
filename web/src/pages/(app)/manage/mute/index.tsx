@@ -15,9 +15,11 @@ import { listUsers } from "@/api/user";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import {
+	ManageEmpty,
 	ManageHeader,
 	ManagePage,
 	ManageSection,
+	ManageSkeletonTable,
 	ManageTag,
 	manageTableHeadClass,
 	manageTableRowClass,
@@ -51,44 +53,34 @@ function MutesTableHead() {
 
 function MutesSkeletonTable({ rows }: { rows: number }) {
 	return (
-		<div
-			role="status"
-			aria-live="polite"
-			aria-busy="true"
-			className="overflow-x-auto"
-			aria-label="正在加载禁言列表"
+		<ManageSkeletonTable
+			label="正在加载禁言列表"
+			ariaLabel="正在加载禁言列表"
+			head={<MutesTableHead />}
 		>
-			<span className="sr-only">正在加载禁言列表</span>
-			<table className="w-full min-w-max text-sm">
-				<thead>
-					<MutesTableHead />
-				</thead>
-				<tbody>
-					{Array.from({ length: rows }, (_, i) => (
-						<tr key={i} className={manageTableRowClass}>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-16" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-28" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-20" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-6 w-16" />
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
+			{Array.from({ length: rows }, (_, i) => (
+				<tr key={i} className={manageTableRowClass}>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-5 w-16" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-24" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-28" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-4 w-20" />
+					</td>
+					<td className="px-3 py-2">
+						<Skeleton className="h-6 w-16" />
+					</td>
+				</tr>
+			))}
+		</ManageSkeletonTable>
 	);
 }
 
@@ -243,9 +235,7 @@ export default function MutePage() {
 				{mutesLoading ? (
 					<MutesSkeletonTable rows={4} />
 				) : (mutes?.length || 0) === 0 ? (
-					<div className="border-border bg-muted/40 text-faint-foreground m-4 rounded-lg border border-dashed py-10 text-center text-sm">
-						暂无禁言记录
-					</div>
+					<ManageEmpty>暂无禁言记录</ManageEmpty>
 				) : (
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-max text-sm">

@@ -1,6 +1,23 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JoinRequestTable } from "./JoinRequestTable";
+
+const spies = vi.hoisted(() => ({ ManagePagination: vi.fn() }));
+
+vi.mock("@/components/manage/ManageShell", async () => {
+	const actual = await vi.importActual<
+		typeof import("@/components/manage/ManageShell")
+	>("@/components/manage/ManageShell");
+	return {
+		...actual,
+		ManagePagination: (props: Record<string, unknown>) => {
+			spies.ManagePagination(props);
+			return actual.ManagePagination(
+				props as Parameters<typeof actual.ManagePagination>[0],
+			);
+		},
+	};
+});
 
 const baseProps = {
 	items: [],
@@ -20,7 +37,14 @@ const baseProps = {
 	onReview: () => {},
 };
 
+const pageBtnClass =
+	"hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
+
 afterEach(cleanup);
+
+beforeEach(() => {
+	spies.ManagePagination.mockClear();
+});
 
 describe("JoinRequestTable", () => {
 	it("shows the empty state", () => {
@@ -74,8 +98,8 @@ describe("JoinRequestTable", () => {
 						invite_id: 1,
 						status: "approved",
 						reviewed_by: "admin-1",
-						reviewed_at: "2026-11-10T05:00:00Z",
-						created_at: "2026-11-10T04:00:00Z",
+						reviewed_at: null,
+						created_at: "2026-11-10T05:00:00Z",
 						updated_at: "2026-11-10T05:00:00Z",
 						name: "bob",
 						display_name: "鲍勃",
@@ -98,5 +122,38 @@ describe("JoinRequestTable", () => {
 		const cells = container.querySelectorAll("tbody td");
 		expect(cells.length).toBeGreaterThan(0);
 		expect(cells.length % 4).toBe(0);
+	});
+
+	it("分页使用 ManagePagination，文案与按钮样式与 users 基线一致", () => {
+		const onPageChange = vi.fn();
+		render(
+			<JoinRequestTable
+				{...baseProps}
+				total={50}
+				page={2}
+				onPageChange={onPageChange}
+			/>,
+		);
+
+		expect(spies.ManagePagination).toHaveBeenCalledTimes(1);
+		expect(spies.ManagePagination.mock.calls[0][0]).toMatchObject({
+			page: 2,
+			totalPages: 5,
+			total: 50,
+		});
+		expect(screen.getByText("第 2 / 5 页，共 50 条")).toBeTruthy();
+		const prev = screen.getByRole("button", { name: "上一页" });
+		const next = screen.getByRole("button", { name: "下一页" });
+		expect(prev.getAttribute("class")).toBe(pageBtnClass);
+		expect(next.getAttribute("class")).toBe(pageBtnClass);
+		fireEvent.click(prev);
+		fireEvent.click(next);
+		expect(onPageChange.mock.calls).toEqual([[1], [3]]);
+	});
+
+	it("总数不超过每页条数时不渲染分页", () => {
+		render(<JoinRequestTable {...baseProps} total={10} />);
+		expect(spies.ManagePagination).not.toHaveBeenCalled();
+		expect(screen.queryByRole("button", { name: "上一页" })).toBeNull();
 	});
 });

@@ -180,3 +180,11 @@ export const manageTableHeadClass =
 
 export const manageTableRowClass =
 	"border-border text-foreground hover:bg-muted/40 border-b";
+
+/** 表格 / 骨架 / 空态 / 分页四件套的统一下沉出口。 */
+export {
+	ManageEmpty,
+	ManagePagination,
+	ManageSkeletonRegion,
+	ManageSkeletonTable,
+} from "./ManageTable";

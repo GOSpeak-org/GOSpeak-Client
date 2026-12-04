@@ -8,12 +8,13 @@ import {
 	ManageHeader,
 	ManagePage,
 	ManageSection,
+	ManageSkeletonRegion,
 } from "@/components/manage/ManageShell";
 
 /** 骨架行与真实域管理行同构：两行文字 + 管理按钮。 */
 function DomainRowSkeletonRows({ rows }: { rows: number }) {
 	return (
-		<div className="divide-border divide-y">
+		<ManageSkeletonRegion className="divide-border divide-y">
 			{Array.from({ length: rows }, (_, i) => (
 				<div
 					key={i}
@@ -26,7 +27,7 @@ function DomainRowSkeletonRows({ rows }: { rows: number }) {
 					<Skeleton className="h-9 w-16 rounded-sm" />
 				</div>
 			))}
-		</div>
+		</ManageSkeletonRegion>
 	);
 }
 
@@ -127,3 +128,5 @@ function RouteComponent() {
 		</ManagePage>
 	);
 }
+
+export default RouteComponent;
