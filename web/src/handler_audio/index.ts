@@ -4,44 +4,41 @@ import type {
 	RemoteTrackInfo,
 	SFUClient,
 } from "@gospeak/sfu-client/types";
-import { EVENTS } from "@/socket/events";
 import { useVoiceChatStore } from "@/stores/voiceChatStore";
-import { socketStore } from "@/stores/socketStore";
-import { speakingStore } from "./speakingStore";
+import { supportsAudioOutputSwitch } from "./engine";
 
-const tracks = new Map<string, RemoteAudioTrackLike>();
-const audioElements = new Map<string, HTMLMediaElement>();
-const mutedIdentities = new Set<string>();
-const serverMutedIdentities = new Set<string>();
-const volumes = new Map<string, number>();
+/**
+ * 远端音频播放层。
+ *
+ * 只做三件事：把远端 track 挂到 provider 的音频图上、把「全局音量 × 成员音量
+ * × 两级静音」折算成一个 0–1 增益、把输出设备切换交给 provider。
+ *
+ * 音频图由注入的 AudioContext（见 `./engine`）持有，这里不直接操作媒体元素：
+ * webAudioMix 下已附着元素是静音的，对它 `setSinkId` 切的是一个不出声的
+ * 元素，等于没切。
+ *
+ * 本模块不依赖信令层（`socketStore`）：活跃说话者与本地发言状态由会话编排层
+ * 通过 {@link AudioHandlerDeps} 注入，避免
+ * `socketStore → socketEvents → handler_audio → socketStore` 的模块环。
+ */
 
 export type MemberAudioState = {
 	outputVolume: number;
 	isMute: boolean;
 };
 
-export type MemberStateResolver = (
-	identity: string,
-) => MemberAudioState | undefined;
+/** 会话编排层注入的宿主回调。 */
+export type AudioHandlerDeps = {
+	/** provider 上报的房间级活跃说话者 */
+	onActiveSpeakers(identities: string[]): void;
+	/** 本地麦克风的发言状态（用于信令广播） */
+	onLocalSpeaking(speaking: boolean): void;
+};
 
-function defaultMemberStateResolver(
-	identity: string,
-): MemberAudioState | undefined {
-	const state = useVoiceChatStore.getState().otherMemberState[identity];
-	if (!state) return undefined;
-	return { outputVolume: state.outputVolume, isMute: state.isMute };
-}
-
-// null 表示使用默认解析器：读 voiceChatStore 里持久化的成员音量/静音
-let memberStateResolver: MemberStateResolver | null = null;
-
-export function setMemberStateResolver(resolver: MemberStateResolver | null) {
-	memberStateResolver = resolver;
-}
-
-function resolveMemberState(identity: string): MemberAudioState | undefined {
-	return (memberStateResolver ?? defaultMemberStateResolver)(identity);
-}
+const tracks = new Map<string, RemoteAudioTrackLike>();
+const mutedIdentities = new Set<string>();
+const serverMutedIdentities = new Set<string>();
+const volumes = new Map<string, number>();
 
 function clampVolume(volume: number): number {
 	if (!Number.isFinite(volume)) return 1;
@@ -61,11 +58,12 @@ function effectiveVolume(identity: string): number {
 	) {
 		return 0;
 	}
-	return masterVolume * (volumes.get(identity) ?? 1);
+	return clampVolume(masterVolume * (volumes.get(identity) ?? 1));
 }
 
+/** 成员音量/静音的单一事实源是 voiceChatStore 里持久化的那一条。 */
 function applyResolvedMemberState(identity: string) {
-	const state = resolveMemberState(identity);
+	const state = useVoiceChatStore.getState().otherMemberState[identity];
 	if (!state) return;
 	volumes.set(identity, clampVolume(state.outputVolume / 100));
 	if (state.isMute) {
@@ -79,111 +77,154 @@ function onTrackSubscribed({ identity, track }: RemoteTrackInfo) {
 	if (tracks.get(identity) === track) return;
 	tracks.set(identity, track);
 	applyResolvedMemberState(identity);
-	track.setVolume(effectiveVolume(identity));
 
-	const audioElement = track.attach();
-	audioElement.autoplay = true;
-	audioElement.style.display = "none";
-	document.body.appendChild(audioElement);
-	audioElements.set(identity, audioElement);
-	void applySinkId(audioElement);
-	const playResult = audioElement.play?.();
-	if (playResult && typeof (playResult as Promise<void>).catch === "function") {
-		void (playResult as Promise<void>).catch(() => {
-			// autoplay may be blocked until user gesture; volume/mute controls remain valid
-		});
+	const element = track.attach();
+	// 首选 provider 的 WebAudio 图：LiveKit 在音频图路径上会把元素静音
+	// （`element.muted = true`）并改由图输出，元素不必进文档。只有回落到
+	// 媒体元素播放时才必须挂进 DOM——游离的 <audio> 在 iOS Safari 上不发声，
+	// 而那是 provider 建不出音频图时的唯一出口。
+	if (!element.muted) {
+		element.autoplay = true;
+		element.style.display = "none";
+		document.body.appendChild(element);
+	}
+	track.setVolume(effectiveVolume(identity));
+}
+
+/** 摘除轨道，并清掉媒体元素回落路径挂进文档的节点。 */
+function detachTrack(track: RemoteAudioTrackLike) {
+	for (const element of track.detach()) {
+		element.parentNode?.removeChild(element);
 	}
 }
 
 function onTrackUnsubscribed(identity: string) {
 	const track = tracks.get(identity);
-	track?.detach();
 	tracks.delete(identity);
 	// 服务器静音是事件驱动状态：轨道移除后残留会导致 Set 无限增长，
 	// 且成员重连后 join ack 会重新同步该状态。
 	serverMutedIdentities.delete(identity);
-	const el = audioElements.get(identity);
-	if (el?.parentNode) {
-		el.parentNode.removeChild(el);
-	}
-	audioElements.delete(identity);
+	if (track) detachTrack(track);
 }
 
 let boundClient: SFUClient | null = null;
 
 let preferredSinkId = "";
-// 一次设备切换会给所有远端 audio element 应用 sinkId，失败只提示一次，避免刷屏
+// 当前 provider 会话已经切到的输出设备；null 表示还停在系统默认。
+// 用来区分「用户主动选回默认」与「会话刚建好、本来就该是默认」。
+let appliedSinkId: string | null = null;
+// 一次设备切换失败只提示一次，避免设备列表抖动时刷屏
 let sinkFailureNotified = false;
+// 当前会话已下发给 provider 的输入设备；null 表示「join 时按当时选择采集，还没切过」
+let appliedInputDeviceId: string | null = null;
 
-async function applySinkId(el: HTMLMediaElement) {
-	const anyEl = el as HTMLMediaElement & {
-		setSinkId?: (id: string) => Promise<void>;
-	};
-	if (!preferredSinkId || typeof anyEl.setSinkId !== "function") return;
-	try {
-		await anyEl.setSinkId(preferredSinkId);
-	} catch (err) {
-		console.warn("[audio] setSinkId failed", err);
-		if (!sinkFailureNotified) {
-			sinkFailureNotified = true;
-			toast.error("无法切换到所选输出设备，请检查浏览器音频权限");
-		}
+function pushOutputDevice() {
+	// 引擎没有 AudioContext.setSinkId 时切了也只会 reject，保持系统默认
+	if (!supportsAudioOutputSwitch()) return;
+	if (appliedSinkId === preferredSinkId) return;
+	if (appliedSinkId === null && preferredSinkId === "") return;
+	appliedSinkId = preferredSinkId;
+	const client = boundClient;
+	if (!client?.setAudioOutputDevice) return;
+	void client.setAudioOutputDevice(preferredSinkId).catch((error: unknown) => {
+		console.warn("[audio] setAudioOutputDevice failed", error);
+		if (sinkFailureNotified) return;
+		sinkFailureNotified = true;
+		toast.error("无法切换到所选输出设备，请检查浏览器音频权限");
+	});
+}
+
+/** 播放偏好快照：主音量 / 主静音 / 输出设备。 */
+export type PlaybackPreferences = {
+	volume: number;
+	muted: boolean;
+	outputDeviceId: string;
+};
+
+/**
+ * 把整份播放偏好同步到底。
+ *
+ * 三个 setter 各自按「已下发值」对账，重复调用是 no-op，所以调用方只需要
+ * 在任何一项变化时整份推下来，不必自己判断改了哪一项。
+ */
+export function syncPlayback(preferences: PlaybackPreferences): void {
+	setMasterVolume(preferences.volume);
+	setMasterMuted(preferences.muted);
+	setAudioOutputDevice(preferences.outputDeviceId);
+}
+
+/**
+ * 输入设备热切换。
+ *
+ * join 已按当时的选择采集，所以新会话的首次同步只记基线、不下发——否则每次
+ * 进房都会白白重启一次采集。之后只有真正的变化才切。
+ */
+export function syncInputDevice(deviceId: string): void {
+	if (appliedInputDeviceId === null) {
+		appliedInputDeviceId = deviceId;
+		return;
 	}
+	if (appliedInputDeviceId === deviceId) return;
+	appliedInputDeviceId = deviceId;
+	const client = boundClient;
+	if (!client?.setAudioInputDevice) return;
+	void client.setAudioInputDevice(deviceId).catch((error: unknown) => {
+		console.warn("[audio] 切换麦克风失败", error);
+		toast.error("切换麦克风失败，请重新进入房间后再试");
+	});
 }
 
 /** 设置远端音频输出设备（扬声器）。空字符串表示系统默认。 */
 export function setAudioOutputDevice(deviceId: string) {
-	preferredSinkId = deviceId || "";
+	preferredSinkId = deviceId;
 	sinkFailureNotified = false;
-	for (const el of audioElements.values()) {
-		void applySinkId(el);
-	}
+	pushOutputDevice();
 }
 
-export function setupAudioHandler(client: SFUClient) {
+export function setupAudioHandler(client: SFUClient, deps: AudioHandlerDeps) {
 	if (boundClient === client) return;
 	cleanupAudioHandler();
 	boundClient = client;
 	client.onRemoteAudioTrack(onTrackSubscribed);
 	client.onRemoteAudioTrackRemoved(onTrackUnsubscribed);
-	client.onActiveSpeakers(speakingStore.set);
-	if (client.onLocalSpeakingChange) {
-		client.onLocalSpeakingChange((speaking) => {
-			if (boundClient !== client) return;
-			const room = socketStore.currentRoom();
-			if (!room) return;
-			socketStore.getSocket().emitFireAndForget(EVENTS.MEMBER_SPEAKING, {
-				room,
-				domain_uuid: socketStore.currentDomainUUID() ?? undefined,
-				speaking,
-			});
-		});
-	}
+	client.onActiveSpeakers((identities) => {
+		if (boundClient !== client) return;
+		deps.onActiveSpeakers(identities);
+	});
+	client.onLocalSpeakingChange?.((speaking) => {
+		if (boundClient !== client) return;
+		deps.onLocalSpeaking(speaking);
+	});
 	// 补齐 join 竞态：joinRoom 已订阅但早于回调注册的远端 track。
 	for (const info of client.getExistingRemoteAudioTracks()) {
 		onTrackSubscribed(info);
 	}
+	// 新会话的 provider 停在系统默认输出，重放用户的非默认选择。
+	pushOutputDevice();
 }
 
+/**
+ * 拆除播放层。
+ *
+ * **不重置 masterVolume / masterMuted**：这两个是用户的持久化偏好，不是会话
+ * 状态。清掉之后只能靠 React effect 重新下发，任何一次时序颠倒都会让音量和
+ * 静音静默回到默认值。
+ */
 export function cleanupAudioHandler() {
-	tracks.forEach((track) => {
-		track.detach();
-	});
+	for (const track of tracks.values()) {
+		detachTrack(track);
+	}
 	tracks.clear();
-	audioElements.forEach((el) => {
-		if (el.parentNode) el.parentNode.removeChild(el);
-	});
-	audioElements.clear();
 	mutedIdentities.clear();
 	serverMutedIdentities.clear();
 	volumes.clear();
-	masterVolume = 1;
-	masterMuted = false;
 	boundClient = null;
+	appliedSinkId = null;
+	appliedInputDeviceId = null;
 }
 
 export function setVolumeByIdentity(identity: string, volume: number) {
-	volumes.set(identity, volume);
+	volumes.set(identity, clampVolume(volume));
 	const track = tracks.get(identity);
 	if (track) {
 		track.setVolume(effectiveVolume(identity));
@@ -197,11 +238,6 @@ export function setMutedByIdentity(identity: string, muted: boolean) {
 /** 服务器禁言驱动的订阅端静音（member:muted/member:unmuted），独立于本地个人静音。 */
 export function setServerMutedByIdentity(identity: string, muted: boolean) {
 	applyMuteState(identity, serverMutedIdentities, muted);
-}
-
-/** 测试/调试用：当前被服务器静音的 identity 集合。 */
-export function getServerMutedIdentities(): ReadonlySet<string> {
-	return serverMutedIdentities;
 }
 
 function applyMuteState(
@@ -222,7 +258,7 @@ function applyMuteState(
 
 // 全局输出音量（0-1），应用到所有已订阅远端 track。调用方需自行归一化（如 0-100 滑块 / 100）。
 export function setMasterVolume(volume: number) {
-	masterVolume = Math.max(0, Math.min(1, volume));
+	masterVolume = clampVolume(volume);
 	for (const identity of tracks.keys()) {
 		tracks.get(identity)?.setVolume(effectiveVolume(identity));
 	}

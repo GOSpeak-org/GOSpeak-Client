@@ -1,11 +1,7 @@
 import type { SFUClient } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
 import { useEffect, useRef } from "react";
-import {
-	setAudioOutputDevice,
-	setMasterMuted,
-	setMasterVolume,
-} from "@/handler_audio";
+import { syncInputDevice, syncPlayback } from "@/handler_audio";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import { useSocketStore } from "@/stores/socketStore";
 import {
@@ -21,34 +17,44 @@ function micShouldPublish() {
 	);
 }
 
+/**
+ * 把 store 里的音频偏好声明式地镜像到 `handler_audio`。
+ *
+ * 所有「已下发值 vs 期望值」的对账都在 `handler_audio` 内部完成，这里只负责
+ * 在任意一项变化时把整份快照推下去——组件侧不持有 baseline ref。
+ */
 export function useRoomAudioBridge(client: SFUClient | null, joined: boolean) {
-	// 每个房间会话只应用一次 muteOnJoin
-	const appliedMuteOnJoinFor = useRef<SFUClient | null>(null);
-
-	// 音量/静音持久化同步；setupAudioHandler 由 join pipeline 唯一负责
 	const outputVolume = useVoiceChatStore((s) => s.outputVolume);
 	const isOutMute = useVoiceChatStore((s) => s.isOutMute);
-	const muteOnJoin = useAudioDeviceStore((s) => s.muteOnJoin);
-	const { setIsInputMute } = useVoiceChatActions();
-
-	useEffect(() => {
-		if (!client || !joined) return;
-		setMasterVolume(outputVolume / 100);
-		setMasterMuted(isOutMute);
-
-		if (appliedMuteOnJoinFor.current !== client && muteOnJoin) {
-			appliedMuteOnJoinFor.current = client;
-			setIsInputMute(true);
-		}
-	}, [client, joined, outputVolume, isOutMute, muteOnJoin, setIsInputMute]);
-
 	const isInputMute = useVoiceChatStore((s) => s.isInputMute);
 	const speechRestricted = useSocketStore((s) => s.speechRestricted);
+	const muteOnJoin = useAudioDeviceStore((s) => s.muteOnJoin);
+	const selectedAudioOutput = useAudioDeviceStore((s) => s.selectedAudioOutput);
+	const selectedAudioInput = useAudioDeviceStore((s) => s.selectedAudioInput);
+	const { setIsInputMute } = useVoiceChatActions();
 
+	// 输出偏好 + 输入设备：一条同步，内部按已下发值对账，重复调用是 no-op
+	useEffect(() => {
+		if (!client || !joined) return;
+		syncPlayback({
+			volume: outputVolume / 100,
+			muted: isOutMute,
+			outputDeviceId: selectedAudioOutput,
+		});
+		syncInputDevice(selectedAudioInput);
+	}, [
+		client,
+		joined,
+		outputVolume,
+		isOutMute,
+		selectedAudioOutput,
+		selectedAudioInput,
+	]);
+
+	// 麦克风发布：开麦可能因为权限被拒而失败，必须让用户知道「我没在说话」
 	// biome-ignore lint/correctness/useExhaustiveDependencies: isInputMute/speechRestricted 为有意触发器（静音态变化即同步推流开关）
 	useEffect(() => {
 		if (!client || !joined) return;
-		// 开麦可能因为权限被拒而失败：必须让用户知道"我没在说话"，而不是静默无声
 		void client.setMicEnabled(micShouldPublish()).catch((err: unknown) => {
 			console.warn("[voice] setMicEnabled failed:", err);
 			if (micShouldPublish()) {
@@ -57,29 +63,12 @@ export function useRoomAudioBridge(client: SFUClient | null, joined: boolean) {
 		});
 	}, [client, joined, isInputMute, speechRestricted]);
 
-	// 输出设备切换（支持 setSinkId 的浏览器）
-	const selectedAudioOutput = useAudioDeviceStore((s) => s.selectedAudioOutput);
+	// 加入时按偏好静音：每个新会话只应用一次
+	const muteOnJoinApplied = useRef<SFUClient | null>(null);
 	useEffect(() => {
-		setAudioOutputDevice(selectedAudioOutput || "");
-	}, [selectedAudioOutput]);
-
-	// 输入设备热切换：进房时已按当前选择采集，之后只有「变化」才需要切
-	const selectedAudioInput = useAudioDeviceStore((s) => s.selectedAudioInput);
-	const appliedInputRef = useRef<{
-		client: SFUClient | null;
-		deviceId: string;
-	}>({ client: null, deviceId: "" });
-	useEffect(() => {
-		if (!client || !joined) return;
-		const applied = appliedInputRef.current;
-		const isSameClient = applied.client === client;
-		appliedInputRef.current = { client, deviceId: selectedAudioInput };
-		// 新 client 的首个 effect 只是记录基线（join 已按该设备采集）
-		if (!isSameClient || applied.deviceId === selectedAudioInput) return;
-		if (!client.setAudioInputDevice) return;
-		void client.setAudioInputDevice(selectedAudioInput).catch((error) => {
-			console.warn("[audio] 切换麦克风失败", error);
-			toast.error("切换麦克风失败，请重新进入房间后再试");
-		});
-	}, [client, joined, selectedAudioInput]);
+		if (!client || !joined || !muteOnJoin) return;
+		if (muteOnJoinApplied.current === client) return;
+		muteOnJoinApplied.current = client;
+		setIsInputMute(true);
+	}, [client, joined, muteOnJoin, setIsInputMute]);
 }

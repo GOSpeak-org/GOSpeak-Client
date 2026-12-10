@@ -61,13 +61,45 @@ Local 模式的中转上传**必须用原生 `fetch`**（见 `api/storage.ts#upl
 ## Audio Pipeline
 
 ```
-SFUClient (@gospeak/sfu-client)
-  → useRoomAudioBridge → handler_audio (AudioContext / speakingStore)
-  → setVolumeByIdentity / setMasterVolume / setMasterMuted / setAudioOutputDevice
-  → 输出设备
+handler_audio/engine ── AudioContext（应用唯一，首次手势创建并解锁）
+      │
+      ├─→ SFUClientOptions.audioContext → LiveKit Room(webAudioMix)
+      │        └─ 每个远端 track：source → Gain → destination
+      ├─→ notificationSounds（提示音，音频时钟排期）
+      └─→ 设置页麦克风测试
 ```
 
-`handler_audio/` 独立于 hooks，负责 AudioContext 生命周期、按 identity 的音量调节（`setVolumeByIdentity`）、活跃说话者（`speakingStore`）与通知音（`notificationSounds`）。进入/离开提示音由 `useRoomSounds` 集中在房间编排层处理：他人进出由信令 presence 驱动，自己进入由媒体会话 `media_ready/ready` 驱动，SFUClient 只负责媒体会话生命周期。
+**音频图所有权单点。** `engine.getAudioContext()` 是应用唯一的 `AudioContext`；`installAudioUnlock()` 在 `main.tsx` 启动时装一次性手势监听，首次真实交互（指针/键盘）即建图并 `resume()`——浏览器只允许在手势的同步栈里让 context 进入 running，否则远端音频与提示音整场静音且无报错。三个 `AudioContext`（播放、提示音、麦克风测试）已收敛为一个；本地发言检测原本自建的第四个（`sfu-client/speaking-meter`）从未被生产代码引用，已随本次改造删除，发言状态改由 LiveKit 的 `ActiveSpeakersChanged` 提供。
+
+`handler_audio/index` 只做三件事：把远端 track 挂到 provider 的图上、把「全局音量 × 成员音量 × 两级静音」折算成 0–1 增益、把输出设备切换交给 provider。它**不 import 任何 socket store**——活跃说话者与本地发言状态由 `useVoiceSession` 通过 `AudioHandlerDeps` 注入，模块环 `socketStore → socketEvents → handler_audio → socketStore` 已拆除。
+
+**输出设备只走 `setAudioOutputDevice()`。** 开了 `webAudioMix` 时 LiveKit 会把已附着元素刻意静音（`element.volume = 0; element.muted = true`），音频由 `AudioContext.destination` 输出；对那个元素 `setSinkId` 切的是一个不出声的元素，等于没切。真实切换在 `Room.switchActiveDevice("audiooutput", …)` 里，它会同时处理 `AudioContext.setSinkId()` 与元素上的回声消除路由。
+
+**已附着元素不进 DOM。** `track.attach()` 只负责建出 `srcObject` 供 WebAudio 取流，不需要 `appendChild`；`cleanupAudioHandler()` 也**不重置** `masterVolume` / `masterMuted`——那是用户的持久化偏好，清掉后只能靠 React effect 重新下发，任何一次时序颠倒都会让音量和静音静默回到默认值。
+
+进入/离开提示音由 `useRoomSounds` 集中在房间编排层处理：他人进出由信令 presence 驱动，自己进入由媒体会话 `media_ready/ready` 驱动，SFUClient 只负责媒体会话生命周期。
+
+### 多端适配矩阵
+
+同一套代码产出 web / desktop / mobile 三个目标，音频图的**平台无关部分**只有一条路径，差异全部收敛在能力探测与原生宿主里：
+
+| 目标 | WebView 引擎 | 音频图 | 输出设备切换 | 音频会话 |
+|---|---|---|---|---|
+| Web · Chrome/Edge | Chromium | 注入的应用 `AudioContext` | `AudioContext.setSinkId` ✅ | 系统默认 |
+| Web · Firefox | Gecko | 同上 | ❌ 无 `setSinkId`，字段禁用 | 系统默认 |
+| Web · Safari | WebKit | 同上 | 运行时探测 | 系统默认 |
+| Desktop · macOS | WKWebView | 同上 | 运行时探测 | 系统默认 |
+| Desktop · Windows | WebView2 | 同上 | ✅ | 系统默认 |
+| Desktop · Linux | WebKitGTK | 同上 | 运行时探测 | 系统默认 |
+| Mobile · iOS | WKWebView | 同上 | 隐藏——原生 `AVAudioSession` 独占 | `playAndRecord` + `defaultToSpeaker` + `allowBluetooth` |
+| Mobile · Android | WebView | 同上 | 隐藏——原生 `AudioManager` 独占 | `MODE_IN_COMMUNICATION` + 打开外放 |
+
+平台无关的四条硬规则：
+
+1. **唯一 `AudioContext`，首次手势建图。** `installAudioUnlock()` 挂在 `window` 捕获阶段，且**只有真的进入 `running` 才摘监听**——被自动播放策略拒绝时（iOS 首次进房常见）下一次手势必须再试，否则整场静音且没有可查的报错。
+2. **播放优先 provider 的音频图，媒体元素是回落。** 只有 `attach()` 出来的元素**未被静音**（即没有音频图）时才 `appendChild` 进文档：游离的 `<audio>` 在 iOS Safari 上不发声，而那是 provider 建不出音频图时的唯一出口。摘除时由 `detachTrack()` 一并清 DOM。
+3. **输出设备只在能力探测通过时下发。** `supportsAudioOutputSwitch()` 探测 `AudioContext.prototype.setSinkId`，与 LiveKit `switchActiveDevice` 的内部门禁同源；不支持时字段禁用、`pushOutputDevice()` 直接 no-op，绝不把「点了必然失败」的开关给用户。移动端整个字段隐藏——浏览器设备列表在 WebView 里不可信，路由由原生插件独占。
+4. **原生会话激活后重新解锁。** `AVAudioSession` 切到 `playAndRecord`、`AudioManager` 切到 `MODE_IN_COMMUNICATION` 都会中断 WebAudio 音频图，`useMobileSessionBridge` 在 `audioSession.activate()` 之后再 `resumeAudio()` 一次，否则回到前台后整场静音。
 
 ## Evolution direction
 

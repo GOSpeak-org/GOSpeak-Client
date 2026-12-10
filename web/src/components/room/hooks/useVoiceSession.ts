@@ -22,7 +22,14 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "@gospeak/components";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getJoinToken, resolveSFUProvider } from "@/api/sfu";
-import { cleanupAudioHandler, setupAudioHandler } from "@/handler_audio";
+import {
+	type AudioHandlerDeps,
+	cleanupAudioHandler,
+	setupAudioHandler,
+} from "@/handler_audio";
+import { getAudioContext } from "@/handler_audio/engine";
+import { speakingStore } from "@/handler_audio/speakingStore";
+import { EVENTS } from "@/socket/events";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
@@ -45,6 +52,26 @@ import {
 	voicePhaseLabel,
 } from "../session/voiceSessionTypes";
 import type { VoiceJoinCoordinator } from "../session/runVoiceJoin";
+
+/**
+ * 音频播放层与信令面的唯一接缝。
+ *
+ * `handler_audio` 不依赖任何 store，活跃说话者与本地发言状态在这里落到
+ * `socketStore` / `member:speaking`，从而拆掉
+ * `socketStore → socketEvents → handler_audio → socketStore` 的模块环。
+ */
+const audioHandlerDeps: AudioHandlerDeps = {
+	onActiveSpeakers: speakingStore.set,
+	onLocalSpeaking: (speaking) => {
+		const room = socketStore.currentRoom();
+		if (!room) return;
+		socketStore.getSocket().emitFireAndForget(EVENTS.MEMBER_SPEAKING, {
+			room,
+			domain_uuid: socketStore.currentDomainUUID() ?? undefined,
+			speaking,
+		});
+	},
+};
 
 export function useVoiceSession() {
 	const selectedRoom = useSocketStore((s) => s.selectedRoomInfo);
@@ -139,10 +166,15 @@ export function useVoiceSession() {
 	const sfuClient = session?.client ?? null;
 	const error = session?.error ?? null;
 
+	/**
+	 * 拆除媒体会话。**音频播放层的生命周期 == client 生命周期**：
+	 * 解绑只在这里发生，散落的 cleanupAudioHandler() 调用点迟早漏一个。
+	 */
 	const teardownClient = useCallback(async (client: SFUClient) => {
 		if (leavingRef.current.has(client)) return;
 		leavingRef.current.add(client);
 		reconnectingClientsRef.current.delete(client);
+		cleanupAudioHandler();
 		await client.leaveRoom().catch(() => {});
 		await client.destroy().catch(() => {});
 		if (activeJoinClientRef.current === client) {
@@ -161,7 +193,6 @@ export function useVoiceSession() {
 			} else if (activeJoinClientRef.current) {
 				await teardownClient(activeJoinClientRef.current);
 			}
-			cleanupAudioHandler();
 			await socketStore
 				.leaveRoom(sess.roomName, sess.domain_uuid)
 				.catch(() => {});
@@ -178,7 +209,6 @@ export function useVoiceSession() {
 			const toTeardown =
 				sessionRef.current?.client ?? activeJoinClientRef.current;
 			if (toTeardown) void teardownClient(toTeardown);
-			cleanupAudioHandler();
 			setSession(null);
 			socketStore.clearCurrentRoom();
 			socketStore.setCurrentSFUProvider(undefined);
@@ -260,7 +290,6 @@ export function useVoiceSession() {
 				// 避免同一身份在两个连接上重复进场。
 				if (prevClient && !roomChanged) {
 					await teardownClient(prevClient);
-					cleanupAudioHandler();
 					activeJoinClientRef.current = null;
 				}
 				if (signal.aborted) return;
@@ -268,7 +297,14 @@ export function useVoiceSession() {
 				const { client, provider: joinedProvider } = await runVoiceJoin(data, {
 					loadClient: loadSfuClient,
 					coordinator: joinCoordinatorRef.current ?? undefined,
-					setupAudio: setupAudioHandler,
+					// 音频绑定与 client 引用同源：凡被 setupAudio 绑过音频的 client
+					// 都必须能被 teardown 路径回收，否则 abort 落在 onClientReady
+					// 之前就会留下一个绑着音频的孤儿 client。
+					setupAudio: (client) => {
+						createdClient = client;
+						activeJoinClientRef.current = client;
+						setupAudioHandler(client, audioHandlerDeps);
+					},
 					joinSignalRoom: (room, password, domain_uuid) =>
 						socketStore.joinRoom(room, password, domain_uuid),
 					connectSignal: (workerUrl) => socketStore.connectToWorker(workerUrl),
@@ -299,7 +335,6 @@ export function useVoiceSession() {
 						prevClient && roomChanged
 							? () => {
 									const tearingDown = teardownClient(prevClient);
-									cleanupAudioHandler();
 									activeJoinClientRef.current = null;
 									return tearingDown;
 								}
@@ -319,8 +354,6 @@ export function useVoiceSession() {
 					onClientReady: (client, joinedProvider) => {
 						if (signal.aborted) return;
 						mediaRejoinAttemptsRef.current = 0;
-						createdClient = client;
-						activeJoinClientRef.current = client;
 						socketStore.setCurrentSFUProvider(joinedProvider);
 						const whipReady =
 							!!getVoiceProviderAdapter(joinedProvider).interactiveAfterMedia;
@@ -339,6 +372,8 @@ export function useVoiceSession() {
 						);
 					},
 					audioOptions: {
+						// 应用持有唯一 AudioContext：输出设备切换与自动播放解锁都落在这一棵图上
+						audioContext: getAudioContext(),
 						audioCapture: {
 							deviceId: audioSettings.selectedAudioInput || undefined,
 							echoCancellation: audioSettings.echoCancellation,
@@ -502,7 +537,6 @@ export function useVoiceSession() {
 				);
 				if (createdClient) {
 					void teardownClient(createdClient);
-					cleanupAudioHandler();
 					if (activeJoinClientRef.current === createdClient) {
 						activeJoinClientRef.current = null;
 					}
@@ -567,7 +601,6 @@ export function useVoiceSession() {
 			if (activeJoinClientRef.current) {
 				await teardownClient(activeJoinClientRef.current);
 			}
-			cleanupAudioHandler();
 		}
 		// 兜底：teardownSession 失败时 currentRoom 仍可能残留
 		socketStore.clearCurrentRoom();
@@ -593,7 +626,6 @@ export function useVoiceSession() {
 			const toTeardown = cur?.client ?? activeJoinClientRef.current;
 			if (toTeardown) void teardownClient(toTeardown);
 			activeJoinClientRef.current = null;
-			cleanupAudioHandler();
 			setSession(null);
 			void tokenQuery.refetch();
 		});

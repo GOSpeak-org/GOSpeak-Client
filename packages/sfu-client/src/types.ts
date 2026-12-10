@@ -93,6 +93,14 @@ export interface SignalSocket {
 export interface SFUClientOptions {
 	audioCapture?: SFUAudioCaptureOptions;
 	publishAudio?: SFUPublishAudioOptions;
+	/**
+	 * 应用持有的 AudioContext。
+	 *
+	 * 提供时远端音频全部走这棵树：输出设备切换（`AudioContext.setSinkId`）、
+	 * 自动播放解锁都落在这一个 context 上，提示音与音量检测也能复用同一条
+	 * 音频图。不提供时由 provider 自建，设备切换语义不变但应用拿不到那个 context。
+	 */
+	audioContext?: AudioContext;
 	/** Optional native WS signal socket for the media session. */
 	socket?: SignalSocket | null;
 	/**
@@ -147,6 +155,20 @@ export interface SFUClient {
 	 * 调用方需按「下次进房生效」处理。
 	 */
 	setAudioInputDevice?(deviceId: string): Promise<void>;
+	/**
+	 * 切换远端音频输出设备（扬声器）。空字符串表示系统默认。
+	 *
+	 * 必须由 provider 落到真实音频图上：注入 AudioContext 时是
+	 * `AudioContext.setSinkId()`，否则是已附着元素的 `setSinkId()`。
+	 * 调用方不要直接操作媒体元素——那在 webAudioMix 下切换的是一个静音元素。
+	 * 不支持输出设备切换的浏览器会 reject，调用方据此提示用户。
+	 */
+	setAudioOutputDevice?(deviceId: string): Promise<void>;
+	/**
+	 * 解锁音频图：浏览器只允许在用户手势的同步调用栈里让 AudioContext 进入
+	 * running，否则远端音频与提示音全部静音。幂等，可重复调用。
+	 */
+	resumeAudio?(): Promise<void>;
 	/** Subscribes to active-speaker updates produced by the provider. */
 	onActiveSpeakers(cb: (identities: string[]) => void): void;
 	/**

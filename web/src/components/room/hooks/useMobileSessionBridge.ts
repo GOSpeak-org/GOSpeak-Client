@@ -10,7 +10,8 @@ import {
 	inMobile,
 	type MediaAction,
 } from "@gospeak/mobile-capabilities";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import { resumeAudio } from "@/handler_audio/engine";
 import { socketStore } from "@/stores/socketStore";
 import {
 	useVoiceChatActions,
@@ -36,16 +37,22 @@ export function useMobileSessionBridge({
 	const { setIsInputMute } = useVoiceChatActions();
 	const isInputMute = useVoiceChatStore((s) => s.isInputMute);
 
+	// AVAudioSession 切到 playAndRecord / MODE_IN_COMMUNICATION 会中断 WebAudio
+	// 音频图：原生会话激活后必须再解锁一次，否则切前台后整场静音。
+	const activateAudioSession = useCallback(async () => {
+		await mobile.audioSession.activate();
+		await resumeAudio();
+	}, [mobile]);
+
 	// 只跟随加入态：切房不重建音频会话，避免锁屏播放被打断
 	useEffect(() => {
 		if (!inMobile()) return;
-		const { audioSession } = mobile;
 		if (!isJoined) return;
-		void audioSession.activate();
+		void activateAudioSession();
 		return () => {
-			void audioSession.deactivate();
+			void mobile.audioSession.deactivate();
 		};
-	}, [mobile, isJoined]);
+	}, [mobile, isJoined, activateAudioSession]);
 
 	useEffect(() => {
 		if (!inMobile()) return;
@@ -81,13 +88,13 @@ export function useMobileSessionBridge({
 
 	useEffect(() => {
 		if (!inMobile()) return;
-		const { lifecycle, audioSession } = mobile;
+		const { lifecycle } = mobile;
 		return lifecycle.onStateChange((state) => {
 			if (state !== "active") return;
 			if (!socketStore.connected()) socketStore.connect();
-			if (socketStore.selectedRoomInfo()) void audioSession.activate();
+			if (socketStore.selectedRoomInfo()) void activateAudioSession();
 		});
-	}, [mobile]);
+	}, [mobile, activateAudioSession]);
 
 	useEffect(() => {
 		if (!inMobile() || !isJoined) return;

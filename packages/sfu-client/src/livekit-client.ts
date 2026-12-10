@@ -78,7 +78,11 @@ export class LiveKitSFUClient implements SFUClient {
 				red: options.publishAudio?.red,
 				forceStereo: options.publishAudio?.forceStereo,
 			},
-			webAudioMix: true,
+			// 注入应用 context 时，输出设备切换与自动播放解锁都落在这一棵图上；
+			// 未注入时交回 SDK 自建，音量与设备语义不变，只是应用拿不到那个 context。
+			webAudioMix: options.audioContext
+				? { audioContext: options.audioContext }
+				: true,
 			reconnectPolicy: {
 				nextRetryDelayInMs: (context: ReconnectContextLike) =>
 					reconnectPolicy(context).delayMs,
@@ -307,6 +311,27 @@ export class LiveKitSFUClient implements SFUClient {
 			deviceId || "default",
 			false,
 		);
+	}
+
+	/**
+	 * 切换远端音频输出设备。
+	 *
+	 * 必须走 Room：注入 AudioContext 时音频由 `audioContext.destination` 输出，
+	 * 直接对已附着元素 setSinkId 切的是一个静音元素，等于没切。
+	 * `switchActiveDevice` 会同时处理 `AudioContext.setSinkId()` 与元素的
+	 * 回声消除路由，并在浏览器不支持时 reject 交给上层提示。
+	 */
+	async setAudioOutputDevice(deviceId: string): Promise<void> {
+		await this.room.switchActiveDevice("audiooutput", deviceId || "default");
+	}
+
+	/** 解锁音频图；被浏览器的自动播放策略拒绝时只告警，下一次手势再试。 */
+	async resumeAudio(): Promise<void> {
+		try {
+			await this.room.startAudio();
+		} catch (error) {
+			console.warn("[sfu] resume audio failed, retry on next gesture:", error);
+		}
 	}
 
 	async setScreenShareEnabled(enabled: boolean): Promise<void> {

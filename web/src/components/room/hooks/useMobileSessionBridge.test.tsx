@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useMobileSessionBridge } from "./useMobileSessionBridge";
 
@@ -19,6 +19,11 @@ const m = vi.hoisted(() => ({
 	connected: vi.fn(() => true),
 	connect: vi.fn(() => {}),
 	selectedRoomInfo: vi.fn(() => ({ name: "lobby" })),
+	resumeAudio: vi.fn(async () => {}),
+}));
+
+vi.mock("@/handler_audio/engine", () => ({
+	resumeAudio: m.resumeAudio,
 }));
 
 vi.mock("@gospeak/mobile-capabilities", () => ({
@@ -78,6 +83,16 @@ describe("useMobileSessionBridge", () => {
 		expect(m.activate).toHaveBeenCalledTimes(1);
 		unmount();
 		expect(m.deactivate).toHaveBeenCalledTimes(1);
+	});
+
+	it("re-unlocks the audio graph after the native session activates", async () => {
+		renderHook(() => useMobileSessionBridge({ ...baseInput, isJoined: true }));
+
+		await waitFor(() => expect(m.resumeAudio).toHaveBeenCalledTimes(1));
+		// 顺序：AVAudioSession / AudioManager 先切类别，再解锁 WebAudio 图
+		expect(m.activate.mock.invocationCallOrder[0]).toBeLessThan(
+			m.resumeAudio.mock.invocationCallOrder[0],
+		);
 	});
 
 	it("publishes room metadata to the lock screen", () => {

@@ -4,7 +4,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import AppToaster from "@/components/common/appToaster";
 import { RouteErrorComponent } from "@/components/common/errorBoundary";
 import { AppLoadingSpinner } from "@/components/common/Skeletons";
-import { requestAudioPermission } from "@/hooks/media";
+import { installAudioUnlock } from "@/handler_audio/engine";
 import { initBackground } from "@/stores/backgroundStore";
 import { initTheme } from "@/stores/themeStore";
 import { BUILD_TARGET } from "@gospeak/desktop";
@@ -75,9 +75,9 @@ initTheme();
 // 个人背景图：启动读 IndexedDB 并应用到 body；环境不支持时降级为不可用态。
 void initBackground();
 
-// 启动即申请麦克风权限：授权后 enumerateDevices 才给真实 deviceId / label，
-// 设备变化检测与热切换都依赖它。失败不阻塞应用（拒绝授权时降级为系统默认）。
-void requestAudioPermission();
+// 音频图解锁：浏览器只允许在手势的同步栈里让 AudioContext 进入 running，
+// 首次真实交互即建图并恢复，否则远端音频与提示音整场静音。
+const uninstallAudioUnlock = installAudioUnlock();
 
 // 桌面端分享链接要用后端服务器地址而不是回环 origin，先预热缓存再渲染。
 void loadPublicBaseUrl();
@@ -95,6 +95,7 @@ const uninstallFatalWatcher = installFatalWatcher();
 
 if (import.meta.hot) {
 	import.meta.hot.dispose(() => {
+		uninstallAudioUnlock();
 		uninstallFatalWatcher();
 		uninstallGlobalErrorHandlers();
 		uninstallClientLog();

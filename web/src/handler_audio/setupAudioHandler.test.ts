@@ -1,81 +1,117 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/stores/voiceChatStore", () => ({
 	useVoiceChatStore: { getState: () => ({ otherMemberState: {} }) },
 }));
 
-import { EVENTS } from "@/socket/events";
-import { socketStore, useSocketStore } from "@/stores/socketStore";
-import { cleanupAudioHandler, setupAudioHandler } from "./index";
+type Mod = typeof import("./index");
+let mod: Mod;
+
+const deps = {
+	onActiveSpeakers: vi.fn(),
+	onLocalSpeaking: vi.fn(),
+};
+
+function makeClient(overrides: Record<string, unknown> = {}) {
+	return {
+		onRemoteAudioTrack: vi.fn(),
+		onRemoteAudioTrackRemoved: vi.fn(),
+		onActiveSpeakers: vi.fn(),
+		onLocalSpeakingChange: vi.fn(),
+		getExistingRemoteAudioTracks: vi.fn(() => []),
+		setAudioOutputDevice: vi.fn(async () => {}),
+		...overrides,
+	};
+}
+
+beforeEach(async () => {
+	vi.resetModules();
+	mod = await import("./index");
+	mod.cleanupAudioHandler();
+	deps.onActiveSpeakers.mockClear();
+	deps.onLocalSpeaking.mockClear();
+});
 
 describe("setupAudioHandler", () => {
-	it("does not rebind when called twice with same client", () => {
-		const client = {
-			onRemoteAudioTrack: vi.fn(),
-			onRemoteAudioTrackRemoved: vi.fn(),
-			onActiveSpeakers: vi.fn(),
-			getExistingRemoteAudioTracks: vi.fn(() => []),
-		};
-		setupAudioHandler(client as any);
-		setupAudioHandler(client as any);
+	it("does not rebind when called twice with the same client", () => {
+		const client = makeClient();
+
+		mod.setupAudioHandler(client as never, deps);
+		mod.setupAudioHandler(client as never, deps);
+
 		expect(client.onRemoteAudioTrack).toHaveBeenCalledTimes(1);
-		cleanupAudioHandler();
 	});
 
-	it("rebinds when client instance changes", () => {
-		const a = {
-			onRemoteAudioTrack: vi.fn(),
-			onRemoteAudioTrackRemoved: vi.fn(),
-			onActiveSpeakers: vi.fn(),
-			getExistingRemoteAudioTracks: vi.fn(() => []),
-		};
-		const b = {
-			onRemoteAudioTrack: vi.fn(),
-			onRemoteAudioTrackRemoved: vi.fn(),
-			onActiveSpeakers: vi.fn(),
-			getExistingRemoteAudioTracks: vi.fn(() => []),
-		};
-		setupAudioHandler(a as any);
-		setupAudioHandler(b as any);
+	it("rebinds when the client instance changes", () => {
+		const a = makeClient();
+		const b = makeClient();
+
+		mod.setupAudioHandler(a as never, deps);
+		mod.setupAudioHandler(b as never, deps);
+
 		expect(a.onRemoteAudioTrack).toHaveBeenCalledTimes(1);
 		expect(b.onRemoteAudioTrack).toHaveBeenCalledTimes(1);
-		cleanupAudioHandler();
 	});
 
-	it("reports local speaking changes via member:speaking", () => {
-		const previousRoom = useSocketStore.getState().currentRoom;
-		useSocketStore.setState({ currentRoom: "lobby" });
-		const emitSpy = vi
-			.spyOn(socketStore.getSocket(), "emitFireAndForget")
-			.mockReturnValue(true);
-		let onSpeaking!: (speaking: boolean) => void;
-		const client = {
-			onRemoteAudioTrack: vi.fn(),
-			onRemoteAudioTrackRemoved: vi.fn(),
-			onActiveSpeakers: vi.fn(),
-			onLocalSpeakingChange: vi.fn((cb: (speaking: boolean) => void) => {
-				onSpeaking = cb;
-			}),
-			getExistingRemoteAudioTracks: vi.fn(() => []),
+	it("forwards provider active speakers to the injected sink", () => {
+		const client = makeClient();
+
+		mod.setupAudioHandler(client as never, deps);
+		const onActiveSpeakers = client.onActiveSpeakers.mock.calls[0][0] as (
+			identities: string[],
+		) => void;
+		onActiveSpeakers(["alice", "bob"]);
+
+		expect(deps.onActiveSpeakers).toHaveBeenCalledWith(["alice", "bob"]);
+	});
+
+	it("forwards local speaking to the injected sink", () => {
+		const client = makeClient();
+
+		mod.setupAudioHandler(client as never, deps);
+		const onLocalSpeaking = client.onLocalSpeakingChange.mock.calls[0][0] as (
+			speaking: boolean,
+		) => void;
+		onLocalSpeaking(true);
+
+		expect(deps.onLocalSpeaking).toHaveBeenCalledWith(true);
+	});
+
+	it("ignores speaking events from a client that is no longer bound", () => {
+		const stale = makeClient();
+		mod.setupAudioHandler(stale as never, deps);
+		const staleSpeaking = stale.onLocalSpeakingChange.mock.calls[0][0] as (
+			speaking: boolean,
+		) => void;
+
+		mod.setupAudioHandler(makeClient() as never, deps);
+		deps.onLocalSpeaking.mockClear();
+		staleSpeaking(true);
+
+		expect(deps.onLocalSpeaking).not.toHaveBeenCalled();
+	});
+
+	it("backfills tracks subscribed before the callback was registered", () => {
+		const element = document.createElement("audio");
+		// WebAudio 路径：LiveKit 会把附着元素静音，元素不必进文档
+		element.muted = true;
+		const track = {
+			attach: vi.fn(() => element),
+			detach: vi.fn(() => [element]),
+			setVolume: vi.fn(),
 		};
-		try {
-			setupAudioHandler(client as any);
-			onSpeaking(true);
-			expect(emitSpy).toHaveBeenCalledWith(EVENTS.MEMBER_SPEAKING, {
-				room: "lobby",
-				domain_uuid: undefined,
-				speaking: true,
-			});
-			onSpeaking(false);
-			expect(emitSpy).toHaveBeenLastCalledWith(EVENTS.MEMBER_SPEAKING, {
-				room: "lobby",
-				domain_uuid: undefined,
-				speaking: false,
-			});
-		} finally {
-			cleanupAudioHandler();
-			emitSpy.mockRestore();
-			useSocketStore.setState({ currentRoom: previousRoom });
-		}
+		const client = makeClient({
+			getExistingRemoteAudioTracks: vi.fn(() => [{ identity: "alice", track }]),
+		});
+
+		mod.setupAudioHandler(client as never, deps);
+
+		expect(track.setVolume).toHaveBeenCalledWith(1);
+	});
+
+	it("tolerates providers without local speaking detection", () => {
+		const client = makeClient({ onLocalSpeakingChange: undefined });
+
+		expect(() => mod.setupAudioHandler(client as never, deps)).not.toThrow();
 	});
 });
