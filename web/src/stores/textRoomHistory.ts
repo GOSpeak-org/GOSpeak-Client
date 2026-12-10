@@ -3,7 +3,7 @@ import { unreadStore } from "@/stores/unreadStore";
 import type { MessageDTO } from "@/types/message";
 import { mergeMessages } from "@/utils/chat-merge";
 import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
-import { getState, isStale, useTextRoomStore } from "./textRoomStore";
+import { getState, isStale, useTextRoomStore } from "./textRoomState";
 import { sendMachine } from "./textRoomSend";
 
 // ------------------------------------------------------------------

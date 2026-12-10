@@ -60,7 +60,8 @@ export default userStore;
 | `themeStore.ts` | 主题切换（深色/浅色） |
 | `audioDeviceStore.ts` | 音频输入/输出设备列表与选择 |
 | `voiceChatStore.ts` | 本地语音状态（静音、音量），导出 `useVoiceChatStore` / `useVoiceChatActions` |
-| `textRoomStore.ts` | 文字房消息链路：房间生命周期（进/离房、密码重试）、历史加载、发送与 ACK、服务端推送写入；内聚 `createSendMachine()` 发送状态机与 socket 监听句柄 |
+| `textRoomStore.ts` | 文字房组装层：把 `textRoomSend/Events/History` 的 action 挂到中立状态容器，保留门面出口与 `message:created` 注册 |
+| `textRoomState.ts` | 文字房中立状态容器：完整 `TextRoomState`（数据 + action 类型）、`getState` / `isStale` / 代次源注入；不 import 任何业务模块，打破 `store ↔ send/effects/history` 环 |
 | `directMessageStore.ts` | 私聊：会话列表、当前会话、私聊消息与分页游标；`loadConversations` 带请求序号并发保护与失败吞错；**内聚发送状态机**（`createSendMachine()`，切会话 `bumpGeneration` 作废在途 nonce） |
 | `unreadStore.ts` | 文字频道未读计数（key = room_uuid），localStorage 持久化 + `hydrate` 供服务端游标覆盖 |
 | `messageSendMachine.ts` | 纯发送状态机（`createSendMachine()`）：nonce → pending/sent/failed，`bumpGeneration` 作废旧 nonce；不含任何 IO |

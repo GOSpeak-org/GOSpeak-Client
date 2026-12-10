@@ -8,7 +8,7 @@ import type { MessageDTO } from "@/types/message";
 import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
 import { loadInitial, replaySinceLastMessage } from "./textRoomHistory";
 import { applyCreated, applyDeleted, sendMachine } from "./textRoomSend";
-import { getState, isStale, useTextRoomStore } from "./textRoomStore";
+import { getState, isStale, useTextRoomStore } from "./textRoomState";
 
 // ------------------------------------------------------------------
 // socket 监听注册：当前房间强相关的事件，随 join/leave 绑定与解绑

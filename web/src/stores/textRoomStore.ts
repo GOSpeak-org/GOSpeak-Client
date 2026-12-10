@@ -1,4 +1,5 @@
-import { create } from "zustand";
+// 文字房 store 组装层：把各业务模块的 action 挂到中立状态容器上，
+// 并保留历史门面出口。状态容器与只读访问器见 textRoomState.ts。
 import { setMessageCreatedHandler } from "@/stores/socketStore";
 import type { MessageDTO } from "@/types/message";
 import {
@@ -11,7 +12,6 @@ import {
 	retryTextRoomWithPassword,
 	setIsAtBottom,
 } from "./textRoomEffects";
-import { createIsStale } from "./textRoomGuards";
 import {
 	loadInitial,
 	loadMore,
@@ -26,25 +26,18 @@ import {
 	sendMachine,
 	sendMachineDiagnostics,
 } from "./textRoomSend";
+import { setGenerationSource, useTextRoomStore } from "./textRoomState";
 
 // 门面/测试的历史出口保持不变：诊断对象由 textRoomSend 持有，这里只转发。
 export { sendMachineDiagnostics };
+// 状态容器与只读访问器由中立模块持有，这里转发以兼容既有 import 路径。
+export { getState, isStale, useTextRoomStore } from "./textRoomState";
+export type { TextRoomState } from "./textRoomState";
 
-interface TextRoomState {
-	textRoom: string | null;
-	textRoomName: string | null;
-	textRoomDomainUUID: string | null;
-	/** 进入私密文字房时用户输入的密码：历史消息接口也要用它，否则会被服务端 403 */
-	textRoomPassword: string | null;
-	/** 文字房加载失败的原因（空串表示正常）；密码错时 UI 需要给"重新输入密码"入口 */
-	textRoomError: string;
-	textRoomNeedsPassword: boolean;
-	messages: MessageDTO[];
-	hasMore: boolean;
-	nextBefore: string | null;
-	isAtBottom: boolean;
-	loading: boolean;
-	reactions: Record<string, Record<string, string[]>>;
+// 发送代次源注入到中立 state 模块，避免 state 反向依赖 Send。
+setGenerationSource(() => sendMachine.generation());
+
+interface TextRoomActions {
 	setIsAtBottom: (v: boolean) => void;
 	joinTextRoom: (room: {
 		uuid: string;
@@ -84,19 +77,7 @@ interface TextRoomState {
 
 // actions 都是其它模块里的函数（内部走 useTextRoomStore.setState），
 // 这里只做挂载，不需要 zustand 的 set 参数。
-export const useTextRoomStore = create<TextRoomState>(() => ({
-	textRoom: null,
-	textRoomName: null,
-	textRoomDomainUUID: null,
-	textRoomPassword: null,
-	textRoomError: "",
-	textRoomNeedsPassword: false,
-	messages: [],
-	hasMore: false,
-	nextBefore: null,
-	isAtBottom: true,
-	loading: false,
-	reactions: {},
+useTextRoomStore.setState({
 	setIsAtBottom,
 	joinTextRoom,
 	leaveTextRoom,
@@ -113,25 +94,7 @@ export const useTextRoomStore = create<TextRoomState>(() => ({
 	deleteMessage,
 	removeMessage,
 	applyIncoming,
-}));
-
-// 显式标注返回类型：store 的 actions 与 getState 互相引用，
-// 不标注会让 TS 在循环推导中退化成 any。
-export function getState(): TextRoomState {
-	return useTextRoomStore.getState();
-}
-
-/**
- * 房间 / 代次过期守卫的唯一实例。
- *
- * 所有异步路径（join / 历史加载 / 翻页 / 断线补拉）在 await 前捕获
- * room + generation，await 后统一用 isStale(room, generation) 判定是否过期；
- * 注入的只读快照源保证 isStale 本身无副作用。
- */
-export const isStale = createIsStale({
-	getRoom: () => getState().textRoom,
-	getGeneration: () => sendMachine.generation(),
-});
+} satisfies TextRoomActions);
 
 // 模块级副作用：文字房 message:created 推送入口注册在这里（随 textRoomStore 一起加载），
 // 不留在 chatStore，避免删门面时把副作用一起删掉。
@@ -146,9 +109,9 @@ setMessageCreatedHandler(applyIncoming);
  * 状态读取走 hook selector / getState；发送状态机的只读诊断走 sendMachineDiagnostics。
  */
 export const textRoomStore = {
-	textRoom: () => getState().textRoom,
-	textRoomName: () => getState().textRoomName,
-	messages: () => getState().messages,
+	textRoom: () => useTextRoomStore.getState().textRoom,
+	textRoomName: () => useTextRoomStore.getState().textRoomName,
+	messages: () => useTextRoomStore.getState().messages,
 	joinTextRoom,
 	leaveTextRoom,
 	retryTextRoomWithPassword,

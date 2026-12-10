@@ -9,7 +9,7 @@ import {
 import type { MessageDTO } from "@/types/message";
 import { mergeMessages } from "@/utils/chat-merge";
 import { localizedApiMessage } from "@gospeak/api-client";
-import { getState, useTextRoomStore } from "./textRoomStore";
+import { getState, useTextRoomStore } from "./textRoomState";
 
 /**
  * 消息发送状态机（P1-1 抽出）。
