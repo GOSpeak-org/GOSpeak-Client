@@ -152,18 +152,18 @@ vi.mock("@/access/domainPermissions", () => ({
 vi.mock("@/hooks/useUpload", () => ({
 	useUpload: () => ({ upload: vi.fn(), uploading: false, progress: 0 }),
 }));
-vi.mock("@/components/domain/DomainRoomTable", () => ({
+vi.mock("@/components/manage/domain/DomainRoomTable", () => ({
 	default: (props: typeof h.tableProps) => {
 		if (h.throwInRooms) throw new Error("room table boom");
 		h.tableProps = props;
 		return <div data-testid="room-table" />;
 	},
 }));
-vi.mock("@/components/domain/JoinRequestTable", () => ({
+vi.mock("@/components/manage/domain/JoinRequestTable", () => ({
 	default: () => <div data-testid="join-table" />,
 	JoinRequestTable: () => <div data-testid="join-table" />,
 }));
-vi.mock("@/components/domain/DomainMemberTable", () => ({
+vi.mock("@/components/manage/domain/DomainMemberTable", () => ({
 	default: () => <div data-testid="member-table" />,
 	memberDisplayName: () => "",
 }));

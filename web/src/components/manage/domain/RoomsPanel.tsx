@@ -1,5 +1,5 @@
 import type { RoomRecord } from "@gospeak/api-client/room";
-import DomainRoomTable from "@/components/domain/DomainRoomTable";
+import DomainRoomTable from "@/components/manage/domain/DomainRoomTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { CirclePlus } from "lucide-react";
 import { btnGhostXs } from "./shared";

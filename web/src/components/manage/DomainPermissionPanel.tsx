@@ -22,7 +22,7 @@ import {
 	updateDomainRolePermissions,
 } from "@gospeak/api-client/domain";
 import ConfirmModal from "@/components/common/ConfirmModal";
-import DomainMemberTable from "@/components/domain/DomainMemberTable";
+import DomainMemberTable from "@/components/manage/domain/DomainMemberTable";
 import DomainRolePanel from "@/components/manage/DomainRolePanel";
 import {
 	ManageLoading,

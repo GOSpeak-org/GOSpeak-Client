@@ -1,7 +1,7 @@
 import {
 	JoinRequestTable,
 	type JoinRequestTableProps,
-} from "@/components/domain/JoinRequestTable";
+} from "@/components/manage/domain/JoinRequestTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 
 export function JoinRequestsPanel({

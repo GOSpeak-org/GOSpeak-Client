@@ -26,7 +26,7 @@ import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import UserBar from "@/components/userBar";
 import SettingModal from "@/components/modal/settingModal/settingModal";
 import NotificationModal from "@/components/modal/notificationModal";
-import DeviceChangeNotice from "@/components/modal/deviceChangeNotice";
+import DeviceChangeNotice from "@/components/room/deviceChangeNotice";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
 import { useDomainStore } from "@/stores/domainStore";

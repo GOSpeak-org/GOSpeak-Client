@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import InviteCodeTable from "@/components/domain/InviteCodeTable";
-import { JoinRequestTable } from "@/components/domain/JoinRequestTable";
+import { JoinRequestTable } from "@/components/manage/domain/JoinRequestTable";
 import MessageItem from "@/components/textRoom/MessageItem";
 import OAuthProviderTable from "@/pages/(app)/manage/oauth/components/OAuthProviderTable";
 

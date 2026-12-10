@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@gospeak/components";
-import type { JoinRequestStatusFilter } from "@/components/domain/JoinRequestTable";
+import type { JoinRequestStatusFilter } from "@/components/manage/domain/JoinRequestTable";
 import {
 	type JoinRequestListItem,
 	listJoinRequests,

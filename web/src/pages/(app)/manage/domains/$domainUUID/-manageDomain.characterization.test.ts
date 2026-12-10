@@ -197,20 +197,20 @@ vi.mock("@/components/manage/ManageShell", () => ({
 		);
 	},
 }));
-vi.mock("@/components/domain/DomainMemberTable", () => ({
+vi.mock("@/components/manage/domain/DomainMemberTable", () => ({
 	default: (props: any) => {
 		h.memberProps = props;
 		return e("div", { "data-testid": "member-table" });
 	},
 	memberDisplayName: (m: any) => m?.display_name ?? m?.name ?? "",
 }));
-vi.mock("@/components/domain/DomainRoomTable", () => ({
+vi.mock("@/components/manage/domain/DomainRoomTable", () => ({
 	default: (props: any) => {
 		h.roomProps = props;
 		return e("div", { "data-testid": "room-table" });
 	},
 }));
-vi.mock("@/components/domain/JoinRequestTable", () => ({
+vi.mock("@/components/manage/domain/JoinRequestTable", () => ({
 	default: (props: any) => {
 		h.joinProps = props;
 		return e("div", { "data-testid": "join-table" });
