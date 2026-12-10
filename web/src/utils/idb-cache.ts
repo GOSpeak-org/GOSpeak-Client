@@ -14,22 +14,33 @@ import {
 } from "./idb";
 
 const DB_NAME = "gospeak_chat";
-const DB_VERSION = 1;
+// v2：messages 增加 (conversation_id, timestamp) 复合索引，修 getCursor 按主键取「最新」的错误排序
+const DB_VERSION = 2;
 const MAX_MSGS_PER_CONV = 200;
 
 const CONVERSATIONS = "conversations";
 const MESSAGES = "messages";
+const BY_CONV = "by_conv";
+const BY_CONV_TS = "by_conv_ts";
 
 const DB_OPTIONS: IndexedDBOptions = {
 	name: DB_NAME,
 	version: DB_VERSION,
-	upgrade: (db) => {
+	upgrade: (db, tx) => {
 		if (!db.objectStoreNames.contains(CONVERSATIONS)) {
 			db.createObjectStore(CONVERSATIONS, { keyPath: "conversation_id" });
 		}
-		if (!db.objectStoreNames.contains(MESSAGES)) {
-			const store = db.createObjectStore(MESSAGES, { keyPath: "id" });
-			store.createIndex("by_conv", "conversation_id", { unique: false });
+		const store = db.objectStoreNames.contains(MESSAGES)
+			? tx.objectStore(MESSAGES)
+			: db.createObjectStore(MESSAGES, { keyPath: "id" });
+		// 幂等补索引：v1 升上来的库已存在 messages，只能经事务拿 store。
+		if (!store.indexNames.contains(BY_CONV)) {
+			store.createIndex(BY_CONV, "conversation_id", { unique: false });
+		}
+		if (!store.indexNames.contains(BY_CONV_TS)) {
+			store.createIndex(BY_CONV_TS, ["conversation_id", "timestamp"], {
+				unique: false,
+			});
 		}
 	},
 };
@@ -141,11 +152,19 @@ export const chatCache = {
 		});
 	},
 
+	/**
+	 * 该会话缓存中 timestamp 最大的一条消息 id。
+	 *
+	 * 必须走 (conversation_id, timestamp) 复合索引：by_conv 只按 conversation_id 排序，
+	 * 同一会话内的顺序退化成主键（随机 UUID）字典序，"prev" 取到的不是最新消息。
+	 */
 	async getCursor(convID: string): Promise<string | null> {
 		return withIndexedDB(DB_OPTIONS, async (db) => {
 			const tx = db.transaction(MESSAGES, "readonly");
+			// [convID] 下界、[convID, []] 上界覆盖该会话的全部 timestamp（数组键大于任意数字）。
+			const range = IDBKeyRange.bound([convID], [convID, []]);
 			const cursor = await requestToPromise(
-				tx.objectStore(MESSAGES).index("by_conv").openCursor(convID, "prev"),
+				tx.objectStore(MESSAGES).index(BY_CONV_TS).openCursor(range, "prev"),
 			);
 			if (!cursor) return null;
 			return (cursor.value as CachedMessage).id;

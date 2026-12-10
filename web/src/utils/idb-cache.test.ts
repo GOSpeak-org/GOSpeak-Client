@@ -24,6 +24,32 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+describe("chatCache.getCursor", () => {
+	it("返回该会话 timestamp 最新的消息，而不是主键字典序最大的一条", async () => {
+		await chatCache.clear();
+		// makeMessage 的 id 顺序与 timestamp 相反，两种排序结果不同
+		const msgs = [makeMessage(0), makeMessage(1), makeMessage(2)];
+		await chatCache.appendMessages(CONV, msgs);
+
+		const byId = [...msgs].sort((a, b) => b.id.localeCompare(a.id))[0];
+		const byTs = msgs[2];
+		expect(byId.id).not.toBe(byTs.id);
+
+		expect(await chatCache.getCursor(CONV)).toBe(byTs.id);
+	});
+
+	it("不同会话互不干扰，无缓存时返回 null", async () => {
+		await chatCache.clear();
+		await chatCache.appendMessages(CONV, [makeMessage(0)]);
+		await chatCache.appendMessages("conv-b", [
+			{ ...makeMessage(9), id: "u-900", conversation_id: "conv-b" },
+		]);
+
+		expect(await chatCache.getCursor("conv-b")).toBe("u-900");
+		expect(await chatCache.getCursor("conv-none")).toBeNull();
+	});
+});
+
 describe("chatCache 连接生命周期", () => {
 	it("每次读写后都关闭连接，close 次数与 open 次数一致", async () => {
 		await chatCache.clear();

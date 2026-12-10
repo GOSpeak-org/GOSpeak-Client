@@ -9,7 +9,11 @@
 export interface IndexedDBOptions {
 	name: string;
 	version: number;
-	upgrade: (db: IDBDatabase) => void;
+	/**
+	 * 升级钩子。tx 用于给**已存在**的 objectStore 补索引——
+	 * 只有 createObjectStore 的返回值能建索引，升版时存量 store 必须经事务拿。
+	 */
+	upgrade: (db: IDBDatabase, tx: IDBTransaction) => void;
 }
 
 /** 单个请求的成功/失败映射成 Promise，好让调用方在事务内顺序 await。 */
@@ -43,7 +47,11 @@ export function openIndexedDB(options: IndexedDBOptions): Promise<IDBDatabase> {
 			return;
 		}
 		const request = indexedDB.open(options.name, options.version);
-		request.onupgradeneeded = () => options.upgrade(request.result);
+		request.onupgradeneeded = () => {
+			const tx = request.transaction;
+			if (!tx) throw new Error("INDEXEDDB_NO_UPGRADE_TX");
+			options.upgrade(request.result, tx);
+		};
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () =>
 			reject(request.error ?? new Error("INDEXEDDB_OPEN_FAILED"));
