@@ -6,64 +6,21 @@ import type {
 } from "@gospeak/protocol/generated/envelope";
 import type { WSEndpointInfo } from "@gospeak/protocol/ws";
 import { ackFrameFailure } from "./ack";
+import { parseMaybeJson } from "./wsClient/parse";
+import {
+	reconnectDelay,
+	validStateTransition,
+	type WSConnectionState,
+} from "./wsClient/state";
+import { resolveWsUrl } from "./wsClient/url";
 
 // wire 帧形状来自协议生成物（internal/protocol → cmd/gen-protocol）。
 type WSMessage = AckFrame;
 
-export type WSConnectionState =
-	| "new"
-	| "connecting"
-	| "open"
-	| "closing"
-	| "closed";
+export type { WSConnectionState } from "./wsClient/state";
 
-function tryParse(data: unknown): unknown {
-	if (typeof data !== "string") return data;
-	try {
-		return JSON.parse(data);
-	} catch {
-		return data;
-	}
-}
-
-function normalizePayload(payload?: unknown): unknown {
-	if (typeof payload !== "string") return payload;
-	try {
-		return JSON.parse(payload);
-	} catch {
-		return payload;
-	}
-}
-
-function resolveWsUrl(url: string): string {
-	let base = url.trim();
-	if (!base) {
-		const protocol =
-			typeof window !== "undefined" && window.location.protocol === "https:"
-				? "wss:"
-				: "ws:";
-		return `${protocol}//${window.location.host}/ws`;
-	}
-	if (base.startsWith("/")) {
-		const protocol =
-			typeof window !== "undefined" && window.location.protocol === "https:"
-				? "wss:"
-				: "ws:";
-		base = `${protocol}//${window.location.host}${base}`;
-	} else {
-		base = base.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
-	}
-	const parsed = new URL(base);
-	let path = parsed.pathname.replace(/\/+$/, "");
-	if (/\/socket\.io$/i.test(path)) {
-		path = path.replace(/\/socket\.io$/i, "");
-	}
-	if (!path.endsWith("/ws")) {
-		path = `${path}/ws`;
-	}
-	parsed.pathname = path;
-	return parsed.toString();
-}
+/** ACK 应答超时，抽离前即 10000ms，保持不变。 */
+const ACK_TIMEOUT_MS = 10_000;
 
 export interface WSClientOptions {
 	/** 自动重连前重新解析 ws endpoint；鉴权走 HttpOnly cookie。 */
@@ -138,25 +95,6 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 		(prevState: WSConnectionState, nextState: WSConnectionState) => void
 	> = [];
 
-	function validStateTransition(
-		from: WSConnectionState,
-		to: WSConnectionState,
-	): boolean {
-		switch (from) {
-			case "new":
-				return to === "connecting" || to === "closing" || to === "closed";
-			case "connecting":
-				return to === "open" || to === "closing" || to === "closed";
-			case "open":
-				return to === "closing" || to === "closed";
-			case "closing":
-				return to === "closed";
-			case "closed":
-				return to === "connecting";
-		}
-		return false;
-	}
-
 	function setState(nextState: WSConnectionState) {
 		if (nextState === state || !validStateTransition(state, nextState)) return;
 		const prevState = state;
@@ -221,7 +159,7 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 						if (failure) {
 							pending.reject(new Error(failure.message));
 						} else {
-							pending.resolve(tryParse(msg.data));
+							pending.resolve(parseMaybeJson(msg.data));
 						}
 						return;
 					}
@@ -286,12 +224,11 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 	}
 
 	function scheduleReconnect() {
-		const delay = Math.min(1000 * 2 ** reconnectAttempts, 15000);
-		const jitter = Math.random() * 300;
+		const delay = reconnectDelay(reconnectAttempts);
 		reconnectAttempts += 1;
 		reconnectTimer = setTimeout(() => {
 			void reconnectWithEndpoint();
-		}, delay + jitter);
+		}, delay);
 	}
 
 	function handleOffline() {
@@ -360,7 +297,7 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 	function emitFireAndForget(event: string, payload?: unknown): boolean {
 		if (state !== "open" || !ws || ws.readyState !== WebSocket.OPEN)
 			return false;
-		const msg: WSMessage = { event, data: normalizePayload(payload) };
+		const msg: WSMessage = { event, data: parseMaybeJson(payload) };
 		ws.send(JSON.stringify(msg));
 		return true;
 	}
@@ -384,9 +321,9 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 					pendingAcks.delete(id);
 					reject(new Error("ack timeout"));
 				}
-			}, 10000);
+			}, ACK_TIMEOUT_MS);
 			pendingAcks.set(id, { resolve, reject, timer });
-			const msg: WSMessage = { id, event, data: normalizePayload(payload) };
+			const msg: WSMessage = { id, event, data: parseMaybeJson(payload) };
 			ws.send(JSON.stringify(msg));
 		});
 	}
