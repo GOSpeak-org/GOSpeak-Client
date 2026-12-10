@@ -24,6 +24,7 @@ import {
 	snapshotQueries,
 	updateQueryData,
 } from "@/utils/optimistic";
+import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
@@ -104,7 +105,7 @@ export default function BanPage() {
 
 	type UserList = { users: BackendUser[]; total: number };
 	const BAN_SEARCH_KEY = ["manage-ban-user-search"] as const;
-	const USERS_KEY = ["manage-users"] as const;
+	const USERS_KEY = queryKeys.manageUsers.all();
 	const snapshot = () =>
 		snapshotQueries(queryClient, [
 			{ queryKey: BAN_SEARCH_KEY },

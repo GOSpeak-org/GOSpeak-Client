@@ -12,6 +12,12 @@
  */
 
 import { registerErrorReporter } from "./errorReport";
+import {
+	type IndexedDBOptions,
+	requestToPromise,
+	transactionDone,
+	withIndexedDB,
+} from "./idb";
 
 export type ClientLogLevel = "error" | "warn" | "info";
 
@@ -41,6 +47,17 @@ const TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** console 与 errorReport 可能对同一个错误各上报一次，窗口内按内容去重。 */
 const DEDUPE_WINDOW_MS = 1000;
 
+const DB_OPTIONS: IndexedDBOptions = {
+	name: DB_NAME,
+	version: DB_VERSION,
+	upgrade: (db) => {
+		if (!db.objectStoreNames.contains(STORE)) {
+			const store = db.createObjectStore(STORE, { keyPath: "id" });
+			store.createIndex("by_ts", "ts", { unique: false });
+		}
+	},
+};
+
 function newId(): string {
 	if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
 		return crypto.randomUUID();
@@ -48,85 +65,45 @@ function newId(): string {
 	return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function openDB(): Promise<IDBDatabase> {
-	return new Promise((resolve, reject) => {
-		if (typeof indexedDB === "undefined") {
-			reject(new Error("indexedDB unavailable"));
-			return;
-		}
-		const req = indexedDB.open(DB_NAME, DB_VERSION);
-		req.onupgradeneeded = () => {
-			const db = req.result;
-			if (!db.objectStoreNames.contains(STORE)) {
-				const store = db.createObjectStore(STORE, { keyPath: "id" });
-				store.createIndex("by_ts", "ts", { unique: false });
-			}
-		};
-		req.onsuccess = () => resolve(req.result);
-		req.onerror = () => reject(req.error);
-	});
-}
-
-async function withDB<T>(run: (db: IDBDatabase) => Promise<T>): Promise<T> {
-	const db = await openDB();
-	try {
-		return await run(db);
-	} finally {
-		db.close();
-	}
-}
-
 /** IndexedDB 落盘实现：写入时顺带清理过期条目并裁剪到环形上限。 */
 export const indexedDbSink: ClientLogSink = {
 	async append(entry) {
-		return withDB(
-			(db) =>
-				new Promise((resolve, reject) => {
-					const tx = db.transaction(STORE, "readwrite");
-					const store = tx.objectStore(STORE);
-					store.put(entry);
-					const countReq = store.count();
-					countReq.onsuccess = () => {
-						const overflow = countReq.result - MAX_ENTRIES;
-						if (overflow <= 0) return;
-						const cursorReq = store.index("by_ts").openCursor();
-						let removed = 0;
-						cursorReq.onsuccess = () => {
-							const cursor = cursorReq.result;
-							if (!cursor || removed >= overflow) return;
-							cursor.delete();
-							removed++;
-							cursor.continue();
-						};
-					};
-					tx.oncomplete = () => resolve();
-					tx.onerror = () => reject(tx.error);
-				}),
-		);
+		await withIndexedDB(DB_OPTIONS, async (db) => {
+			const tx = db.transaction(STORE, "readwrite");
+			const store = tx.objectStore(STORE);
+			store.put(entry);
+			const overflow = (await requestToPromise(store.count())) - MAX_ENTRIES;
+			if (overflow > 0) {
+				// by_ts 按时间正序，从最旧的一条开始删，删够溢出量就停。
+				let removed = 0;
+				const cursorReq = store.index("by_ts").openCursor();
+				cursorReq.onsuccess = () => {
+					const cursor = cursorReq.result;
+					if (!cursor || removed >= overflow) return;
+					cursor.delete();
+					removed++;
+					cursor.continue();
+				};
+			}
+			await transactionDone(tx);
+		});
 	},
 
 	async all() {
-		return withDB(
-			(db) =>
-				new Promise((resolve, reject) => {
-					const tx = db.transaction(STORE, "readonly");
-					const req = tx.objectStore(STORE).index("by_ts").getAll();
-					req.onsuccess = () => resolve(req.result as ClientLogEntry[]);
-					req.onerror = () => reject(req.error);
-				}),
-		);
+		return withIndexedDB(DB_OPTIONS, async (db) => {
+			const tx = db.transaction(STORE, "readonly");
+			return requestToPromise<ClientLogEntry[]>(
+				tx.objectStore(STORE).index("by_ts").getAll(),
+			);
+		});
 	},
 
 	async clear() {
-		return withDB(
-			(db) =>
-				new Promise((resolve, reject) => {
-					const tx = db.transaction(STORE, "readwrite");
-					tx.objectStore(STORE).clear();
-					tx.oncomplete = () => resolve();
-					tx.onerror = () => reject(tx.error);
-				}),
-		);
+		await withIndexedDB(DB_OPTIONS, async (db) => {
+			const tx = db.transaction(STORE, "readwrite");
+			tx.objectStore(STORE).clear();
+			await transactionDone(tx);
+		});
 	},
 };
 

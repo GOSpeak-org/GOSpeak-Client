@@ -17,6 +17,7 @@ import {
 	clearBackgroundFailure,
 	reportBackgroundFailure,
 } from "@/utils/backgroundFailure";
+import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
 
 const SYSTEM_ROLES = new Set(["admin", "user", "ban"]);
@@ -41,7 +42,7 @@ export default function PlatformRolePanel({
 		queryFn: listRoles,
 	});
 	const { data: permissions = [] } = useQuery({
-		queryKey: ["manage-permissions"],
+		queryKey: queryKeys.managePermissions(),
 		queryFn: listPermissions,
 	});
 

@@ -38,6 +38,7 @@ import {
 	snapshotQueries,
 	updateQueryData,
 } from "@/utils/optimistic";
+import { queryKeys } from "@/utils/queryKeys";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
@@ -130,7 +131,10 @@ export default function MutePage() {
 	);
 
 	// 用户页与禁言页各自维护一份禁言缓存，写操作需要同时更新、同时对账。
-	const MUTE_KEYS = [["manage-mutes-page"], ["manage-mutes"]] as const;
+	const MUTE_KEYS = [
+		["manage-mutes-page"],
+		queryKeys.manageMutes.all(),
+	] as const;
 	const snapshot = () =>
 		snapshotQueries(
 			queryClient,

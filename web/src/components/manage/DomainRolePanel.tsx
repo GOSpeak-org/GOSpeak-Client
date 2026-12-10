@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { DomainRole } from "@gospeak/api-client/domain";
 import { listPermissions } from "@gospeak/api-client/permission";
 import { ManageSection } from "@/components/manage/ManageShell";
+import { queryKeys } from "@/utils/queryKeys";
 
 const PERMISSION_GROUP_LABELS: Record<string, string> = {
 	domain: "域",
@@ -53,7 +54,7 @@ export default function DomainRolePanel(props: {
 
 	// 权限码 → 显示名；与「平台角色」页签共用同一份权限字典缓存
 	const { data: permissions = [] } = useQuery({
-		queryKey: ["manage-permissions"],
+		queryKey: queryKeys.managePermissions(),
 		queryFn: listPermissions,
 	});
 	const permName = (code: string) =>

@@ -42,6 +42,7 @@ import {
 	snapshotQueries,
 	updateQueryData,
 } from "@/utils/optimistic";
+import { queryKeys } from "@/utils/queryKeys";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import { Users } from "lucide-react";
@@ -85,13 +86,13 @@ export function UsersPage() {
 	const [deletingError, setDeletingError] = useState("");
 
 	const { data: usersData, isLoading: usersLoading } = useQuery({
-		queryKey: ["manage-users", userPage, userKeyword],
+		queryKey: queryKeys.manageUsers.list(userPage, userKeyword),
 		queryFn: () =>
 			listUsers(userPage, USER_PAGE_SIZE, true, userKeyword || undefined),
 	});
 
 	const { data: mutes = [], isLoading: mutesLoading } = useQuery({
-		queryKey: ["manage-mutes", canManageMute],
+		queryKey: queryKeys.manageMutes.list(canManageMute),
 		queryFn: () =>
 			canManageMute ? listMutes() : Promise.resolve([] as MuteRecord[]),
 	});
@@ -108,8 +109,8 @@ export function UsersPage() {
 		muteMap.set(mute.user_uuid, mute);
 	}
 
-	const USERS_KEY = ["manage-users"] as const;
-	const MUTES_KEY = ["manage-mutes"] as const;
+	const USERS_KEY = queryKeys.manageUsers.all();
+	const MUTES_KEY = queryKeys.manageMutes.all();
 	const reconcile = () =>
 		invalidateQueries(queryClient, [
 			{ queryKey: USERS_KEY },

@@ -1,53 +1,33 @@
+import {
+	type IndexedDBOptions,
+	requestToPromise,
+	transactionDone,
+	withIndexedDB,
+} from "./idb";
+
 const DB_NAME = "gospeak-web";
 const STORE_NAME = "backgrounds";
 const DB_VERSION = 1;
 const SHARED_KEY = "shared";
 const LEGACY_KEYS = ["light", "dark"] as const;
 
-function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
-	return new Promise((resolve, reject) => {
-		request.onsuccess = () => resolve(request.result);
-		request.onerror = () =>
-			reject(request.error ?? new Error("INDEXEDDB_REQUEST_FAILED"));
-	});
-}
-
-function transactionDone(tx: IDBTransaction): Promise<void> {
-	return new Promise((resolve, reject) => {
-		tx.oncomplete = () => resolve();
-		tx.onabort = () => reject(tx.error ?? new Error("INDEXEDDB_ABORTED"));
-		tx.onerror = () => reject(tx.error ?? new Error("INDEXEDDB_TX_FAILED"));
-	});
-}
-
-function openDb(): Promise<IDBDatabase> {
-	return new Promise((resolve, reject) => {
-		const request = indexedDB.open(DB_NAME, DB_VERSION);
-		request.onupgradeneeded = () => {
-			if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-				request.result.createObjectStore(STORE_NAME);
-			}
-		};
-		request.onsuccess = () => resolve(request.result);
-		request.onerror = () =>
-			reject(request.error ?? new Error("INDEXEDDB_OPEN_FAILED"));
-	});
-}
-
-async function withDb<T>(run: (db: IDBDatabase) => Promise<T>): Promise<T> {
-	const db = await openDb();
-	try {
-		return await run(db);
-	} finally {
-		db.close();
-	}
-}
+const DB_OPTIONS: IndexedDBOptions = {
+	name: DB_NAME,
+	version: DB_VERSION,
+	upgrade: (db) => {
+		if (!db.objectStoreNames.contains(STORE_NAME)) {
+			db.createObjectStore(STORE_NAME);
+		}
+	},
+};
 
 export async function getBackground(): Promise<Blob | null> {
-	return withDb(async (db) => {
+	return withIndexedDB(DB_OPTIONS, async (db) => {
 		const store = db
 			.transaction(STORE_NAME, "readonly")
 			.objectStore(STORE_NAME);
+		// 当前只存一份共享背景；light/dark 是分主题时代的遗留键，
+		// 读时按顺序回退，旧用户不必迁移就能看到原来的背景。
 		for (const key of [SHARED_KEY, ...LEGACY_KEYS]) {
 			const result = await requestToPromise(
 				store.get(key) as IDBRequest<Blob | undefined>,
@@ -59,7 +39,7 @@ export async function getBackground(): Promise<Blob | null> {
 }
 
 export async function putBackground(blob: Blob): Promise<void> {
-	await withDb(async (db) => {
+	await withIndexedDB(DB_OPTIONS, async (db) => {
 		const tx = db.transaction(STORE_NAME, "readwrite");
 		const store = tx.objectStore(STORE_NAME);
 		store.put(blob, SHARED_KEY);
@@ -69,7 +49,7 @@ export async function putBackground(blob: Blob): Promise<void> {
 }
 
 export async function deleteBackground(): Promise<void> {
-	await withDb(async (db) => {
+	await withIndexedDB(DB_OPTIONS, async (db) => {
 		const tx = db.transaction(STORE_NAME, "readwrite");
 		const store = tx.objectStore(STORE_NAME);
 		store.delete(SHARED_KEY);
