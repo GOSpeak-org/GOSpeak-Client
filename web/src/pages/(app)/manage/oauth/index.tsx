@@ -13,7 +13,7 @@ import {
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import OAuthProviderForm from "./components/OAuthProviderForm";
 import OAuthProviderTable from "./components/OAuthProviderTable";

@@ -81,7 +81,7 @@ vi.mock("@/stores/userStore", () => ({
 	useUserStore: (selector: (s: unknown) => unknown) =>
 		selector({ user: { uuid: "self" } }),
 }));
-vi.mock("@/utils/permissions", () => ({
+vi.mock("@/access/permissions", () => ({
 	hasPermission: (code: string) =>
 		code === "mute:manage" && harness.canManageMute,
 }));

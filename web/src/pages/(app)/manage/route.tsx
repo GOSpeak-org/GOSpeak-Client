@@ -4,7 +4,7 @@ import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
 import { MANAGE_KEEP_ALIVE_PAGES } from "./-manageKeepAlive";
 import { useUserStore } from "@/stores/userStore";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasManageAccess } from "@/utils/permissions";
+import { hasManageAccess } from "@/access/permissions";
 
 /** 被踢回登录页后，登录成功要能回到原来的管理页。 */
 function rememberRedirect() {

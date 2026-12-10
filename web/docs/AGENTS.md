@@ -49,6 +49,7 @@ src/
 │   └── common/     # 通用组件，含错误边界 errorBoundary.tsx（ErrorBoundary / PageErrorBoundary / RouteErrorComponent / withErrorBoundary）/ errorFallback.tsx
 ├── stores/         # zustand store → 详见 docs/design/AGENTS-stores.md
 ├── hooks/          # React hooks → 详见 docs/design/AGENTS-hooks.md
+├── access/         # 权限判定（全局权限码 / 域权限回落 / 房间管理权）
 ├── socket/         # 信令装配层：lifecycle（连接生命周期）/ socketEvents（wire 事件 → store）；传输实现在 @gospeak/realtime
 ├── handler_audio/  # 音频装配（engine：唯一 AudioContext；index：远端播放/音量/输出设备）
 ├── types/ utils/ assets/   # 本地 DTO（如带 _status 的消息类型）、工具、静态资源

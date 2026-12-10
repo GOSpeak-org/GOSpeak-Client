@@ -33,7 +33,7 @@ import {
 	useDomainLayoutStore,
 } from "@/stores/domainLayoutStore";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
-import { hasManageAccess } from "@/utils/permissions";
+import { hasManageAccess } from "@/access/permissions";
 
 interface SidebarProps {
 	onOpenSettings?: () => void;

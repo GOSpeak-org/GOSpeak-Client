@@ -84,7 +84,7 @@ vi.mock("@/components/domain/DomainLayoutContextMenu", () => ({
 vi.mock("@/components/manage/manageNav", () => ({
 	firstAccessibleManagePath: () => "users",
 }));
-vi.mock("@/utils/permissions", () => ({ hasManageAccess: () => false }));
+vi.mock("@/access/permissions", () => ({ hasManageAccess: () => false }));
 vi.mock("@/stores/domainLayoutStore", () => ({
 	useDomainLayoutStore: (selector: (s: unknown) => unknown) =>
 		selector({ groups: [], items: [] }),

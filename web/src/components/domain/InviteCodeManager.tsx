@@ -19,7 +19,7 @@ import InviteCodeTable from "@/components/domain/InviteCodeTable";
 import InviteRedemptionsPanel from "@/components/domain/InviteRedemptionsPanel";
 import InviteShareModal from "@/components/domain/InviteShareModal";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
-import { hasDomainPermission } from "@/utils/domainPermissions";
+import { hasDomainPermission } from "@/access/domainPermissions";
 import { domainInviteUrl } from "@/utils/domainInvite";
 import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { toastActionError } from "@/utils/toast";

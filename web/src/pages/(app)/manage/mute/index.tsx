@@ -39,7 +39,7 @@ import {
 	updateQueryData,
 } from "@/utils/optimistic";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 
 /** 真实表头与骨架表头共用，列数不会漂移。 */

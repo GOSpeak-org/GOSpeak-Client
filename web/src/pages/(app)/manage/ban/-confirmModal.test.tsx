@@ -66,7 +66,7 @@ vi.mock("@gospeak/api-client/user", () => ({
 	updateUserRole: mocks.updateUserRole,
 }));
 
-vi.mock("@/utils/permissions", () => ({ hasPermission: () => true }));
+vi.mock("@/access/permissions", () => ({ hasPermission: () => true }));
 vi.mock("@/utils/accessDenied", () => ({ denyAccess: () => {} }));
 
 vi.mock("@/components/manage/UserSearchSelect", () => ({

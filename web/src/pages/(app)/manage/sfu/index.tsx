@@ -20,7 +20,7 @@ import {
 } from "@/components/manage/ManageShell";
 import { localizedApiMessage } from "@gospeak/api-client";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import CapabilityBadge from "./components/CapabilityBadge";
 import EffectiveConfigPanel from "./components/EffectiveConfigPanel";

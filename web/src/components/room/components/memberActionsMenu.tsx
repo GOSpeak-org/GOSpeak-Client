@@ -13,7 +13,7 @@ import { createMute } from "@gospeak/api-client/mute";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import { socketStore } from "@/stores/socketStore";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 
 interface MemberActionsMenuProps {

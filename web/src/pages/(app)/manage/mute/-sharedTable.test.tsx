@@ -35,7 +35,7 @@ vi.mock("@gospeak/api-client/mute", () => ({
 	cancelMute: vi.fn(),
 }));
 vi.mock("@gospeak/api-client/user", () => ({ listUsers: vi.fn() }));
-vi.mock("@/utils/permissions", () => ({ hasPermission: () => true }));
+vi.mock("@/access/permissions", () => ({ hasPermission: () => true }));
 vi.mock("@/utils/accessDenied", () => ({ denyAccess: () => {} }));
 vi.mock("@/components/manage/UserSearchSelect", () => ({
 	default: () => null,

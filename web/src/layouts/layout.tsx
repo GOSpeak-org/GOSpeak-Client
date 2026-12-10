@@ -40,7 +40,7 @@ import { useTrayPanel } from "@/hooks/useTrayPanel";
 import DynamicRender from "@/layouts/common/dynamicRender";
 import ManageNav from "@/components/manage/manageNav";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
-import { hasManageAccess } from "@/utils/permissions";
+import { hasManageAccess } from "@/access/permissions";
 
 type MobileStageTab = "voice" | "text" | "members";
 

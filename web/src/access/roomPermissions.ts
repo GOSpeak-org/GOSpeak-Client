@@ -1,5 +1,5 @@
 import { useUserStore } from "@/stores/userStore";
-import { hasDomainPermission } from "@/utils/domainPermissions";
+import { hasDomainPermission } from "./domainPermissions";
 
 export type RoomManagePermission = "room:update" | "room:delete";
 

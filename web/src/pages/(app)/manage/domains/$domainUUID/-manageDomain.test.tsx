@@ -143,10 +143,10 @@ vi.mock("@/stores/userStore", () => ({
 	useUserStore: (selector: (s: unknown) => unknown) =>
 		selector({ user: { uuid: "u-me", name: "me", display_name: "Me" } }),
 }));
-vi.mock("@/utils/permissions", () => ({
+vi.mock("@/access/permissions", () => ({
 	hasPermission: () => h.canReview,
 }));
-vi.mock("@/utils/domainPermissions", () => ({
+vi.mock("@/access/domainPermissions", () => ({
 	hasDomainPermission: () => h.canReview,
 }));
 vi.mock("@/hooks/useUpload", () => ({

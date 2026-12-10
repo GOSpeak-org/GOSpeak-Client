@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Skeleton } from "@gospeak/components";
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { useUserStore } from "@/stores/userStore";
 import {
 	checkServerUpdate,

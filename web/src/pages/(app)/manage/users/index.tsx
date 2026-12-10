@@ -42,7 +42,7 @@ import {
 	snapshotQueries,
 	updateQueryData,
 } from "@/utils/optimistic";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";

@@ -38,7 +38,7 @@ import {
 	useVoiceChatStore,
 } from "@/stores/voiceChatStore";
 import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import ScreenShareView from "./ScreenShareView";
 import { useVoiceSessionContext } from "./VoiceSessionProvider";

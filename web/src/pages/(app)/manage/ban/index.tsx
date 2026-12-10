@@ -26,7 +26,7 @@ import {
 } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 
 const BAN_ROLE = "ban";
 const USER_ROLE = "user";

@@ -4,7 +4,7 @@ import type { RoomInfo } from "@gospeak/realtime/types";
 import {
 	canManageRoom,
 	type RoomManagePermission,
-} from "@/utils/roomPermissions";
+} from "@/access/roomPermissions";
 
 export function visibleRoomsForDomain(
 	rooms: RoomInfo[],

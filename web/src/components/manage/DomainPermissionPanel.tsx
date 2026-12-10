@@ -31,8 +31,8 @@ import {
 } from "@/components/manage/ManageShell";
 import { useUserStore } from "@/stores/userStore";
 import { apiErrorMessage } from "@gospeak/api-client";
-import { hasDomainPermission } from "@/utils/domainPermissions";
-import { hasPermission } from "@/utils/permissions";
+import { hasDomainPermission } from "@/access/domainPermissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 
 export default function DomainPermissionPanel() {

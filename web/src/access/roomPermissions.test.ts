@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
 	currentUserName: "alice" as string | undefined,
 }));
 
-vi.mock("@/utils/domainPermissions", () => ({
+vi.mock("@/access/domainPermissions", () => ({
 	hasDomainPermission: mocks.hasDomainPermission,
 }));
 vi.mock("@/stores/userStore", () => ({

@@ -3,7 +3,7 @@ import { Skeleton } from "@gospeak/components";
 import { Pencil, Trash2 } from "lucide-react";
 import type { RoomRecord } from "@gospeak/api-client/room";
 import { ManagePagination } from "@/components/manage/ManageShell";
-import { canManageRoom } from "@/utils/roomPermissions";
+import { canManageRoom } from "@/access/roomPermissions";
 import { formatDate } from "./DomainMemberTable";
 
 export type RoomTableStatus =

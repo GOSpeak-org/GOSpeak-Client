@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 	createMute: vi.fn(),
 }));
 
-vi.mock("@/utils/permissions", () => ({
+vi.mock("@/access/permissions", () => ({
 	hasPermission: (code: string) => mocks.permissions.includes(code),
 }));
 vi.mock("@/stores/socketStore", () => ({

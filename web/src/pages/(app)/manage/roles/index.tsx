@@ -5,7 +5,7 @@ import { denyAccess } from "@/utils/accessDenied";
 import DomainPermissionPanel from "@/components/manage/DomainPermissionPanel";
 import PlatformRolePanel from "@/components/manage/PlatformRolePanel";
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
-import { hasAnyPermission, hasPermission } from "@/utils/permissions";
+import { hasAnyPermission, hasPermission } from "@/access/permissions";
 
 export const Route = createFileRoute("/(app)/manage/roles/")({
 	beforeLoad: () => {

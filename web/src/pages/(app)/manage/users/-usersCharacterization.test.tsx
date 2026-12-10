@@ -73,7 +73,7 @@ vi.mock("@/stores/userStore", () => ({
 	useUserStore: (sel: (s: unknown) => unknown) =>
 		sel({ user: { uuid: h.selfUUID } }),
 }));
-vi.mock("@/utils/permissions", () => ({
+vi.mock("@/access/permissions", () => ({
 	hasPermission: (code: string) =>
 		code === "mute:manage"
 			? h.permissions.mute

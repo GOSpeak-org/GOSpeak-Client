@@ -1,5 +1,5 @@
 import { useDomainStore } from "@/stores/domainStore";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "./permissions";
 
 export function hasDomainPermission(domainUUID: string, code: string): boolean {
 	const perms = useDomainStore.getState().myRolePermissions[domainUUID];

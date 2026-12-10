@@ -10,6 +10,7 @@
 | `stores/` | zustand：`useXxxStore` hook + `xxxStore` 门面（socket/user/domain/chat/voiceChat/theme/notification/screenShare/…） |
 | `hooks/` | React hooks（节选：media、useUpload、useDeepLinkNavigation、useOverlayRelay、useMemberRoster、useTypingReporter、移动端 hooks…） |
 | ~~`api/`~~ | 已抽成 workspace 包 `@gospeak/api-client`（axios 拦截 + 按领域 typed API），本目录不再放 HTTP 代码 |
+| `access/` | 权限判定（单一入口）：`permissions`（全局权限码 / 封禁）、`domainPermissions`（域角色回落全局）、`roomPermissions`（房间管理权，与服务端 RoomHandler 对齐）。只读 `user.permissions` 与 `myRolePermissions`，禁止内置 role→权限码映射表 |
 | `socket/` | 只是**装配层**：`lifecycle`（连接生命周期 + store 驱动 + rejoin 编排）、`socketEvents`（wire 事件 → store/音频）。传输实现（wsClient / ack / events / roomState / tabLock / providerReload / types）在 `@gospeak/realtime` |
 | `handler_audio/` | 音频装配：`engine`（应用唯一 AudioContext + 手势解锁）、`index`（远端播放/音量/输出设备）、`speakingStore`、`notificationSounds` |
 | ~~`protocol/`~~ | 已抽成 workspace 包 `@gospeak/protocol`（`generated/` 为 gen-protocol 产物，**勿手改**；手写 DTO 在 `conversation`/`announcement`/`ws`） |
@@ -30,5 +31,5 @@
 - **音频图与输出设备**：`AudioContext` 只有 `handler_audio/engine` 一处所有权，经 `SFUClientOptions.audioContext` 注入给 provider；远端音频由 provider 的图输出，**不要**把已附着元素 `appendChild` 进 DOM，也**不要**对它 `setSinkId`——那是静音元素，切了等于没切。输出设备只走 `setAudioOutputDevice()`。
 - 单标签页 socket 所有权由 `@gospeak/realtime/tabLock` 维护，不要绕过它直接 new 连接。
 - 桌面能力判定用 `inDesktop()`；`isDesktop()` 仅限 SDK 内部。
-- **权限判定只读服务端下发的 `user.permissions`**：`utils/permissions.ts` 禁止内置 role → 权限码映射表。历史上手抄 `model.DefaultRolePermissions` 曾漏掉 `domain:room-layout:manage`，属猴子补丁，已移除。新增权限码只改后端 `permcode` + 默认角色授权即可，前端零改动；登录 / 注册 / 首改密 / profile 响应都带 `permissions`。
+- **权限判定只读服务端下发的 `user.permissions`**：`access/permissions.ts` 禁止内置 role → 权限码映射表。历史上手抄 `model.DefaultRolePermissions` 曾漏掉 `domain:room-layout:manage`，属猴子补丁，已移除。新增权限码只改后端 `permcode` + 默认角色授权即可，前端零改动；登录 / 注册 / 首改密 / profile 响应都带 `permissions`。
 - 更多细节：`docs/design/AGENTS-{pages,components,stores,hooks}.md`。

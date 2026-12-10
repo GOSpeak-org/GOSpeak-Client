@@ -17,7 +17,7 @@ import {
 } from "@/components/manage/ManageShell";
 import PasswordInput from "@/components/common/passwordInput";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 
 export const Route = createFileRoute("/(app)/manage/email/")({

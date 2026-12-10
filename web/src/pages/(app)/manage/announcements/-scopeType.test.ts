@@ -16,7 +16,7 @@ vi.mock("@tanstack/react-router", () => ({
 	createFileRoute: () => () => ({}),
 }));
 
-vi.mock("@/utils/permissions", () => ({ hasPermission: () => false }));
+vi.mock("@/access/permissions", () => ({ hasPermission: () => false }));
 
 import { defaultScopeType } from "./index";
 

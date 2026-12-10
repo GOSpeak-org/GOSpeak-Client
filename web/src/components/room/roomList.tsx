@@ -25,7 +25,7 @@ import RoomLayoutEditList, {
 	type EditBlock,
 } from "@/components/room/components/roomLayoutEditList";
 import { saveRoomLayout } from "@gospeak/api-client/domain";
-import { hasDomainPermission } from "@/utils/domainPermissions";
+import { hasDomainPermission } from "@/access/domainPermissions";
 import { useDomainStore } from "@/stores/domainStore";
 import {
 	type RoomInfo,
@@ -33,7 +33,7 @@ import {
 	useSocketStore,
 } from "@/stores/socketStore";
 import type { WSConnectionState } from "@gospeak/realtime/wsClient";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 

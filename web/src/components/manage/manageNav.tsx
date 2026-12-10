@@ -12,7 +12,7 @@ import {
 	ServerCog,
 	Users,
 } from "lucide-react";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 
 type ManagePath =
 	| "domains"

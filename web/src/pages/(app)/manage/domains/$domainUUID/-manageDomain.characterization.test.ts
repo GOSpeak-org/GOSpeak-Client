@@ -160,10 +160,10 @@ vi.mock("@/stores/userStore", () => ({
 			user: { uuid: "u-me", name: "me", display_name: "Me", permissions: [] },
 		}),
 }));
-vi.mock("@/utils/permissions", () => ({
+vi.mock("@/access/permissions", () => ({
 	hasPermission: (code: string) => h.globalPerms.includes(code),
 }));
-vi.mock("@/utils/domainPermissions", () => ({
+vi.mock("@/access/domainPermissions", () => ({
 	hasDomainPermission: (_uuid: string, code: string) =>
 		h.domainPerms.includes(code) || h.globalPerms.includes(code),
 }));

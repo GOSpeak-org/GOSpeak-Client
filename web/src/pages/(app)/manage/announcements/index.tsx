@@ -23,7 +23,7 @@ import ConfirmModal from "@/components/common/ConfirmModal";
 import MarkdownText from "@/components/textRoom/MarkdownText";
 import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import { denyAccess } from "@/utils/accessDenied";
-import { hasPermission } from "@/utils/permissions";
+import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 
 export const Route = createFileRoute("/(app)/manage/announcements/")({

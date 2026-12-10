@@ -117,7 +117,7 @@ vi.mock("@/stores/voiceChatStore", () => ({
 		setMemberMute: mocks.setMemberMute,
 	}),
 }));
-vi.mock("@/utils/permissions", () => ({
+vi.mock("@/access/permissions", () => ({
 	hasPermission: (code: string) => mocks.hasPermission(code),
 }));
 vi.mock("@gospeak/api-client/mute", () => ({ createMute: mocks.createMute }));
