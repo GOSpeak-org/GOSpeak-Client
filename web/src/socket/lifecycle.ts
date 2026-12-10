@@ -2,6 +2,7 @@
 // 传输单例在 @/socket/transport，store 状态与业务命令在 @/stores/socketStore，
 // wire 事件消费者注册在 @/socket/eventHandlers；本模块只做装配，不定义状态。
 import { toast } from "@gospeak/components";
+import { getWSEndpoint } from "@gospeak/api-client/ws";
 import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
 import { createProviderReloadHandler } from "@gospeak/realtime/providerReload";
 import { createTabLock } from "@gospeak/realtime/tabLock";
@@ -13,7 +14,7 @@ import {
 	dispatchPrivateNew,
 } from "@/socket/eventHandlers";
 import { bindServerEvents } from "@/socket/socketEvents";
-import { getSocket } from "@/socket/transport";
+import { getSocket, setEndpointResolver } from "@/socket/transport";
 import { currentDomainUUID, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import {
@@ -61,6 +62,7 @@ const handleProviderChanged = createProviderReloadHandler({
 });
 
 const adapter = getSocket();
+setEndpointResolver(() => getWSEndpoint(currentDomainUUID() ?? undefined));
 
 const presenceListeners = new Set<(event: RoomPresenceEvent) => void>();
 const kickedListeners = new Set<() => void>();

@@ -1,12 +1,23 @@
 // 信令传输单例：WS 适配器 + ack 发送 + 连接等待。
 // 本模块不认识 socket/lifecycle 与业务命令：store 命令层与装配层都单向依赖它。
-import { getWSEndpoint } from "@gospeak/api-client/ws";
+import type { getWSEndpoint } from "@gospeak/api-client/ws";
 import type { AckEventName, AckWireData } from "@gospeak/realtime/events";
 import { createWSClient } from "@gospeak/realtime/wsClient";
-import { currentDomainUUID } from "@/stores/domainStore";
+
+type EndpointResolver = () => ReturnType<typeof getWSEndpoint>;
+
+let resolveEndpoint: EndpointResolver | null = null;
+
+/** 重连地址由装配层注入（它才知道当前域），传输层不直读 store。 */
+export function setEndpointResolver(resolver: EndpointResolver) {
+	resolveEndpoint = resolver;
+}
 
 const adapter = createWSClient({
-	refreshEndpoint: () => getWSEndpoint(currentDomainUUID() ?? undefined),
+	refreshEndpoint: () => {
+		if (!resolveEndpoint) throw new Error("socket endpoint resolver not set");
+		return resolveEndpoint();
+	},
 });
 
 export function getSocket() {
