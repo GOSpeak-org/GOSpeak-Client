@@ -1,8 +1,9 @@
 import { create } from "zustand";
+import { THEME_STORAGE } from "@/utils/themeBootstrap";
 
-const STORAGE_THEME_LIGHT = "theme-light";
-const STORAGE_THEME_DARK = "theme-dark";
-const STORAGE_DARK = "theme-is-dark";
+const STORAGE_THEME_LIGHT = THEME_STORAGE.light;
+const STORAGE_THEME_DARK = THEME_STORAGE.dark;
+const STORAGE_DARK = THEME_STORAGE.isDark;
 
 export interface ThemeOption {
 	name: string;
@@ -37,8 +38,14 @@ function getStoredTheme(key: string, fallback: string): string {
 }
 
 const initialDark = getInitialDark();
-const initialLightTheme = getStoredTheme(STORAGE_THEME_LIGHT, "acid");
-const initialDarkTheme = getStoredTheme(STORAGE_THEME_DARK, "dark");
+const initialLightTheme = getStoredTheme(
+	STORAGE_THEME_LIGHT,
+	THEME_STORAGE.defaultLight,
+);
+const initialDarkTheme = getStoredTheme(
+	STORAGE_THEME_DARK,
+	THEME_STORAGE.defaultDark,
+);
 const initialTheme = initialDark ? initialDarkTheme : initialLightTheme;
 
 interface ThemeState {

@@ -7,6 +7,7 @@ import path from "node:path";
 import net from "node:net";
 import { visualizer } from "rollup-plugin-visualizer";
 import { createBuildDefines } from "./scripts/build-defines.mjs";
+import { themeBootstrapScript } from "./src/utils/themeBootstrap";
 
 function findAvailablePort(startPort: number): Promise<number> {
   if (startPort >= 65536) {
@@ -58,6 +59,17 @@ export default defineConfig(async ({ mode }) => {
       }),
       react(),
       tailwindcss(),
+      {
+        // 主题引导：module 脚本是 deferred 的，深色用户会先看到一帧白底。
+        // 这段必须在 <head> 里同步执行，且与 themeStore 共用同一份 key。
+        name: "gospeak-theme-bootstrap",
+        transformIndexHtml(html: string) {
+          return html.replace(
+            "</head>",
+            `<script>${themeBootstrapScript()}</script></head>`,
+          );
+        },
+      },
       // 打包结果可视化
       // 默认关闭，需要时 BUILD_STATS=1 pnpm build
       ...(isProduction && process.env.BUILD_STATS === "1"
@@ -145,7 +157,12 @@ export default defineConfig(async ({ mode }) => {
       },
     },
     esbuild: {
-      drop: isProduction ? ["console", "debugger"] : [],
+      // 只丢调试噪声。console.warn / error 是 clientLog 的采集入口，
+      // 全量 drop 会让产线一条 app 日志都收不到（依赖库的告警反而还在）。
+      drop: isProduction ? ["debugger"] : [],
+      pure: isProduction
+        ? ["console.log", "console.debug", "console.info"]
+        : [],
       legalComments: "inline",
     },
     html: {
