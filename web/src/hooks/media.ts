@@ -6,19 +6,15 @@ export interface AudioDeviceInfo {
 }
 
 let audioPermissionPromise: Promise<boolean> | null = null;
-/** 授权时浏览器实际打开的那个麦克风的 deviceId（不是 "default" 伪设备） */
-let resolvedInputDeviceId = "";
-
-/** 读取启动授权时解析到的真实输入设备 id，未授权时为空串 */
-export function getResolvedInputDeviceId(): string {
-	return resolvedInputDeviceId;
-}
 
 /**
- * 应用启动时申请一次麦克风权限。
+ * 按需申请一次麦克风权限。
  *
- * 授权后 `enumerateDevices()` 才会返回真实 deviceId / label，
- * 设备变化检测、设备列表、热切换都依赖这一点。
+ * 授权后 `enumerateDevices()` 才会返回真实 deviceId / label，设备列表与
+ * 热切换都依赖这一点。**不要在启动时调用**：冷启动弹权限框会打断首屏，
+ * 而且「系统默认」设备本来就能用。设置页与麦克风测试按需触发；进房开麦
+ * 由 provider 内部那次 `getUserMedia` 触发。
+ *
  * 幂等：多次调用共用同一个 Promise，不会重复弹权限框。
  *
  * 只缓存成功的结果：被拒绝/失败后再调用会重新申请。否则用户去系统设置里
@@ -35,11 +31,6 @@ export function requestAudioPermission(): Promise<boolean> {
 		audioPermissionPromise = navigator.mediaDevices
 			.getUserMedia({ audio: true })
 			.then((stream) => {
-				const track = stream.getAudioTracks()[0];
-				const actualId = track?.getSettings().deviceId ?? "";
-				if (actualId && actualId !== "default") {
-					resolvedInputDeviceId = actualId;
-				}
 				for (const t of stream.getTracks()) t.stop();
 				return true;
 			})

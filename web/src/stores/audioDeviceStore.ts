@@ -68,8 +68,44 @@ const initialState: AudioDeviceData = {
 	deviceChangeNotice: true,
 };
 
+/**
+ * 落盘字段 = 用户偏好。
+ *
+ * 设备列表会过期，`loaded` 与 `deviceLoadError` 是本次运行的瞬时状态——
+ * 旧实现先全量 `JSON.parse(JSON.stringify())` 再 delete 三个字段，既多一次
+ * 深拷贝，又把 `deviceLoadError` 写进了盘、下次启动带着一条陈旧错误。
+ * 改成白名单后，新增偏好必须显式加进来，不会静默漏存。
+ */
+type PersistedAudioState = Omit<
+	AudioDeviceData,
+	"audioinputs" | "audiooutputs" | "loaded" | "deviceLoadError"
+>;
+
+function toPersisted(state: AudioDeviceStoreState): PersistedAudioState {
+	return {
+		selectedAudioInput: state.selectedAudioInput,
+		selectedAudioOutput: state.selectedAudioOutput,
+		audioBitrate: state.audioBitrate,
+		stereo: state.stereo,
+		dtx: state.dtx,
+		red: state.red,
+		sampleRate: state.sampleRate,
+		sampleSize: state.sampleSize,
+		echoCancellation: state.echoCancellation,
+		noiseSuppression: state.noiseSuppression,
+		autoGainControl: state.autoGainControl,
+		voiceIsolation: state.voiceIsolation,
+		muteOnJoin: state.muteOnJoin,
+		inputMode: state.inputMode,
+		notificationSounds: state.notificationSounds,
+		deviceChangeNotice: state.deviceChangeNotice,
+	};
+}
+
 const loadPersistedState = async (): Promise<AudioDeviceData> => {
-	const [err, savedState] = await to(get<AudioDeviceData>("audioDeviceStore"));
+	const [err, savedState] = await to(
+		get<PersistedAudioState>("audioDeviceStore"),
+	);
 	if (!err) {
 		return savedState ? { ...initialState, ...savedState } : initialState;
 	}
@@ -85,8 +121,6 @@ export interface AudioDeviceStoreState extends AudioDeviceData {
 	}): void;
 	setAudioBitrate(audioBitrate: AudioBitrate): void;
 	setSelectedAudioInput(selectedAudioInput: string): void;
-	/** 只在用户还没选过设备时补默认选择；空值代表「跟随系统默认」 */
-	ensureSelectedAudioInput(deviceId: string): void;
 	setSelectedAudioOutput(selectedAudioOutput: string): void;
 	setStereo(stereo: boolean): void;
 	setDtx(dtx: boolean): void;
@@ -153,17 +187,10 @@ async function fetchAudioDevices(options?: { notify?: boolean }) {
 	});
 }
 
-const debouncedPersist = debounce((state: AudioDeviceData) => {
-	try {
-		const cleanState = JSON.parse(JSON.stringify(state));
-		// 设备列表不持久化（会过期），只存选择与偏好
-		delete (cleanState as Partial<AudioDeviceData>).audioinputs;
-		delete (cleanState as Partial<AudioDeviceData>).audiooutputs;
-		delete (cleanState as Partial<AudioDeviceData>).loaded;
-		set("audioDeviceStore", cleanState);
-	} catch (error) {
-		console.error("Failed to serialize audio device state:", error);
-	}
+const debouncedPersist = debounce((state: AudioDeviceStoreState) => {
+	void set("audioDeviceStore", toPersisted(state)).catch((error: unknown) => {
+		console.error("Failed to persist audio device state:", error);
+	});
 }, 200);
 
 export const useAudioDeviceStore = create<AudioDeviceStoreState>(() => ({
@@ -186,12 +213,6 @@ export const useAudioDeviceStore = create<AudioDeviceStoreState>(() => ({
 		useAudioDeviceStore.setState({ audioBitrate }),
 	setSelectedAudioInput: (selectedAudioInput) =>
 		useAudioDeviceStore.setState({ selectedAudioInput }),
-	ensureSelectedAudioInput: (deviceId) => {
-		if (!deviceId) return;
-		const { selectedAudioInput } = useAudioDeviceStore.getState();
-		if (selectedAudioInput) return;
-		useAudioDeviceStore.setState({ selectedAudioInput: deviceId });
-	},
 	setSelectedAudioOutput: (selectedAudioOutput) =>
 		useAudioDeviceStore.setState({ selectedAudioOutput }),
 	setStereo: (stereo) => useAudioDeviceStore.setState({ stereo }),

@@ -9,6 +9,7 @@ import {
 } from "@gospeak/components";
 import { HeadphoneOff, MicOff, MoveRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useVoiceSessionContext } from "@/components/room/VoiceSessionProvider";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import DeviceChangeStore, {
 	useDeviceChangeStore,
@@ -56,12 +57,19 @@ function SwapRow({
 /**
  * 全局设备变化提示：监听 devicechange，输入/输出设备发生增删时弹窗询问是否切换。
  * “以后不再显示”写入 audioDeviceStore.deviceChangeNotice，可在设置 → 音频里改回。
+ *
+ * 监听只在通话中挂载：不在房里时插拔耳机由系统自动跟随，弹窗只是噪声；
+ * 这样冷启动也不必申请麦克风权限（未授权时 deviceId 为空，diff 全是误报）。
  */
 export default function DeviceChangeNotice() {
+	const { isJoined } = useVoiceSessionContext();
 	const pending = useDeviceChangeStore((s) => s.pending);
 	const [dontAskAgain, setDontAskAgain] = useState(false);
 
-	useEffect(() => startDeviceChangeWatch(), []);
+	useEffect(() => {
+		if (!isJoined) return;
+		return startDeviceChangeWatch();
+	}, [isJoined]);
 
 	// 每次新提示都把勾选状态归零，避免上一次的选择被继承
 	useEffect(() => {

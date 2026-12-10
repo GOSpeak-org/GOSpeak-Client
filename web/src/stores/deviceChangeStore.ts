@@ -1,9 +1,5 @@
 import { create } from "zustand";
-import {
-	enumerateAudioDevices,
-	getResolvedInputDeviceId,
-	requestAudioPermission,
-} from "../hooks/media";
+import { enumerateAudioDevices } from "../hooks/media";
 import { useAudioDeviceStore } from "./audioDeviceStore";
 
 /** 单个设备维度的切换建议：从哪个设备换到哪个设备 */
@@ -123,9 +119,6 @@ function fallbackId(list: DeviceEntry[]): string {
 }
 
 async function detect() {
-	// 等启动时那次权限申请落地：未授权时 deviceId 为空，diff 出来全是噪声
-	await requestAudioPermission();
-
 	let devices: Awaited<ReturnType<typeof enumerateAudioDevices>>;
 	try {
 		devices = await enumerateAudioDevices();
@@ -216,16 +209,10 @@ export function startDeviceChangeWatch() {
 		md.addEventListener("devicechange", scheduleDetect);
 		removeListener = () =>
 			md.removeEventListener("devicechange", scheduleDetect);
-		// 权限落地后再建基线：此时 deviceId / label 才真实可用。
-		// 顺带补一个默认设备选择，否则「系统默认」空值无法跟踪具体设备变化。
-		void requestAudioPermission().then((granted) => {
-			if (granted) {
-				useAudioDeviceStore
-					.getState()
-					.ensureSelectedAudioInput(getResolvedInputDeviceId());
-			}
-			void detect();
-		});
+		// 不主动申请麦克风权限：未授权时 detect() 的 usable 判定会跳过建基线，
+		// 等用户真正授权（进房开麦 / 打开设置 / 麦克风测试）后 devicechange
+		// 会再触发一次，那时 deviceId 与 label 才真实可用。
+		void detect();
 	}
 
 	return () => {

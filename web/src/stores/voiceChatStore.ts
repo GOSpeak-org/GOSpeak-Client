@@ -142,13 +142,12 @@ const voiceChatActions = {
 	},
 };
 
+// 状态是纯数据且 setState 始终产生新对象，直接落盘即可；
+// 之前的 JSON 往返只多了一次全量深拷贝（成员音量拖动时是 O(成员数)）。
 const debouncedPersist = debounce((state: SelfVoiceChatState) => {
-	try {
-		const cleanState = JSON.parse(JSON.stringify(state));
-		set("voiceChatStore", cleanState);
-	} catch (error) {
-		console.error("Failed to serialize voice chat state:", error);
-	}
+	void set("voiceChatStore", state).catch((error: unknown) => {
+		console.error("Failed to persist voice chat state:", error);
+	});
 }, 200);
 
 // 监听&防抖持久化
