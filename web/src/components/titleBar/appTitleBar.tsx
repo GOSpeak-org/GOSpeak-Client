@@ -6,7 +6,7 @@ import {
 } from "@gospeak/components";
 import { Moon, Sun } from "lucide-react";
 import NotificationButton from "@/components/common/notificationButton";
-import ConnectionIndicator from "@/layouts/common/connectionIndicator";
+import ConnectionIndicator from "@/components/common/connectionIndicator";
 import { toggleDark, useThemeStore } from "@/stores/themeStore";
 
 interface AppTitleBarProps {

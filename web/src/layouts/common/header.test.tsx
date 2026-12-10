@@ -2,10 +2,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Header from "./header";
 
-vi.mock("@/components/titleBar/useRouteTitle", () => ({
+vi.mock("@/hooks/useRouteTitle", () => ({
 	useRouteTitle: () => "首页",
 }));
-vi.mock("./connectionIndicator", () => ({
+vi.mock("@/components/common/connectionIndicator", () => ({
 	default: () => <span data-testid="connection" />,
 }));
 

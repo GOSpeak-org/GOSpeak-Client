@@ -7,9 +7,9 @@ import {
 import { Moon, Sun } from "lucide-react";
 import { useEffect } from "react";
 import NotificationButton from "@/components/common/notificationButton";
-import { useRouteTitle } from "@/components/titleBar/useRouteTitle";
+import { useRouteTitle } from "@/hooks/useRouteTitle";
 import { initTheme, toggleDark, useThemeStore } from "@/stores/themeStore";
-import ConnectionIndicator from "./connectionIndicator";
+import ConnectionIndicator from "@/components/common/connectionIndicator";
 
 export default function Header() {
 	const isDark = useThemeStore((s) => s.isDark);

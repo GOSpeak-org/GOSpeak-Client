@@ -13,7 +13,7 @@ vi.mock("@gospeak/desktop", () => ({
 	createDesktop: () => ({ window: { setAppearance } }),
 }));
 
-vi.mock("@/layouts/common/connectionIndicator", () => ({
+vi.mock("@/components/common/connectionIndicator", () => ({
 	default: () => <span data-testid="connection" />,
 }));
 

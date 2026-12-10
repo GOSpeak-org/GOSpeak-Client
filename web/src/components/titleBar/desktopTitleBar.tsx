@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useThemeStore } from "@/stores/themeStore";
 import { useUserStore } from "@/stores/userStore";
 import AppTitleBar from "./appTitleBar";
-import { useRouteTitle } from "./useRouteTitle";
+import { useRouteTitle } from "@/hooks/useRouteTitle";
 
 /**
  * 桌面构建的窗口标题栏。Web 构建里 `__GOSPEAK_DESKTOP__` 恒为 false，
