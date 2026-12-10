@@ -8,13 +8,13 @@
 | `layouts/` | 应用外壳 `layout.tsx` + `common/`（header/main/sidebar/domainWorkspace） |
 | `components/` | 业务组件，按 room / chat / textRoom / domain / discover / manage / modal / form / oauth / profile / dashboard 分组；`common/` 含三层错误边界 |
 | `stores/` | zustand：`useXxxStore` hook + `xxxStore` 门面（socket/user/domain/chat/voiceChat/theme/notification/screenShare/…） |
-| `hooks/` | React hooks（节选：media、useUpload、useDeepLinkNavigation、useOverlayRelay、useMemberRoster、useTypingReporter、移动端 hooks…） |
+| `hooks/` | React hooks（节选：useUpload、useDeepLinkNavigation、useOverlayRelay、useMemberRoster、useTypingReporter、移动端 hooks…）。音频设备枚举在 `@gospeak/voice`，不在这里 |
 | ~~`api/`~~ | 已抽成 workspace 包 `@gospeak/api-client`（axios 拦截 + 按领域 typed API），本目录不再放 HTTP 代码 |
 | `access/` | 权限判定（单一入口）：`permissions`（全局权限码 / 封禁）、`domainPermissions`（域角色回落全局）、`roomPermissions`（房间管理权，与服务端 RoomHandler 对齐）。只读 `user.permissions` 与 `myRolePermissions`，禁止内置 role→权限码映射表 |
 | `socket/` | 只是**装配层**：`transport`（传输单例：适配器 + ack + 连接等待，不依赖 store）、`eventHandlers`（wire 事件消费回调注册表）、`lifecycle`（连接生命周期 + store 驱动 + rejoin 编排）、`socketEvents`（wire 事件 → store/音频）。传输实现（wsClient / ack / events / roomState / tabLock / providerReload / types）在 `@gospeak/realtime` |
 | ~~`handler_audio/`~~ | 已抽成 workspace 包 `@gospeak/voice`（`engine` 音频图 / `playout` 远端播放与设备 / `notificationSounds`）；发言高亮在 `stores/speakingStore.ts` |
 | ~~`protocol/`~~ | 已抽成 workspace 包 `@gospeak/protocol`（`generated/` 为 gen-protocol 产物，**勿手改**；手写 DTO 在 `conversation`/`announcement`/`ws`） |
-| `types/` `utils/` `assets/` | 本地 DTO / 工具（errorReport/exportLog/clientLog/backgroundFailure…）/ 静态资源 |
+| `types/` `utils/` `assets/` | 本地 DTO / 工具（errorReport/exportLog/clientLog/backgroundFailure/connectivity/themeBootstrap/sfuClient…）/ 静态资源 |
 
 ## 约定
 

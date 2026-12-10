@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { enumerateAudioDevices } from "../hooks/media";
+import { enumerateAudioDevices } from "@gospeak/voice";
 import { useAudioDeviceStore } from "./audioDeviceStore";
 
 /** 单个设备维度的切换建议：从哪个设备换到哪个设备 */

@@ -9,7 +9,7 @@ vi.mock("idb-keyval", () => ({ get: getMock, set: setMock }));
 vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
-vi.mock("../hooks/media", () => ({
+vi.mock("@gospeak/voice", () => ({
 	getAudioDevices: vi.fn(async () => ({ audioinputs: [], audiooutputs: [] })),
 }));
 

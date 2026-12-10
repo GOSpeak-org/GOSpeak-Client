@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * media.ts 的权限申请有两个必须成立的行为：
+ * devices.ts 的权限申请有两个必须成立的行为：
  *
  * 1. 授权失败后必须能重试 —— 之前把失败结果缓存在 audioPermissionPromise 里，
  *    用户点「重试」只会拿到同一个已失败的 promise，永远不会重新申请。
@@ -51,7 +51,7 @@ describe("requestAudioPermission", () => {
 
 	it("授权成功后缓存，重复调用不再弹权限框", async () => {
 		getUserMediaMock.mockResolvedValue(fakeStream());
-		const { requestAudioPermission } = await import("./media");
+		const { requestAudioPermission } = await import("./devices");
 
 		await expect(requestAudioPermission()).resolves.toBe(true);
 		await expect(requestAudioPermission()).resolves.toBe(true);
@@ -60,7 +60,7 @@ describe("requestAudioPermission", () => {
 
 	it("授权被拒后再次调用会重新申请（不缓存失败）", async () => {
 		getUserMediaMock.mockRejectedValueOnce(denied());
-		const { requestAudioPermission } = await import("./media");
+		const { requestAudioPermission } = await import("./devices");
 
 		await expect(requestAudioPermission()).resolves.toBe(false);
 
@@ -72,7 +72,7 @@ describe("requestAudioPermission", () => {
 
 	it("授权被拒时返回 false，不抛异常", async () => {
 		getUserMediaMock.mockRejectedValue(denied());
-		const { requestAudioPermission } = await import("./media");
+		const { requestAudioPermission } = await import("./devices");
 
 		await expect(requestAudioPermission()).resolves.toBe(false);
 	});
@@ -97,7 +97,7 @@ describe("getAudioDevices", () => {
 			},
 			{ deviceId: "spk", groupId: "g", label: "扬声器", kind: "audiooutput" },
 		]);
-		const { getAudioDevices } = await import("./media");
+		const { getAudioDevices } = await import("./devices");
 
 		const devices = await getAudioDevices();
 		expect(devices.audioinputs).toHaveLength(1);
@@ -107,7 +107,7 @@ describe("getAudioDevices", () => {
 
 	it("授权被拒：抛出权限错误，而不是返回空设备列表", async () => {
 		getUserMediaMock.mockRejectedValue(denied());
-		const { getAudioDevices } = await import("./media");
+		const { getAudioDevices } = await import("./devices");
 
 		await expect(getAudioDevices()).rejects.toMatchObject({
 			name: "NotAllowedError",

@@ -39,7 +39,7 @@ import {
 } from "@/socket/lifecycle";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
-import { loadSfuClient } from "../services/loadSfuClient";
+import { loadSfuClient } from "@/utils/sfuClient";
 import { getVoiceProviderAdapter } from "../session/providers";
 import {
 	createVoiceJoinCoordinator,

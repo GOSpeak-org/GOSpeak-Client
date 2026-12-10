@@ -46,7 +46,7 @@ vi.mock("@gospeak/realtime/providerReload", () => ({
 	createProviderReloadHandler: () => vi.fn(),
 }));
 
-vi.mock("@/components/room/services/loadSfuClient", () => ({
+vi.mock("@/utils/sfuClient", () => ({
 	preloadSfuClient: vi.fn(),
 }));
 

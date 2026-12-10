@@ -6,7 +6,6 @@
 
 ```
 hooks/
-├── media.ts              # 音频设备枚举（getAudioDevices，getUserMedia 授权后 enumerateDevices）
 ├── useAuthParallax.ts    # 登录/注册页鼠标视差（lerp 缓动写 --px/--py，尊重 prefers-reduced-motion）
 ├── useUpload.ts          # 统一文件上传（presign → PUT 直传 / POST → confirm，含进度与错误态）
 ├── useMemberRoster.ts / memberRoster.ts  # 成员名册
@@ -31,18 +30,16 @@ components/room/
 │   ├── runVoiceJoin.ts        # 进房执行 + 同 joinKey 并发合并（inFlightJoins）+ VoiceJoinAbortError
 │   ├── voiceSessionTypes.ts   # Session / VoicePhase / VoiceProviderAdapter 等领域类型
 │   └── voiceSessionUi.ts      # 重连 toast 等 UI 副作用
-└── services/
-    └── loadSfuClient.ts       # provider chunk 预热 + createSFUClient 动态加载
+└── …
 ```
+
+音频设备枚举（`getAudioDevices` / `enumerateAudioDevices` / 权限申请）已收进 `@gospeak/voice`（`devices`），`audioDeviceStore` / `deviceChangeStore` 从包入口导入；SFU client 的装配（provider 记忆 + chunk 预热 + 在线探测注入）在 `web/src/utils/sfuClient.ts`。
 
 ## Current state
 
 `hooks/` 只保留通用 UI/工具 hook；房间媒体能力全部在 `components/room/` 下按 UI / 编排 / provider 适配 / SFU 加载分层。SFU 会话由常驻 `VoiceSessionProvider` 持有，视图组件通过 context 消费——切到文字频道不会卸载会话、不会中断通话。`useVoiceSession.ts` 是锁定的编排入口，provider 专属的连接目标、token 字段等改动应落在 `session/providers.ts`、`session/runVoiceJoin.ts` 或 `packages/sfu-client/*`，不要扩散进编排 hook。
 
 ## Key Hooks
-
-### media.ts
-`getAudioDevices()`：先 `getUserMedia` 拿到授权，再 `enumerateDevices()` 归类出 `audioinputs` / `audiooutputs`，供 `audioDeviceStore` 使用。
 
 ### useAuthParallax.ts
 登录/注册页鼠标视差，目标点 lerp 缓动后写入 `--px` / `--py`，各层按 `--depth` 取位移；`prefers-reduced-motion` 时直接跳过。
@@ -55,7 +52,7 @@ Local 模式的中转上传**必须用原生 `fetch`**（见 `api/storage.ts#upl
 ### 语音会话分层职责
 - `useVoiceSession`：`useQuery` 拉 join token、维护会话阶段与 teardown，调用 `runVoiceJoin` 完成进房。
 - `providers.ts` / `runVoiceJoin.ts`：provider 适配与并发进房合并，隔离 provider 差异。
-- `loadSfuClient.ts`：动态加载 SFU client（连接信息解析在 `session/providers.ts`）。
+- `utils/sfuClient.ts`：动态加载 SFU client（连接信息解析在 `session/providers.ts`）。
 - `useRoomAudioBridge` / `useRoomSounds`：把会话接到音频处理与提示音，属于编排层，不进入 SFU 抽象层。
 
 ## Audio Pipeline

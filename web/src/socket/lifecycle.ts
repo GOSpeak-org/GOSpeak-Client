@@ -7,7 +7,7 @@ import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads
 import { createProviderReloadHandler } from "@gospeak/realtime/providerReload";
 import { createTabLock } from "@gospeak/realtime/tabLock";
 import type { RoomPresenceEvent } from "@gospeak/realtime/types";
-import { preloadSfuClient } from "@/components/room/services/loadSfuClient";
+import { preloadSfuClient } from "@/utils/sfuClient";
 import {
 	dispatchAnnouncementNew,
 	dispatchMessageCreated,

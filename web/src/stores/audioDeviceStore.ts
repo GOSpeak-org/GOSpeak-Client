@@ -3,7 +3,7 @@ import { get, set } from "idb-keyval";
 import { debounce } from "lodash-es";
 import { create } from "zustand";
 import { toast } from "@gospeak/components";
-import { getAudioDevices } from "../hooks/media";
+import { getAudioDevices } from "@gospeak/voice";
 import { localizedApiMessage } from "@gospeak/api-client";
 
 interface AudioDeviceInfo {

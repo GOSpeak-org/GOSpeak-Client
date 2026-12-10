@@ -33,7 +33,7 @@ describe("loadSfuClient", () => {
 	});
 
 	it("preloads provider before create", async () => {
-		const mod = await import("./loadSfuClient");
+		const mod = await import("./sfuClient");
 		const callOrder: string[] = [];
 		preloadSFUClient.mockImplementation(async () => {
 			callOrder.push("preload");
@@ -56,7 +56,7 @@ describe("loadSfuClient", () => {
 	});
 
 	it("defaults the online probe to navigator.onLine", async () => {
-		const mod = await import("./loadSfuClient");
+		const mod = await import("./sfuClient");
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
 
 		await mod.loadSfuClient("livekit");
@@ -72,7 +72,7 @@ describe("loadSfuClient", () => {
 		vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
 		setTransportProbe(() => false);
 
-		const mod = await import("./loadSfuClient");
+		const mod = await import("./sfuClient");
 		await mod.loadSfuClient("livekit");
 
 		const options = createSFUClient.mock.calls.at(-1)?.[1] as
@@ -84,7 +84,7 @@ describe("loadSfuClient", () => {
 	});
 
 	it("lets explicit options override the default probe", async () => {
-		const mod = await import("./loadSfuClient");
+		const mod = await import("./sfuClient");
 		const isOnline = () => true;
 
 		await mod.loadSfuClient("livekit", {
