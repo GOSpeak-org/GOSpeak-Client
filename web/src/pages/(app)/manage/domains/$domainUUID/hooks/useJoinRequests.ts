@@ -6,7 +6,7 @@ import {
 	listJoinRequests,
 	reviewJoinRequest,
 	setJoinApproval,
-} from "@/api/inviteJoin";
+} from "@gospeak/api-client/inviteJoin";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
 

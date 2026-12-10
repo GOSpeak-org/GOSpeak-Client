@@ -8,8 +8,8 @@ import {
 	createAnnouncement,
 	deleteAnnouncement,
 	updateAnnouncement,
-} from "@/api/announcement";
-import { getMyDomainsDetailed } from "@/api/domain";
+} from "@gospeak/api-client/announcement";
+import { getMyDomainsDetailed } from "@gospeak/api-client/domain";
 import {
 	ManageHeader,
 	ManageLoading,
@@ -21,7 +21,7 @@ import {
 } from "@/components/manage/ManageShell";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import MarkdownText from "@/components/textRoom/MarkdownText";
-import type { AnnouncementDTO } from "@/protocol/announcement";
+import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/utils/permissions";
 import { toastActionError } from "@/utils/toast";

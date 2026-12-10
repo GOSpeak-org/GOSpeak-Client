@@ -21,15 +21,11 @@ describe("build flags / 三目标一致性", () => {
 			expect(flags.DESKTOP_BUILD).toBe(target === "desktop");
 			expect(flags.MOBILE_BUILD).toBe(target === "mobile");
 			expect(flags.WEB_BUILD).toBe(target === "web");
-			expect(flags.WEB_BUILD).toBe(
-				!flags.DESKTOP_BUILD && !flags.MOBILE_BUILD,
-			);
+			expect(flags.WEB_BUILD).toBe(!flags.DESKTOP_BUILD && !flags.MOBILE_BUILD);
 			expect(
-				[
-					flags.DESKTOP_BUILD,
-					flags.MOBILE_BUILD,
-					flags.WEB_BUILD,
-				].filter(Boolean),
+				[flags.DESKTOP_BUILD, flags.MOBILE_BUILD, flags.WEB_BUILD].filter(
+					Boolean,
+				),
 			).toHaveLength(1);
 		});
 	}

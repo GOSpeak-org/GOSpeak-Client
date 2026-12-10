@@ -17,7 +17,7 @@ import {
 import clsx from "clsx";
 import { Fragment, useState } from "react";
 import { GripVertical, Hash, Lock, Mic, Plus } from "lucide-react";
-import type { RoomInfo } from "@/socket/types";
+import type { RoomInfo } from "@gospeak/realtime/types";
 
 export type EditBlock = {
 	uuid: string;

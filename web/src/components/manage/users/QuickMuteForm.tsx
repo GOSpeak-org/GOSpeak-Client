@@ -1,4 +1,4 @@
-import type { BackendUser } from "@/api/auth";
+import type { BackendUser } from "@gospeak/api-client/auth";
 import {
 	Button,
 	Select,

@@ -7,7 +7,9 @@ const mocks = vi.hoisted(() => ({
 	textRoom: "room-1" as string | null,
 }));
 
-vi.mock("@/api/message", () => ({ searchMessages: mocks.searchMessages }));
+vi.mock("@gospeak/api-client/message", () => ({
+	searchMessages: mocks.searchMessages,
+}));
 vi.mock("@/stores/textRoomStore", () => ({
 	useTextRoomStore: { getState: () => ({ textRoom: mocks.textRoom }) },
 }));

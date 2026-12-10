@@ -67,6 +67,31 @@ importers:
         specifier: ^8.6.2
         version: 8.6.2
 
+  packages/api-client:
+    dependencies:
+      '@gospeak/platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@gospeak/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@gospeak/sfu-client':
+        specifier: workspace:*
+        version: link:../sfu-client
+      axios:
+        specifier: ^1.21.0
+        version: 1.21.1
+    devDependencies:
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.0.1
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.2(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))
+
   packages/components:
     dependencies:
       '@radix-ui/react-avatar':
@@ -221,6 +246,34 @@ importers:
         specifier: ^5.1.1
         version: 5.1.2(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))
 
+  packages/protocol:
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.2(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))
+
+  packages/realtime:
+    dependencies:
+      '@gospeak/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@gospeak/sfu-client':
+        specifier: workspace:*
+        version: link:../sfu-client
+    devDependencies:
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.0.1
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.2(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))
+
   packages/sfu-client:
     dependencies:
       livekit-client:
@@ -266,6 +319,9 @@ importers:
       '@fontsource-variable/noto-sans-sc':
         specifier: ^5.3.1
         version: 5.3.1
+      '@gospeak/api-client':
+        specifier: workspace:*
+        version: link:../packages/api-client
       '@gospeak/components':
         specifier: workspace:*
         version: link:../packages/components
@@ -275,6 +331,12 @@ importers:
       '@gospeak/mobile-capabilities':
         specifier: workspace:*
         version: link:../packages/mobile-capabilities
+      '@gospeak/protocol':
+        specifier: workspace:*
+        version: link:../packages/protocol
+      '@gospeak/realtime':
+        specifier: workspace:*
+        version: link:../packages/realtime
       '@gospeak/sfu-client':
         specifier: workspace:*
         version: link:../packages/sfu-client

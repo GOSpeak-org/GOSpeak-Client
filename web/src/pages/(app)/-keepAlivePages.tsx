@@ -1,0 +1,28 @@
+import { lazy, type ReactNode } from "react";
+
+/**
+ * (app) 外壳下需要保活的页面表（KeepAliveOutlet 在 `(app)/route` 里消费）。
+ *
+ * 懒加载：页面常驻是「访问过之后」的事，没理由在进入 (app) 时就把三个页面的
+ * chunk 一起拉下来（单 chat 就有 128 kB）。Suspense 在 KeepAliveOutlet 内只包住
+ * 各自页面，避免一页加载失败或变慢时把已渲染的页也一起退回占位。
+ *
+ * 约束见 `components/common/keepAliveOutlet`：key 必须是精确 pathname，
+ * 页面内不得使用 useParams / useSearch / useRouteContext。
+ */
+const DiscoverPage = lazy(() =>
+	import("@/pages/(app)/discover").then((m) => ({ default: m.DiscoverPage })),
+);
+const ChatPage = lazy(() =>
+	import("@/pages/(app)/chat").then((m) => ({ default: m.ChatPage })),
+);
+const ProfilePage = lazy(() =>
+	import("@/pages/(app)/profile").then((m) => ({ default: m.ProfilePage })),
+);
+
+/** key 是精确 pathname，value 是常驻元素。 */
+export const APP_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
+	"/discover": <DiscoverPage />,
+	"/chat": <ChatPage />,
+	"/profile": <ProfilePage />,
+};

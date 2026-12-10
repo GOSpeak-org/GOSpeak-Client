@@ -1,5 +1,5 @@
 import { Button } from "@gospeak/components";
-import type { Domain } from "@/api/domain";
+import type { Domain } from "@gospeak/api-client/domain";
 import { ManageLoading } from "@/components/manage/ManageShell";
 import DiscoverDomainCard from "./DiscoverDomainCard";
 

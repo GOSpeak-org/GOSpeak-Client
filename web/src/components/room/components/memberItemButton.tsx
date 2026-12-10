@@ -1,5 +1,5 @@
 import { MicOff } from "lucide-react";
-import type { MemberInfo } from "@/socket/types";
+import type { MemberInfo } from "@gospeak/realtime/types";
 import Avatar from "../../common/avatar";
 
 interface MemberItemButtonPropsType {

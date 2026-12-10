@@ -6,13 +6,13 @@ const mocks = vi.hoisted(() => ({
 	cacheGetMessages: vi.fn(async () => [] as unknown[]),
 }));
 
-vi.mock("@/api/conversation", () => ({
+vi.mock("@gospeak/api-client/conversation", () => ({
 	listConversations: vi.fn(async () => []),
 	getConversationMessages: mocks.getConversationMessages,
 	markConversationRead: mocks.markConversationRead,
 	sendDirectMessage: vi.fn(async () => ({})),
 }));
-vi.mock("@/api/message", () => ({ listMessages: vi.fn() }));
+vi.mock("@gospeak/api-client/message", () => ({ listMessages: vi.fn() }));
 vi.mock("@/utils/idb-cache", () => ({
 	chatCache: {
 		getConversations: vi.fn(async () => []),

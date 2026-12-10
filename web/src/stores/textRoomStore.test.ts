@@ -33,11 +33,11 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock("@/api/message", () => ({
+vi.mock("@gospeak/api-client/message", () => ({
 	listMessages: mocks.listMessages,
 	listMessagesSince: mocks.listMessagesSince,
 }));
-vi.mock("@/api/unread", () => ({
+vi.mock("@gospeak/api-client/unread", () => ({
 	markRoomReadRemote: mocks.markRoomReadRemote,
 	listUnreadCursors: vi.fn(async () => []),
 }));

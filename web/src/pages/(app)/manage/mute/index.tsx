@@ -10,8 +10,13 @@ import {
 	UserX,
 } from "lucide-react";
 import { useState } from "react";
-import { cancelMute, createMute, listMutes, type MuteRecord } from "@/api/mute";
-import { listUsers } from "@/api/user";
+import {
+	cancelMute,
+	createMute,
+	listMutes,
+	type MuteRecord,
+} from "@gospeak/api-client/mute";
+import { listUsers } from "@gospeak/api-client/user";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import {

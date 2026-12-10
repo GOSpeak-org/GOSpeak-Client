@@ -4,7 +4,7 @@ import {
 	type DomainMember,
 	kickDomainMember,
 	updateDomainMemberRole,
-} from "@/api/domain";
+} from "@gospeak/api-client/domain";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";

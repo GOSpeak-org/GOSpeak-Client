@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type { DomainRole } from "@/api/domain";
+import type { DomainRole } from "@gospeak/api-client/domain";
 import DomainRolePanel from "@/components/manage/DomainRolePanel";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { btnGhostXs } from "./shared";

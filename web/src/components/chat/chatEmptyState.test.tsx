@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ConversationDTO } from "@/api/conversation";
+import type { ConversationDTO } from "@gospeak/api-client/conversation";
 
 const mocks = vi.hoisted(() => ({
 	conversations: [] as ConversationDTO[],

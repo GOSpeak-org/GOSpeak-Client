@@ -10,7 +10,7 @@
 |---|---|
 | 框架 | React 19 + react-dom 19 + TypeScript |
 | 路由 | `@tanstack/react-router`（文件路由 `src/pages`，`routeTree.gen.ts` 自动生成） |
-| 数据 | `@tanstack/react-query` + axios（`src/api/apiClient.ts` 统一拦截与会话续期） |
+| 数据 | `@tanstack/react-query` + `@gospeak/api-client`（axios 统一拦截与会话续期） |
 | 状态 | zustand（`useXxxStore` selector + `xxxStore` 命令式门面） |
 | UI | workspace 包 `@gospeak/components`（Radix 无头组件 + 自有主题 token）|
 | 样式 | Tailwind CSS 4（`@tailwindcss/vite`），主题变量见 `packages/components/src/theme.css` |

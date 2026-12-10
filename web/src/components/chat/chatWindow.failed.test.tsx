@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PrivateMessageDTO } from "@/api/conversation";
+import type { PrivateMessageDTO } from "@gospeak/api-client/conversation";
 
 const h = vi.hoisted(() => ({
 	messages: [] as (PrivateMessageDTO & { _status?: string; _error?: string })[],

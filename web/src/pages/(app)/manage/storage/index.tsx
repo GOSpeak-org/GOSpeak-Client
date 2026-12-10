@@ -13,7 +13,7 @@ import {
 	type StorageConfigInput,
 	testStorageConfig,
 	updateStorageConfig,
-} from "@/api/storage";
+} from "@gospeak/api-client/storage";
 import {
 	ManageHeader,
 	ManageLoading,

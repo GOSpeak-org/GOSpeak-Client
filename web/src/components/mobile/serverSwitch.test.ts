@@ -5,7 +5,7 @@ const h = vi.hoisted(() => ({
 	logoutApi: vi.fn(async () => {}),
 }));
 
-vi.mock("@/api/auth", () => ({ logout: () => h.logoutApi() }));
+vi.mock("@gospeak/api-client/auth", () => ({ logout: () => h.logoutApi() }));
 vi.mock("@/stores/userStore", () => ({
 	userStore: { clearAuth: () => h.clearAuth() },
 }));

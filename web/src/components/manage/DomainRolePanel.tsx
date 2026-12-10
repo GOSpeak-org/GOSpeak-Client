@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { MousePointerClick, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { DomainRole } from "@/api/domain";
-import { listPermissions } from "@/api/permission";
+import type { DomainRole } from "@gospeak/api-client/domain";
+import { listPermissions } from "@gospeak/api-client/permission";
 import { ManageSection } from "@/components/manage/ManageShell";
 
 const PERMISSION_GROUP_LABELS: Record<string, string> = {

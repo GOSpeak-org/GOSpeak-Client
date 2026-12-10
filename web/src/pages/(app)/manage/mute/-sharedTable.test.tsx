@@ -29,12 +29,12 @@ vi.mock("@gospeak/components", async () => {
 		}),
 	};
 });
-vi.mock("@/api/mute", () => ({
+vi.mock("@gospeak/api-client/mute", () => ({
 	listMutes: vi.fn(),
 	createMute: vi.fn(),
 	cancelMute: vi.fn(),
 }));
-vi.mock("@/api/user", () => ({ listUsers: vi.fn() }));
+vi.mock("@gospeak/api-client/user", () => ({ listUsers: vi.fn() }));
 vi.mock("@/utils/permissions", () => ({ hasPermission: () => true }));
 vi.mock("@/utils/accessDenied", () => ({ denyAccess: () => {} }));
 vi.mock("@/components/manage/UserSearchSelect", () => ({

@@ -10,7 +10,11 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"web/src/**/*.{ts,tsx,js,json,jsonc,css,scss}",
+			"packages/api-client/**/*.{ts,tsx,json,jsonc}",
 			"packages/components/**/*.{ts,tsx,json,jsonc,css}",
+			"packages/platform/**/*.{ts,json,jsonc}",
+			"packages/protocol/**/*.{ts,tsx,json,jsonc}",
+			"packages/realtime/**/*.{ts,tsx,json,jsonc}",
 			"packages/sfu-client/**/*.{ts,tsx,json,jsonc,css}",
 			"packages/plugin-sdk/**/*.{ts,tsx,js,mjs,json,jsonc}",
 			"plugins/**/*.{js,json,jsonc}",

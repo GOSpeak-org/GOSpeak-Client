@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/api/oauth", () => ({
+vi.mock("@gospeak/api-client/oauth", () => ({
 	getEnabledProviders: vi.fn(async () => [
 		{ name: "github", display_name: "GitHub", icon_url: "" },
 		{ name: "qq", display_name: "QQ", icon_url: "" },
@@ -15,7 +15,7 @@ vi.mock("@/api/oauth", () => ({
 	unlinkAccount: vi.fn(async () => null),
 }));
 
-vi.mock("@/api/auth", () => ({
+vi.mock("@gospeak/api-client/auth", () => ({
 	changePassword: vi.fn(async () => {}),
 }));
 
@@ -23,8 +23,8 @@ vi.mock("@/components/oauth/ProviderIcon", () => ({
 	default: ({ name }: { name: string }) => <span>{name}-icon</span>,
 }));
 
-import { changePassword } from "@/api/auth";
-import { unlinkAccount } from "@/api/oauth";
+import { changePassword } from "@gospeak/api-client/auth";
+import { unlinkAccount } from "@gospeak/api-client/oauth";
 import { AccountTab } from "./account";
 
 const renderTab = () => {

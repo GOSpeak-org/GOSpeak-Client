@@ -1,4 +1,4 @@
-import { logout as logoutApi } from "@/api/auth";
+import { logout as logoutApi } from "@gospeak/api-client/auth";
 import { userStore } from "@/stores/userStore";
 
 const LOGOUT_TIMEOUT_MS = 2000;

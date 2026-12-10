@@ -7,7 +7,7 @@ import {
 	type EmailConfigInput,
 	getEmailConfig,
 	updateEmailConfig,
-} from "@/api/email";
+} from "@gospeak/api-client/email";
 import {
 	ManageHeader,
 	ManageLoading,

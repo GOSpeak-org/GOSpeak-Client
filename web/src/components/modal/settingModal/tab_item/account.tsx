@@ -2,13 +2,13 @@ import { Button, toast } from "@gospeak/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Unlink } from "lucide-react";
 import { useEffect, useState } from "react";
-import { changePassword } from "@/api/auth";
+import { changePassword } from "@gospeak/api-client/auth";
 import {
 	getEnabledProviders,
 	getOAuthBindURL,
 	listLinkedAccounts,
 	unlinkAccount,
-} from "@/api/oauth";
+} from "@gospeak/api-client/oauth";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import PasswordInput from "@/components/common/passwordInput";
 import ProviderIcon from "@/components/oauth/ProviderIcon";

@@ -1,7 +1,7 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Skeleton } from "@gospeak/components";
 import { Pencil, Trash2 } from "lucide-react";
-import type { OAuthProvider } from "@/api/oauth";
+import type { OAuthProvider } from "@gospeak/api-client/oauth";
 import {
 	ManageEmpty,
 	ManageSection,

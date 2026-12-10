@@ -18,8 +18,8 @@ import {
 } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RemoteVideoTrackLike } from "@gospeak/sfu-client/types";
-import { createMute } from "@/api/mute";
-import { fetchUserInfo } from "@/api/user";
+import { createMute } from "@gospeak/api-client/mute";
+import { fetchUserInfo } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
 import ConfirmModal from "@/components/common/ConfirmModal";
@@ -37,10 +37,7 @@ import {
 	useVoiceChatActions,
 	useVoiceChatStore,
 } from "@/stores/voiceChatStore";
-import {
-	isRoomPasswordError,
-	localizedApiMessage,
-} from "@/utils/errorMessages";
+import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
 import { hasPermission } from "@/utils/permissions";
 import { toastActionError } from "@/utils/toast";
 import ScreenShareView from "./ScreenShareView";

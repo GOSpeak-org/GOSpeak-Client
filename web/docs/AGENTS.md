@@ -11,7 +11,7 @@ GOSpeak 前端客户端：React 19 + TypeScript 的单页应用，提供语音�
 - **Framework**: React 19 + react-dom 19
 - **Routing**: `@tanstack/react-router`（文件路由 `src/pages`，`routeTree.gen.ts` 由 Vite 插件自动生成）
 - **State**: zustand（`useXxxStore` selector hook + `xxxStore` 命令式门面，见 `src/stores`）
-- **Data Fetching**: `@tanstack/react-query` + axios（`src/api/apiClient.ts` 统一拦截、错误 toast、会话续期）
+- **Data Fetching**: `@tanstack/react-query` + `@gospeak/api-client`（axios 统一拦截、会话续期；错误提示经 `setApiErrorNotifier` 端口注入 `utils/toast`）
 - **Styling**: Tailwind CSS v4 + `@gospeak/components` 主题 token（`packages/components/src/theme.css`）；类名合并用 `cn()`（clsx + tailwind-merge）
 - **UI Library**: workspace 包 `@gospeak/components`（Radix 无头组件：Button / Card / Dialog / Input / Avatar / Toaster）
 - **Icons / Toast**: `lucide-react` / sonner（品牌图标用 `components/oauth/ProviderIcon.tsx`）
@@ -49,15 +49,15 @@ src/
 │   └── common/     # 通用组件，含错误边界 errorBoundary.tsx（ErrorBoundary / PageErrorBoundary / RouteErrorComponent / withErrorBoundary）/ errorFallback.tsx
 ├── stores/         # zustand store → 详见 docs/design/AGENTS-stores.md
 ├── hooks/          # React hooks → 详见 docs/design/AGENTS-hooks.md
-├── api/            # HTTP 客户端封装（axios）与按领域拆分的 API 模块
-├── socket/         # WS 客户端：wsClient / events / socketEvents / roomState / providerReload / tabLock / types
-├── handler_audio/  # 音频处理（AudioContext、按成员音量控制）
-├── protocol/       # WS 协议类型（generated/ 为生成产物勿手改）
-├── types/ utils/ assets/
+├── socket/         # 信令装配层：lifecycle（连接生命周期）/ socketEvents（wire 事件 → store）；传输实现在 @gospeak/realtime
+├── handler_audio/  # 音频装配（engine：唯一 AudioContext；index：远端播放/音量/输出设备）
+├── types/ utils/ assets/   # 本地 DTO（如带 _status 的消息类型）、工具、静态资源
 ├── main.tsx        # 入口：QueryClientProvider + RouterProvider
 ├── styles.css      # 全局样式入口
 └── routeTree.gen.ts # 自动生成，勿手改
 ```
+
+HTTP / 协议 / 信令传输不在本包内：`packages/api-client`（网络层）、`packages/protocol`（WS 契约与生成物）、`packages/realtime`（WebSocket 传输与 wire 解析）。
 
 ## Key Patterns
 
@@ -98,7 +98,7 @@ src/
 ### Error Handling
 - 三层边界：组件级 `<ErrorBoundary>`（局部 fallback + 重试 + `resetKeys`）、页面级 `PageErrorBoundary`（`(app)/route.tsx` 以 `resetKeys={[pathname]}` 包住 Layout + Outlet，路由切换自动 `reset()`）、路由级 `RouteErrorComponent`（`main.tsx` 的 `defaultErrorComponent` 与 `__root.tsx` 的 `errorComponent`）
 - loader 抛错时重试需 `router.invalidate()`，由 `main.tsx` 注入 `onRetry`
-- 异步错误不重抛进边界：用户可见反馈走 `apiClient` 拦截器 toast 与 `utils/backgroundFailure.ts`；`window.error` / `unhandledrejection` 由 `installGlobalErrorHandlers()` 兜底上报
+- 异步错误不重抛进边界：用户可见反馈走 `@gospeak/api-client` 拦截器（提示实现由 `main.tsx` 通过 `setApiErrorNotifier` 注入 `utils/toast`）与 `utils/backgroundFailure.ts`；`window.error` / `unhandledrejection` 由 `installGlobalErrorHandlers()` 兜底上报
 - 统一上报入口 `src/utils/errorReport.ts`，导出 `normalizeError` / `registerErrorReporter`（可接 Sentry 等外部日志服务）/ `reportError` / `errorSummary` / `installGlobalErrorHandlers`，`ErrorScope = "component" | "page" | "route" | "global"`；生产环境错误详情不暴露堆栈
 
 ### Desktop 条件编译
@@ -112,7 +112,7 @@ src/
 ## Conventions
 
 - 文件名沿用所在目录既有风格：页面平铺 `discover.tsx`、通用组件 `camelCase`、页面私有组件多为 `PascalCase`
-- 事件名与 payload 类型由 `src/protocol/generated/` 提供（后端 `internal/protocol` 经 gen-protocol 生成，禁止手改）；`src/socket/events.ts` 仅重导出
+- 事件名与 payload 类型由 `@gospeak/protocol/generated/` 提供（后端 `internal/protocol` 经 gen-protocol 生成，禁止手改）；`@gospeak/realtime/events` 仅重导出
 - TypeScript 严格模式；Biome 开启 `noUnusedImports: error`、`noExplicitAny: off`
 - 页面编排层保持轻量，复杂 UI 下沉到同级 `components/`（该目录不会被生成成路由）
 - 仓库级约束（分层与错误处理、协议单一事实源、UI token、Git/文档卫生）见根 `AGENTS.md`，本文件不复述

@@ -1,13 +1,13 @@
 import { createServerConfig, inDesktop } from "@gospeak/desktop";
 import { create } from "zustand";
-import { getProfile, logout as logoutApi } from "@/api/auth";
+import { getProfile, logout as logoutApi } from "@gospeak/api-client/auth";
 import {
 	isAuthFailure,
 	readSessionExpiry,
 	recordSessionExpiry as persistSessionExpiry,
 	refreshSession,
-} from "@/api/authTransport";
-import { USER_STORAGE_KEY } from "@/api/sessionCache";
+} from "@gospeak/api-client/authTransport";
+import { USER_STORAGE_KEY } from "@gospeak/api-client/sessionCache";
 import { reportError } from "@/utils/errorReport";
 
 export interface UserInfo {

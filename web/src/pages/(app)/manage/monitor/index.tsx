@@ -22,7 +22,7 @@ import {
 	checkServerUpdate,
 	getServerVersion,
 	type ServerUpdateInfo,
-} from "@/api/system";
+} from "@gospeak/api-client/system";
 
 interface HealthSnapshot {
 	timestamp: string;

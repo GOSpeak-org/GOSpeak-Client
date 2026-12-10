@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { RoomListLayoutPayload } from "@/protocol/generated/payloads";
-import type { RoomInfo } from "@/socket/types";
+import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
+import type { RoomInfo } from "@gospeak/realtime/types";
 import {
 	groupRoomsForSidebar,
 	visibleRowsAfterCollapse,

@@ -1,4 +1,4 @@
-import type { UpdateSFUConfigParams } from "@/api/sfu";
+import type { UpdateSFUConfigParams } from "@gospeak/api-client/sfu";
 import { PROVIDER_FIELD_KEYS, type SecretFlags } from "./constants";
 import { z } from "zod";
 

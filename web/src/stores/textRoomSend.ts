@@ -1,5 +1,5 @@
 import { toast } from "@gospeak/components";
-import { EVENTS } from "@/socket/events";
+import { EVENTS } from "@gospeak/realtime/events";
 import { socketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 import {
@@ -8,7 +8,7 @@ import {
 } from "@/stores/messageSendMachine";
 import type { MessageDTO } from "@/types/message";
 import { mergeMessages } from "@/utils/chat-merge";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { getState, useTextRoomStore } from "./textRoomStore";
 
 /**

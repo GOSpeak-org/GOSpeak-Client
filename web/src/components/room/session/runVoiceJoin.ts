@@ -4,7 +4,10 @@ import type {
 	SFUProvider,
 	SignalSocket,
 } from "@gospeak/sfu-client/types";
-import { type JoinTokenResponse, resolveSFUProvider } from "@/api/sfu";
+import {
+	type JoinTokenResponse,
+	resolveSFUProvider,
+} from "@gospeak/api-client/sfu";
 import { toastActionError } from "@/utils/toast";
 import { getVoiceProviderAdapter } from "./providers";
 import type {

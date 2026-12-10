@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { RoomLayoutView } from "@/api/domain";
+import type { RoomLayoutView } from "@gospeak/api-client/domain";
 import DomainRoomLayoutPanel from "./DomainRoomLayoutPanel";
 
 const mocks = vi.hoisted(() => ({
@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 	toastActionError: vi.fn(),
 }));
 
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	saveRoomLayout: (...args: unknown[]) => mocks.saveRoomLayout(...args),
 }));
 vi.mock("@gospeak/components", () => ({
@@ -27,7 +27,7 @@ vi.mock("@gospeak/components", () => ({
 vi.mock("@/utils/toast", () => ({
 	toastActionError: (...args: unknown[]) => mocks.toastActionError(...args),
 }));
-vi.mock("@/utils/apiError", () => ({
+vi.mock("@gospeak/api-client", () => ({
 	apiErrorMessage: (e: unknown) => String(e),
 }));
 vi.mock("@dnd-kit/core", () => ({

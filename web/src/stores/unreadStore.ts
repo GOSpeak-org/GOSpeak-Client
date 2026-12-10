@@ -3,7 +3,7 @@ import {
 	type UnreadCursor,
 	listUnreadCursors,
 	markRoomReadRemote,
-} from "@/api/unread";
+} from "@gospeak/api-client/unread";
 import { socketStore } from "@/stores/socketStore";
 
 /** 文字频道未读数的本地持久化键。 */

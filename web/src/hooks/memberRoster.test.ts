@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { DomainMember } from "@/api/domain";
-import type { MemberInfo } from "@/socket/types";
+import type { DomainMember } from "@gospeak/api-client/domain";
+import type { MemberInfo } from "@gospeak/realtime/types";
 import { buildMemberRoster, type RosterInput } from "./memberRoster";
 
 const domainMember = (name: string, extra: Partial<DomainMember> = {}) =>

@@ -17,11 +17,11 @@ vi.mock("@gospeak/components", () => ({
 vi.mock("@tanstack/react-query", () => ({
 	useQuery: () => ({ data: undefined }),
 }));
-vi.mock("@/api/auth", () => ({
+vi.mock("@gospeak/api-client/auth", () => ({
 	login: vi.fn(),
 	firstChangePassword: vi.fn(),
 }));
-vi.mock("@/api/oauth", () => ({
+vi.mock("@gospeak/api-client/oauth", () => ({
 	getEnabledProviders: vi.fn(async () => []),
 	getOAuthLoginURL: vi.fn(() => ""),
 }));

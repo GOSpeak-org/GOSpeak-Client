@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Domain, DomainDetail, DomainMember } from "@/api/domain";
+import type {
+	Domain,
+	DomainDetail,
+	DomainMember,
+} from "@gospeak/api-client/domain";
 import { createDomainStore } from "./domainStore";
 
 const {
@@ -21,7 +25,7 @@ const {
 vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	getMyDomainsDetailed: getMyDomainsDetailedMock,
 	getDomain: getDomainMock,
 	domainMembers: domainMembersMock,

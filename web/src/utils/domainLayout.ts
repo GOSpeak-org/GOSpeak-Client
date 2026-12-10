@@ -2,7 +2,7 @@ import type {
 	DomainGroup,
 	DomainLayout,
 	DomainLayoutItem,
-} from "@/api/domainLayout";
+} from "@gospeak/api-client/domainLayout";
 
 export const GROUP_COLORS = [
 	{

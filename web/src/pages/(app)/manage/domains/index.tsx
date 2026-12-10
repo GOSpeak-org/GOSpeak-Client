@@ -2,7 +2,7 @@
 import { Skeleton } from "@gospeak/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { getDomain, myDomains } from "@/api/domain";
+import { getDomain, myDomains } from "@gospeak/api-client/domain";
 import AsyncState from "@/components/common/AsyncState";
 import {
 	ManageHeader,

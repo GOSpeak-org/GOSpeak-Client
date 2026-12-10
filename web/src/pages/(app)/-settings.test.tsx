@@ -91,14 +91,14 @@ vi.mock("@tanstack/react-query", () => ({
 	useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 
-vi.mock("@/api/oauth", () => ({
+vi.mock("@gospeak/api-client/oauth", () => ({
 	getEnabledProviders: vi.fn(async () => []),
 	getOAuthBindURL: (p: string) => `/api/v1/oauth/bind/${p}`,
 	listLinkedAccounts: vi.fn(async () => []),
 	unlinkAccount: vi.fn(async () => null),
 }));
 
-vi.mock("@/api/auth", () => ({
+vi.mock("@gospeak/api-client/auth", () => ({
 	changePassword: vi.fn(async () => {}),
 }));
 
@@ -183,7 +183,7 @@ describe("移动端设置页", () => {
 	});
 
 	it("两次新密码不一致时提示且不发请求", async () => {
-		const { changePassword } = await import("@/api/auth");
+		const { changePassword } = await import("@gospeak/api-client/auth");
 		render(<SettingsPage />);
 		fireEvent.change(screen.getByLabelText("新密码"), {
 			target: { value: "aaa111" },

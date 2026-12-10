@@ -21,7 +21,7 @@ import type { SFUClient } from "@gospeak/sfu-client/types";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "@gospeak/components";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getJoinToken, resolveSFUProvider } from "@/api/sfu";
+import { getJoinToken, resolveSFUProvider } from "@gospeak/api-client/sfu";
 import {
 	type AudioHandlerDeps,
 	cleanupAudioHandler,
@@ -29,7 +29,7 @@ import {
 } from "@/handler_audio";
 import { getAudioContext } from "@/handler_audio/engine";
 import { speakingStore } from "@/handler_audio/speakingStore";
-import { EVENTS } from "@/socket/events";
+import { EVENTS } from "@gospeak/realtime/events";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import apiClient from "@/api/apiClient";
+import { apiClient } from "@gospeak/api-client";
 import { useThemeStore } from "@/stores/themeStore";
 import {
 	PLUGIN_IFRAME_SANDBOX,

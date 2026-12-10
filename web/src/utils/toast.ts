@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { toast } from "@gospeak/components";
-import { apiErrorMessage } from "@/utils/apiError";
+import { apiErrorMessage } from "@gospeak/api-client";
 
 /**
  * 写操作失败提示。

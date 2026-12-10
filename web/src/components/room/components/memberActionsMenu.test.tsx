@@ -13,7 +13,7 @@ vi.mock("@/utils/permissions", () => ({
 vi.mock("@/stores/socketStore", () => ({
 	socketStore: { kickMember: mocks.kickMember },
 }));
-vi.mock("@/api/mute", () => ({ createMute: mocks.createMute }));
+vi.mock("@gospeak/api-client/mute", () => ({ createMute: mocks.createMute }));
 vi.mock("@tanstack/react-query", () => ({
 	useMutation: ({ mutationFn }: { mutationFn: () => Promise<unknown> }) => ({
 		mutate: () => void mutationFn(),

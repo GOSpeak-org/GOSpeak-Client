@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { searchMessages } from "@/api/message";
+import { searchMessages } from "@gospeak/api-client/message";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import type { MessageDTO } from "@/types/message";
 

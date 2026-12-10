@@ -10,8 +10,8 @@ vi.mock("@/stores/socketStore", () => ({
 	setPrivateNewHandler: vi.fn(),
 	setMessageCreatedHandler: vi.fn(),
 }));
-vi.mock("@/api/message", () => ({ listMessages: vi.fn() }));
-vi.mock("@/api/conversation", () => ({
+vi.mock("@gospeak/api-client/message", () => ({ listMessages: vi.fn() }));
+vi.mock("@gospeak/api-client/conversation", () => ({
 	getConversationMessages: vi.fn(),
 	listConversations: vi.fn(),
 	markConversationRead: vi.fn(),

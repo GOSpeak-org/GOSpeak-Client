@@ -16,7 +16,7 @@ const h = vi.hoisted(() => ({
 	navigate: vi.fn(),
 }));
 
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	getMyDomainsDetailed: () => h.detailedCalls(),
 }));
 vi.mock("@gospeak/components", () => ({

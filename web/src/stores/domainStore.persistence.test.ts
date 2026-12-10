@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	getMyDomainsDetailed: vi.fn(async () => []),
 	getDomain: vi.fn(async () => undefined),
 	domainMembers: vi.fn(async () => []),

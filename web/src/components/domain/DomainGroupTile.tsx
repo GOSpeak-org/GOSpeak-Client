@@ -17,8 +17,8 @@ import DomainIcon from "@/components/domain/DomainIcon";
 import DomainGroupColorPicker from "@/components/domain/DomainGroupColor";
 import DomainGroupIcon from "@/components/domain/DomainGroupIcon";
 import DomainLayoutContextMenu from "@/components/domain/DomainLayoutContextMenu";
-import type { DomainDetail } from "@/api/domain";
-import type { DomainGroup } from "@/api/domainLayout";
+import type { DomainDetail } from "@gospeak/api-client/domain";
+import type { DomainGroup } from "@gospeak/api-client/domainLayout";
 
 type PanelMode = "contents" | "edit";
 

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { inDesktop, createOverlay, type OverlayMember } from "@gospeak/desktop";
 import { useSocketStore, selectMembers } from "@/stores/socketStore";
 import { useSpeakingStore } from "@/handler_audio/speakingStore";
-import type { MemberInfo } from "@/socket/types";
+import type { MemberInfo } from "@gospeak/realtime/types";
 
 /**
  * 覆盖层状态推送的最小间隔（毫秒）。

@@ -1,4 +1,4 @@
-import type { DomainMember } from "@/api/domain";
+import type { DomainMember } from "@gospeak/api-client/domain";
 import DomainMemberTable from "@/components/domain/DomainMemberTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { btnGhostXs } from "./shared";

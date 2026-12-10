@@ -9,7 +9,7 @@ import {
 	leaveDomain,
 	myDomainPermissions,
 	getMyDomainsDetailed,
-} from "@/api/domain";
+} from "@gospeak/api-client/domain";
 import {
 	clearBackgroundFailure,
 	reportBackgroundFailure,

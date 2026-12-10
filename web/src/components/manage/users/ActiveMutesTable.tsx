@@ -1,4 +1,4 @@
-import type { MuteRecord } from "@/api/mute";
+import type { MuteRecord } from "@gospeak/api-client/mute";
 import {
 	ManageTag,
 	manageTableHeadClass,

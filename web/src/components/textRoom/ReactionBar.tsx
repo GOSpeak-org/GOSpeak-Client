@@ -1,4 +1,4 @@
-import { reactMessage } from "@/api/message";
+import { reactMessage } from "@gospeak/api-client/message";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { toastActionError } from "@/utils/toast";
 

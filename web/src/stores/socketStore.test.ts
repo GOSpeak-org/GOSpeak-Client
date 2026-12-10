@@ -30,19 +30,19 @@ const { mockAdapter, mockTabLock } = vi.hoisted(() => {
 	};
 });
 
-vi.mock("@/socket/wsClient", () => ({
+vi.mock("@gospeak/realtime/wsClient", () => ({
 	createWSClient: () => mockAdapter,
 }));
 
-vi.mock("@/api/ws", () => ({
+vi.mock("@gospeak/api-client/ws", () => ({
 	getWSEndpoint: vi.fn(async () => ({})),
 }));
 
-vi.mock("@/socket/tabLock", () => ({
+vi.mock("@gospeak/realtime/tabLock", () => ({
 	createTabLock: () => mockTabLock,
 }));
 
-vi.mock("@/socket/providerReload", () => ({
+vi.mock("@gospeak/realtime/providerReload", () => ({
 	createProviderReloadHandler: () => vi.fn(),
 }));
 
@@ -73,8 +73,8 @@ vi.mock("@/stores/domainStore", () => ({
 	default: { state: { currentDomainUUID: null } },
 }));
 
-import { EVENTS } from "@/socket/events";
-import type { MemberInfo, RoomInfo } from "@/socket/types";
+import { EVENTS } from "@gospeak/realtime/events";
+import type { MemberInfo, RoomInfo } from "@gospeak/realtime/types";
 import socketStoreDefault, {
 	EVENTS as reExportedEvents,
 	onVoiceSessionRebuild,

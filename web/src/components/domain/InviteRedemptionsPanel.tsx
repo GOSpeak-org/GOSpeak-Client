@@ -5,7 +5,7 @@ import {
 	type DomainInvite,
 	type InviteRedemption,
 	listRedemptions,
-} from "@/api/invite";
+} from "@gospeak/api-client/invite";
 import { toastActionError } from "@/utils/toast";
 
 const FAIL_LABEL: Record<string, string> = {

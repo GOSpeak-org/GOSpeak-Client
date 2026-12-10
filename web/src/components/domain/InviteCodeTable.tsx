@@ -1,7 +1,7 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Button, Skeleton } from "@gospeak/components";
 import { Ban, Copy, History } from "lucide-react";
-import { type DomainInvite, inviteStatus } from "@/api/invite";
+import { type DomainInvite, inviteStatus } from "@gospeak/api-client/invite";
 
 const STATUS_LABEL: Record<ReturnType<typeof inviteStatus>, string> = {
 	active: "生效中",

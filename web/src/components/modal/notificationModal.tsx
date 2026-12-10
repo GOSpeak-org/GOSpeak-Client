@@ -9,7 +9,7 @@ import { ArrowLeft, Bell, BellOff, Inbox, Pin, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import MarkdownText from "@/components/textRoom/MarkdownText";
-import type { AnnouncementDTO } from "@/protocol/announcement";
+import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import {
 	notificationStore,
 	useNotificationStore,

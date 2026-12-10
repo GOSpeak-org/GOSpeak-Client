@@ -1,4 +1,7 @@
-import type { ConversationDTO, PrivateMessageDTO } from "@/api/conversation";
+import type {
+	ConversationDTO,
+	PrivateMessageDTO,
+} from "@gospeak/api-client/conversation";
 import type { MessageDTO } from "@/types/message";
 
 /**

@@ -20,7 +20,7 @@ import {
 	listDomainRoles,
 	updateDomainMemberRole,
 	updateDomainRolePermissions,
-} from "@/api/domain";
+} from "@gospeak/api-client/domain";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import DomainMemberTable from "@/components/domain/DomainMemberTable";
 import DomainRolePanel from "@/components/manage/DomainRolePanel";
@@ -30,7 +30,7 @@ import {
 	ManageSection,
 } from "@/components/manage/ManageShell";
 import { useUserStore } from "@/stores/userStore";
-import { apiErrorMessage } from "@/utils/apiError";
+import { apiErrorMessage } from "@gospeak/api-client";
 import { hasDomainPermission } from "@/utils/domainPermissions";
 import { hasPermission } from "@/utils/permissions";
 import { toastActionError } from "@/utils/toast";

@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const getProfileMock = vi.fn();
 const refreshSessionMock = vi.fn();
 
-vi.mock("@/api/auth", () => ({
+vi.mock("@gospeak/api-client/auth", () => ({
 	getProfile: (...args: unknown[]) => getProfileMock(...args),
 	logout: vi.fn(),
 }));
-vi.mock("@/api/authTransport", () => ({
+vi.mock("@gospeak/api-client/authTransport", () => ({
 	refreshSession: (...args: unknown[]) => refreshSessionMock(...args),
 	isAuthFailure: (error: unknown) => {
 		const code = (error as { response?: { data?: { code?: number } } })

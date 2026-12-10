@@ -59,16 +59,8 @@ describe("normalizeBaseUrl / 与 Go NormalizeBaseURL 语义对齐", () => {
 			"https://gospeak.example.com/gospeak/",
 			"https://gospeak.example.com/gospeak",
 		],
-		[
-			"loopback with port",
-			"http://127.0.0.1:8998/",
-			"http://127.0.0.1:8998",
-		],
-		[
-			"ipv6 loopback",
-			"http://[::1]:8998/",
-			"http://[::1]:8998",
-		],
+		["loopback with port", "http://127.0.0.1:8998/", "http://127.0.0.1:8998"],
+		["ipv6 loopback", "http://[::1]:8998/", "http://[::1]:8998"],
 	];
 
 	for (const [name, input, expected] of cases) {
@@ -131,7 +123,9 @@ describe("createWebServerConfig / 浏览器降级", () => {
 		vi.stubGlobal("localStorage", undefined);
 		const config = createWebServerConfig();
 		expect(config.getBaseUrlSync()).toBe("");
-		await expect(config.setBaseUrl("https://a.example")).resolves.toBeUndefined();
+		await expect(
+			config.setBaseUrl("https://a.example"),
+		).resolves.toBeUndefined();
 		expect(await config.getBaseUrl()).toBe("");
 	});
 });

@@ -1,10 +1,10 @@
 import type { SFUProvider } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
-import type { RoomListLayoutPayload } from "@/protocol/generated/payloads";
-import { EVENTS, isAckFailure } from "@/socket/events";
-import { upsertRoomMembersFromAck } from "@/socket/roomState";
-import type { MemberInfo, RoomInfo } from "@/socket/types";
-import type { WSConnectionState } from "@/socket/wsClient";
+import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
+import { EVENTS, isAckFailure } from "@gospeak/realtime/events";
+import { upsertRoomMembersFromAck } from "@gospeak/realtime/roomState";
+import type { MemberInfo, RoomInfo } from "@gospeak/realtime/types";
+import type { WSConnectionState } from "@gospeak/realtime/wsClient";
 import {
 	currentDomainUUID,
 	getSocket,
@@ -19,13 +19,13 @@ import {
 } from "@/socket/lifecycle";
 import { create } from "zustand";
 
-export { EVENTS } from "@/socket/events";
+export { EVENTS } from "@gospeak/realtime/events";
 export type {
 	ActivityEvent,
 	MemberInfo,
 	RoomInfo,
 	RoomPresenceEvent,
-} from "@/socket/types";
+} from "@gospeak/realtime/types";
 export {
 	setPrivateNewHandler,
 	setMessageCreatedHandler,

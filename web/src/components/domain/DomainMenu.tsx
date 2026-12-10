@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import ConfirmModal from "@/components/common/ConfirmModal";
-import { listInvites } from "@/api/invite";
+import { listInvites } from "@gospeak/api-client/invite";
 import TooltipIconButton from "@/components/common/tooltipIconButton";
 import InviteShareModal from "@/components/domain/InviteShareModal";
 import { domainStore, useDomainStore } from "@/stores/domainStore";

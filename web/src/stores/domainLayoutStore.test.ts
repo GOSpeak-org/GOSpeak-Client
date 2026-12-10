@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DomainLayout } from "@/api/domainLayout";
+import type { DomainLayout } from "@gospeak/api-client/domainLayout";
 
 const mocks = vi.hoisted(() => ({
 	getLayout: vi.fn(),
@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 	toastActionError: vi.fn((_error: unknown, fallback: string) => fallback),
 }));
 
-vi.mock("@/api/domainLayout", () => ({
+vi.mock("@gospeak/api-client/domainLayout", () => ({
 	getDomainLayout: mocks.getLayout,
 	saveDomainLayout: mocks.saveLayout,
 }));

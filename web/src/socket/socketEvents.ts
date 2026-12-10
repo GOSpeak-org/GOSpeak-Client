@@ -1,10 +1,10 @@
 import type { SFUProvider } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
 import { setServerMutedByIdentity } from "@/handler_audio";
-import type { AnnouncementDTO } from "@/protocol/announcement";
-import type { PrivateMessageDTO } from "@/protocol/conversation";
-import type { RoomListLayoutPayload } from "@/protocol/generated/payloads";
-import { EVENTS } from "@/socket/events";
+import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
+import type { PrivateMessageDTO } from "@gospeak/protocol/conversation";
+import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
+import { EVENTS } from "@gospeak/realtime/events";
 import type { MessageDTO } from "@/types/message";
 import {
 	applyTypingEvent,
@@ -16,13 +16,13 @@ import {
 	applyMemberLeft,
 	applyMemberUpdated,
 	mergeRoomUpdated,
-} from "@/socket/roomState";
+} from "@gospeak/realtime/roomState";
 import type {
 	MuteEvent,
 	RoomInfo,
 	RoomPresenceEvent,
 	UnmuteEvent,
-} from "@/socket/types";
+} from "@gospeak/realtime/types";
 
 export type SpeechRestrictionInfo = {
 	permanent: boolean;

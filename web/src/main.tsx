@@ -8,10 +8,12 @@ import { installAudioUnlock } from "@/handler_audio/engine";
 import { initBackground } from "@/stores/backgroundStore";
 import { initTheme } from "@/stores/themeStore";
 import { BUILD_TARGET } from "@gospeak/desktop";
+import { setApiErrorNotifier } from "@gospeak/api-client";
 import { installClientLog } from "@/utils/clientLog";
 import { installDesktopLogSink } from "@/utils/clientLogDesktop";
 import { installFatalWatcher } from "@/utils/clientLogFatal";
 import { installGlobalErrorHandlers } from "@/utils/errorReport";
+import { toastErrorOnce } from "@/utils/toast";
 import { loadPublicBaseUrl } from "@/utils/publicBaseUrl";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
@@ -67,6 +69,10 @@ declare module "@tanstack/react-router" {
 if (typeof document !== "undefined") {
 	document.documentElement.dataset.platform = BUILD_TARGET;
 }
+
+// 接口错误提示：网络层（@gospeak/api-client）不依赖 UI 库，
+// 由宿主把 toast 注入给 axios 拦截器；去重（轮询失败不刷屏）也由 toast 层负责。
+setApiErrorNotifier(toastErrorOnce);
 
 // 主题必须在应用根部应用一次：登录/注册/访客页没有 Header，
 // 只在 Header 里 initTheme 会让这些页面永远停在浅色。

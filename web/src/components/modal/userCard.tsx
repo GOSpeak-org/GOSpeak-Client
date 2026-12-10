@@ -2,7 +2,7 @@ import { Button, Input, toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, LogOut, Settings, User } from "lucide-react";
 import { useState } from "react";
-import { updateProfile } from "@/api/user";
+import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { useUserStore } from "@/stores/userStore";
 import { toastActionError } from "@/utils/toast";

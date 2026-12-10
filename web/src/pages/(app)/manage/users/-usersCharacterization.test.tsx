@@ -5,8 +5,8 @@ import { dirname, join } from "node:path";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import type { BackendUser } from "@/api/auth";
-import type { MuteRecord } from "@/api/mute";
+import type { BackendUser } from "@gospeak/api-client/auth";
+import type { MuteRecord } from "@gospeak/api-client/mute";
 
 type Perms = { mute: boolean; update: boolean; delete: boolean };
 type VirtualOptions = {

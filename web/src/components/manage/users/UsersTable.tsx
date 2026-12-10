@@ -1,5 +1,5 @@
-import type { BackendUser } from "@/api/auth";
-import type { MuteRecord } from "@/api/mute";
+import type { BackendUser } from "@gospeak/api-client/auth";
+import type { MuteRecord } from "@gospeak/api-client/mute";
 import {
 	Select,
 	SelectContent,

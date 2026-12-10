@@ -5,7 +5,7 @@ import {
 	type DomainLayoutItem,
 	getDomainLayout,
 	saveDomainLayout,
-} from "@/api/domainLayout";
+} from "@gospeak/api-client/domainLayout";
 import { toastActionError } from "@/utils/toast";
 import {
 	createGroup,

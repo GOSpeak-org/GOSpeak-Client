@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EVENTS } from "@/socket/events";
+import { EVENTS } from "@gospeak/realtime/events";
 import type { SocketEventDeps } from "@/socket/socketEvents";
 
 vi.mock("@/handler_audio", () => ({

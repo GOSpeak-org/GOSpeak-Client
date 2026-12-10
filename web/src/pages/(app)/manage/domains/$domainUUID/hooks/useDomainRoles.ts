@@ -6,9 +6,9 @@ import {
 	deleteDomainRole,
 	listDomainRoles,
 	updateDomainRolePermissions,
-} from "@/api/domain";
+} from "@gospeak/api-client/domain";
 import { domainStore } from "@/stores/domainStore";
-import { apiErrorMessage } from "@/utils/apiError";
+import { apiErrorMessage } from "@gospeak/api-client";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
 

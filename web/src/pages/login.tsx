@@ -12,8 +12,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
 	firstChangePassword as firstChangePasswordApi,
 	login as loginApi,
-} from "@/api/auth";
-import { getEnabledProviders, getOAuthLoginURL } from "@/api/oauth";
+} from "@gospeak/api-client/auth";
+import {
+	getEnabledProviders,
+	getOAuthLoginURL,
+} from "@gospeak/api-client/oauth";
 import PasswordInput from "@/components/common/passwordInput";
 import ServerUrlField from "@/components/common/serverUrlField";
 import ProviderIcon from "@/components/oauth/ProviderIcon";

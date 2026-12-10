@@ -1,5 +1,8 @@
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import type { SFUConfigSource, UpdateSFUConfigParams } from "@/api/sfu";
+import type {
+	SFUConfigSource,
+	UpdateSFUConfigParams,
+} from "@gospeak/api-client/sfu";
 import PasswordInput from "@/components/common/passwordInput";
 import { AlertTriangle } from "lucide-react";
 import type { SecretFlags } from "./constants";

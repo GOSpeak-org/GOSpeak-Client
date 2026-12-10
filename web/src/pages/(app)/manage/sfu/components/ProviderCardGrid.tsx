@@ -1,6 +1,6 @@
 import { Check, Radio } from "lucide-react";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import type { SFUConfig } from "@/api/sfu";
+import type { SFUConfig } from "@gospeak/api-client/sfu";
 import { isProviderConfigured, PROVIDER_OPTIONS } from "./constants";
 
 export interface ProviderCardGridProps {

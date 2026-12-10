@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogTitle, toast } from "@gospeak/components";
 import { X } from "lucide-react";
-import type { RoomRecord } from "@/api/room";
-import { updateRoom } from "@/api/room";
+import type { RoomRecord } from "@gospeak/api-client/room";
+import { updateRoom } from "@gospeak/api-client/room";
 import { Form, type FormFieldConfig } from "@/components/form";
 import {
 	editRoomLimitSchema,

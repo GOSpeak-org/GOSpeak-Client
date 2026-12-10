@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import Layout from "@/layouts/layout";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
+import { APP_KEEP_ALIVE_PAGES } from "./-keepAlivePages";
 import { useUserStore } from "@/stores/userStore";
 
 export const Route = createFileRoute("/(app)")({
@@ -69,7 +70,7 @@ function RouteComponent() {
 			description="应用界面遇到异常，错误已记录。可以重试或返回首页。"
 		>
 			<Layout>
-				<KeepAliveOutlet />
+				<KeepAliveOutlet pages={APP_KEEP_ALIVE_PAGES} />
 			</Layout>
 		</ErrorBoundary>
 	);

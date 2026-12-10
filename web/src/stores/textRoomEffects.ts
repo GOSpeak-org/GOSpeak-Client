@@ -1,14 +1,11 @@
 import { toast } from "@gospeak/components";
-import { EVENTS } from "@/socket/events";
+import { EVENTS } from "@gospeak/realtime/events";
 import { socketStore } from "@/stores/socketStore";
 import { useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { unreadStore } from "@/stores/unreadStore";
 import type { MessageDTO } from "@/types/message";
-import {
-	isRoomPasswordError,
-	localizedApiMessage,
-} from "@/utils/errorMessages";
+import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
 import { loadInitial, replaySinceLastMessage } from "./textRoomHistory";
 import { applyCreated, applyDeleted, sendMachine } from "./textRoomSend";
 import { getState, isStale, useTextRoomStore } from "./textRoomStore";

@@ -1,5 +1,5 @@
 import { toast } from "@gospeak/components";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 
 /**
  * 后台 / 被动加载失败的用户可见反馈。

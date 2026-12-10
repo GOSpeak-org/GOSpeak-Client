@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Headphones, Radio, Users } from "lucide-react";
-import { getMyDomainsDetailed } from "@/api/domain";
+import { getMyDomainsDetailed } from "@gospeak/api-client/domain";
 import { useSocketStore } from "@/stores/socketStore";
 
 export default function StatusOverview() {

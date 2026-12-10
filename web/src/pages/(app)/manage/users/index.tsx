@@ -1,9 +1,18 @@
 import { toast } from "@gospeak/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import type { BackendUser } from "@/api/auth";
-import { cancelMute, createMute, listMutes, type MuteRecord } from "@/api/mute";
-import { deleteUser, listUsers, updateUserRole } from "@/api/user";
+import type { BackendUser } from "@gospeak/api-client/auth";
+import {
+	cancelMute,
+	createMute,
+	listMutes,
+	type MuteRecord,
+} from "@gospeak/api-client/mute";
+import {
+	deleteUser,
+	listUsers,
+	updateUserRole,
+} from "@gospeak/api-client/user";
 import AsyncState from "@/components/common/AsyncState";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { ActiveMutesTable } from "@/components/manage/users/ActiveMutesTable";

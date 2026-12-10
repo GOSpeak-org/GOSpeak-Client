@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { toast } from "@gospeak/components";
 import { useQuery } from "@tanstack/react-query";
-import { type Domain, getRoomLayout } from "@/api/domain";
-import { deleteRoom, listRooms, type RoomRecord } from "@/api/room";
-import { apiErrorMessage } from "@/utils/apiError";
+import { type Domain, getRoomLayout } from "@gospeak/api-client/domain";
+import {
+	deleteRoom,
+	listRooms,
+	type RoomRecord,
+} from "@gospeak/api-client/room";
+import { apiErrorMessage } from "@gospeak/api-client";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
 

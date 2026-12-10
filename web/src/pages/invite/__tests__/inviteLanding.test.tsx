@@ -24,7 +24,7 @@ const h = vi.hoisted(() => ({
 
 const { previewInvite, getJoinRequest, domainStoreState, userState } = h;
 
-vi.mock("@/api/inviteJoin", () => ({
+vi.mock("@gospeak/api-client/inviteJoin", () => ({
 	previewInvite: (...a: unknown[]) => h.previewInvite(...a),
 	getJoinRequest: (...a: unknown[]) => h.getJoinRequest(...a),
 	joinByCode: (...a: unknown[]) => h.joinByCode(...a),

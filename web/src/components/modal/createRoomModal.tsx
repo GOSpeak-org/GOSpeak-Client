@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogTitle, toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useState } from "react";
-import { createRoom as createRoomApi } from "@/api/room";
+import { createRoom as createRoomApi } from "@gospeak/api-client/room";
 import { Form, type FormFieldConfig } from "@/components/form";
 import { socketStore } from "@/stores/socketStore";
 import { toastActionError } from "@/utils/toast";

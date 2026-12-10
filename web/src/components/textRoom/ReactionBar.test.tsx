@@ -6,12 +6,14 @@ const mocks = vi.hoisted(() => ({
 	toastActionError: vi.fn(),
 }));
 
-vi.mock("@/api/message", () => ({ reactMessage: mocks.reactMessage }));
+vi.mock("@gospeak/api-client/message", () => ({
+	reactMessage: mocks.reactMessage,
+}));
 vi.mock("@/utils/toast", () => ({ toastActionError: mocks.toastActionError }));
 vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
-vi.mock("@/api/unread", () => ({
+vi.mock("@gospeak/api-client/unread", () => ({
 	markRoomReadRemote: vi.fn(async () => {}),
 	listUnreadCursors: vi.fn(async () => []),
 }));

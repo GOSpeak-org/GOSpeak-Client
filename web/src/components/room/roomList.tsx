@@ -3,8 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CirclePlus, RotateCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { RoomRecord } from "@/api/room";
-import { deleteRoom } from "@/api/room";
+import type { RoomRecord } from "@gospeak/api-client/room";
+import { deleteRoom } from "@gospeak/api-client/room";
 import Divider from "@/components/common/divider";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import TooltipIconButton from "@/components/common/tooltipIconButton";
@@ -24,7 +24,7 @@ import RoomLayoutEditBar from "@/components/room/components/roomLayoutEditBar";
 import RoomLayoutEditList, {
 	type EditBlock,
 } from "@/components/room/components/roomLayoutEditList";
-import { saveRoomLayout } from "@/api/domain";
+import { saveRoomLayout } from "@gospeak/api-client/domain";
 import { hasDomainPermission } from "@/utils/domainPermissions";
 import { useDomainStore } from "@/stores/domainStore";
 import {
@@ -32,9 +32,9 @@ import {
 	socketStore,
 	useSocketStore,
 } from "@/stores/socketStore";
-import type { WSConnectionState } from "@/socket/wsClient";
+import type { WSConnectionState } from "@gospeak/realtime/wsClient";
 import { hasPermission } from "@/utils/permissions";
-import { apiErrorMessage } from "@/utils/apiError";
+import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 
 function RoomItemSkeleton() {

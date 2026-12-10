@@ -16,7 +16,7 @@ import RoomDetail from "@/components/room/roomDetail";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import ChannelHeader from "@/layouts/common/channelHeader";
 import { iconButtonClass } from "@/layouts/common/iconButtonClass";
-import type { RoomInfo } from "@/socket/types";
+import type { RoomInfo } from "@gospeak/realtime/types";
 import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";

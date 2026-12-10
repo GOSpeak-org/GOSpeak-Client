@@ -1,7 +1,11 @@
 import { useRef, useState } from "react";
 import { toast } from "@gospeak/components";
 import { useQueryClient } from "@tanstack/react-query";
-import { type Domain, type DomainDetail, updateDomain } from "@/api/domain";
+import {
+	type Domain,
+	type DomainDetail,
+	updateDomain,
+} from "@gospeak/api-client/domain";
 import { useUpload } from "@/hooks/useUpload";
 import { domainStore } from "@/stores/domainStore";
 import { domainNameSchema, fieldError } from "@/utils/formSchemas";

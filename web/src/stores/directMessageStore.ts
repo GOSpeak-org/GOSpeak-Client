@@ -7,8 +7,8 @@ import {
 	markConversationRead,
 	type PrivateMessageDTO,
 	sendDirectMessage,
-} from "@/api/conversation";
-import { EVENTS } from "@/socket/events";
+} from "@gospeak/api-client/conversation";
+import { EVENTS } from "@gospeak/realtime/events";
 import { setPrivateNewHandler, socketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 import {
@@ -21,7 +21,7 @@ import {
 	remapPrivateMessages,
 	remapRecordKey,
 } from "@/utils/chat-merge";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { chatCache } from "@/utils/idb-cache";
 
 /** 私聊消息视图 DTO：服务端字段 + 本地发送状态。 */

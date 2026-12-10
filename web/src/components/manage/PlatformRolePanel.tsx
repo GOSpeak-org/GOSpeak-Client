@@ -2,7 +2,7 @@ import { Checkbox, toast } from "@gospeak/components";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { listPermissions } from "@/api/permission";
+import { listPermissions } from "@gospeak/api-client/permission";
 import {
 	createRole,
 	deleteRole,
@@ -10,7 +10,7 @@ import {
 	listRoles,
 	syncRolePermissions,
 	type Role,
-} from "@/api/role";
+} from "@gospeak/api-client/role";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { ManageLoading, ManageSection } from "@/components/manage/ManageShell";
 import {

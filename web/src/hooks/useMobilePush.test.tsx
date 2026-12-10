@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { reportPushToken } from "@/api/pushRegistration";
+import { reportPushToken } from "@/utils/pushRegistration";
 import { useMobilePush } from "./useMobilePush";
 
 vi.mock("@gospeak/mobile-capabilities", () => ({
@@ -14,7 +14,7 @@ vi.mock("@gospeak/mobile-capabilities", () => ({
 		onNotificationOpened: vi.fn(() => () => {}),
 	}),
 }));
-vi.mock("@/api/pushRegistration", () => ({
+vi.mock("@/utils/pushRegistration", () => ({
 	reportPushToken: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("@tanstack/react-router", () => ({

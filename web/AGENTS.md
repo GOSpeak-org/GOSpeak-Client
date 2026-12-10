@@ -1,6 +1,6 @@
 # web — React 19 前端包
 
-`@gospeak/web`：SPA 客户端。直接消费 workspace 源码（`@gospeak/components`、`sfu-client`、`desktop`），不产出独立包。
+`@gospeak/web`：SPA 客户端。直接消费 workspace 源码（`@gospeak/components`、`api-client`、`protocol`、`realtime`、`sfu-client`、`desktop`），不产出独立包。
 
 > 技术栈与编码约定见 [docs/AGENTS.md](docs/AGENTS.md)；源码结构见 [src/AGENTS.md](src/AGENTS.md)。
 

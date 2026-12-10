@@ -1,6 +1,6 @@
-import type { RoomRecord } from "@/api/room";
-import type { RoomListLayoutPayload } from "@/protocol/generated/payloads";
-import type { RoomInfo } from "@/socket/types";
+import type { RoomRecord } from "@gospeak/api-client/room";
+import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
+import type { RoomInfo } from "@gospeak/realtime/types";
 import {
 	canManageRoom,
 	type RoomManagePermission,

@@ -6,7 +6,7 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DomainGroup } from "@/api/domainLayout";
+import type { DomainGroup } from "@gospeak/api-client/domainLayout";
 import DomainGroupTile from "./DomainGroupTile";
 
 Object.defineProperty(globalThis, "ResizeObserver", {

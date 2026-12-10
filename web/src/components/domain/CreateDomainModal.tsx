@@ -8,7 +8,7 @@ import {
 	toast,
 } from "@gospeak/components";
 import { useState } from "react";
-import { type Domain, createDomain } from "@/api/domain";
+import { type Domain, createDomain } from "@gospeak/api-client/domain";
 import { domainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
 

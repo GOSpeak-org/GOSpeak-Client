@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 	},
 }));
 
-vi.mock("@/api/conversation", () => ({
+vi.mock("@gospeak/api-client/conversation", () => ({
 	listConversations: mocks.listConversations,
 	getConversationMessages: mocks.getConversationMessages,
 	markConversationRead: mocks.markConversationRead,

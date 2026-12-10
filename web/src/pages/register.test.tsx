@@ -15,8 +15,8 @@ vi.mock("@gospeak/components", () => ({
 	Input: () => null,
 	toast: { error: vi.fn(), success: vi.fn() },
 }));
-vi.mock("@/api/auth", () => ({ register: vi.fn() }));
-vi.mock("@/api/email", () => ({ sendEmailCode: vi.fn() }));
+vi.mock("@gospeak/api-client/auth", () => ({ register: vi.fn() }));
+vi.mock("@gospeak/api-client/email", () => ({ sendEmailCode: vi.fn() }));
 vi.mock("@/components/common/passwordInput", () => ({ default: () => null }));
 vi.mock("@/hooks/useAuthParallax", () => ({
 	depth: () => ({}),

@@ -2,7 +2,7 @@ import { Button, Skeleton, toast } from "@gospeak/components";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { sendEmailCode } from "@/api/email";
+import { sendEmailCode } from "@gospeak/api-client/email";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import {
 	cancelJoinRequest,
@@ -12,7 +12,7 @@ import {
 	joinByCode,
 	previewInvite,
 	registerViaInvite,
-} from "@/api/inviteJoin";
+} from "@gospeak/api-client/inviteJoin";
 import {
 	InviteRegisterForm,
 	type InviteRegisterSubmit,
@@ -20,7 +20,7 @@ import {
 import { JoinRequestStatusCard } from "@/components/invite/JoinRequestStatusCard";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 
 export const Route = createFileRoute("/invite/d/$code")({
 	component: InviteLandingPage,

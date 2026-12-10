@@ -1,7 +1,7 @@
 import { createPush, inMobile } from "@gospeak/mobile-capabilities";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { reportPushToken } from "@/api/pushRegistration";
+import { reportPushToken } from "@/utils/pushRegistration";
 import { navigateByPath } from "./useDeepLinkNavigation";
 
 export function useMobilePush() {

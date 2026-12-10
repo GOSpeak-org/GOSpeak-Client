@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@tanstack/react-query", () => ({
 	useQuery: () => mocks.query,
 }));
-vi.mock("@/api/user", () => ({ fetchUserInfo: vi.fn() }));
+vi.mock("@gospeak/api-client/user", () => ({ fetchUserInfo: vi.fn() }));
 
 import UserInfoPopover from "./userInfoPopover";
 

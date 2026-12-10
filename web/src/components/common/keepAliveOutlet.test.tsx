@@ -9,11 +9,6 @@ vi.mock("@tanstack/react-router", () => ({
 	Outlet: () => <div data-testid="outlet" />,
 }));
 
-// 默认页面表会拉入真实页面（及整棵组件依赖），测试只用注入的假页面。
-vi.mock("@/pages/(app)/chat", () => ({ ChatPage: () => null }));
-vi.mock("@/pages/(app)/discover", () => ({ DiscoverPage: () => null }));
-vi.mock("@/pages/(app)/profile", () => ({ ProfilePage: () => null }));
-
 import { KeepAliveOutlet } from "./keepAliveOutlet";
 
 function PageA() {

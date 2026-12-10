@@ -8,7 +8,7 @@ import {
 	SelectValue,
 } from "@gospeak/components";
 import { RefreshCw, UserX } from "lucide-react";
-import type { DomainMember } from "@/api/domain";
+import type { DomainMember } from "@gospeak/api-client/domain";
 
 export interface DomainMemberTableProps {
 	members: DomainMember[];

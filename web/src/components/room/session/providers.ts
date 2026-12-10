@@ -1,5 +1,5 @@
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import type { JoinTokenResponse } from "@/api/sfu";
+import type { JoinTokenResponse } from "@gospeak/api-client/sfu";
 import type { VoiceProviderAdapter } from "./voiceSessionTypes";
 
 function defaultJoinKey(token: JoinTokenResponse): string {

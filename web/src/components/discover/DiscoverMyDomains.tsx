@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Skeleton } from "@gospeak/components";
 import { Headphones } from "lucide-react";
-import { type Domain, getDomain } from "@/api/domain";
+import { type Domain, getDomain } from "@gospeak/api-client/domain";
 import AsyncState from "@/components/common/AsyncState";
 import DomainIcon from "@/components/domain/DomainIcon";
 import { domainStore, useDomainStore } from "@/stores/domainStore";

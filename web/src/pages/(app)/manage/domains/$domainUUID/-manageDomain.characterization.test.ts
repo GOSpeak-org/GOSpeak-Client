@@ -89,7 +89,7 @@ vi.mock("@/components/common/AsyncState", () => ({
 			props.loading || props.error ? null : props.children,
 		),
 }));
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	getRoomLayout: vi.fn(async () => ({ groups: [], items: [] })),
 	listDomainRoles: h.listDomainRoles,
 	createDomainRole: h.createDomainRole,
@@ -107,12 +107,12 @@ vi.mock("@/api/domain", () => ({
 	kickDomainMember: h.kickDomainMember,
 	updateDomainMemberRole: h.updateDomainMemberRole,
 }));
-vi.mock("@/api/inviteJoin", () => ({
+vi.mock("@gospeak/api-client/inviteJoin", () => ({
 	listJoinRequests: h.listJoinRequests,
 	reviewJoinRequest: h.reviewJoinRequest,
 	setJoinApproval: h.setJoinApproval,
 }));
-vi.mock("@/api/room", () => ({
+vi.mock("@gospeak/api-client/room", () => ({
 	listRooms: h.listRooms,
 	deleteRoom: h.deleteRoom,
 }));
@@ -240,7 +240,7 @@ vi.mock("@/components/common/ConfirmModal", () => ({
 		});
 	},
 }));
-vi.mock("./components/DomainSettingsForm", () => ({
+vi.mock("@/components/manage/domain/DomainSettingsForm", () => ({
 	DomainSettingsForm: (props: any) => {
 		h.settingsProps = props;
 		return e("div", { "data-testid": "settings-form" });

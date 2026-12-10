@@ -120,8 +120,10 @@ vi.mock("@/stores/voiceChatStore", () => ({
 vi.mock("@/utils/permissions", () => ({
 	hasPermission: (code: string) => mocks.hasPermission(code),
 }));
-vi.mock("@/api/mute", () => ({ createMute: mocks.createMute }));
-vi.mock("@/api/user", () => ({ fetchUserInfo: mocks.fetchUserInfo }));
+vi.mock("@gospeak/api-client/mute", () => ({ createMute: mocks.createMute }));
+vi.mock("@gospeak/api-client/user", () => ({
+	fetchUserInfo: mocks.fetchUserInfo,
+}));
 vi.mock("@/utils/toast", () => ({ toastActionError: mocks.toastActionError }));
 // 二次确认弹窗本身不改动；这里只验证「踢出房间」确实经过确认步骤。
 vi.mock("@/components/common/ConfirmModal", () => ({

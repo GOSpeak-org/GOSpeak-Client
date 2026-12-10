@@ -8,7 +8,7 @@ import {
 	listUserGroups,
 	renameUserGroup,
 	type UserGroup,
-} from "@/api/userGroup";
+} from "@gospeak/api-client/userGroup";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { toastActionError } from "@/utils/toast";

@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Ban, UserCheck } from "lucide-react";
 import { useState } from "react";
-import { listUsers, updateUserRole } from "@/api/user";
-import type { BackendUser } from "@/api/auth";
+import { listUsers, updateUserRole } from "@gospeak/api-client/user";
+import type { BackendUser } from "@gospeak/api-client/auth";
 import {
 	ManageEmpty,
 	ManageHeader,

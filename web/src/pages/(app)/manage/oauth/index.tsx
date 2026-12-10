@@ -9,7 +9,7 @@ import {
 	listProviders,
 	type OAuthProvider,
 	updateProvider,
-} from "@/api/oauth";
+} from "@gospeak/api-client/oauth";
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { denyAccess } from "@/utils/accessDenied";

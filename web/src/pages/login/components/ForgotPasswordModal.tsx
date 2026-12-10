@@ -8,9 +8,9 @@ import {
 	toast,
 } from "@gospeak/components";
 import { useState } from "react";
-import { resetPassword } from "@/api/auth";
+import { resetPassword } from "@gospeak/api-client/auth";
 import PasswordInput from "@/components/common/passwordInput";
-import { sendEmailCode } from "@/api/email";
+import { sendEmailCode } from "@gospeak/api-client/email";
 import { toastActionError } from "@/utils/toast";
 
 export interface ForgotPasswordModalProps {

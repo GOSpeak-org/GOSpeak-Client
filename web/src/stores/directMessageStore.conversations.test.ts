@@ -10,13 +10,13 @@ const mocks = vi.hoisted(() => ({
 	toastError: vi.fn(),
 }));
 
-vi.mock("@/api/conversation", () => ({
+vi.mock("@gospeak/api-client/conversation", () => ({
 	listConversations: mocks.listConversations,
 	sendDirectMessage: mocks.sendDirectMessage,
 	getConversationMessages: mocks.getConversationMessages,
 	markConversationRead: mocks.markConversationRead,
 }));
-vi.mock("@/api/message", () => ({ listMessages: vi.fn() }));
+vi.mock("@gospeak/api-client/message", () => ({ listMessages: vi.fn() }));
 vi.mock("@/utils/idb-cache", () => ({
 	chatCache: {
 		getConversations: mocks.getCachedConversations,

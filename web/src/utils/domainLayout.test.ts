@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DomainLayout } from "@/api/domainLayout";
+import type { DomainLayout } from "@gospeak/api-client/domainLayout";
 import {
 	createGroup,
 	deleteGroup,

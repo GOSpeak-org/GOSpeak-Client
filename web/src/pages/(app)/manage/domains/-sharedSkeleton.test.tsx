@@ -18,7 +18,10 @@ vi.mock("@tanstack/react-router", async () => {
 			React.createElement("a", { href: "#" }, children),
 	};
 });
-vi.mock("@/api/domain", () => ({ myDomains: vi.fn(), getDomain: vi.fn() }));
+vi.mock("@gospeak/api-client/domain", () => ({
+	myDomains: vi.fn(),
+	getDomain: vi.fn(),
+}));
 
 vi.mock("@/components/manage/ManageShell", async () => {
 	const actual = await vi.importActual<

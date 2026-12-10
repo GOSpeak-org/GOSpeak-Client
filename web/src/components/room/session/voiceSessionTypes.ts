@@ -1,5 +1,5 @@
 import type { SFUClient, SFUProvider } from "@gospeak/sfu-client/types";
-import type { JoinTokenResponse } from "@/api/sfu";
+import type { JoinTokenResponse } from "@gospeak/api-client/sfu";
 import type { MemberInfo } from "@/stores/socketStore";
 
 export type VoicePhase =

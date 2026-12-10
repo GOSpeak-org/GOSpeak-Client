@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DomainDetail } from "@/api/domain";
+import type { DomainDetail } from "@gospeak/api-client/domain";
 
 function makeDetail(uuid: string): DomainDetail {
 	return {
@@ -20,7 +20,7 @@ const getMyDomainsDetailedMock = vi.fn();
 vi.mock("@gospeak/components", () => ({
 	toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
 }));
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	getMyDomainsDetailed: (...args: unknown[]) =>
 		getMyDomainsDetailedMock(...args),
 	myDomainPermissions: vi.fn(),

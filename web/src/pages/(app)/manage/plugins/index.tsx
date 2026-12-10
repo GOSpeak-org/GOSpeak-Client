@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PlugZap, RefreshCcw } from "lucide-react";
 import { useState } from "react";
-import apiClient from "@/api/apiClient";
+import { apiClient } from "@gospeak/api-client";
 import {
 	ManageHeader,
 	ManageLoading,

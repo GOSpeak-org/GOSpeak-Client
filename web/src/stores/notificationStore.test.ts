@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/api/announcement", () => ({
+vi.mock("@gospeak/api-client/announcement", () => ({
 	listAnnouncements: vi.fn(async () => ({ items: [], total: 0 })),
 	getUnreadCount: vi.fn(async () => 3),
 	markAnnouncementRead: vi.fn(async () => {}),
@@ -21,7 +21,10 @@ vi.mock("@/stores/userStore", () => ({
 }));
 
 import { toast } from "@gospeak/components";
-import { getUnreadCount, markAnnouncementRead } from "@/api/announcement";
+import {
+	getUnreadCount,
+	markAnnouncementRead,
+} from "@gospeak/api-client/announcement";
 import { notificationStore, useNotificationStore } from "./notificationStore";
 
 const dto = (uuid: string, isRead = false) => ({

@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
 	listUnreadCursors: vi.fn(async () => [] as unknown[]),
 }));
 
-vi.mock("@/api/unread", () => ({
+vi.mock("@gospeak/api-client/unread", () => ({
 	markRoomReadRemote: mocks.markRoomReadRemote,
 	listUnreadCursors: mocks.listUnreadCursors,
 }));

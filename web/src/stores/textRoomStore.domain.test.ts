@@ -25,7 +25,7 @@ vi.mock("@/stores/socketStore", () => ({
 	setPrivateNewHandler: vi.fn(),
 	setMessageCreatedHandler: vi.fn(),
 }));
-vi.mock("@/api/message", () => ({
+vi.mock("@gospeak/api-client/message", () => ({
 	listMessages: vi.fn(async () => ({ items: [], has_more: false })),
 }));
 vi.mock("idb-keyval", () => ({
@@ -34,8 +34,8 @@ vi.mock("idb-keyval", () => ({
 	del: vi.fn(async () => {}),
 }));
 
-import { listMessages } from "@/api/message";
-import { EVENTS } from "@/socket/events";
+import { listMessages } from "@gospeak/api-client/message";
+import { EVENTS } from "@gospeak/realtime/events";
 import { textRoomStore, useTextRoomStore } from "./textRoomStore";
 
 describe("textRoomStore domain payloads", () => {

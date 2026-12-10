@@ -109,6 +109,10 @@ export default defineConfig(async ({ mode }) => {
           "!**/packages/components/src/**",
           "!**/packages/desktop/src/**",
           "!**/packages/mobile-capabilities/src/**",
+          "!**/packages/api-client/src/**",
+          "!**/packages/protocol/src/**",
+          "!**/packages/platform/src/**",
+          "!**/packages/realtime/src/**",
         ],
       },
     },
@@ -126,6 +130,10 @@ export default defineConfig(async ({ mode }) => {
         // workspace 源码直引（不预打包），保证 define 注入的条件编译常量生效且支持 HMR
         "@gospeak/desktop",
         "@gospeak/mobile-capabilities",
+        "@gospeak/api-client",
+        "@gospeak/protocol",
+        "@gospeak/platform",
+        "@gospeak/realtime",
       ],
       rolldownOptions: {
         define: {

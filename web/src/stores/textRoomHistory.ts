@@ -1,11 +1,8 @@
-import { listMessages, listMessagesSince } from "@/api/message";
+import { listMessages, listMessagesSince } from "@gospeak/api-client/message";
 import { unreadStore } from "@/stores/unreadStore";
 import type { MessageDTO } from "@/types/message";
 import { mergeMessages } from "@/utils/chat-merge";
-import {
-	isRoomPasswordError,
-	localizedApiMessage,
-} from "@/utils/errorMessages";
+import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
 import { getState, isStale, useTextRoomStore } from "./textRoomStore";
 import { sendMachine } from "./textRoomSend";
 

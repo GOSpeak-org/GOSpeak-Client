@@ -3,13 +3,13 @@ import { Dialog, DialogContent, DialogTitle } from "@gospeak/components";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { type Domain, listPublicDomains } from "@/api/domain";
+import { type Domain, listPublicDomains } from "@gospeak/api-client/domain";
 import {
 	getJoinRequest,
 	joinByCode,
 	joinByDomain,
 	previewInvite,
-} from "@/api/inviteJoin";
+} from "@gospeak/api-client/inviteJoin";
 import { joinTarget } from "@/utils/joinTarget";
 import CreateDomainModal from "@/components/domain/CreateDomainModal";
 import DomainInvitePreview from "@/components/domain/DomainInvitePreview";
@@ -23,7 +23,7 @@ import {
 	extractDomainInviteCode,
 	shouldAutoOpenInvitePreview,
 } from "@/utils/domainInvite";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { createClipboard } from "@gospeak/desktop";
 

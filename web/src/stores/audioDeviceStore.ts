@@ -4,7 +4,7 @@ import { debounce } from "lodash-es";
 import { create } from "zustand";
 import { toast } from "@gospeak/components";
 import { getAudioDevices } from "../hooks/media";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 
 interface AudioDeviceInfo {
 	deviceId: string;

@@ -8,7 +8,7 @@ import {
 	within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { RoomRecord } from "@/api/room";
+import type { RoomRecord } from "@gospeak/api-client/room";
 import { registerErrorReporter } from "@/utils/errorReport";
 
 const h = vi.hoisted(() => ({
@@ -99,7 +99,7 @@ vi.mock("@/components/common/AsyncState", () => ({
 		</div>
 	),
 }));
-vi.mock("@/api/domain", () => ({
+vi.mock("@gospeak/api-client/domain", () => ({
 	getRoomLayout: vi.fn(async () => ({ groups: [], items: [] })),
 	listDomainRoles: vi.fn(async () => ({ roles: [], assignable_codes: [] })),
 	createDomainRole: vi.fn(),
@@ -107,12 +107,12 @@ vi.mock("@/api/domain", () => ({
 	updateDomainRolePermissions: vi.fn(),
 	updateDomain: vi.fn(),
 }));
-vi.mock("@/api/inviteJoin", () => ({
+vi.mock("@gospeak/api-client/inviteJoin", () => ({
 	listJoinRequests: h.listJoinRequests,
 	reviewJoinRequest: vi.fn(),
 	setJoinApproval: vi.fn(),
 }));
-vi.mock("@/api/room", () => ({
+vi.mock("@gospeak/api-client/room", () => ({
 	listRooms: h.listRooms,
 	deleteRoom: vi.fn(),
 }));
@@ -184,7 +184,7 @@ vi.mock("@/components/modal/createRoomModal", () => ({ default: () => null }));
 vi.mock("@/components/modal/editRoomModal", () => ({ default: () => null }));
 vi.mock("@/components/common/ConfirmModal", () => ({ default: () => null }));
 vi.mock("@/components/common/Skeletons", () => ({ LoadingRegion: () => null }));
-vi.mock("./components/DomainSettingsForm", () => ({
+vi.mock("@/components/manage/domain/DomainSettingsForm", () => ({
 	DomainSettingsForm: () => null,
 }));
 

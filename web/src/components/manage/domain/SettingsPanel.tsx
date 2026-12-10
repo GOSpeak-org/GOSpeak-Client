@@ -2,7 +2,7 @@ import { ManageSection } from "@/components/manage/ManageShell";
 import {
 	type DomainSettingsFormProps,
 	DomainSettingsForm,
-} from "@/pages/(app)/manage/domains/$domainUUID/components/DomainSettingsForm";
+} from "./DomainSettingsForm";
 
 export function SettingsPanel(props: DomainSettingsFormProps) {
 	return (

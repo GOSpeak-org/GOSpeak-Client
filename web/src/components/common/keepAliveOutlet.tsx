@@ -1,7 +1,6 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
 import {
 	createContext,
-	lazy,
 	type ReactNode,
 	Suspense,
 	useContext,
@@ -33,26 +32,6 @@ import { SkeletonPage } from "@/components/common/Skeletons";
  *   matchContext，常驻渲染时没有。需要读地址就用 useLocation()。
  */
 
-// 懒加载：页面常驻是「访问过之后」的事，没理由在进入 (app) 时就把三个页面的
-// chunk 一起拉下来（单 chat 就有 128 kB）。Suspense 只包住各自页面，避免一页
-// 加载失败或变慢时把已渲染的页也一起退回占位。
-const DiscoverPage = lazy(() =>
-	import("@/pages/(app)/discover").then((m) => ({ default: m.DiscoverPage })),
-);
-const ChatPage = lazy(() =>
-	import("@/pages/(app)/chat").then((m) => ({ default: m.ChatPage })),
-);
-const ProfilePage = lazy(() =>
-	import("@/pages/(app)/profile").then((m) => ({ default: m.ProfilePage })),
-);
-
-/** 需要保活的页面：key 是精确 pathname，value 是常驻的元素。 */
-export const KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
-	"/discover": <DiscoverPage />,
-	"/chat": <ChatPage />,
-	"/profile": <ProfilePage />,
-};
-
 /**
  * 当前页面是否处于前台（可见、可交互）。隐藏页据此暂停轮询 / 订阅等副作用。
  *
@@ -69,13 +48,14 @@ export function useKeepAliveActive(): boolean {
 }
 
 export interface KeepAliveOutletProps {
-	/** 可注入的页面表，默认取 KEEP_ALIVE_PAGES；测试与扩展用。 */
-	pages?: Record<string, ReactNode>;
+	/**
+	 * 页面表：key 是精确 pathname，value 是常驻元素。
+	 * 由路由层提供（各布局自己的 `-keepAlivePages`），本组件不认识任何页面。
+	 */
+	pages: Record<string, ReactNode>;
 }
 
-export function KeepAliveOutlet({
-	pages = KEEP_ALIVE_PAGES,
-}: KeepAliveOutletProps) {
+export function KeepAliveOutlet({ pages }: KeepAliveOutletProps) {
 	const { pathname } = useLocation();
 	const activePath = pages[pathname] ? pathname : null;
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { fetchUserInfo } from "@/api/user";
+import { fetchUserInfo } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import { Skeleton } from "@gospeak/components";

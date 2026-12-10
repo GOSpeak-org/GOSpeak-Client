@@ -1,7 +1,7 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Button, Skeleton } from "@gospeak/components";
 import { Search } from "lucide-react";
-import type { JoinRequestListItem } from "@/api/inviteJoin";
+import type { JoinRequestListItem } from "@gospeak/api-client/inviteJoin";
 import { ManagePagination } from "@/components/manage/ManageShell";
 
 export type JoinRequestStatusFilter = "pending" | "approved" | "rejected";

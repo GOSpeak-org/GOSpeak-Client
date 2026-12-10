@@ -28,11 +28,11 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock("@/api/message", () => ({
+vi.mock("@gospeak/api-client/message", () => ({
 	listMessages: mocks.listMessages,
 	listMessagesSince: mocks.listMessages,
 }));
-vi.mock("@/api/unread", () => ({
+vi.mock("@gospeak/api-client/unread", () => ({
 	markRoomReadRemote: vi.fn(async () => undefined),
 }));
 vi.mock("@gospeak/components", () => ({ toast: { error: mocks.toastError } }));

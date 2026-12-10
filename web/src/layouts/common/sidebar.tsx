@@ -27,7 +27,7 @@ import DomainIcon from "@/components/domain/DomainIcon";
 import DomainGroupTile from "@/components/domain/DomainGroupTile";
 import DomainLayoutContextMenu from "@/components/domain/DomainLayoutContextMenu";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
-import type { DomainDetail } from "@/api/domain";
+import type { DomainDetail } from "@gospeak/api-client/domain";
 import {
 	domainLayoutStore,
 	useDomainLayoutStore,

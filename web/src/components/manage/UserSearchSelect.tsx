@@ -7,7 +7,7 @@ import {
 	SelectValue,
 } from "@gospeak/components";
 import { Search } from "lucide-react";
-import type { BackendUser } from "@/api/auth";
+import type { BackendUser } from "@gospeak/api-client/auth";
 
 // Radix Select 不允许空字符串作为 value，用哨兵值表示「未选择」
 const NONE_VALUE = "__none__";

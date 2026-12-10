@@ -1,4 +1,7 @@
-import type { EffectiveSFUConfig, SFUConfigSource } from "@/api/sfu";
+import type {
+	EffectiveSFUConfig,
+	SFUConfigSource,
+} from "@gospeak/api-client/sfu";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
 const SRC_LABEL: Record<SFUConfigSource, string> = {

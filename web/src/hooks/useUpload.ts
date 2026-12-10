@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react";
-import { confirmUpload, presignUpload, uploadFile } from "@/api/storage";
+import {
+	confirmUpload,
+	presignUpload,
+	uploadFile,
+} from "@gospeak/api-client/storage";
 
 export interface UploadResult {
 	public_url: string;

@@ -2,13 +2,16 @@ import { Button, toast } from "@gospeak/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { type DomainDetail, getMyDomainsDetailed } from "@/api/domain";
+import {
+	type DomainDetail,
+	getMyDomainsDetailed,
+} from "@gospeak/api-client/domain";
 import {
 	createInvite,
 	type DomainInvite,
 	disableInvite,
 	listInvites,
-} from "@/api/invite";
+} from "@gospeak/api-client/invite";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import DomainIcon from "@/components/domain/DomainIcon";
 import InviteCodeCreateModal from "@/components/domain/InviteCodeCreateModal";

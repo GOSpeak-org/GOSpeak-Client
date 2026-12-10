@@ -4,8 +4,8 @@ import {
 	getUnreadCount,
 	listAnnouncements,
 	markAnnouncementRead,
-} from "@/api/announcement";
-import type { AnnouncementDTO } from "@/protocol/announcement";
+} from "@gospeak/api-client/announcement";
+import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import { setAnnouncementHandler, socketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 

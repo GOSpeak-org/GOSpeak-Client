@@ -6,8 +6,8 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { register as registerApi } from "@/api/auth";
-import { sendEmailCode } from "@/api/email";
+import { register as registerApi } from "@gospeak/api-client/auth";
+import { sendEmailCode } from "@gospeak/api-client/email";
 import PasswordInput from "@/components/common/passwordInput";
 import { useUserStore } from "@/stores/userStore";
 import { takeStoredRedirect } from "@/utils/redirect";

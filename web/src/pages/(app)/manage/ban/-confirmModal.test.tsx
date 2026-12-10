@@ -61,7 +61,7 @@ vi.mock("@tanstack/react-router", () => ({
 	createFileRoute: () => () => ({}),
 }));
 
-vi.mock("@/api/user", () => ({
+vi.mock("@gospeak/api-client/user", () => ({
 	listUsers: mocks.listUsers,
 	updateUserRole: mocks.updateUserRole,
 }));

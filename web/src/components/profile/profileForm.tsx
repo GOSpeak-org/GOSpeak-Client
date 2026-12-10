@@ -1,10 +1,10 @@
 import { toast } from "@gospeak/components";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { updateProfile } from "@/api/user";
+import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { useUpload } from "@/hooks/useUpload";
 import { useUserStore } from "@/stores/userStore";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 import AvatarCropperModal from "./AvatarCropperModal";
 import PresetAvatars from "./presetAvatars";

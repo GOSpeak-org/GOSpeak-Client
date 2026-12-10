@@ -1,4 +1,4 @@
-import type { RoomRecord } from "@/api/room";
+import type { RoomRecord } from "@gospeak/api-client/room";
 import DomainRoomTable from "@/components/domain/DomainRoomTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { CirclePlus } from "lucide-react";

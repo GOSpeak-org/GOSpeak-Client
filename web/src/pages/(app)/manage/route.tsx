@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { USER_STORAGE_KEY } from "@/api/sessionCache";
+import { USER_STORAGE_KEY } from "@gospeak/api-client";
 import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
-import { MANAGE_KEEP_ALIVE_PAGES } from "@/components/manage/manageKeepAlive";
+import { MANAGE_KEEP_ALIVE_PAGES } from "./-manageKeepAlive";
 import { useUserStore } from "@/stores/userStore";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasManageAccess } from "@/utils/permissions";

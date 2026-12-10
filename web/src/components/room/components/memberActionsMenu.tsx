@@ -9,7 +9,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { UserMinus, VolumeX } from "lucide-react";
 import { useState } from "react";
-import { createMute } from "@/api/mute";
+import { createMute } from "@gospeak/api-client/mute";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import { socketStore } from "@/stores/socketStore";

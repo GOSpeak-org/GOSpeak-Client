@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { MuteRecord } from "@/api/mute";
+import type { MuteRecord } from "@gospeak/api-client/mute";
 import { registerErrorReporter } from "@/utils/errorReport";
 
 interface VirtualOptions {

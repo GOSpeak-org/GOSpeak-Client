@@ -9,7 +9,7 @@ vi.mock("@/stores/socketStore", () => ({
 	setPrivateNewHandler: vi.fn(),
 	setMessageCreatedHandler: vi.fn(),
 }));
-vi.mock("@/api/message", () => ({
+vi.mock("@gospeak/api-client/message", () => ({
 	listMessages: vi.fn(),
 }));
 

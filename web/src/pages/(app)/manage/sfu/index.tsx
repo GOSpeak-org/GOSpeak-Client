@@ -12,13 +12,13 @@ import {
 	listSFUProviders,
 	type UpdateSFUConfigParams,
 	updateSFUConfig,
-} from "@/api/sfu";
+} from "@gospeak/api-client/sfu";
 import {
 	ManageHeader,
 	ManageLoading,
 	ManagePage,
 } from "@/components/manage/ManageShell";
-import { localizedApiMessage } from "@/utils/errorMessages";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/utils/permissions";
 import { toastActionError } from "@/utils/toast";

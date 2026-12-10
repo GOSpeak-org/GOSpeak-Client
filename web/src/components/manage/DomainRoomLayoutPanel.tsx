@@ -22,8 +22,8 @@ import {
 	type RoomLayoutSaveReq,
 	type RoomLayoutView,
 	saveRoomLayout,
-} from "@/api/domain";
-import { apiErrorMessage } from "@/utils/apiError";
+} from "@gospeak/api-client/domain";
+import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 
 const UNGROUPED = "__ungrouped__";

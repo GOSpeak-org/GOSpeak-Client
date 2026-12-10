@@ -1,6 +1,6 @@
 import { DEFAULT_SFU_PROVIDER } from "@gospeak/sfu-client";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import type { SFUConfig, UpdateSFUConfigParams } from "@/api/sfu";
+import type { SFUConfig, UpdateSFUConfigParams } from "@gospeak/api-client/sfu";
 
 export const emptyForm: UpdateSFUConfigParams = {
 	provider: DEFAULT_SFU_PROVIDER,
