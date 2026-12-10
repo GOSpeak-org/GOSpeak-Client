@@ -17,10 +17,7 @@ import AsyncState from "@/components/common/AsyncState";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { ActiveMutesTable } from "@/components/manage/users/ActiveMutesTable";
 import { QuickMuteForm } from "@/components/manage/users/QuickMuteForm";
-import {
-	UsersPagination,
-	UsersSearchBar,
-} from "@/components/manage/users/TableControls";
+import { UsersSearchBar } from "@/components/manage/users/TableControls";
 import {
 	ActiveMutesSkeletonTable,
 	UsersSkeletonTable,
@@ -31,6 +28,7 @@ import { USER_PAGE_SIZE, roleLabel } from "@/components/manage/users/shared";
 import {
 	ManageHeader,
 	ManagePage,
+	ManagePagination,
 	ManageSection,
 } from "@/components/manage/ManageShell";
 import { useUserStore } from "@/stores/userStore";
@@ -69,6 +67,7 @@ export function UsersPage() {
 	const selfUUID = useUserStore((s) => s.user?.uuid);
 
 	const [userPage, setUserPage] = useState(1);
+	const [userPageSize, setUserPageSize] = useState<number>(USER_PAGE_SIZE);
 	const [userSearchInput, setUserSearchInput] = useState("");
 	const [userKeyword, setUserKeyword] = useState("");
 	const [confirmMute, setConfirmMute] = useState(false);
@@ -86,9 +85,9 @@ export function UsersPage() {
 	const [deletingError, setDeletingError] = useState("");
 
 	const { data: usersData, isLoading: usersLoading } = useQuery({
-		queryKey: queryKeys.manageUsers.list(userPage, userKeyword),
+		queryKey: queryKeys.manageUsers.list(userPage, userPageSize, userKeyword),
 		queryFn: () =>
-			listUsers(userPage, USER_PAGE_SIZE, true, userKeyword || undefined),
+			listUsers(userPage, userPageSize, true, userKeyword || undefined),
 	});
 
 	const { data: mutes = [], isLoading: mutesLoading } = useQuery({
@@ -98,7 +97,7 @@ export function UsersPage() {
 	});
 
 	const userTotal = usersData?.total ?? 0;
-	const userTotalPages = Math.max(1, Math.ceil(userTotal / USER_PAGE_SIZE));
+	const userTotalPages = Math.max(1, Math.ceil(userTotal / userPageSize));
 
 	useEffect(() => {
 		if (userPage > userTotalPages) setUserPage(Math.max(1, userTotalPages));
@@ -365,10 +364,16 @@ export function UsersPage() {
 							/>
 						</AsyncState>
 					</div>
-					<UsersPagination
+					<ManagePagination
 						page={userPage}
 						totalPages={userTotalPages}
 						total={userTotal}
+						totalUnit="人"
+						pageSize={userPageSize}
+						onPageSizeChange={(size) => {
+							setUserPage(1);
+							setUserPageSize(size);
+						}}
 						onPageChange={setUserPage}
 					/>
 				</ManageSection>

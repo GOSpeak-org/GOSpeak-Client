@@ -106,6 +106,46 @@ describe("管理页共享表格四件套", () => {
 		expect(getByText("第 2 / 5 页，共 50 条")).toBeTruthy();
 	});
 
+	it("ManagePagination 传入 totalUnit 时替换单位文案", () => {
+		const { getByText } = render(
+			<ManagePagination
+				page={1}
+				totalPages={3}
+				total={42}
+				totalUnit="人"
+				onPageChange={() => {}}
+			/>,
+		);
+		expect(getByText("第 1 / 3 页，共 42 人")).toBeTruthy();
+	});
+
+	it("ManagePagination 未配置 onPageSizeChange 时不渲染页大小选择器", () => {
+		const { queryByLabelText } = render(
+			<ManagePagination
+				page={1}
+				totalPages={2}
+				pageSize={20}
+				onPageChange={() => {}}
+			/>,
+		);
+		expect(queryByLabelText("每页条数")).toBeNull();
+	});
+
+	it("ManagePagination 配置页大小时渲染选择器并回传新条数", () => {
+		const onPageSizeChange = vi.fn();
+		const { getByLabelText } = render(
+			<ManagePagination
+				page={1}
+				totalPages={2}
+				pageSize={20}
+				onPageSizeChange={onPageSizeChange}
+				onPageChange={() => {}}
+			/>,
+		);
+		const trigger = getByLabelText("每页条数");
+		expect(trigger.textContent).toContain("20");
+	});
+
 	it("ManagePagination 在边界页禁用对应按钮", () => {
 		const { getByRole } = render(
 			<ManagePagination page={1} totalPages={1} onPageChange={() => {}} />,

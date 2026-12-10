@@ -45,39 +45,3 @@ export function UsersSearchBar({
 		</div>
 	);
 }
-
-export function UsersPagination({
-	page,
-	totalPages,
-	total,
-	onPageChange,
-}: {
-	page: number;
-	totalPages: number;
-	total: number;
-	onPageChange: (page: number) => void;
-}) {
-	return (
-		<div className="border-border flex items-center justify-between gap-3 border-t px-4 py-3">
-			<span className="text-faint-foreground text-xs">共 {total} 人</span>
-			<div className="flex items-center gap-1.5">
-				<button
-					type="button"
-					className="hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-					disabled={page <= 1}
-					onClick={() => onPageChange(Math.max(1, page - 1))}
-				>
-					上一页
-				</button>
-				<button
-					type="button"
-					className="hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-					disabled={page >= totalPages}
-					onClick={() => onPageChange(page + 1)}
-				>
-					下一页
-				</button>
-			</div>
-		</div>
-	);
-}

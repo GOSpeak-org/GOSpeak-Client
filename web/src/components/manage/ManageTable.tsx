@@ -1,3 +1,10 @@
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@gospeak/components";
 import type { ReactNode } from "react";
 
 /** 空态容器：class 与管理页既有空态逐字一致，视觉回归基线依赖该字符串。 */
@@ -67,27 +74,66 @@ export function ManageSkeletonTable({
 	);
 }
 
-/** 统一分页：按钮样式与 users 管理页一致，文案为「第 x / y 页」（传 total 时追加「共 N 条」）。 */
+/** 可选每页条数。上限 100 与服务端分页上限一致，超出会被服务端截断。 */
+export const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
+
+/**
+ * 统一分页：按钮样式与 users 管理页一致，文案为「第 x / y 页」（传 total 时追加「共 N 条」）。
+ *
+ * 每页条数默认由调用方决定；传入 pageSize + onPageSizeChange 时才渲染页大小选择器，
+ * 避免不需要切换的列表多出一个控件。
+ */
 export function ManagePagination({
 	page,
 	totalPages,
 	total,
+	totalUnit = "条",
+	pageSize,
+	pageSizeOptions = PAGE_SIZE_OPTIONS,
 	onPageChange,
+	onPageSizeChange,
 }: {
 	page: number;
 	totalPages: number;
 	/** 可选总数：需要保留「共 N 条」文案的列表传值。 */
 	total?: number;
+	/** 总数单位，如「人」。 */
+	totalUnit?: string;
+	/** 当前每页条数；与 onPageSizeChange 同时提供才渲染选择器。 */
+	pageSize?: number;
+	pageSizeOptions?: readonly number[];
 	onPageChange: (page: number) => void;
+	onPageSizeChange?: (size: number) => void;
 }) {
 	const pageBtnClass =
 		"hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 	return (
 		<div className="border-border flex items-center justify-between gap-3 border-t px-4 py-3">
 			<span className="text-faint-foreground text-xs">
-				第 {page} / {totalPages} 页{total !== undefined && `，共 ${total} 条`}
+				第 {page} / {totalPages} 页
+				{total !== undefined && `，共 ${total} ${totalUnit}`}
 			</span>
 			<div className="flex items-center gap-1.5">
+				{pageSize !== undefined && onPageSizeChange && (
+					<Select
+						value={String(pageSize)}
+						onValueChange={(value) => onPageSizeChange(Number(value))}
+					>
+						<SelectTrigger
+							className="h-7 w-auto gap-1 px-2 text-xs"
+							aria-label="每页条数"
+						>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{pageSizeOptions.map((size) => (
+								<SelectItem key={size} value={String(size)}>
+									每页 {size} 条
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				)}
 				<button
 					type="button"
 					className={pageBtnClass}

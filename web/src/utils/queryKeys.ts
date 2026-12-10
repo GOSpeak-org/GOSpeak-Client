@@ -18,8 +18,8 @@ export const queryKeys = {
 	/** 用户列表。all() 命中该前缀下全部分页/关键字缓存，list() 是某一页的完整 key。 */
 	manageUsers: {
 		all: () => manageUsersKey,
-		list: (page: number, keyword: string) =>
-			[...manageUsersKey, page, keyword] as const,
+		list: (page: number, pageSize: number, keyword: string) =>
+			[...manageUsersKey, page, pageSize, keyword] as const,
 	},
 	/**
 	 * 禁言列表。用户页缓存 `["manage-mutes", …]`（本 key），禁言页缓存
