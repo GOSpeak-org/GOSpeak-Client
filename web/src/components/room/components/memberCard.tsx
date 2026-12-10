@@ -101,8 +101,9 @@ const MemberCard = memo(function MemberCard({
 	const { volume, isMuted, setMuted, setVolume } = useMemberAudioState(
 		member.identity,
 	);
-	const speakingIdentities = useSpeakingStore((s) => s.speakingIdentities);
-	const isSpeaking = speakingIdentities.includes(member.identity);
+	const isSpeaking = useSpeakingStore((s) =>
+		s.speakingIdentities.includes(member.identity),
+	);
 
 	const [confirmKick, setConfirmKick] = useState(false);
 	const [confirmBanMute, setConfirmBanMute] = useState(false);

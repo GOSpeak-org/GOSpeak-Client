@@ -4,7 +4,8 @@ import { useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 import { buildMemberRoster, type MemberRoster } from "./memberRoster";
 
-export type { MemberRoster, RosterMember } from "./memberRoster";
+export { buildRosterRows } from "./memberRoster";
+export type { MemberRoster, RosterMember, RosterRow } from "./memberRoster";
 
 function useCurrentRoomInfo() {
 	const rooms = useSocketStore((s) => s.rooms);

@@ -3,11 +3,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MemberRoster } from "@/hooks/useMemberRoster";
 import MemberSidebar from "./memberSidebar";
 
+// jsdom 无真实视口高度：让虚拟列表返回全部行，保留原有的可见性断言。
+vi.mock("@tanstack/react-virtual", () => ({
+	useVirtualizer: (options: {
+		count: number;
+		getItemKey?: (index: number) => string | number;
+	}) => ({
+		getTotalSize: () => options.count * 34,
+		getVirtualItems: () =>
+			Array.from({ length: options.count }, (_, index) => ({
+				index,
+				key: options.getItemKey?.(index) ?? index,
+				start: index * 34,
+				size: 34,
+			})),
+		measureElement: () => {},
+	}),
+}));
+
 const mocks = vi.hoisted(() => ({
 	roster: {} as MemberRoster,
 }));
 
-vi.mock("@/hooks/useMemberRoster", () => ({
+vi.mock("@/hooks/useMemberRoster", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/hooks/useMemberRoster")>()),
 	useMemberRoster: () => mocks.roster,
 }));
 vi.mock("./userInfoPopover", () => ({ default: () => null }));

@@ -14,6 +14,7 @@ import {
 	SCREEN_SHARE_QUALITY_PRESETS,
 } from "@gospeak/sfu-client";
 import { useEffect, useRef, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import {
 	getAudioContext,
 	resumeAudio,
@@ -81,7 +82,43 @@ export function AudioPanel() {
 	const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
 	const rafRef = useRef(0);
 
-	const store = useAudioDeviceStore();
+	const store = useAudioDeviceStore(
+		useShallow((s) => ({
+			audioinputs: s.audioinputs,
+			audiooutputs: s.audiooutputs,
+			audioBitrate: s.audioBitrate,
+			sampleRate: s.sampleRate,
+			sampleSize: s.sampleSize,
+			inputMode: s.inputMode,
+			echoCancellation: s.echoCancellation,
+			noiseSuppression: s.noiseSuppression,
+			autoGainControl: s.autoGainControl,
+			voiceIsolation: s.voiceIsolation,
+			stereo: s.stereo,
+			dtx: s.dtx,
+			red: s.red,
+			deviceChangeNotice: s.deviceChangeNotice,
+			deviceLoadError: s.deviceLoadError,
+			selectedAudioInput: s.selectedAudioInput,
+			selectedAudioOutput: s.selectedAudioOutput,
+			fetchAudioDevices: s.fetchAudioDevices,
+			setSelectedAudioInput: s.setSelectedAudioInput,
+			setSelectedAudioOutput: s.setSelectedAudioOutput,
+			setDeviceChangeNotice: s.setDeviceChangeNotice,
+			setInputMode: s.setInputMode,
+			setAudioBitrate: s.setAudioBitrate,
+			setSampleRate: s.setSampleRate,
+			setSampleSize: s.setSampleSize,
+			setEchoCancellation: s.setEchoCancellation,
+			setNoiseSuppression: s.setNoiseSuppression,
+			setAutoGainControl: s.setAutoGainControl,
+			setVoiceIsolation: s.setVoiceIsolation,
+			setStereo: s.setStereo,
+			setDtx: s.setDtx,
+			setRed: s.setRed,
+			resetAudioDefaults: s.resetAudioDefaults,
+		})),
+	);
 	const screenShareQuality = useScreenShareSettingsStore((s) => s.quality);
 	const mobileRoute = useMobileAudioRoute();
 	const mobile = inMobile();

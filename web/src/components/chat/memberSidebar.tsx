@@ -1,24 +1,29 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Skeleton } from "@gospeak/components";
-import { useSocketStore } from "@/stores/socketStore";
-import { useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import Avatar from "@/components/common/avatar";
 import { LoadingRegion } from "@/components/common/Skeletons";
-import { type RosterMember, useMemberRoster } from "@/hooks/useMemberRoster";
+import {
+	buildRosterRows,
+	type RosterMember,
+	useMemberRoster,
+} from "@/hooks/useMemberRoster";
+import { useSocketStore } from "@/stores/socketStore";
 
 interface MemberSidebarProps {
 	onStartChat: (identity: string, display_name: string, avatar: string) => void;
 }
 
-function MemberRow({
+const MemberRow = memo(function MemberRow({
 	member,
 	selected,
-	onClick,
+	onSelect,
 	loading,
 }: {
 	member?: RosterMember;
 	selected: boolean;
-	onClick?: () => void;
+	onSelect?: (member: RosterMember) => void;
 	loading?: boolean;
 }) {
 	if (loading) {
@@ -38,7 +43,7 @@ function MemberRow({
 			} ${selected ? "bg-selected" : ""}`}
 			data-active={selected || undefined}
 			aria-current={selected ? "true" : undefined}
-			onClick={onClick}
+			onClick={() => onSelect?.(member)}
 		>
 			<span className="relative shrink-0">
 				<Avatar
@@ -65,7 +70,7 @@ function MemberRow({
 			)}
 		</button>
 	);
-}
+});
 
 /** 骨架成员行复用真实 MemberRow 的布局。 */
 function MemberSkeletonRows({ rows }: { rows: number }) {
@@ -78,85 +83,89 @@ function MemberSkeletonRows({ rows }: { rows: number }) {
 	);
 }
 
-function MemberGroup({
-	title,
-	members,
-	emptyHint,
-	selectedIdentity,
-	onSelect,
-}: {
-	title: string;
-	members: RosterMember[];
-	emptyHint?: string;
-	selectedIdentity: string | null;
-	onSelect: (member: RosterMember) => void;
-}) {
-	if (members.length === 0 && !emptyHint) return null;
-	return (
-		<div className="mb-1">
-			<div className="text-faint-foreground flex items-center gap-1 px-2 py-1 text-2xs font-bold">
-				<span>{title}</span>
-				<span>— {members.length}</span>
-			</div>
-			{members.map((member) => (
-				<MemberRow
-					key={member.identity}
-					member={member}
-					selected={member.identity === selectedIdentity}
-					onClick={() => onSelect(member)}
-				/>
-			))}
-			{members.length === 0 && emptyHint && (
-				<div className="text-faint-foreground px-2 py-1 text-2xs">
-					{emptyHint}
-				</div>
-			)}
-		</div>
-	);
-}
-
 export default function MemberSidebar({ onStartChat }: MemberSidebarProps) {
 	const [selectedIdentity, setSelectedIdentity] = useState<string | null>(null);
 	const connected = useSocketStore((s) => s.connected);
 	const roster = useMemberRoster();
 
 	const hasGroups = roster.online.length > 0 || roster.offline.length > 0;
+	const rows = useMemo(
+		() => buildRosterRows(roster.online, roster.offline),
+		[roster.online, roster.offline],
+	);
 
-	const handleClick = (member: RosterMember) => {
-		setSelectedIdentity(member.identity);
-		onStartChat(
-			member.identity,
-			member.display_name || member.name || member.identity,
-			member.avatar,
-		);
-	};
+	const handleClick = useCallback(
+		(member: RosterMember) => {
+			setSelectedIdentity(member.identity);
+			onStartChat(
+				member.identity,
+				member.display_name || member.name || member.identity,
+				member.avatar,
+			);
+		},
+		[onStartChat],
+	);
+
+	const scrollRef = useRef<HTMLDivElement>(null);
+	const virtualizer = useVirtualizer({
+		count: hasGroups ? rows.length : 0,
+		getScrollElement: () => scrollRef.current,
+		estimateSize: (index) => (rows[index]?.kind === "member" ? 34 : 24),
+		overscan: 8,
+		getItemKey: (index) => {
+			const row = rows[index];
+			if (!row) return index;
+			if (row.kind === "member") return `member:${row.member.identity}`;
+			return `${row.kind}:${row.kind === "group" ? row.title : row.text}`;
+		},
+	});
 
 	return (
 		<div className="border-border ml-auto flex h-full w-52 shrink-0 flex-col overflow-hidden border-l">
 			<div className="border-border text-muted-foreground flex h-10 items-center border-b px-3 text-xs font-bold">
 				成员 ({roster.total})
 			</div>
-			<div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
+			<div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{!connected && !hasGroups ? (
 					<LoadingRegion label="正在加载成员">
 						<MemberSkeletonRows rows={6} />
 					</LoadingRegion>
 				) : hasGroups ? (
-					<>
-						<MemberGroup
-							title="在线"
-							members={roster.online}
-							emptyHint="暂无在线成员"
-							selectedIdentity={selectedIdentity}
-							onSelect={handleClick}
-						/>
-						<MemberGroup
-							title="离线"
-							members={roster.offline}
-							selectedIdentity={selectedIdentity}
-							onSelect={handleClick}
-						/>
-					</>
+					<div
+						className="relative w-full"
+						style={{ height: virtualizer.getTotalSize() }}
+					>
+						{virtualizer.getVirtualItems().map((virtualRow) => {
+							const row = rows[virtualRow.index];
+							if (!row) return null;
+							return (
+								<div
+									key={virtualRow.key}
+									data-index={virtualRow.index}
+									ref={virtualizer.measureElement}
+									className="absolute top-0 left-0 w-full"
+									style={{ transform: `translateY(${virtualRow.start}px)` }}
+								>
+									{row.kind === "group" ? (
+										<div className="text-faint-foreground flex items-center gap-1 px-2 py-1 text-2xs font-bold">
+											<span>{row.title}</span>
+											<span>— {row.count}</span>
+										</div>
+									) : row.kind === "hint" ? (
+										<div className="text-faint-foreground px-2 py-1 text-2xs">
+											{row.text}
+										</div>
+									) : (
+										<MemberRow
+											member={row.member}
+											selected={row.member.identity === selectedIdentity}
+											onSelect={handleClick}
+										/>
+									)}
+								</div>
+							);
+						})}
+					</div>
 				) : (
 					<div className="text-faint-foreground flex h-20 items-center justify-center text-xs">
 						{connected ? "暂无成员" : "正在连接服务器，成员列表加载中…"}

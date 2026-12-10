@@ -13,8 +13,15 @@ export function selectSpeakingIdentities(state: SocketState): string[] {
 	return state.speakingIdentities;
 }
 
+/** active speakers 每次事件都给新数组；内容一致时跳过写入，避免全房卡片无谓刷新。 */
+function sameIdentities(a: readonly string[], b: readonly string[]): boolean {
+	if (a === b) return true;
+	if (a.length !== b.length) return false;
+	return a.every((identity, index) => identity === b[index]);
+}
+
 type UseSpeakingStore = {
-	(selector?: (state: SocketState) => string[]): string[];
+	<T = string[]>(selector?: (state: SocketState) => T): T;
 	getState(): string[];
 	subscribe(
 		listener: (state: SocketState, prev: SocketState) => void,
@@ -22,7 +29,11 @@ type UseSpeakingStore = {
 };
 
 export const useSpeakingStore: UseSpeakingStore = Object.assign(
-	(selector = selectSpeakingIdentities) => useSocketStore(selector),
+	<T = string[]>(
+		selector: (state: SocketState) => T = selectSpeakingIdentities as (
+			state: SocketState,
+		) => T,
+	) => useSocketStore(selector),
 	{
 		getState: () => useSocketStore.getState().speakingIdentities,
 		subscribe: (listener: (state: SocketState, prev: SocketState) => void) =>
@@ -32,6 +43,8 @@ export const useSpeakingStore: UseSpeakingStore = Object.assign(
 
 export const speakingStore = {
 	get: (): string[] => useSocketStore.getState().speakingIdentities,
-	set: (identities: string[]) =>
-		useSocketStore.setState({ speakingIdentities: identities }),
+	set: (identities: string[]) => {
+		if (sameIdentities(speakingStore.get(), identities)) return;
+		useSocketStore.setState({ speakingIdentities: identities });
+	},
 };

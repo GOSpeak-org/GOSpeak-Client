@@ -1,10 +1,15 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Skeleton } from "@gospeak/components";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { MicOff } from "lucide-react";
-import { useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import Avatar from "@/components/common/avatar";
 import { LoadingRegion } from "@/components/common/Skeletons";
-import { type RosterMember, useMemberRoster } from "@/hooks/useMemberRoster";
+import {
+	buildRosterRows,
+	type RosterMember,
+	useMemberRoster,
+} from "@/hooks/useMemberRoster";
 import { useSocketStore } from "@/stores/socketStore";
 import MemberActionsMenu from "./memberActionsMenu";
 import UserInfoPopover from "./userInfoPopover";
@@ -18,7 +23,7 @@ interface MemberItemProps {
 	onContextMenu: (member: RosterMember, x: number, y: number) => void;
 }
 
-function MemberListItem(props: MemberItemProps) {
+const MemberListItem = memo(function MemberListItem(props: MemberItemProps) {
 	if (props.loading) {
 		return (
 			<div className="flex w-full items-center gap-1 rounded-md px-2 py-1.5">
@@ -84,7 +89,7 @@ function MemberListItem(props: MemberItemProps) {
 			</button>
 		</div>
 	);
-}
+});
 
 /** 骨架成员行复用真实 MemberListItem 的布局。 */
 function MemberSkeletonRows({ rows }: { rows: number }) {
@@ -100,46 +105,6 @@ function MemberSkeletonRows({ rows }: { rows: number }) {
 				/>
 			))}
 		</>
-	);
-}
-
-function MemberGroup({
-	title,
-	members,
-	emptyHint,
-	selectedIdentity,
-	onSelect,
-	onContextMenu,
-}: {
-	title: string;
-	members: RosterMember[];
-	emptyHint?: string;
-	selectedIdentity: string | null;
-	onSelect: (member: RosterMember, x: number, y: number) => void;
-	onContextMenu: (member: RosterMember, x: number, y: number) => void;
-}) {
-	if (members.length === 0 && !emptyHint) return null;
-	return (
-		<div className="mb-1">
-			<div className="text-faint-foreground flex items-center gap-1 px-2 py-1 text-2xs font-bold">
-				<span>{title}</span>
-				<span>— {members.length}</span>
-			</div>
-			{members.map((member) => (
-				<MemberListItem
-					key={member.identity}
-					member={member}
-					onSelect={onSelect}
-					isSelected={selectedIdentity === member.identity}
-					onContextMenu={onContextMenu}
-				/>
-			))}
-			{members.length === 0 && emptyHint && (
-				<div className="text-faint-foreground px-2 py-1 text-2xs">
-					{emptyHint}
-				</div>
-			)}
-		</div>
 	);
 }
 
@@ -161,24 +126,48 @@ export default function MemberSidebar({
 		y: number;
 	} | null>(null);
 
-	const closePopover = () => setSelected(null);
+	const closePopover = useCallback(() => setSelected(null), []);
 
-	const handleSelect = (member: RosterMember, x: number, y: number) => {
-		setSelected((prev) =>
-			prev?.identity === member.identity
-				? null
-				: { identity: member.identity, x, y, member },
-		);
-	};
+	const handleSelect = useCallback(
+		(member: RosterMember, x: number, y: number) => {
+			setSelected((prev) =>
+				prev?.identity === member.identity
+					? null
+					: { identity: member.identity, x, y, member },
+			);
+		},
+		[],
+	);
 
-	const handleContextMenu = (member: RosterMember, x: number, y: number) => {
-		setSelected(null);
-		setContextMenu({ member, x, y });
-	};
+	const handleContextMenu = useCallback(
+		(member: RosterMember, x: number, y: number) => {
+			setSelected(null);
+			setContextMenu({ member, x, y });
+		},
+		[],
+	);
 
 	const roster = useMemberRoster();
 	const currentRoom = useSocketStore((s) => s.currentRoom);
 	const hasGroups = roster.online.length > 0 || roster.offline.length > 0;
+	const rows = useMemo(
+		() => buildRosterRows(roster.online, roster.offline),
+		[roster.online, roster.offline],
+	);
+
+	const scrollRef = useRef<HTMLDivElement>(null);
+	const virtualizer = useVirtualizer({
+		count: hasGroups ? rows.length : 0,
+		getScrollElement: () => scrollRef.current,
+		estimateSize: (index) => (rows[index]?.kind === "member" ? 34 : 24),
+		overscan: 8,
+		getItemKey: (index) => {
+			const row = rows[index];
+			if (!row) return index;
+			if (row.kind === "member") return `member:${row.member.identity}`;
+			return `${row.kind}:${row.kind === "group" ? row.title : row.text}`;
+		},
+	});
 
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: 面板禁用原生右键菜单，仅阻止默认行为
@@ -192,29 +181,48 @@ export default function MemberSidebar({
 				成员 ({roster.total})
 			</div>
 
-			<div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
+			<div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{roster.loading && !hasGroups ? (
 					<LoadingRegion label="正在加载成员">
 						<MemberSkeletonRows rows={6} />
 					</LoadingRegion>
 				) : hasGroups ? (
-					<>
-						<MemberGroup
-							title="在线"
-							members={roster.online}
-							emptyHint="暂无在线成员"
-							selectedIdentity={selected?.identity ?? null}
-							onSelect={handleSelect}
-							onContextMenu={handleContextMenu}
-						/>
-						<MemberGroup
-							title="离线"
-							members={roster.offline}
-							selectedIdentity={selected?.identity ?? null}
-							onSelect={handleSelect}
-							onContextMenu={handleContextMenu}
-						/>
-					</>
+					<div
+						className="relative w-full"
+						style={{ height: virtualizer.getTotalSize() }}
+					>
+						{virtualizer.getVirtualItems().map((virtualRow) => {
+							const row = rows[virtualRow.index];
+							if (!row) return null;
+							return (
+								<div
+									key={virtualRow.key}
+									data-index={virtualRow.index}
+									ref={virtualizer.measureElement}
+									className="absolute top-0 left-0 w-full"
+									style={{ transform: `translateY(${virtualRow.start}px)` }}
+								>
+									{row.kind === "group" ? (
+										<div className="text-faint-foreground flex items-center gap-1 px-2 py-1 text-2xs font-bold">
+											<span>{row.title}</span>
+											<span>— {row.count}</span>
+										</div>
+									) : row.kind === "hint" ? (
+										<div className="text-faint-foreground px-2 py-1 text-2xs">
+											{row.text}
+										</div>
+									) : (
+										<MemberListItem
+											member={row.member}
+											onSelect={handleSelect}
+											isSelected={selected?.identity === row.member.identity}
+											onContextMenu={handleContextMenu}
+										/>
+									)}
+								</div>
+							);
+						})}
+					</div>
 				) : (
 					<div className="text-faint-foreground flex h-20 items-center justify-center text-xs">
 						暂无成员

@@ -1,4 +1,5 @@
 import { CornerDownRight, Hash } from "lucide-react";
+import { useCallback } from "react";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import MessageInput from "./MessageInput";
@@ -21,6 +22,13 @@ export default function TextRoomPanel() {
 	const setReplyTo = useTextRoomUiStore((s) => s.setReplyTo);
 	const openThread = useTextRoomUiStore((s) => s.openThread);
 	const exitThread = useTextRoomUiStore((s) => s.exitThread);
+
+	// 新消息只改 messageCount；onReply 若每次 render 新建，会让 MessageItem 的
+	// memo 全部失效（overscan 内的可见行跟着重渲染）。
+	const handleReply = useCallback(
+		(uuid: string) => setReplyTo(threadParent ?? uuid),
+		[threadParent, setReplyTo],
+	);
 
 	if (!textRoom) {
 		return (
@@ -77,7 +85,7 @@ export default function TextRoomPanel() {
 				messages={searchActive ? searchResults : undefined}
 				searchActive={searchActive}
 				threadParent={threadParent}
-				onReply={(uuid) => setReplyTo(threadParent ?? uuid)}
+				onReply={handleReply}
 				onOpenThread={openThread}
 			/>
 

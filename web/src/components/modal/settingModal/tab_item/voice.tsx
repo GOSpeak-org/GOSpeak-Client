@@ -10,7 +10,8 @@ import type { SettingTabConfig } from "./types";
 export function VoicePanel() {
 	const muteOnJoin = useAudioDeviceStore((s) => s.muteOnJoin);
 	const notificationSounds = useAudioDeviceStore((s) => s.notificationSounds);
-	const data = useVoiceChatStore();
+	const inputVolume = useVoiceChatStore((s) => s.inputVolume);
+	const outputVolume = useVoiceChatStore((s) => s.outputVolume);
 	const { setInputVolume, setOutputVolume } = useVoiceChatActions();
 
 	return (
@@ -33,18 +34,18 @@ export function VoicePanel() {
 			</Section>
 
 			<Section title="本机音量">
-				<Field label={`麦克风输入音量 · ${data.inputVolume}%`}>
+				<Field label={`麦克风输入音量 · ${inputVolume}%`}>
 					<Slider
-						value={[data.inputVolume]}
+						value={[inputVolume]}
 						max={100}
 						step={1}
 						onValueChange={(value) => setInputVolume(value[0] ?? 0)}
 						aria-label="麦克风输入音量"
 					/>
 				</Field>
-				<Field label={`扬声器输出音量 · ${data.outputVolume}%`}>
+				<Field label={`扬声器输出音量 · ${outputVolume}%`}>
 					<Slider
-						value={[data.outputVolume]}
+						value={[outputVolume]}
 						max={100}
 						step={1}
 						onValueChange={(value) => setOutputVolume(value[0] ?? 0)}

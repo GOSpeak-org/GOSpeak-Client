@@ -110,3 +110,24 @@ export function buildMemberRoster({
 		loading: false,
 	};
 }
+export type RosterRow =
+	| { kind: "group"; title: string; count: number }
+	| { kind: "hint"; text: string }
+	| { kind: "member"; member: RosterMember };
+
+/** 把在线/离线分组摊平成单一虚拟列表的行模型；两个成员侧栏共用。 */
+export function buildRosterRows(
+	online: RosterMember[],
+	offline: RosterMember[],
+): RosterRow[] {
+	const rows: RosterRow[] = [
+		{ kind: "group", title: "在线", count: online.length },
+	];
+	if (online.length === 0) rows.push({ kind: "hint", text: "暂无在线成员" });
+	for (const member of online) rows.push({ kind: "member", member });
+	if (offline.length > 0) {
+		rows.push({ kind: "group", title: "离线", count: offline.length });
+		for (const member of offline) rows.push({ kind: "member", member });
+	}
+	return rows;
+}

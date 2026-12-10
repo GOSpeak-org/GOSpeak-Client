@@ -176,12 +176,17 @@ function MobileLayout(
 	const currentRoom = useSocketStore((s) => s.currentRoom);
 	const selectedRoomInfo = useSocketStore((s) => s.selectedRoomInfo);
 	const textRoomName = useTextRoomStore((s) => s.textRoomName);
-	const membersCount = useSocketStore((s) => s.rooms).find(
-		(r) =>
-			r.name === currentRoom &&
-			(r.domain_uuid || "") ===
-				(useDomainStore.getState().currentDomainUUID || ""),
-	)?.members?.length;
+	// 只取标量：房间/成员事件会换掉整个 rooms 数组，订阅整表会把移动端整棵舞台带着重渲染。
+	const membersCount = useSocketStore((s) => {
+		const domainUUID = useDomainStore.getState().currentDomainUUID;
+		return (
+			s.rooms.find(
+				(r) =>
+					r.name === s.currentRoom &&
+					(r.domain_uuid || "") === (domainUUID || ""),
+			)?.members?.length ?? 0
+		);
+	});
 
 	const stageTitle = () => {
 		if (stageTab === "text") return textRoomName || "文字房";
@@ -209,7 +214,7 @@ function MobileLayout(
 									{stageTitle()}
 								</div>
 								<span className="text-faint-foreground shrink-0 pr-2 text-xs">
-									{membersCount ?? 0} 人
+									{membersCount} 人
 								</span>
 							</div>
 							<MobileStageTabs stageTab={stageTab} setStageTab={setStageTab} />

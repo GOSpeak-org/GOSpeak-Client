@@ -24,18 +24,21 @@ export default function RoomDetail() {
 	const { selectedRoom, phase, phaseLabel, isJoined, isLoading, error, retry } =
 		useVoiceSessionContext();
 
-	const members = useSocketStore((s) => s.rooms);
-	const currentRoomName = useSocketStore((s) => s.currentRoom);
 	const me = useUserStore((s) => s.user);
 	const myName = me?.name;
-	const currentDomainUUID = socketStore.currentDomainUUID();
 
-	const roomMembers =
-		members.find(
-			(r) =>
-				r.name === currentRoomName &&
-				(r.domain_uuid || "") === (currentDomainUUID || ""),
-		)?.members ?? NO_MEMBERS;
+	// 直接派生目标房间的 members 引用：无关房间事件只换 rooms 数组，
+	// 这里取到的数组引用不变，sortedMembers 的 useMemo 就不会反复失效。
+	const roomMembers = useSocketStore((s) => {
+		const domainUUID = socketStore.currentDomainUUID();
+		return (
+			s.rooms.find(
+				(r) =>
+					r.name === s.currentRoom &&
+					(r.domain_uuid || "") === (domainUUID || ""),
+			)?.members ?? NO_MEMBERS
+		);
+	});
 
 	const sortedMembers = useMemo(
 		() =>
