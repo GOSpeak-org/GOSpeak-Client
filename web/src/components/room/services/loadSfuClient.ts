@@ -6,6 +6,7 @@ import {
 	type SFUProvider,
 } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
+import { isOnline } from "@/utils/connectivity";
 
 const STORAGE_LAST_SFU_PROVIDER = "lastSfuProvider";
 
@@ -47,9 +48,11 @@ export async function loadSfuClient(
 	rememberSfuProvider(provider);
 	try {
 		await preloadSfuClient(provider);
-		// 离线探测统一在这里注入：弱网/断网时让重连走「慢速等待」而不是烧完预算
+		// 离线探测统一在这里注入：弱网/断网时让重连走「慢速等待」而不是烧完预算。
+		// isOnline 叠加了信令层的真实健康度——只看 navigator.onLine 会在
+		// 「WiFi 连上但没外网」时误判成在线，把 15s 预算烧完才失败。
 		return await createSFUClient(provider, {
-			isOnline: () => navigator.onLine,
+			isOnline,
 			...options,
 		});
 	} catch (error) {

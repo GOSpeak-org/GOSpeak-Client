@@ -67,6 +67,22 @@ describe("loadSfuClient", () => {
 		expect(options?.isOnline()).toBe(false);
 	});
 
+	it("reports offline when the signalling transport is down", async () => {
+		const { setTransportProbe } = await import("@/utils/connectivity");
+		vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+		setTransportProbe(() => false);
+
+		const mod = await import("./loadSfuClient");
+		await mod.loadSfuClient("livekit");
+
+		const options = createSFUClient.mock.calls.at(-1)?.[1] as
+			| { isOnline: () => boolean }
+			| undefined;
+		// 网卡在线但信令不通 → 仍判离线，重连降级到慢速等待
+		expect(options?.isOnline()).toBe(false);
+		setTransportProbe(null);
+	});
+
 	it("lets explicit options override the default probe", async () => {
 		const mod = await import("./loadSfuClient");
 		const isOnline = () => true;

@@ -35,6 +35,7 @@ import {
 	setSpeechRestricted,
 	useSocketStore,
 } from "@/stores/socketStore";
+import { setTransportProbe } from "@/utils/connectivity";
 
 const tabLock = createTabLock({
 	channelName: "gospeak_socket_tab",
@@ -63,6 +64,10 @@ const handleProviderChanged = createProviderReloadHandler({
 
 const adapter = getSocket();
 setEndpointResolver(() => getWSEndpoint(currentDomainUUID() ?? undefined));
+
+// 媒体重连策略的连通性探测：网卡在线不代表真的通（WiFi 无外网 / 蜂窝弱网），
+// 叠加信令连接态才是真实可用性。见 utils/connectivity.ts。
+setTransportProbe(() => adapter.getState() === "open");
 
 const presenceListeners = new Set<(event: RoomPresenceEvent) => void>();
 const kickedListeners = new Set<() => void>();
