@@ -374,4 +374,9 @@ export const domainStore = {
 	deleteAndClear,
 };
 
+/** 当前域 uuid：域状态由本 store 独占，传输与命令层只读这一个口。 */
+export function currentDomainUUID(): string | null {
+	return useDomainStore.getState().currentDomainUUID ?? null;
+}
+
 export default domainStore;

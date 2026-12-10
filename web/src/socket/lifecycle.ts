@@ -1,50 +1,39 @@
-// 连接生命周期：transport / 单标签页所有权 / 状态 setter / 连接事件回调 / rejoin 与断连编排。
-// zustand store 由 @/stores/socketStore 定义；业务域命令（joinRoom/listRooms 等）反向注入给本模块。
-import type { SFUProvider } from "@gospeak/sfu-client/types";
+// 连接生命周期：单标签页所有权 / 连接事件回调 / 状态驱动 / rejoin 与断连编排。
+// 传输单例在 @/socket/transport，store 状态与业务命令在 @/stores/socketStore，
+// wire 事件消费者注册在 @/socket/eventHandlers；本模块只做装配，不定义状态。
 import { toast } from "@gospeak/components";
-import { getWSEndpoint } from "@gospeak/api-client/ws";
-import { preloadSfuClient } from "@/components/room/services/loadSfuClient";
-import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
-import type { PrivateMessageDTO } from "@gospeak/protocol/conversation";
 import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
-import type { MessageDTO } from "@/types/message";
-import { bindServerEvents } from "@/socket/socketEvents";
-import type { AckEventName, AckWireData } from "@gospeak/realtime/events";
 import { createProviderReloadHandler } from "@gospeak/realtime/providerReload";
 import { createTabLock } from "@gospeak/realtime/tabLock";
-import type { RoomInfo, RoomPresenceEvent } from "@gospeak/realtime/types";
-import { createWSClient } from "@gospeak/realtime/wsClient";
-import type { WSConnectionState } from "@gospeak/realtime/wsClient";
-import { useDomainStore } from "@/stores/domainStore";
+import type { RoomPresenceEvent } from "@gospeak/realtime/types";
+import { preloadSfuClient } from "@/components/room/services/loadSfuClient";
+import {
+	dispatchAnnouncementNew,
+	dispatchMessageCreated,
+	dispatchPrivateNew,
+} from "@/socket/eventHandlers";
+import { bindServerEvents } from "@/socket/socketEvents";
+import { getSocket } from "@/socket/transport";
+import { currentDomainUUID, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
-import { useSocketStore } from "@/stores/socketStore";
-import type { RoomRejoinIntent, SocketState } from "@/stores/socketStore";
-import { clearSelectedRoom, joinRoom, listRooms } from "@/stores/socketStore";
-
-// 私聊/文字房/公告事件通过注册回调消费：全局监听一次，由各 store 自行驱动，
-// 避免 socketStore 与业务 store 互相 import 形成环依赖（socketStore 只负责连接）。
-let privateNewHandler: ((dto: PrivateMessageDTO) => void) | null = null;
-export function setPrivateNewHandler(
-	handler: (dto: PrivateMessageDTO) => void,
-) {
-	privateNewHandler = handler;
-}
-
-let messageCreatedHandler: ((dto: MessageDTO) => void) | null = null;
-export function setMessageCreatedHandler(handler: (dto: MessageDTO) => void) {
-	messageCreatedHandler = handler;
-}
-
-let announcementHandler: ((dto: AnnouncementDTO) => void) | null = null;
-export function setAnnouncementHandler(
-	handler: (dto: AnnouncementDTO) => void,
-) {
-	announcementHandler = handler;
-}
-
-export function currentDomainUUID(): string | null {
-	return useDomainStore.getState().currentDomainUUID ?? null;
-}
+import {
+	clearSelectedRoom,
+	currentRoom,
+	joinRoom,
+	listRooms,
+	setActiveSFUProvider,
+	setConnected,
+	setConnecting,
+	setCurrentRoom,
+	setRejoinIntent,
+	setRooms,
+	setSelectedRoomInfo,
+	setSocketState,
+	setSpeakingIdentities,
+	setSpeechRestrictionInfo,
+	setSpeechRestricted,
+	useSocketStore,
+} from "@/stores/socketStore";
 
 const tabLock = createTabLock({
 	channelName: "gospeak_socket_tab",
@@ -71,82 +60,7 @@ const handleProviderChanged = createProviderReloadHandler({
 	isConnected: () => adapter.isConnected(),
 });
 
-const adapter = createWSClient({
-	refreshEndpoint: () => getWSEndpoint(currentDomainUUID() ?? undefined),
-});
-
-const resolveUpdater = <T>(v: T | ((prev: T) => T), prev: T): T =>
-	typeof v === "function" ? (v as (p: T) => T)(prev) : v;
-const setConnected = (v: boolean | ((prev: boolean) => boolean)) =>
-	useSocketStore.setState((prev) => ({
-		connected: resolveUpdater(v, prev.connected),
-	}));
-const setConnecting = (v: boolean | ((prev: boolean) => boolean)) =>
-	useSocketStore.setState((prev) => ({
-		connecting: resolveUpdater(v, prev.connecting),
-	}));
-export const setRooms = (
-	updater: RoomInfo[] | ((prev: RoomInfo[]) => RoomInfo[]),
-) =>
-	useSocketStore.setState((prev) => ({
-		rooms: resolveUpdater(updater, prev.rooms),
-		// 任何一次房间列表结果（含增量事件）都代表请求已落地
-		roomsLoading: false,
-	}));
-export const setCurrentRoom = (
-	room: string | null | ((prev: string | null) => string | null),
-) =>
-	useSocketStore.setState((prev) => {
-		const next = resolveUpdater(room, prev.currentRoom);
-		return {
-			currentRoom: next,
-			// currentRoom 清空 = 用户不再想留在任何房间，rejoin 意图一并撤销
-			...(next === null ? { rejoinIntent: null } : {}),
-		};
-	});
-export const setSelectedRoomInfo = (
-	info: RoomInfo | null | ((prev: RoomInfo | null) => RoomInfo | null),
-) =>
-	useSocketStore.setState((prev) => ({
-		selectedRoomInfo: resolveUpdater(info, prev.selectedRoomInfo),
-	}));
-export const setActiveSFUProvider = (
-	p:
-		| SFUProvider
-		| undefined
-		| ((prev: SFUProvider | undefined) => SFUProvider | undefined),
-) =>
-	useSocketStore.setState((prev) => ({
-		activeSFUProvider: resolveUpdater(p, prev.activeSFUProvider),
-	}));
-const setSpeechRestricted = (v: boolean | ((prev: boolean) => boolean)) =>
-	useSocketStore.setState((prev) => ({
-		speechRestricted: resolveUpdater(v, prev.speechRestricted),
-	}));
-const setSpeechRestrictionInfo = (
-	info:
-		| SocketState["speechRestrictionInfo"]
-		| ((
-				prev: SocketState["speechRestrictionInfo"],
-		  ) => SocketState["speechRestrictionInfo"]),
-) =>
-	useSocketStore.setState((prev) => ({
-		speechRestrictionInfo: resolveUpdater(info, prev.speechRestrictionInfo),
-	}));
-export const setSpeakingIdentities = (
-	v: string[] | ((prev: string[]) => string[]),
-) =>
-	useSocketStore.setState((prev) => ({
-		speakingIdentities: resolveUpdater(v, prev.speakingIdentities),
-	}));
-export const setRejoinIntent = (intent: RoomRejoinIntent | null) =>
-	useSocketStore.setState({ rejoinIntent: intent });
-const setSocketState = (s: WSConnectionState) =>
-	useSocketStore.setState({ socketState: s });
-
-function currentRoom(): string | null {
-	return useSocketStore.getState().currentRoom;
-}
+const adapter = getSocket();
 
 const presenceListeners = new Set<(event: RoomPresenceEvent) => void>();
 const kickedListeners = new Set<() => void>();
@@ -313,9 +227,9 @@ export async function connectWithLock(url: string): Promise<string> {
 					for (const listener of kickedListeners) listener();
 				},
 				handleProviderChanged,
-				handlePrivateNew: (dto) => privateNewHandler?.(dto),
-				handleMessageCreated: (dto) => messageCreatedHandler?.(dto),
-				handleAnnouncementNew: (dto) => announcementHandler?.(dto),
+				handlePrivateNew: dispatchPrivateNew,
+				handleMessageCreated: dispatchMessageCreated,
+				handleAnnouncementNew: dispatchAnnouncementNew,
 				currentUserName: () => useUserStore.getState().user?.name ?? "",
 				currentUserUUID: () => useUserStore.getState().user?.uuid,
 			});
@@ -380,34 +294,6 @@ export function disconnect() {
 	useSocketStore.setState({ intentionalDisconnect: false });
 }
 
-export function signalEmit<E extends AckEventName>(
-	event: E,
-	payload?: Record<string, unknown>,
-): Promise<AckWireData<E>> {
-	return adapter.emitAck(event, payload);
-}
-
-export function waitForConnected(timeoutMs = 8000): Promise<void> {
-	if (adapter.isConnected()) return Promise.resolve();
-	// 进房时 socket 可能仍在握手；短等连接，避免 emit 丢进未连接队列后永久无 ack。
-	return new Promise((resolve, reject) => {
-		const timer = setTimeout(() => {
-			off();
-			reject(new Error("socket connect timeout"));
-		}, timeoutMs);
-		const off = adapter.onConnected(() => {
-			clearTimeout(timer);
-			off();
-			resolve();
-		});
-		if (adapter.isConnected()) {
-			clearTimeout(timer);
-			off();
-			resolve();
-		}
-	});
-}
-
 export function onPresence(cb: (event: RoomPresenceEvent) => void): () => void {
 	presenceListeners.add(cb);
 	return () => {
@@ -421,15 +307,6 @@ export function onRoomKicked(cb: () => void): () => void {
 		kickedListeners.delete(cb);
 	};
 }
-
-export function getSocket() {
-	return adapter;
-}
-
-export function onConnected(cb: () => void) {
-	return adapter.onConnected(cb);
-}
-
 // 标签页关闭时释放 owner，允许其他标签页接管
 if (typeof window !== "undefined") {
 	window.addEventListener("beforeunload", () => {

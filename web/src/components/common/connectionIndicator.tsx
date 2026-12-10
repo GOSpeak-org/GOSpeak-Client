@@ -1,4 +1,5 @@
-import { socketStore, useSocketStore } from "@/stores/socketStore";
+import { connect } from "@/socket/lifecycle";
+import { useSocketStore } from "@/stores/socketStore";
 
 /**
  * 顶栏常驻连接指示。
@@ -40,7 +41,7 @@ export default function ConnectionIndicator() {
 			title={state === "offline" ? "连接已断开，点击重新连接" : label}
 			aria-label={`服务器${label}`}
 			onClick={() => {
-				if (state === "offline") socketStore.connect();
+				if (state === "offline") connect();
 			}}
 			disabled={state !== "offline"}
 		>

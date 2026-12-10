@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { createRoom as createRoomApi } from "@gospeak/api-client/room";
 import { Form, type FormFieldConfig } from "@/components/form";
+import { connect } from "@/socket/lifecycle";
 import { socketStore } from "@/stores/socketStore";
 import { toastActionError } from "@/utils/toast";
 import {
@@ -143,7 +144,7 @@ export default function CreateRoomModal({
 			});
 			await onCreated?.(payload);
 
-			socketStore.connect();
+			connect();
 			socketStore.selectRoom({
 				id: room.id,
 				uuid: room.uuid,

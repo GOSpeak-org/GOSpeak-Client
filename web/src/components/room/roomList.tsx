@@ -27,6 +27,7 @@ import RoomLayoutEditList, {
 import { saveRoomLayout } from "@gospeak/api-client/domain";
 import { hasDomainPermission } from "@/access/domainPermissions";
 import { useDomainStore } from "@/stores/domainStore";
+import { connect } from "@/socket/lifecycle";
 import {
 	type RoomInfo,
 	socketStore,
@@ -94,7 +95,7 @@ function RoomListFallback({ state }: { state: WSConnectionState }) {
 		<div className="flex flex-col gap-3 py-4" aria-live="polite">
 			<div className="text-muted-foreground flex flex-col items-center gap-2 py-2 text-xs">
 				<span>连接失败，请检查服务器状态</span>
-				<Button variant="ghost" size="sm" onClick={() => socketStore.connect()}>
+				<Button variant="ghost" size="sm" onClick={() => connect()}>
 					重新连接
 				</Button>
 			</div>
@@ -172,7 +173,7 @@ export default function RoomList() {
 
 	// 进入时加载房间列表
 	useEffect(() => {
-		socketStore.connect();
+		connect();
 	}, []);
 
 	const rooms = useSocketStore((s) => s.rooms);

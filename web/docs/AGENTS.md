@@ -50,7 +50,7 @@ src/
 ├── stores/         # zustand store（含 speakingStore：发言高亮）→ 详见 docs/design/AGENTS-stores.md
 ├── hooks/          # React hooks → 详见 docs/design/AGENTS-hooks.md
 ├── access/         # 权限判定（全局权限码 / 域权限回落 / 房间管理权）
-├── socket/         # 信令装配层：lifecycle（连接生命周期）/ socketEvents（wire 事件 → store）；传输实现在 @gospeak/realtime
+├── socket/         # 信令装配层：transport（传输单例）/ eventHandlers（事件消费回调）/ lifecycle（连接生命周期）/ socketEvents（wire 事件 → store）；传输实现在 @gospeak/realtime
 ├── types/ utils/ assets/   # 本地 DTO（如带 _status 的消息类型）、工具、静态资源
 ├── main.tsx        # 入口：QueryClientProvider + RouterProvider
 ├── styles.css      # 全局样式入口

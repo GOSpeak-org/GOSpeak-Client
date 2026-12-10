@@ -55,7 +55,7 @@ export default userStore;
 
 | 文件 | 职责 |
 |------|------|
-| `socketStore.ts` | 实时信令编排 facade，内置连接/进房/离房等动作，导出 `useSocketStore` + `socketStore` 门面 + 领域类型 |
+| `socketStore.ts` | 实时信令状态与命令：导出 `useSocketStore` + 状态写入器 + `socketStore` 门面 + 领域类型；连接编排在 `src/socket/lifecycle.ts` |
 | `userStore.ts` | 当前用户与会话（登录态、profile、`ensureSession` 过期驱动的懒续期） |
 | `themeStore.ts` | 主题切换（深色/浅色） |
 | `audioDeviceStore.ts` | 音频输入/输出设备列表与选择 |
@@ -74,15 +74,13 @@ export default userStore;
 以上为主要 store，完整清单以 `src/stores/` 目录为准。
 
 ### socketStore.ts
-实时信令编排 facade（不是所有逻辑的容器）。对外仍导出 `useSocketStore` 单例 hook、`socketStore` 命令式门面（`connected()`、`members()`、`joinRoom()`、`selectRoom()` 等）与类型，调用方默认继续从 `@/stores/socketStore` 导入。
+实时信令**状态 + 命令**（不是所有逻辑的容器）。对外导出 `useSocketStore` 单例 hook、状态写入器（`setRooms` / `setCurrentRoom` / … 供 wire 层写入）、`socketStore` 命令式门面（`connected()`、`joinRoom()`、`selectRoom()` 等）与类型，调用方默认继续从 `@/stores/socketStore` 导入。
 
-内部组合 `src/socket/` 下的纯 TS 模块（不属于 stores）：
+它只依赖 `src/socket/` 里两个无状态模块，**不 import 连接编排**：
 
-- `wsClient.ts`：transport
-- `events.ts` / `socketEvents.ts`：事件常量与服务端事件绑定
-- `roomState.ts`：房间/成员纯状态变换
-- `providerReload.ts`：SFU 热切换刷新
-- `tabLock.ts`：单标签页独占
-- `types.ts`：领域类型
+- `socket/transport.ts`：传输单例（WS 适配器 + `signalEmit` / `waitForConnected` / `onConnected`），不依赖任何 store
+- `socket/eventHandlers.ts`：私聊 / 文字房消息 / 公告的消费回调注册表（各业务 store 在这里登记）
+
+连接生命周期、单标签页所有权与 rejoin 编排在 `src/socket/lifecycle.ts`，它单向依赖本 store；`stores/` 不允许反向 import 它。其余 `src/socket/` 模块：`socketEvents.ts`（wire 事件 → store/音频）、`roomState.ts`（房间/成员纯状态变换）、`providerReload.ts`（SFU 热切换刷新）；传输实现（wsClient / ack / events / tabLock / types）在 `@gospeak/realtime`。
 
 私聊与文字房事件通过各业务 store 自己注册的回调消费，避免 store 模块互相 import 形成环依赖：`directMessageStore` 注册 `setPrivateNewHandler`，`textRoomStore` 注册 `setMessageCreatedHandler`。注意这两个 setter 是**简单赋值覆盖**（不是多播），因此每种 handler 全仓只能有一个注册点。

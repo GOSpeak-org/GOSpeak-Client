@@ -6,7 +6,8 @@ import {
 	setNotificationSoundEnabled,
 } from "@gospeak/voice";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
-import { socketStore, useSocketStore } from "@/stores/socketStore";
+import { onPresence } from "@/socket/lifecycle";
+import { useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 
 /**
@@ -25,7 +26,7 @@ export function useRoomSounds(phase: VoicePhase, roomName: string | null) {
 	}, [notificationSounds]);
 
 	useEffect(() => {
-		const dispose = socketStore.onPresence((event) => {
+		const dispose = onPresence((event) => {
 			const current = useSocketStore.getState().selectedRoomInfo?.name;
 			if (event.room !== current) return;
 			// 自己的进入音由媒体生命周期播放，避免重复触发

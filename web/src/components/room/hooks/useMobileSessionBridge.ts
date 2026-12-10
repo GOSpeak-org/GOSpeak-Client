@@ -12,6 +12,7 @@ import {
 } from "@gospeak/mobile-capabilities";
 import { useCallback, useEffect, useMemo } from "react";
 import { resumeAudio } from "@gospeak/voice";
+import { connect, onRoomKicked } from "@/socket/lifecycle";
 import { socketStore } from "@/stores/socketStore";
 import {
 	useVoiceChatActions,
@@ -91,7 +92,7 @@ export function useMobileSessionBridge({
 		const { lifecycle } = mobile;
 		return lifecycle.onStateChange((state) => {
 			if (state !== "active") return;
-			if (!socketStore.connected()) socketStore.connect();
+			if (!socketStore.connected()) connect();
 			if (socketStore.selectedRoomInfo()) void activateAudioSession();
 		});
 	}, [mobile, activateAudioSession]);
@@ -104,7 +105,7 @@ export function useMobileSessionBridge({
 	useEffect(() => {
 		if (!inMobile()) return;
 		const { localNotification } = mobile;
-		return socketStore.onRoomKicked(() => {
+		return onRoomKicked(() => {
 			void localNotification.notify({
 				id: 2001,
 				title: "GOSpeak",

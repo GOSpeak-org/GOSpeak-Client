@@ -6,17 +6,12 @@ import { upsertRoomMembersFromAck } from "@gospeak/realtime/roomState";
 import type { MemberInfo, RoomInfo } from "@gospeak/realtime/types";
 import type { WSConnectionState } from "@gospeak/realtime/wsClient";
 import {
-	currentDomainUUID,
 	getSocket,
-	setActiveSFUProvider,
-	setCurrentRoom,
-	setRejoinIntent,
-	setRooms,
-	setSelectedRoomInfo,
-	setSpeakingIdentities,
+	onConnected,
 	signalEmit,
 	waitForConnected,
-} from "@/socket/lifecycle";
+} from "@/socket/transport";
+import { currentDomainUUID } from "@/stores/domainStore";
 import { create } from "zustand";
 
 export { EVENTS } from "@gospeak/realtime/events";
@@ -27,12 +22,10 @@ export type {
 	RoomPresenceEvent,
 } from "@gospeak/realtime/types";
 export {
-	setPrivateNewHandler,
-	setMessageCreatedHandler,
 	setAnnouncementHandler,
-	onVoiceSessionRebuild,
-} from "@/socket/lifecycle";
-export { socketStore, socketStore as default } from "./socketFacade";
+	setMessageCreatedHandler,
+	setPrivateNewHandler,
+} from "@/socket/eventHandlers";
 
 /** 用户意图：想留在哪个房间。断线重连时由此派生 rejoin，与服务端派生状态分层。 */
 export interface RoomRejoinIntent {
@@ -90,6 +83,82 @@ export const useSocketStore = create<SocketState>(() => ({
 	intentionalDisconnect: false,
 }));
 
+const resolveUpdater = <T>(v: T | ((prev: T) => T), prev: T): T =>
+	typeof v === "function" ? (v as (p: T) => T)(prev) : v;
+
+/** 连接态写入器：wire 装配层（socket/lifecycle、socketEvents）与本文命令共用。 */
+export const setConnected = (v: boolean | ((prev: boolean) => boolean)) =>
+	useSocketStore.setState((prev) => ({
+		connected: resolveUpdater(v, prev.connected),
+	}));
+export const setConnecting = (v: boolean | ((prev: boolean) => boolean)) =>
+	useSocketStore.setState((prev) => ({
+		connecting: resolveUpdater(v, prev.connecting),
+	}));
+export const setRooms = (
+	updater: RoomInfo[] | ((prev: RoomInfo[]) => RoomInfo[]),
+) =>
+	useSocketStore.setState((prev) => ({
+		rooms: resolveUpdater(updater, prev.rooms),
+		// 任何一次房间列表结果（含增量事件）都代表请求已落地
+		roomsLoading: false,
+	}));
+export const setCurrentRoom = (
+	room: string | null | ((prev: string | null) => string | null),
+) =>
+	useSocketStore.setState((prev) => {
+		const next = resolveUpdater(room, prev.currentRoom);
+		return {
+			currentRoom: next,
+			// currentRoom 清空 = 用户不再想留在任何房间，rejoin 意图一并撤销
+			...(next === null ? { rejoinIntent: null } : {}),
+		};
+	});
+export const setSelectedRoomInfo = (
+	info: RoomInfo | null | ((prev: RoomInfo | null) => RoomInfo | null),
+) =>
+	useSocketStore.setState((prev) => ({
+		selectedRoomInfo: resolveUpdater(info, prev.selectedRoomInfo),
+	}));
+export const setActiveSFUProvider = (
+	p:
+		| SFUProvider
+		| undefined
+		| ((prev: SFUProvider | undefined) => SFUProvider | undefined),
+) =>
+	useSocketStore.setState((prev) => ({
+		activeSFUProvider: resolveUpdater(p, prev.activeSFUProvider),
+	}));
+export const setSpeechRestricted = (
+	v: boolean | ((prev: boolean) => boolean),
+) =>
+	useSocketStore.setState((prev) => ({
+		speechRestricted: resolveUpdater(v, prev.speechRestricted),
+	}));
+export const setSpeechRestrictionInfo = (
+	info:
+		| SocketState["speechRestrictionInfo"]
+		| ((
+				prev: SocketState["speechRestrictionInfo"],
+		  ) => SocketState["speechRestrictionInfo"]),
+) =>
+	useSocketStore.setState((prev) => ({
+		speechRestrictionInfo: resolveUpdater(info, prev.speechRestrictionInfo),
+	}));
+export const setSpeakingIdentities = (
+	v: string[] | ((prev: string[]) => string[]),
+) =>
+	useSocketStore.setState((prev) => ({
+		speakingIdentities: resolveUpdater(v, prev.speakingIdentities),
+	}));
+export const setRejoinIntent = (intent: RoomRejoinIntent | null) =>
+	useSocketStore.setState({ rejoinIntent: intent });
+export const setSocketState = (s: WSConnectionState) =>
+	useSocketStore.setState({ socketState: s });
+
+export function currentRoom(): string | null {
+	return useSocketStore.getState().currentRoom;
+}
 /** members 派生自 rooms[] 中当前房，消除 members/rooms 双源时序竞态 */
 export function selectMembers(state: SocketState): MemberInfo[] {
 	const domainUUID = currentDomainUUID();
@@ -259,3 +328,30 @@ export function clearSelectedRoom() {
 export function setCurrentSFUProvider(provider?: SFUProvider) {
 	setActiveSFUProvider(provider);
 }
+
+/**
+ * 命令式门面：既有 import 路径 @/stores/socketStore 保持不变。
+ * 只聚合 store 命令与传输只读口；连接编排（connect / disconnect / 监听）在 @/socket/lifecycle。
+ */
+export const socketStore = {
+	connected: () => useSocketStore.getState().connected,
+	currentRoom: () => useSocketStore.getState().currentRoom,
+	rooms: () => useSocketStore.getState().rooms,
+	currentDomainUUID,
+	selectedRoomInfo: () => useSocketStore.getState().selectedRoomInfo,
+	joinRoom,
+	leaveRoom,
+	joinRoomSFU,
+	clearCurrentRoom,
+	getSocket,
+	onConnected,
+	listRooms,
+	kickMember,
+	emitMicState,
+	emitTyping,
+	selectRoom,
+	clearSelectedRoom,
+	setCurrentSFUProvider,
+};
+
+export default socketStore;

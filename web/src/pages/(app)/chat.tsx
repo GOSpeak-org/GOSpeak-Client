@@ -18,8 +18,8 @@ export function ChatPage() {
 	useEffect(() => {
 		if (!isActive) return;
 		let cancelled = false;
-		void import("@/stores/socketStore").then(({ socketStore }) => {
-			if (!cancelled) socketStore.connect();
+		void import("@/socket/lifecycle").then(({ connect }) => {
+			if (!cancelled) connect();
 		});
 		return () => {
 			cancelled = true;

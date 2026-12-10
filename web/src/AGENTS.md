@@ -11,7 +11,7 @@
 | `hooks/` | React hooks（节选：media、useUpload、useDeepLinkNavigation、useOverlayRelay、useMemberRoster、useTypingReporter、移动端 hooks…） |
 | ~~`api/`~~ | 已抽成 workspace 包 `@gospeak/api-client`（axios 拦截 + 按领域 typed API），本目录不再放 HTTP 代码 |
 | `access/` | 权限判定（单一入口）：`permissions`（全局权限码 / 封禁）、`domainPermissions`（域角色回落全局）、`roomPermissions`（房间管理权，与服务端 RoomHandler 对齐）。只读 `user.permissions` 与 `myRolePermissions`，禁止内置 role→权限码映射表 |
-| `socket/` | 只是**装配层**：`lifecycle`（连接生命周期 + store 驱动 + rejoin 编排）、`socketEvents`（wire 事件 → store/音频）。传输实现（wsClient / ack / events / roomState / tabLock / providerReload / types）在 `@gospeak/realtime` |
+| `socket/` | 只是**装配层**：`transport`（传输单例：适配器 + ack + 连接等待，不依赖 store）、`eventHandlers`（wire 事件消费回调注册表）、`lifecycle`（连接生命周期 + store 驱动 + rejoin 编排）、`socketEvents`（wire 事件 → store/音频）。传输实现（wsClient / ack / events / roomState / tabLock / providerReload / types）在 `@gospeak/realtime` |
 | ~~`handler_audio/`~~ | 已抽成 workspace 包 `@gospeak/voice`（`engine` 音频图 / `playout` 远端播放与设备 / `notificationSounds`）；发言高亮在 `stores/speakingStore.ts` |
 | ~~`protocol/`~~ | 已抽成 workspace 包 `@gospeak/protocol`（`generated/` 为 gen-protocol 产物，**勿手改**；手写 DTO 在 `conversation`/`announcement`/`ws`） |
 | `types/` `utils/` `assets/` | 本地 DTO / 工具（errorReport/exportLog/clientLog/backgroundFailure…）/ 静态资源 |
@@ -21,7 +21,7 @@
 - 页面只做编排：复杂 UI 下沉到同级 `components/`（该目录不参与路由生成）。
 - 服务端状态用 react-query；客户端状态用 zustand 双入口；组件用 selector 订阅。
 - 异步错误不重抛进边界：UI 反馈走 `@gospeak/api-client` 拦截器（toast 由 `main.tsx` 注入）/ `utils/backgroundFailure.ts`，`utils/errorReport.ts` 的 `installGlobalErrorHandlers()` 只负责 `window.error` / `unhandledrejection` 上报。
-- 分层单向：`pages` → `layouts` → `components` + `stores`/`hooks`/`socket`/`access`；**`components/` 不得 import `pages/`**。keep-alive 页面表属于路由层，放在 `pages/**/-keepAlivePages`（`-` 前缀不进路由生成）。
+- 分层单向：`pages` → `layouts` → `components` + `stores`/`hooks`/`socket`/`access`；**`components/` 不得 import `pages/`**；**`stores/` 不得 import `socket/lifecycle`**（连接编排单向依赖 store；store 要发信令只走 `socket/transport`）。keep-alive 页面表属于路由层，放在 `pages/**/-keepAlivePages`（`-` 前缀不进路由生成）。
 - 事件名/payload 只从 `@gospeak/realtime/events`（即 `@gospeak/protocol/generated`）取，禁止手写字符串。
 - 图标 `lucide-react`、品牌图标 `components/oauth/ProviderIcon.tsx`；样式只用 token 类名。
 

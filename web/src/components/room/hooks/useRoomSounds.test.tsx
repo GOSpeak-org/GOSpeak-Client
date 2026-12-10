@@ -11,8 +11,10 @@ vi.mock("@/stores/audioDeviceStore", () => ({
 	useAudioDeviceStore: (selector: (s: unknown) => unknown) =>
 		selector({ notificationSounds: true }),
 }));
+vi.mock("@/socket/lifecycle", () => ({
+	onPresence: vi.fn(() => () => {}),
+}));
 vi.mock("@/stores/socketStore", () => ({
-	socketStore: { onPresence: vi.fn(() => () => {}) },
 	useSocketStore: { getState: () => ({ selectedRoomInfo: null }) },
 }));
 vi.mock("@/stores/userStore", () => ({

@@ -32,6 +32,11 @@ import { speakingStore } from "@/stores/speakingStore";
 import { useVoiceChatStore } from "@/stores/voiceChatStore";
 import { EVENTS } from "@gospeak/realtime/events";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
+import {
+	connectWithLock,
+	onRoomKicked,
+	onVoiceSessionRebuild,
+} from "@/socket/lifecycle";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 import { loadSfuClient } from "../services/loadSfuClient";
@@ -312,7 +317,7 @@ export function useVoiceSession() {
 					},
 					joinSignalRoom: (room, password, domain_uuid) =>
 						socketStore.joinRoom(room, password, domain_uuid),
-					connectSignal: (workerUrl) => socketStore.connectToWorker(workerUrl),
+					connectSignal: (workerUrl) => connectWithLock(workerUrl),
 					getCurrentRoom: () => {
 						const room = socketStore.currentRoom();
 						const domain = socketStore.currentDomainUUID();
@@ -615,7 +620,7 @@ export function useVoiceSession() {
 
 	// 被踢时复用手动离开逻辑：abort 进行中 join + teardown 媒体 + 清状态
 	useEffect(() => {
-		const dispose = socketStore.onRoomKicked(() => {
+		const dispose = onRoomKicked(() => {
 			void handleManualLeave();
 		});
 		return dispose;
@@ -625,7 +630,7 @@ export function useVoiceSession() {
 	// 保持 selectedRoom 意图不清，拆掉旧 provider 的媒体会话并 refetch token，
 	// 走完整 rejoin 在新 provider 上重建；joinSignal 会等 socket 重连完成。
 	useEffect(() => {
-		const dispose = socketStore.onVoiceSessionRebuild(() => {
+		const dispose = onVoiceSessionRebuild(() => {
 			abortCurrentJoin();
 			const cur = sessionRef.current;
 			const toTeardown = cur?.client ?? activeJoinClientRef.current;

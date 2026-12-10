@@ -44,12 +44,15 @@ vi.mock("@gospeak/mobile-capabilities", () => ({
 	}),
 }));
 
+vi.mock("@/socket/lifecycle", () => ({
+	connect: m.connect,
+	onRoomKicked: m.onRoomKicked,
+}));
+
 vi.mock("@/stores/socketStore", () => ({
 	socketStore: {
 		connected: m.connected,
-		connect: m.connect,
 		selectedRoomInfo: m.selectedRoomInfo,
-		onRoomKicked: m.onRoomKicked,
 	},
 }));
 

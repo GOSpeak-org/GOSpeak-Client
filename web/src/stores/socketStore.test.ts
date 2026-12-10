@@ -66,6 +66,7 @@ vi.mock("@/stores/userStore", () => ({
 }));
 
 vi.mock("@/stores/domainStore", () => ({
+	currentDomainUUID: () => null,
 	useDomainStore: {
 		getState: () => ({ currentDomainUUID: null }),
 		subscribe: vi.fn(),
@@ -75,9 +76,13 @@ vi.mock("@/stores/domainStore", () => ({
 
 import { EVENTS } from "@gospeak/realtime/events";
 import type { MemberInfo, RoomInfo } from "@gospeak/realtime/types";
+import {
+	connectWithLock,
+	disconnect,
+	onVoiceSessionRebuild,
+} from "@/socket/lifecycle";
 import socketStoreDefault, {
 	EVENTS as reExportedEvents,
-	onVoiceSessionRebuild,
 	selectMembers,
 	setAnnouncementHandler,
 	setMessageCreatedHandler,
@@ -129,7 +134,7 @@ const onStateChangeCb = mockAdapter.onStateChange.mock.calls[0]?.[0] as
 
 describe("socketStore worker routing", () => {
 	beforeEach(() => {
-		socketStore.disconnect();
+		disconnect();
 		vi.clearAllMocks();
 		mockAdapter.isConnected.mockReturnValue(false);
 		mockAdapter.getCurrentUrl.mockReturnValue("");
@@ -137,7 +142,7 @@ describe("socketStore worker routing", () => {
 	});
 
 	it("connectToWorker claims the tab lock and connects to worker URL", async () => {
-		const url = await socketStore.connectToWorker("wss://worker-a.example");
+		const url = await connectWithLock("wss://worker-a.example");
 
 		expect(url).toBe("wss://worker-a.example");
 		expect(mockAdapter.connect).toHaveBeenCalledWith("wss://worker-a.example");
@@ -150,20 +155,20 @@ describe("socketStore worker routing", () => {
 	it("connectToWorker rejects when another tab owns the lock", async () => {
 		mockTabLock.claim.mockResolvedValueOnce(false);
 
-		await expect(
-			socketStore.connectToWorker("wss://worker-a.example"),
-		).rejects.toThrow("已在其他标签页连接");
+		await expect(connectWithLock("wss://worker-a.example")).rejects.toThrow(
+			"已在其他标签页连接",
+		);
 		expect(mockAdapter.connect).not.toHaveBeenCalled();
 		expect(mockAdapter.onServerEvent).not.toHaveBeenCalled();
 	});
 
 	it("connectToWorker binds server events only once", async () => {
-		await socketStore.connectToWorker("wss://worker-a.example");
+		await connectWithLock("wss://worker-a.example");
 		const boundCount = mockAdapter.onServerEvent.mock.calls.length;
 		expect(boundCount).toBe(SERVER_EVENT_BINDINGS);
 
 		onConnectedCb?.();
-		await socketStore.connectToWorker("wss://worker-b.example");
+		await connectWithLock("wss://worker-b.example");
 
 		expect(mockAdapter.connect).toHaveBeenCalledTimes(2);
 		expect(mockAdapter.onServerEvent.mock.calls.length).toBe(boundCount);
@@ -236,7 +241,7 @@ describe("socketStore worker routing", () => {
 
 	it("disconnect clears speaking identities via resetRoomState", () => {
 		useSocketStore.setState({ speakingIdentities: ["alice"] });
-		socketStore.disconnect();
+		disconnect();
 		expect(useSocketStore.getState().speakingIdentities).toEqual([]);
 	});
 
@@ -244,7 +249,7 @@ describe("socketStore worker routing", () => {
 		useSocketStore.setState({
 			rejoinIntent: { room: "lobby", kind: "text" },
 		});
-		socketStore.disconnect();
+		disconnect();
 		expect(useSocketStore.getState().rejoinIntent).toBeNull();
 	});
 
@@ -259,7 +264,7 @@ describe("socketStore worker routing", () => {
 	});
 
 	it("merges a room:updated event through the real reducer into rooms", async () => {
-		await socketStore.connectToWorker("wss://worker-a.example");
+		await connectWithLock("wss://worker-a.example");
 		const handler = serverEventHandler(EVENTS.ROOM_UPDATED);
 		expect(handler).toBeTypeOf("function");
 
@@ -281,7 +286,7 @@ describe("socketStore worker routing", () => {
 	});
 
 	it("increments the room count through the real member:joined reducer", async () => {
-		await socketStore.connectToWorker("wss://worker-a.example");
+		await connectWithLock("wss://worker-a.example");
 		const handler = serverEventHandler(EVENTS.MEMBER_JOINED);
 
 		useSocketStore.setState({ rooms: [room({ count: 1 })] });
@@ -296,7 +301,7 @@ describe("socketStore worker routing", () => {
 	});
 
 	it("replaces the room list and clears roomsLoading on room:list:result", async () => {
-		await socketStore.connectToWorker("wss://worker-a.example");
+		await connectWithLock("wss://worker-a.example");
 		const handler = serverEventHandler(EVENTS.ROOM_LIST_RESULT);
 
 		useSocketStore.setState({ rooms: [], roomsLoading: true });
@@ -317,21 +322,19 @@ describe("socketStore worker routing", () => {
 			setPrivateNewHandler,
 			setMessageCreatedHandler,
 			setAnnouncementHandler,
-			onVoiceSessionRebuild,
 			selectMembers,
 		]) {
 			expect(typeof fn).toBe("function");
 		}
+		// 连接编排已迁到装配层，门面不再转出这些能力
+		expect(typeof onVoiceSessionRebuild).toBe("function");
 		expect(Object.keys(socketStore).sort()).toEqual(
 			[
 				"clearCurrentRoom",
 				"clearSelectedRoom",
-				"connect",
-				"connectToWorker",
 				"connected",
 				"currentDomainUUID",
 				"currentRoom",
-				"disconnect",
 				"emitMicState",
 				"emitTyping",
 				"getSocket",
@@ -341,9 +344,6 @@ describe("socketStore worker routing", () => {
 				"leaveRoom",
 				"listRooms",
 				"onConnected",
-				"onPresence",
-				"onRoomKicked",
-				"onVoiceSessionRebuild",
 				"rooms",
 				"selectRoom",
 				"selectedRoomInfo",
