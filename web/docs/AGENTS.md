@@ -47,11 +47,10 @@ src/
 ├── layouts/        # 应用外壳：layout.tsx + common/{header,main,sidebar,domainWorkspace,channelHeader,connectionIndicator}
 ├── components/     # 业务组件，按 room / textRoom / chat / domain / discover / manage / modal / form / home / oauth / profile / dashboard … 分组（room/components 含 memberActionsMenu）
 │   └── common/     # 通用组件，含错误边界 errorBoundary.tsx（ErrorBoundary / PageErrorBoundary / RouteErrorComponent / withErrorBoundary）/ errorFallback.tsx
-├── stores/         # zustand store → 详见 docs/design/AGENTS-stores.md
+├── stores/         # zustand store（含 speakingStore：发言高亮）→ 详见 docs/design/AGENTS-stores.md
 ├── hooks/          # React hooks → 详见 docs/design/AGENTS-hooks.md
 ├── access/         # 权限判定（全局权限码 / 域权限回落 / 房间管理权）
 ├── socket/         # 信令装配层：lifecycle（连接生命周期）/ socketEvents（wire 事件 → store）；传输实现在 @gospeak/realtime
-├── handler_audio/  # 音频装配（engine：唯一 AudioContext；index：远端播放/音量/输出设备）
 ├── types/ utils/ assets/   # 本地 DTO（如带 _status 的消息类型）、工具、静态资源
 ├── main.tsx        # 入口：QueryClientProvider + RouterProvider
 ├── styles.css      # 全局样式入口

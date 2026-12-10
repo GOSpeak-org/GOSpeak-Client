@@ -154,11 +154,11 @@ vi.mock("@/components/common/ConfirmModal", () => ({
 			</div>
 		) : null,
 }));
-vi.mock("@/handler_audio", () => ({
+vi.mock("@gospeak/voice", () => ({
 	setMutedByIdentity: vi.fn(),
 	setVolumeByIdentity: vi.fn(),
 }));
-vi.mock("@/handler_audio/speakingStore", () => ({
+vi.mock("@/stores/speakingStore", () => ({
 	useSpeakingStore: (selector: (s: unknown) => unknown) =>
 		selector({ speakingIdentities: [] }),
 }));

@@ -4,7 +4,7 @@ import {
 	playJoinSound,
 	playLeaveSound,
 	setNotificationSoundEnabled,
-} from "@/handler_audio/notificationSounds";
+} from "@gospeak/voice";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";

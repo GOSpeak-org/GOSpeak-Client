@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { VoicePhase } from "@/components/room/session/voiceSessionTypes";
 
-vi.mock("@/handler_audio/notificationSounds", () => ({
+vi.mock("@gospeak/voice", () => ({
 	playJoinSound: vi.fn(),
 	playLeaveSound: vi.fn(),
 	setNotificationSoundEnabled: vi.fn(),
@@ -19,10 +19,7 @@ vi.mock("@/stores/userStore", () => ({
 	useUserStore: { getState: () => ({ user: { name: "alice" } }) },
 }));
 
-import {
-	playJoinSound,
-	playLeaveSound,
-} from "@/handler_audio/notificationSounds";
+import { playJoinSound, playLeaveSound } from "@gospeak/voice";
 import { useRoomSounds } from "./useRoomSounds";
 
 describe("useRoomSounds 切房提示音", () => {

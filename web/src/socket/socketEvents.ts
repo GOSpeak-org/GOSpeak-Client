@@ -1,6 +1,6 @@
 import type { SFUProvider } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
-import { setServerMutedByIdentity } from "@/handler_audio";
+import { setServerMutedByIdentity } from "@gospeak/voice";
 import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import type { PrivateMessageDTO } from "@gospeak/protocol/conversation";
 import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";

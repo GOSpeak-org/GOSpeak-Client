@@ -1,0 +1,27 @@
+{
+	"name": "@gospeak/voice",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"import": "./src/index.ts"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check",
+		"check": "biome check",
+		"format": "biome format --write",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@gospeak/sfu-client": "workspace:*"
+	},
+	"devDependencies": {
+		"jsdom": "^31.0.0",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.1"
+	}
+}

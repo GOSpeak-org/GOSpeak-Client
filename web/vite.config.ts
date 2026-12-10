@@ -113,6 +113,7 @@ export default defineConfig(async ({ mode }) => {
           "!**/packages/protocol/src/**",
           "!**/packages/platform/src/**",
           "!**/packages/realtime/src/**",
+          "!**/packages/voice/src/**",
         ],
       },
     },
@@ -134,6 +135,7 @@ export default defineConfig(async ({ mode }) => {
         "@gospeak/protocol",
         "@gospeak/platform",
         "@gospeak/realtime",
+        "@gospeak/voice",
       ],
       rolldownOptions: {
         define: {

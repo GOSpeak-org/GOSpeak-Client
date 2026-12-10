@@ -1,15 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/stores/voiceChatStore", () => ({
-	useVoiceChatStore: { getState: () => ({ otherMemberState: {} }) },
-}));
-
-type Mod = typeof import("./index");
+type Mod = typeof import("./playout");
 let mod: Mod;
 
 const deps = {
 	onActiveSpeakers: vi.fn(),
 	onLocalSpeaking: vi.fn(),
+	getMemberAudioState: () => undefined,
+	notify: vi.fn(),
 };
 
 function makeClient(overrides: Record<string, unknown> = {}) {
@@ -26,7 +24,7 @@ function makeClient(overrides: Record<string, unknown> = {}) {
 
 beforeEach(async () => {
 	vi.resetModules();
-	mod = await import("./index");
+	mod = await import("./playout");
 	mod.cleanupAudioHandler();
 	deps.onActiveSpeakers.mockClear();
 	deps.onLocalSpeaking.mockClear();

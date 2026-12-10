@@ -1,7 +1,7 @@
 import type { SFUClient } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
 import { useEffect, useRef } from "react";
-import { syncInputDevice, syncPlayback } from "@/handler_audio";
+import { syncInputDevice, syncPlayback } from "@gospeak/voice";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import { useSocketStore } from "@/stores/socketStore";
 import {

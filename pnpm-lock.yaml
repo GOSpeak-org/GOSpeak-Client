@@ -287,6 +287,22 @@ importers:
         specifier: ^5.1.1
         version: 5.1.2(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))
 
+  packages/voice:
+    dependencies:
+      '@gospeak/sfu-client':
+        specifier: workspace:*
+        version: link:../sfu-client
+    devDependencies:
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.0.1
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.2(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))
+
   plugins/com.gospeak.message-logger:
     dependencies:
       '@gospeak/plugin-sdk':
@@ -340,6 +356,9 @@ importers:
       '@gospeak/sfu-client':
         specifier: workspace:*
         version: link:../packages/sfu-client
+      '@gospeak/voice':
+        specifier: workspace:*
+        version: link:../packages/voice
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0))

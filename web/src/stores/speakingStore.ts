@@ -6,8 +6,8 @@ import type { SocketState } from "@/stores/socketStore";
  * 这里只保留对外读取 API：组件 hook（selector / getState / subscribe）与命令式门面。
  *
  * 写入方是会话编排层（`useVoiceSession` 把 `speakingStore.set` 作为
- * `AudioHandlerDeps.onActiveSpeakers` 注入 `handler_audio`），所以
- * `handler_audio/index` 本身不依赖 socketStore，模块环已拆掉。
+ * `AudioHandlerDeps.onActiveSpeakers` 注入 `@gospeak/voice`），所以音频包本身
+ * 不依赖 socketStore，模块环已拆掉。
  */
 export function selectSpeakingIdentities(state: SocketState): string[] {
 	return state.speakingIdentities;

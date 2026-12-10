@@ -4,7 +4,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import AppToaster from "@/components/common/appToaster";
 import { RouteErrorComponent } from "@/components/common/errorBoundary";
 import { AppLoadingSpinner } from "@/components/common/Skeletons";
-import { installAudioUnlock } from "@/handler_audio/engine";
+import { installAudioUnlock } from "@gospeak/voice";
 import { initBackground } from "@/stores/backgroundStore";
 import { initTheme } from "@/stores/themeStore";
 import { BUILD_TARGET } from "@gospeak/desktop";

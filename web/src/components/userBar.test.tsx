@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/chat/micControl", () => ({ default: () => null }));
 vi.mock("@/components/chat/speakerControl", () => ({ default: () => null }));
-vi.mock("@/handler_audio", () => ({
+vi.mock("@gospeak/voice", () => ({
 	setMasterMuted: vi.fn(),
 	setMasterVolume: vi.fn(),
 }));

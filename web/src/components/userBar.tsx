@@ -5,7 +5,7 @@ import Avatar from "@/components/common/avatar";
 import MicControl from "@/components/chat/micControl";
 import SpeakerControl from "@/components/chat/speakerControl";
 import UserCard from "@/components/modal/userCard";
-import { setMasterMuted, setMasterVolume } from "@/handler_audio";
+import { setMasterMuted, setMasterVolume } from "@gospeak/voice";
 import { useSocketStore, socketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 import {

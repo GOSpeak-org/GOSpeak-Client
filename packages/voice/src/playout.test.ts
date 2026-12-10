@@ -11,16 +11,6 @@ const { persistedMemberState, toastError } = vi.hoisted(() => ({
 	toastError: vi.fn(),
 }));
 
-vi.mock("@/stores/voiceChatStore", () => ({
-	useVoiceChatStore: {
-		getState: () => persistedMemberState,
-	},
-}));
-
-vi.mock("@gospeak/components", () => ({
-	toast: { error: toastError, success: vi.fn() },
-}));
-
 // 输出设备切换依赖 AudioContext.setSinkId，jsdom 没有；默认按「支持」跑主路径
 const { supportsOutputSwitch } = vi.hoisted(() => ({
 	supportsOutputSwitch: { value: true },
@@ -53,6 +43,11 @@ type FakeClient = {
 const deps = {
 	onActiveSpeakers: vi.fn(),
 	onLocalSpeaking: vi.fn(),
+	/** 宿主 store 的成员音量/静音（测试里用可变对象模拟持久化状态） */
+	getMemberAudioState: (identity: string) =>
+		persistedMemberState.otherMemberState[identity],
+	/** 宿主注入的用户提示 */
+	notify: toastError,
 };
 
 /**
@@ -89,12 +84,12 @@ function makeClient(track: FakeTrack): FakeClient {
 	};
 }
 
-type Mod = typeof import("./index");
+type Mod = typeof import("./playout");
 let mod: Mod;
 
 beforeEach(async () => {
 	vi.resetModules();
-	mod = await import("./index");
+	mod = await import("./playout");
 	mod.cleanupAudioHandler();
 	persistedMemberState.otherMemberState = {};
 	supportsOutputSwitch.value = true;

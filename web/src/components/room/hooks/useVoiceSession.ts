@@ -25,10 +25,11 @@ import { getJoinToken, resolveSFUProvider } from "@gospeak/api-client/sfu";
 import {
 	type AudioHandlerDeps,
 	cleanupAudioHandler,
+	getAudioContext,
 	setupAudioHandler,
-} from "@/handler_audio";
-import { getAudioContext } from "@/handler_audio/engine";
-import { speakingStore } from "@/handler_audio/speakingStore";
+} from "@gospeak/voice";
+import { speakingStore } from "@/stores/speakingStore";
+import { useVoiceChatStore } from "@/stores/voiceChatStore";
 import { EVENTS } from "@gospeak/realtime/events";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
@@ -56,12 +57,16 @@ import type { VoiceJoinCoordinator } from "../session/runVoiceJoin";
 /**
  * 音频播放层与信令面的唯一接缝。
  *
- * `handler_audio` 不依赖任何 store，活跃说话者与本地发言状态在这里落到
- * `socketStore` / `member:speaking`，从而拆掉
- * `socketStore → socketEvents → handler_audio → socketStore` 的模块环。
+ * `@gospeak/voice` 不依赖任何 store：活跃说话者、本地发言、成员音量/静音与用户提示
+ * 全部在这里注入，从而拆掉 `socketStore → socketEvents → 音频层 → socketStore` 的模块环。
  */
 const audioHandlerDeps: AudioHandlerDeps = {
 	onActiveSpeakers: speakingStore.set,
+	/** 成员音量/静音的持久化事实源在 voiceChatStore。 */
+	getMemberAudioState: (identity) =>
+		useVoiceChatStore.getState().otherMemberState[identity],
+	/** 设备切换失败的提示走统一 toast（去重由 toast 层负责）。 */
+	notify: (message) => toast.error(message),
 	onLocalSpeaking: (speaking) => {
 		const room = socketStore.currentRoom();
 		if (!room) return;

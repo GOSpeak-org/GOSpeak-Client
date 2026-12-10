@@ -22,7 +22,7 @@ const m = vi.hoisted(() => ({
 	resumeAudio: vi.fn(async () => {}),
 }));
 
-vi.mock("@/handler_audio/engine", () => ({
+vi.mock("@gospeak/voice", () => ({
 	resumeAudio: m.resumeAudio,
 }));
 

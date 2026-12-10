@@ -24,8 +24,8 @@ import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import PasswordModal from "@/components/room/components/passwordModal";
-import { setMutedByIdentity, setVolumeByIdentity } from "@/handler_audio";
-import { useSpeakingStore } from "@/handler_audio/speakingStore";
+import { setMutedByIdentity, setVolumeByIdentity } from "@gospeak/voice";
+import { useSpeakingStore } from "@/stores/speakingStore";
 import { useScreenShareStore } from "@/stores/screenShareStore";
 import {
 	type MemberInfo,

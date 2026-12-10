@@ -11,7 +11,7 @@ import {
 	type MediaAction,
 } from "@gospeak/mobile-capabilities";
 import { useCallback, useEffect, useMemo } from "react";
-import { resumeAudio } from "@/handler_audio/engine";
+import { resumeAudio } from "@gospeak/voice";
 import { socketStore } from "@/stores/socketStore";
 import {
 	useVoiceChatActions,

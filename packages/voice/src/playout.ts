@@ -1,10 +1,8 @@
-import { toast } from "@gospeak/components";
 import type {
 	RemoteAudioTrackLike,
 	RemoteTrackInfo,
 	SFUClient,
 } from "@gospeak/sfu-client/types";
-import { useVoiceChatStore } from "@/stores/voiceChatStore";
 import { supportsAudioOutputSwitch } from "./engine";
 
 /**
@@ -33,6 +31,13 @@ export type AudioHandlerDeps = {
 	onActiveSpeakers(identities: string[]): void;
 	/** 本地麦克风的发言状态（用于信令广播） */
 	onLocalSpeaking(speaking: boolean): void;
+	/**
+	 * 成员音量/静音的事实源（宿主 store 里持久化的那条）。
+	 * 远端 track 订阅时读取一次初始化增益，之后由宿主调 setVolumeByIdentity / setMutedByIdentity 驱动。
+	 */
+	getMemberAudioState(identity: string): MemberAudioState | undefined;
+	/** 用户可见提示（输出设备 / 麦克风切换失败）。 */
+	notify(message: string): void;
 };
 
 const tracks = new Map<string, RemoteAudioTrackLike>();
@@ -61,9 +66,9 @@ function effectiveVolume(identity: string): number {
 	return clampVolume(masterVolume * (volumes.get(identity) ?? 1));
 }
 
-/** 成员音量/静音的单一事实源是 voiceChatStore 里持久化的那一条。 */
+/** 成员音量/静音的单一事实源由宿主 store 提供（见 AudioHandlerDeps.getMemberAudioState）。 */
 function applyResolvedMemberState(identity: string) {
-	const state = useVoiceChatStore.getState().otherMemberState[identity];
+	const state = boundDeps?.getMemberAudioState(identity);
 	if (!state) return;
 	volumes.set(identity, clampVolume(state.outputVolume / 100));
 	if (state.isMute) {
@@ -108,6 +113,8 @@ function onTrackUnsubscribed(identity: string) {
 }
 
 let boundClient: SFUClient | null = null;
+/** 本次会话注入的宿主回调；cleanup 时清空，避免跨会话串味。 */
+let boundDeps: AudioHandlerDeps | null = null;
 
 let preferredSinkId = "";
 // 当前 provider 会话已经切到的输出设备；null 表示还停在系统默认。
@@ -130,7 +137,7 @@ function pushOutputDevice() {
 		console.warn("[audio] setAudioOutputDevice failed", error);
 		if (sinkFailureNotified) return;
 		sinkFailureNotified = true;
-		toast.error("无法切换到所选输出设备，请检查浏览器音频权限");
+		boundDeps?.notify("无法切换到所选输出设备，请检查浏览器音频权限");
 	});
 }
 
@@ -170,7 +177,7 @@ export function syncInputDevice(deviceId: string): void {
 	if (!client?.setAudioInputDevice) return;
 	void client.setAudioInputDevice(deviceId).catch((error: unknown) => {
 		console.warn("[audio] 切换麦克风失败", error);
-		toast.error("切换麦克风失败，请重新进入房间后再试");
+		boundDeps?.notify("切换麦克风失败，请重新进入房间后再试");
 	});
 }
 
@@ -185,6 +192,7 @@ export function setupAudioHandler(client: SFUClient, deps: AudioHandlerDeps) {
 	if (boundClient === client) return;
 	cleanupAudioHandler();
 	boundClient = client;
+	boundDeps = deps;
 	client.onRemoteAudioTrack(onTrackSubscribed);
 	client.onRemoteAudioTrackRemoved(onTrackUnsubscribed);
 	client.onActiveSpeakers((identities) => {
@@ -219,6 +227,7 @@ export function cleanupAudioHandler() {
 	serverMutedIdentities.clear();
 	volumes.clear();
 	boundClient = null;
+	boundDeps = null;
 	appliedSinkId = null;
 	appliedInputDeviceId = null;
 }

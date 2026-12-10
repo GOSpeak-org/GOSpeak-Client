@@ -37,7 +37,7 @@ vi.mock("@gospeak/desktop", () => ({
 	createAppTheme: () => appThemeMock,
 }));
 
-vi.mock("@/handler_audio", () => ({
+vi.mock("@gospeak/voice", () => ({
 	setMasterMuted: vi.fn(),
 	setMasterVolume: vi.fn(),
 }));
@@ -46,7 +46,7 @@ vi.mock("@/utils/themeTokens", () => ({
 	resolveThemeTokens: (dark: boolean) => ({ dark }),
 }));
 
-import { setMasterMuted, setMasterVolume } from "@/handler_audio";
+import { setMasterMuted, setMasterVolume } from "@gospeak/voice";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 import {

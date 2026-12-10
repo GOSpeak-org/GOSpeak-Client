@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EVENTS } from "@gospeak/realtime/events";
 import type { SocketEventDeps } from "@/socket/socketEvents";
 
-vi.mock("@/handler_audio", () => ({
+vi.mock("@gospeak/voice", () => ({
 	setServerMutedByIdentity: vi.fn(),
 }));
 
@@ -49,12 +49,12 @@ function fakeDeps(): SocketEventDeps {
 
 describe("server mute socket events", () => {
 	beforeEach(async () => {
-		const { setServerMutedByIdentity } = await import("@/handler_audio");
+		const { setServerMutedByIdentity } = await import("@gospeak/voice");
 		vi.mocked(setServerMutedByIdentity).mockClear();
 	});
 
 	it("member:muted / member:unmuted drive server mute by identity", async () => {
-		const { setServerMutedByIdentity } = await import("@/handler_audio");
+		const { setServerMutedByIdentity } = await import("@gospeak/voice");
 		const { bindServerEvents } = await import("@/socket/socketEvents");
 		const adapter = createFakeAdapter();
 		bindServerEvents(adapter as any, fakeDeps());
@@ -67,7 +67,7 @@ describe("server mute socket events", () => {
 	});
 
 	it("ignores events without identity", async () => {
-		const { setServerMutedByIdentity } = await import("@/handler_audio");
+		const { setServerMutedByIdentity } = await import("@gospeak/voice");
 		const { bindServerEvents } = await import("@/socket/socketEvents");
 		const adapter = createFakeAdapter();
 		bindServerEvents(adapter as any, fakeDeps());
@@ -77,7 +77,7 @@ describe("server mute socket events", () => {
 	});
 
 	it("member:muted honors payload muted flag", async () => {
-		const { setServerMutedByIdentity } = await import("@/handler_audio");
+		const { setServerMutedByIdentity } = await import("@gospeak/voice");
 		vi.mocked(setServerMutedByIdentity).mockClear();
 		const { bindServerEvents } = await import("@/socket/socketEvents");
 		const adapter = createFakeAdapter();
@@ -88,7 +88,7 @@ describe("server mute socket events", () => {
 	});
 
 	it("member:unmuted honors payload muted flag", async () => {
-		const { setServerMutedByIdentity } = await import("@/handler_audio");
+		const { setServerMutedByIdentity } = await import("@gospeak/voice");
 		vi.mocked(setServerMutedByIdentity).mockClear();
 		const { bindServerEvents } = await import("@/socket/socketEvents");
 		const adapter = createFakeAdapter();
