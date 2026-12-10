@@ -35,7 +35,14 @@ async function main() {
 			continue;
 		}
 
-		const localPath = join(ROOT, "packages", "protocol", "src", "generated", file);
+		const localPath = join(
+			ROOT,
+			"packages",
+			"protocol",
+			"src",
+			"generated",
+			file,
+		);
 		let local = "";
 		try {
 			local = readFileSync(localPath, "utf8");
