@@ -39,6 +39,25 @@ func TestCloseDialogShowsBothAnswersAndTheCheckbox(t *testing.T) {
 	}
 }
 
+// The question is a native window, but it must read like the app's own dialog:
+// the web DialogContent uses p-6 (24px), so the title starts at that inset.
+func TestCloseDialogMatchesAppDialogInsets(t *testing.T) {
+	state := &closeDialogState{answer: func(CloseAction, bool) {}}
+	tt := closeDialogViewFor(t, state)
+	tt.Frame()
+
+	title, ok := tt.Find("关闭 GOSpeak 窗口？")
+	if !ok {
+		t.Fatal("the dialog has no title")
+	}
+	if d := title.X - 24; d < -0.5 || d > 0.5 {
+		t.Fatalf("title inset x = %v, want 24 (the app dialog's p-6)", title.X)
+	}
+	if d := title.Y - 24; d < -0.5 || d > 0.5 {
+		t.Fatalf("title inset y = %v, want 24 (the app dialog's p-6)", title.Y)
+	}
+}
+
 func TestCloseDialogHidesWhenTheHideButtonIsClicked(t *testing.T) {
 	var answered []CloseAction
 	state := &closeDialogState{answer: func(action CloseAction, _ bool) {

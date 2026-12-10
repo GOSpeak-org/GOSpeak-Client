@@ -41,6 +41,15 @@ func askCloseAction(answer func(action CloseAction, remember bool)) {
 // showCloseDialog builds the dialog the first time and shows it. Main thread
 // only.
 func showCloseDialog(answer func(action CloseAction, remember bool)) {
+	// Before the first frame paints, fill the window with the page's resolved
+	// background; the fallback follows the system appearance.
+	themeState.mu.RLock()
+	bg := themeState.tokens.Background
+	themeState.mu.RUnlock()
+	if bg == "" {
+		bg = "light-dark(#f8f8f8, #17181b)"
+	}
+
 	closeDlg.mu.Lock()
 	if w := closeDlg.win; w != nil {
 		closeDlg.mu.Unlock()
@@ -59,10 +68,8 @@ func showCloseDialog(answer func(action CloseAction, remember bool)) {
 		DisableMinimize:   true,
 		DisableMaximize:   true,
 		DisableFullScreen: true,
-		// Fills the window until the first frame paints, in the page's
-		// background, so opening the dialog does not flash another colour.
-		BackgroundColor: "light-dark(#f8f8f8, #17181b)",
-		Content:         ui.View(func(c *ui.Context) { closeDialogView(c, state) }),
+		BackgroundColor:   bg,
+		Content:           ui.View(func(c *ui.Context) { closeDialogView(c, state) }),
 	})
 	closeDlg.win = w
 	closeDlg.state = state
@@ -109,35 +116,53 @@ func answerCloseDialog(state *closeDialogState, action CloseAction) {
 
 // closeDialogView draws the question and its answers. The confirming action is
 // the leftmost button, on every platform.
+//
+// This is a native window (it must still work while the page is closing), but
+// it speaks the app's dialog language from packages/components: p-6 insets,
+// a text-lg/600 title, text-sm muted copy and h-9 rounded-sm buttons. Colors
+// come from nativeTheme(), i.e. the same tokens the page resolves.
 func closeDialogView(c *ui.Context, state *closeDialogState) {
-	// The dialog draws in the app's own palette (see apptheme.go), not the
-	// system's: it must look like the window it is asking about.
 	c.SetTheme(nativeTheme())
+	t := c.Theme()
 
 	// Escape and Return both take the safe answer: hiding keeps the call up.
 	c.OnShortcut(0, ui.KeyEscape, func() { answerCloseDialog(state, CloseActionTray) })
 	c.OnShortcut(0, ui.KeyEnter, func() { answerCloseDialog(state, CloseActionTray) })
 
-	ui.Column(c).Fill().Padding(20).Gap(12).Children(func() {
-		ui.Text(c, "关闭 GOSpeak 窗口？").FontSize(16).Bold()
-
-		ui.Text(c, "隐藏到托盘：GOSpeak 继续在后台运行，通话与消息提醒不受影响。").
-			FontSize(13).
-			Wrap()
-		ui.Text(c, "退出应用：结束 GOSpeak，断开当前语音房间。").
-			FontSize(13).
-			Wrap().
-			TextColor(c.Theme().TextMuted)
+	ui.Column(c).Fill().Padding(t.Space(6)).Gap(t.Space(4)).Children(func() {
+		ui.Column(c).Gap(t.Space(1)).Children(func() {
+			ui.Text(c, "关闭 GOSpeak 窗口？").FontSize(18).FontWeight(600)
+			ui.Text(c, "隐藏到托盘：GOSpeak 继续在后台运行，通话与消息提醒不受影响。").
+				FontSize(14).
+				TextColor(t.TextMuted).
+				Wrap()
+			ui.Text(c, "退出应用：结束 GOSpeak，断开当前语音房间。").
+				FontSize(14).
+				TextColor(t.TextMuted).
+				Wrap()
+		})
 
 		ui.Box(c).Grow(1)
 
-		ui.Checkbox(c, &state.remember, "记住我的选择，不再询问")
+		ui.Checkbox(c, &state.remember, "记住我的选择，不再询问").FontSize(14)
 
-		ui.Row(c).Gap(8).Justify(ui.Start).Children(func() {
-			if ui.PrimaryButton(c, "隐藏到托盘").Clicked() {
+		ui.Row(c).Gap(t.Space(2)).Justify(ui.Start).Children(func() {
+			if ui.PrimaryButton(c, "隐藏到托盘").
+				PaddingY(10).
+				PaddingX(t.Space(3)).
+				Radius(4).
+				FontSize(14).
+				FontWeight(500).
+				Clicked() {
 				answerCloseDialog(state, CloseActionTray)
 			}
-			if ui.Button(c, "退出应用").Clicked() {
+			if ui.Button(c, "退出应用").
+				PaddingY(10).
+				PaddingX(t.Space(3)).
+				Radius(4).
+				FontSize(14).
+				FontWeight(500).
+				Clicked() {
 				answerCloseDialog(state, CloseActionQuit)
 			}
 		})
