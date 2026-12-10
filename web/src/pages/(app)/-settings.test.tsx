@@ -33,6 +33,7 @@ vi.mock("@gospeak/mobile-capabilities", () => ({
 		refresh: async () => {},
 		current: () => "speaker",
 		set: async () => {},
+		onRouteChange: () => () => {},
 	}),
 	createPush: () => ({
 		checkPermissions: async () => h.pushPermission,

@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
 	current: vi.fn(() => "speaker" as const),
 	set: vi.fn(async (_kind: string) => {}),
 	refresh: vi.fn(async () => {}),
+	onRouteChange: vi.fn((_handler: (kind: string) => void) => () => {}),
 }));
 
 vi.mock("@gospeak/mobile-capabilities", () => ({
@@ -19,6 +20,7 @@ vi.mock("@gospeak/mobile-capabilities", () => ({
 		current: m.current,
 		set: m.set,
 		refresh: m.refresh,
+		onRouteChange: m.onRouteChange,
 	}),
 }));
 
@@ -62,5 +64,34 @@ describe("useMobileAudioRoute", () => {
 		expect(m.set).toHaveBeenCalledWith("bluetooth");
 		expect(m.refresh).toHaveBeenCalled();
 		expect(result.current.current).toBe("speaker");
+	});
+
+	it("follows system route changes", async () => {
+		let emit!: (kind: string) => void;
+		m.onRouteChange.mockImplementationOnce(
+			(handler: (kind: string) => void) => {
+				emit = handler;
+				return () => {};
+			},
+		);
+
+		const { result } = renderHook(() => useMobileAudioRoute());
+		await waitFor(() => expect(m.onRouteChange).toHaveBeenCalledTimes(1));
+
+		act(() => emit("bluetooth"));
+
+		expect(result.current.current).toBe("bluetooth");
+	});
+
+	it("unsubscribes from system route changes on unmount", async () => {
+		const stopListening = vi.fn();
+		m.onRouteChange.mockReturnValueOnce(stopListening);
+
+		const { unmount } = renderHook(() => useMobileAudioRoute());
+		await waitFor(() => expect(m.onRouteChange).toHaveBeenCalledTimes(1));
+
+		unmount();
+
+		expect(stopListening).toHaveBeenCalledTimes(1);
 	});
 });

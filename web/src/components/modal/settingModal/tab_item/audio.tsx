@@ -14,6 +14,11 @@ import {
 	SCREEN_SHARE_QUALITY_PRESETS,
 } from "@gospeak/sfu-client";
 import { useEffect, useRef, useState } from "react";
+import {
+	getAudioContext,
+	resumeAudio,
+	supportsAudioOutputSwitch,
+} from "@gospeak/voice";
 import { useMobileAudioRoute } from "@/hooks/useMobileAudioRoute";
 import {
 	useAudioDeviceStore,
@@ -73,12 +78,15 @@ export function AudioPanel() {
 	const [micLevel, setMicLevel] = useState(0);
 	const testStreamRef = useRef<MediaStream | null>(null);
 	const analyserRef = useRef<AnalyserNode | null>(null);
-	const audioCtxRef = useRef<AudioContext | null>(null);
+	const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
 	const rafRef = useRef(0);
 
 	const store = useAudioDeviceStore();
 	const screenShareQuality = useScreenShareSettingsStore((s) => s.quality);
 	const mobileRoute = useMobileAudioRoute();
+	const mobile = inMobile();
+	// 输出设备最终落在 AudioContext.setSinkId()：引擎不支持时开关必然失败，直接禁用
+	const canSwitchOutput = supportsAudioOutputSwitch();
 
 	function stopMicTest() {
 		if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -87,8 +95,10 @@ export function AudioPanel() {
 			t.stop();
 		});
 		testStreamRef.current = null;
-		void audioCtxRef.current?.close();
-		audioCtxRef.current = null;
+		// 共用应用音频图：只摘掉这次测试的节点，不关闭 context
+		sourceRef.current?.disconnect();
+		sourceRef.current = null;
+		analyserRef.current?.disconnect();
 		analyserRef.current = null;
 		setMicLevel(0);
 		setTestingMic(false);
@@ -113,14 +123,15 @@ export function AudioPanel() {
 			};
 			testStreamRef.current =
 				await navigator.mediaDevices.getUserMedia(constraints);
-			audioCtxRef.current = new AudioContext();
-			const source = audioCtxRef.current.createMediaStreamSource(
-				testStreamRef.current,
-			);
-			analyserRef.current = audioCtxRef.current.createAnalyser();
-			analyserRef.current.fftSize = 256;
-			source.connect(analyserRef.current);
-			const data = new Uint8Array(analyserRef.current.frequencyBinCount);
+			await resumeAudio();
+			const ctx = getAudioContext();
+			const source = ctx.createMediaStreamSource(testStreamRef.current);
+			sourceRef.current = source;
+			const analyser = ctx.createAnalyser();
+			analyser.fftSize = 256;
+			analyserRef.current = analyser;
+			source.connect(analyser);
+			const data = new Uint8Array(analyser.frequencyBinCount);
 			const tick = () => {
 				const analyser = analyserRef.current;
 				if (!analyser) return;
@@ -206,35 +217,43 @@ export function AudioPanel() {
 					</Select>
 				</Field>
 
-				<Field
-					label="输出设备（扬声器）"
-					hint="部分浏览器仅支持 setSinkId；不支持时将使用系统默认输出。"
-				>
-					<Select
-						value={store.selectedAudioOutput || DEFAULT_DEVICE}
-						onValueChange={(value) =>
-							store.setSelectedAudioOutput(
-								value === DEFAULT_DEVICE ? "" : value,
-							)
+				{/* 移动端输出路由由原生 AudioSession 独占，浏览器设备列表不可信 */}
+				{!mobile && (
+					<Field
+						label="输出设备（扬声器）"
+						hint={
+							canSwitchOutput
+								? "切换走浏览器音频图；所选设备由系统路由决定。"
+								: "当前运行环境不支持应用内切换输出设备，请使用系统音频设置。"
 						}
 					>
-						<SelectTrigger>
-							<SelectValue placeholder="选择输出设备" />
-						</SelectTrigger>
-						<SelectContent>
-							{store.audiooutputs.map((d) => (
-								<SelectItem
-									key={d.deviceId || DEFAULT_DEVICE}
-									value={d.deviceId || DEFAULT_DEVICE}
-								>
-									{d.label || `扬声器 (${d.deviceId.slice(0, 8)})`}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</Field>
+						<Select
+							value={store.selectedAudioOutput || DEFAULT_DEVICE}
+							disabled={!canSwitchOutput}
+							onValueChange={(value) =>
+								store.setSelectedAudioOutput(
+									value === DEFAULT_DEVICE ? "" : value,
+								)
+							}
+						>
+							<SelectTrigger>
+								<SelectValue placeholder="选择输出设备" />
+							</SelectTrigger>
+							<SelectContent>
+								{store.audiooutputs.map((d) => (
+									<SelectItem
+										key={d.deviceId || DEFAULT_DEVICE}
+										value={d.deviceId || DEFAULT_DEVICE}
+									>
+										{d.label || `扬声器 (${d.deviceId.slice(0, 8)})`}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</Field>
+				)}
 
-				{inMobile() && (
+				{mobile && (
 					<Field
 						label="音频路由"
 						hint="在扬声器、听筒与蓝牙耳机之间切换；仅在移动端生效。"

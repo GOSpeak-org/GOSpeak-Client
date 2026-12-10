@@ -27,8 +27,13 @@ export function useMobileAudioRoute() {
 			// 原生 refresh 可能比卸载慢（插件调用跨桥）：alive 之后才允许写 state
 			if (alive) setCurrent(route.current());
 		});
+		// 系统级路由变化（插拔耳机 / 蓝牙上下线 / 切听筒）由原生推上来
+		const stopListening = route.onRouteChange((kind) => {
+			if (alive) setCurrent(kind);
+		});
 		return () => {
 			alive = false;
+			stopListening();
 		};
 	}, [route]);
 

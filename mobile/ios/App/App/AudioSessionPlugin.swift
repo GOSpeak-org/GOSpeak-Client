@@ -60,16 +60,50 @@ public class AudioSessionPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["routes": routes])
     }
 
-    @objc func current(_ call: CAPPluginCall) {
+    private func currentRouteKind() -> String {
         let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
-        let isBluetooth = outputs.contains {
+        if outputs.contains(where: {
             $0.portType == .bluetoothHFP || $0.portType == .bluetoothLE
+        }) {
+            return "bluetooth"
         }
-        let isHeadset = outputs.contains {
+        if outputs.contains(where: {
             $0.portType == .headphones || $0.portType == .headsetMic
+        }) {
+            return "headset"
         }
-        let kind = isBluetooth ? "bluetooth" : (isHeadset ? "headset" : "speaker")
-        call.resolve(["kind": kind])
+        if outputs.contains(where: { $0.portType == .builtInReceiver }) {
+            // 听筒输出是 builtInReceiver；不认它就会把听筒回显成「扬声器」
+            return "earpiece"
+        }
+        return "speaker"
+    }
+
+    override public func load() {
+        // 系统级路由变化（插拔耳机、蓝牙上下线、音频被中断恢复）由系统通知驱动，
+        // 否则设置页会一直显示进房时的旧路由。
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleRouteChange),
+            name: AVAudioSession.routeChangeNotification,
+            object: nil
+        )
+    }
+
+    @objc private func handleRouteChange() {
+        let kind = currentRouteKind()
+        // 通知可能在任意线程到达，JS 事件必须在桥接线程派发
+        DispatchQueue.main.async { [weak self] in
+            self?.notifyListeners("routeChange", data: ["kind": kind])
+        }
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc func current(_ call: CAPPluginCall) {
+        call.resolve(["kind": currentRouteKind()])
     }
 
     @objc func set(_ call: CAPPluginCall) {
