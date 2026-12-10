@@ -13,6 +13,7 @@ import {
 } from "@gospeak/api-client/role";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { ManageLoading, ManageSection } from "@/components/manage/ManageShell";
+import { roleLabel } from "@/components/manage/users/shared";
 import {
 	clearBackgroundFailure,
 	reportBackgroundFailure,
@@ -21,13 +22,6 @@ import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
 
 const SYSTEM_ROLES = new Set(["admin", "user", "ban"]);
-
-function roleLabel(name: string) {
-	if (name === "admin") return "管理员";
-	if (name === "ban") return "封禁";
-	if (name === "user") return "普通用户";
-	return name;
-}
 
 const btnXs =
 	"bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity disabled:pointer-events-none disabled:opacity-50";
