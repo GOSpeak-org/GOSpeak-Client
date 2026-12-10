@@ -5,13 +5,16 @@ import type { RoomRecord } from "@gospeak/api-client/room";
 import { ManagePagination } from "@/components/manage/ManageShell";
 import { canManageRoom } from "@/access/roomPermissions";
 import { formatDate } from "./DomainMemberTable";
+import { getAsyncViewStatus, isBusy } from "@/utils/asyncViewState";
 
-export type RoomTableStatus =
-	| "loading"
-	| "error"
-	| "empty"
-	| "ready"
-	| "ready-with-error";
+// 兼容既有 import：状态类型与推导函数从通用模块转发。
+export type RoomTableStatus = import("@/utils/asyncViewState").AsyncViewStatus;
+export const getRoomTableStatus = (
+	rooms: RoomRecord[],
+	loading: boolean,
+	error: string | null,
+) => getAsyncViewStatus({ hasData: rooms.length > 0, loading, error });
+export const isRoomTableBusy = isBusy;
 
 export function roomTypeLabel(type?: "text" | "voice") {
 	return type === "text" ? "文字" : "语音";
@@ -22,21 +25,6 @@ export function canManageRoomAction(
 	permission: "room:update" | "room:delete",
 ) {
 	return canManageRoom(room, permission);
-}
-
-export function getRoomTableStatus(
-	rooms: RoomRecord[],
-	loading: boolean,
-	error: string | null,
-): RoomTableStatus {
-	if (rooms.length === 0 && loading) return "loading";
-	if (rooms.length === 0 && error) return "error";
-	if (rooms.length === 0) return "empty";
-	return error ? "ready-with-error" : "ready";
-}
-
-export function isRoomTableBusy(loading: boolean, refreshing: boolean) {
-	return loading || refreshing;
 }
 
 export interface DomainRoomTableProps {

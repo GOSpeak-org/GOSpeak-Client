@@ -1,4 +1,5 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
+import { getAsyncViewStatus, isBusy } from "@/utils/asyncViewState";
 import {
 	Skeleton,
 	Select,
@@ -25,13 +26,6 @@ export interface DomainMemberTableProps {
 	onRefresh?: () => void;
 	onKick: (userUUID: string) => void;
 }
-
-export type MemberTableStatus =
-	| "loading"
-	| "error"
-	| "empty"
-	| "ready"
-	| "ready-with-error";
 
 export function roleLabel(role: string) {
 	switch (role) {
@@ -80,20 +74,14 @@ export function canKickMember(
 	);
 }
 
-export function getMemberTableStatus(
+export type MemberTableStatus =
+	import("@/utils/asyncViewState").AsyncViewStatus;
+export const getMemberTableStatus = (
 	members: DomainMember[],
 	loading: boolean,
 	error: string | null,
-): MemberTableStatus {
-	if (members.length === 0 && loading) return "loading";
-	if (members.length === 0 && error) return "error";
-	if (members.length === 0) return "empty";
-	return error ? "ready-with-error" : "ready";
-}
-
-export function isMemberTableBusy(loading: boolean, refreshing: boolean) {
-	return loading || refreshing;
-}
+) => getAsyncViewStatus({ hasData: members.length > 0, loading, error });
+export const isMemberTableBusy = isBusy;
 
 export function formatDate(value?: string) {
 	if (!value) return "-";
