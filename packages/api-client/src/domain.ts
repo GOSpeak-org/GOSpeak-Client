@@ -34,19 +34,6 @@ export interface DomainPage {
 	total: number;
 }
 
-export interface DomainApiError {
-	code?: number;
-	msg?: string;
-}
-
-export type DomainMutation =
-	| "create"
-	| "update"
-	| "delete"
-	| "join"
-	| "leave"
-	| "kick";
-
 export async function createDomain(data: {
 	name: string;
 	description?: string;

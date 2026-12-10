@@ -62,6 +62,23 @@ export interface TextRoomState {
 	applyIncoming: (dto: MessageDTO) => void;
 }
 
+/** 组装层只需 action 签名：从完整状态派生，避免二次定义。 */
+export type TextRoomActions = Omit<
+	TextRoomState,
+	| "textRoom"
+	| "textRoomName"
+	| "textRoomDomainUUID"
+	| "textRoomPassword"
+	| "textRoomError"
+	| "textRoomNeedsPassword"
+	| "messages"
+	| "hasMore"
+	| "nextBefore"
+	| "isAtBottom"
+	| "loading"
+	| "reactions"
+>;
+
 const noop = () => {};
 const noopAsync = async () => {};
 

@@ -47,9 +47,3 @@ export const createRoomLimitSchema = z
 	)
 	.refine((value) => value >= 2, "人数上限至少为 2")
 	.refine((value) => value <= 200, "人数上限不能超过 200");
-
-export const editRoomSchema = z.object({
-	name: roomNameSchema,
-	description: roomDescriptionSchema,
-	limit: editRoomLimitSchema,
-});

@@ -7,11 +7,6 @@ export type FieldErrors = Partial<Record<keyof UpdateSFUConfigParams, string>>;
 export const clean = (v: string): string =>
 	v.trim().replace(/^["'\\\s]+|["'\\\s]+$/g, "");
 
-export const isPort = (v: string): boolean => {
-	const n = Number(v);
-	return /^\d+$/.test(v.trim()) && n >= 1 && n <= 65535;
-};
-
 export const isUrl = (v: string, schemes: string[]): boolean => {
 	const s = clean(v);
 	if (!s) return false;
@@ -21,15 +16,6 @@ export const isUrl = (v: string, schemes: string[]): boolean => {
 	} catch {
 		return false;
 	}
-};
-
-export const isHost = (v: string): boolean => {
-	const s = clean(v);
-	if (!s) return false;
-	if (/[/\\]"'/.test(s)) return false;
-	if (s.includes("://")) return false;
-	if (s.includes("/")) return false;
-	return /^[a-zA-Z0-9.\-_:]+$/.test(s);
 };
 
 const requiredString = (message: string) =>

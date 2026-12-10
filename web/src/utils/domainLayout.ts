@@ -43,17 +43,11 @@ export const GROUP_COLORS = [
 	},
 ] as const;
 
-export const GROUP_COLOR_VALUES = GROUP_COLORS.map((c) => c.value);
-
 export function colorChip(color: string): string {
 	return (
 		GROUP_COLORS.find((c) => c.value === color)?.chip ??
 		"bg-accent text-accent-foreground"
 	);
-}
-
-export function colorSwatch(color: string): string {
-	return GROUP_COLORS.find((c) => c.value === color)?.swatch ?? "bg-accent";
 }
 
 /** 按容器（分组或未分组）返回已排序的条目。 */

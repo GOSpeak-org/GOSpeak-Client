@@ -79,18 +79,6 @@ export interface EffectiveSFUConfig {
 	>;
 }
 
-/** 获取当前激活 provider 的配置 */
-
-/** 获取当前激活 provider 的配置 */
-export async function getSFUConfig(): Promise<SFUConfig> {
-	const data = await apiClient.post<SFUConfig>({
-		url: "/api/v1/sfu/config",
-	});
-
-	if (!data) throw new Error("sfu config is missing");
-	return data;
-}
-
 /** 获取指定 provider 的配置（新） */
 
 /** 获取指定 provider 的配置（新） */

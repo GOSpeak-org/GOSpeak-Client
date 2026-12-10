@@ -62,8 +62,6 @@ export default function DomainWorkspace({
 	// 文字频道搜索：入口已停用，保留选择器便于后续恢复
 	// const query = useTextRoomUiStore((s) => s.query);
 	// const setQuery = useTextRoomUiStore((s) => s.setQuery);
-	// const runSearch = useTextRoomUiStore((s) => s.runSearch);
-	// const clearSearch = useTextRoomUiStore((s) => s.clearSearch);
 	// const searchActive = useTextRoomUiStore((s) => s.searchActive);
 	// const searching = useTextRoomUiStore((s) => s.searching);
 
@@ -253,49 +251,6 @@ export default function DomainWorkspace({
 										{textRoomName ?? "文字聊天"}
 									</span>
 									<div className="ml-auto flex shrink-0 items-center gap-1">
-										{/*
-										<form
-											className="border border-border bg-muted focus-within:w-56 flex h-7 w-32 items-center gap-1 rounded-sm px-2 transition-all duration-150"
-											onSubmit={(e) => {
-												e.preventDefault();
-												void runSearch();
-											}}
-										>
-											<input
-												type="search"
-												value={query}
-												placeholder="搜索"
-												className="text-foreground placeholder:text-faint-foreground min-w-0 flex-1 bg-transparent text-xs outline-none"
-												onChange={(e) => setQuery(e.currentTarget.value)}
-												onKeyDown={(e) => {
-													if (e.key === "Escape") {
-														e.preventDefault();
-														setQuery("");
-														clearSearch();
-													}
-												}}
-											/>
-											{searchActive ? (
-												<button
-													type="button"
-													className="text-muted-foreground hover:text-foreground flex size-4 shrink-0 cursor-pointer items-center justify-center"
-													onClick={clearSearch}
-													aria-label="清除搜索"
-												>
-													{searching ? (
-														<span className="border-border text-foreground size-3 animate-spin rounded-full border-2 border-t-transparent" />
-													) : (
-														<X size={12} />
-													)}
-												</button>
-											) : (
-												<Search
-													size={14}
-													className="text-muted-foreground shrink-0"
-												/>
-											)}
-										</form>
-*/}
 										<button
 											type="button"
 											className={iconButtonClass}
