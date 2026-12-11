@@ -34,11 +34,6 @@ vi.mock("@gospeak/desktop", () => ({
 			getCloseAction: mocks.getCloseAction,
 			setCloseAction: vi.fn(async () => {}),
 		},
-		updater: {
-			onProgress: () => () => {},
-			currentVersion: async () => "1.0.0",
-			check: async () => ({ available: false }),
-		},
 	}),
 }));
 

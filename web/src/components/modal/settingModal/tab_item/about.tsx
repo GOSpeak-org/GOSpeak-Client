@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { currentEntries } from "@/utils/clientLog";
 import { exportLogFile } from "@/utils/exportLog";
+import { MobileUpdateSection } from "@/components/mobile/mobileUpdateSection";
 import { Page, Section } from "./shared";
 import type { SettingTabConfig } from "./types";
 
@@ -21,7 +22,6 @@ type ExportState =
 type UpdateState =
 	| "idle"
 	| "checking"
-	| "available"
 	| "latest"
 	| "noasset"
 	| "downloading"
@@ -66,6 +66,7 @@ export function AboutContent() {
 		return updater.onProgress(setProgress);
 	}, [desktop, updater.onProgress]);
 
+	// 检查到匹配当前平台的安装包后直接下载，不再需要用户二次点击。
 	const checkUpdate = async () => {
 		setUpdateStatus("checking");
 		setUpdateError("");
@@ -76,26 +77,17 @@ export function AboutContent() {
 			setRelease(info);
 			if (!info.available) {
 				setUpdateStatus("latest");
-			} else if (!info.assetName || !info.url) {
-				setUpdateStatus("noasset");
-			} else {
-				setUpdateStatus("available");
+				return;
 			}
-		} catch (e) {
-			setUpdateStatus("error");
-			setUpdateError(e instanceof Error ? e.message : String(e));
-		}
-	};
-
-	const download = async () => {
-		if (!release?.url) return;
-		setUpdateStatus("downloading");
-		setProgress(0);
-		setUpdateError("");
-		try {
-			await updater.downloadRelease(release.url);
+			if (!info.assetName || !info.url) {
+				setUpdateStatus("noasset");
+				return;
+			}
+			setUpdateStatus("downloading");
+			setProgress(0);
+			await updater.downloadRelease(info.url);
 			setUpdateStatus("done");
-			setSavedFile(release.assetName);
+			setSavedFile(info.assetName);
 		} catch (e) {
 			setUpdateStatus("error");
 			setUpdateError(e instanceof Error ? e.message : String(e));
@@ -142,7 +134,15 @@ export function AboutContent() {
 					</div>
 					<div className="flex items-center justify-between gap-4">
 						<span className="text-muted-foreground text-xs">运行环境</span>
-						<span className="font-medium">{desktop ? "桌面端" : "浏览器"}</span>
+						<span className="font-medium">
+							{desktop
+								? "桌面端"
+								: __GOSPEAK_MOBILE__
+									? __GOSPEAK_IOS__
+										? "iOS"
+										: "Android"
+									: "浏览器"}
+						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
 						<span className="text-muted-foreground text-xs">项目地址</span>
@@ -175,11 +175,6 @@ export function AboutContent() {
 							>
 								{updateStatus === "checking" ? "正在检查…" : "检查更新"}
 							</Button>
-							{updateStatus === "available" && (
-								<Button size="sm" onClick={() => void download()}>
-									下载更新
-								</Button>
-							)}
 							{(updateStatus === "error" || updateStatus === "noasset") && (
 								<Button
 									size="sm"
@@ -209,19 +204,20 @@ export function AboutContent() {
 							<p className="text-xs">已下载到 ~/Downloads/{savedFile}</p>
 						)}
 
-						{updateStatus === "available" && release && (
-							<div className="border-border bg-muted/40 rounded-sm border px-3 py-2">
-								<div className="text-sm">
-									发现新版本
-									<span className="ml-2 font-medium">{release.version}</span>
-								</div>
-								{release.notes ? (
-									<div className="text-muted-foreground mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-xs">
-										{release.notes}
+						{(updateStatus === "downloading" || updateStatus === "done") &&
+							release && (
+								<div className="border-border bg-muted/40 rounded-sm border px-3 py-2">
+									<div className="text-sm">
+										发现新版本
+										<span className="ml-2 font-medium">{release.version}</span>
 									</div>
-								) : null}
-							</div>
-						)}
+									{release.notes ? (
+										<div className="text-muted-foreground mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-xs">
+											{release.notes}
+										</div>
+									) : null}
+								</div>
+							)}
 
 						{updateStatus === "downloading" && (
 							<>
@@ -238,6 +234,8 @@ export function AboutContent() {
 						)}
 					</div>
 				)}
+
+				{__GOSPEAK_MOBILE__ && <MobileUpdateSection />}
 			</Section>
 
 			<Section

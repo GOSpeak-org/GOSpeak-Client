@@ -17,7 +17,7 @@ import (
 )
 
 // releaseInfo is the payload the About tab consumes for "check update + download".
-// It is intentionally separate from UpdateInfo (the MyGo self-update feed).
+// The desktop host only checks and downloads; the user installs the downloaded package.
 type releaseInfo struct {
 	Available bool   `json:"available"`
 	Version   string `json:"version"`
