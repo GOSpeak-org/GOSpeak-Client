@@ -14,7 +14,7 @@ scripts/
 
 ## build-defines.mjs
 
-导出 `createBuildDefines(env = process.env)`，统一解析 `GOSPEAK_TARGET` / `GOSPEAK_MOBILE_PLATFORM` 并输出完整 6 个 define（`__GOSPEAK_TARGET__` / `DESKTOP` / `MOBILE` / `IOS` / `ANDROID` / `APP_VERSION`）。`web/vite.config.ts` 与 `packages/{desktop,mobile-capabilities}/vitest.config.ts` 从这里 import；`web/vitest.config.ts` 经 `mergeConfig` 继承 vite 配置，不重复注入。新增构建常量时只改这一处。
+导出 `createBuildDefines(env = process.env)`，统一解析 `GOSPEAK_TARGET` / `GOSPEAK_MOBILE_PLATFORM` 并输出完整 5 个 define（`__GOSPEAK_TARGET__` / `DESKTOP` / `MOBILE` / `IOS` / `APP_VERSION`）。`__GOSPEAK_ANDROID__` 已移除：它从未有消费点，Android 专属分支目前不存在，需要时再加。`web/vite.config.ts` 与 `packages/{desktop,mobile-capabilities}/vitest.config.ts` 从这里 import；`web/vitest.config.ts` 经 `mergeConfig` 继承 vite 配置，不重复注入。新增构建常量时只改这一处。
 
 ## capture-storybook-baseline.mjs
 

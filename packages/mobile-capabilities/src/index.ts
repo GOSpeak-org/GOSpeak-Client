@@ -13,7 +13,6 @@ export {
 	MOBILE_BUILD,
 	WEB_BUILD,
 	inMobile,
-	isCapacitor,
 } from "./conditional";
 export type { BuildTarget } from "./conditional";
 

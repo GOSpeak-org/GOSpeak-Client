@@ -195,13 +195,6 @@ func (Overlay) SetHotkey(hotkey string) {
 	registerOverlayHotkeys()
 }
 
-// GetHotkey returns the configured visibility hotkey.
-func (Overlay) GetHotkey() string {
-	overlayCfg.mu.Lock()
-	defer overlayCfg.mu.Unlock()
-	return overlayCfg.hotkey
-}
-
 // SetLockHotkey sets the global shortcut that locks/unlocks overlay dragging.
 // When unlocked the native HUD is a drag region (ui.Element.DragWindow); when
 // locked the window ignores mouse events so the game keeps the pointer.
@@ -211,13 +204,6 @@ func (Overlay) SetLockHotkey(hotkey string) {
 	overlayCfg.mu.Unlock()
 	scheduleOverlayConfigSave()
 	registerOverlayHotkeys()
-}
-
-// GetLockHotkey returns the configured lock/unlock hotkey.
-func (Overlay) GetLockHotkey() string {
-	overlayCfg.mu.Lock()
-	defer overlayCfg.mu.Unlock()
-	return overlayCfg.lockHotkey
 }
 
 // SetPolicy switches the display policy ("manual" | "auto" | "always").
@@ -236,13 +222,6 @@ func (Overlay) SetPolicy(policy string) {
 	} else {
 		evaluateOverlayPolicy()
 	}
-}
-
-// GetPolicy returns the current display policy.
-func (Overlay) GetPolicy() string {
-	overlayCfg.mu.Lock()
-	defer overlayCfg.mu.Unlock()
-	return overlayCfg.policy
 }
 
 // SetLocked locks/unlocks overlay dragging (session state, not persisted).

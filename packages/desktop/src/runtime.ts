@@ -8,8 +8,3 @@ import { isMyGo } from "mygo-runtime";
 export function isDesktop(): boolean {
 	return isMyGo();
 }
-
-/** The active runtime. Useful for conditional UI ("only show in desktop"). */
-export type Runtime = "web" | "desktop";
-
-export const runtime: Runtime = isDesktop() ? "desktop" : "web";

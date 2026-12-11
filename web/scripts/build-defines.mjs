@@ -19,14 +19,12 @@ export function createBuildDefines(env = process.env) {
   // 仅 mobile 构建区分平台；未设置时默认 android。
   const mobilePlatform = env.GOSPEAK_MOBILE_PLATFORM === "ios" ? "ios" : "android";
   const isIos = gospeakTarget === "mobile" && mobilePlatform === "ios";
-  const isAndroid = gospeakTarget === "mobile" && mobilePlatform === "android";
 
   return {
     __GOSPEAK_TARGET__: JSON.stringify(gospeakTarget),
     __GOSPEAK_DESKTOP__: String(gospeakTarget === "desktop"),
     __GOSPEAK_MOBILE__: String(gospeakTarget === "mobile"),
     __GOSPEAK_IOS__: String(isIos),
-    __GOSPEAK_ANDROID__: String(isAndroid),
     // 导出日志的版本头用；与 package.json 的 version 同步。
     __APP_VERSION__: JSON.stringify(
       JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version,

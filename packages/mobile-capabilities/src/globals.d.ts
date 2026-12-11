@@ -8,4 +8,3 @@ declare const __GOSPEAK_TARGET__: "web" | "desktop" | "mobile";
 declare const __GOSPEAK_DESKTOP__: boolean;
 declare const __GOSPEAK_MOBILE__: boolean;
 declare const __GOSPEAK_IOS__: boolean;
-declare const __GOSPEAK_ANDROID__: boolean;

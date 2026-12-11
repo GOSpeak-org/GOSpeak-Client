@@ -6,7 +6,7 @@
 
 | 文件 | 职责 |
 |------|------|
-| `runtime.ts` | `isDesktop()` / `runtime`（**仅供 SDK 内部与能力降级使用**） |
+| `runtime.ts` | `isDesktop()`（**仅供 SDK 内部与能力降级使用**，业务侧一律用 `inDesktop()`） |
 | `conditional.ts` | `BUILD_TARGET` `DESKTOP_BUILD` `MOBILE_BUILD` `WEB_BUILD` `inDesktop()`（常量与类型 re-export 自 `@gospeak/platform`） |
 | `bridge.ts` | `bridge`：`mygo-runtime` 的 `call("<Struct>.<Method>")` / `on(event)` 封装 |
 | `capabilities/*` | window / tray / notification / autostart / overlay / deeplink / dialog / updater / server / clientlog / screenCapture |

@@ -17,7 +17,7 @@ import { createBrowser } from "@gospeak/desktop";
 import { HotkeyCapture } from "./HotkeyCapture";
 import { OverlayPreview } from "./OverlayPreview";
 import ServerUrlField from "@/components/common/serverUrlField";
-import { createDesktop } from "@gospeak/desktop";
+import { createDesktop, inDesktop } from "@gospeak/desktop";
 import { useEffect, useState } from "react";
 import type { SettingTabConfig } from "./types";
 
@@ -82,6 +82,8 @@ type UpdateStatus =
 
 function UpdateSection() {
 	const desktop = createDesktop();
+	// 平台判定走构建期常量派生的 inDesktop()，不用门面快照 desktop.isDesktop。
+	const desktopBuild = inDesktop();
 
 	const [current, setCurrent] = useState("");
 	const [status, setStatus] = useState<UpdateStatus>("idle");
@@ -91,17 +93,15 @@ function UpdateSection() {
 	const [releaseError, setReleaseError] = useState("");
 
 	// 下载进度事件常驻订阅：Install 期间宿主按已下载/总量广播 0..1。
-	// biome-ignore lint/correctness/useExhaustiveDependencies: 仅在 desktop.isDesktop 变化时订阅更新进度，desktop 门面对象稳定
 	useEffect(() => {
-		if (!desktop.isDesktop) return;
+		if (!desktopBuild) return;
 		return desktop.updater.onProgress(setProgress);
-	}, [desktop.isDesktop]);
+	}, [desktopBuild, desktop.updater]);
 
 	// 挂载时读一次运行中版本，否则「当前版本」在用户点「检查更新」之前永远是
 	// 「…」。失败（旧宿主没有绑定该方法 / 桥接异常）时回退成「未知」。
-	// biome-ignore lint/correctness/useExhaustiveDependencies: 版本只在挂载时读一次，desktop 门面对象稳定
 	useEffect(() => {
-		if (!desktop.isDesktop) return;
+		if (!desktopBuild) return;
 		let disposed = false;
 		void desktop.updater
 			.currentVersion()
@@ -114,7 +114,7 @@ function UpdateSection() {
 		return () => {
 			disposed = true;
 		};
-	}, [desktop.isDesktop]);
+	}, [desktopBuild, desktop.updater]);
 
 	const check = async () => {
 		setStatus("checking");
@@ -161,7 +161,7 @@ function UpdateSection() {
 	};
 
 	// 纯浏览器里没有桌面宿主，本区块不渲染（避免误导性的兜底状态）。
-	if (!desktop.isDesktop) return null;
+	if (!desktopBuild) return null;
 
 	return (
 		<Section

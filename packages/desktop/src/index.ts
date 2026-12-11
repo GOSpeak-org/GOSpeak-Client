@@ -15,8 +15,7 @@
 export { bridge } from "./bridge";
 export type { DesktopBridge } from "./bridge";
 
-export { isDesktop, runtime } from "./runtime";
-export type { Runtime } from "./runtime";
+export { isDesktop } from "./runtime";
 
 export {
 	BUILD_TARGET,
@@ -119,7 +118,6 @@ import { createAppConfig } from "./capabilities/appConfig";
 import { createUpdater } from "./capabilities/updater";
 import { createOverlay } from "./capabilities/overlay";
 import { createClientLog } from "./capabilities/clientlog";
-import { isDesktop } from "./runtime";
 
 /**
  * Single object that bundles the commonly used capabilities: window, tray,
@@ -129,10 +127,12 @@ import { isDesktop } from "./runtime";
  *
  * In the browser all members are inert fallbacks; in the desktop host they map
  * to native implementations.
+ *
+ * 平台判定不在这个门面上暴露（历史上曾有 isDesktop 快照字段）：一律用
+ * conditional.ts 的 inDesktop()，它由构建期常量派生，可被常量折叠。
  */
 export function createDesktop() {
 	return {
-		isDesktop: isDesktop(),
 		window: createWindowControls(),
 		tray: createSystemTray(),
 		appTheme: createAppTheme(),
