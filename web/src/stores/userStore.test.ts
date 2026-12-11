@@ -7,6 +7,20 @@ vi.mock("@gospeak/api-client/auth", () => ({
 	getProfile: (...args: unknown[]) => getProfileMock(...args),
 	logout: vi.fn(),
 }));
+// 本文件单测的是会话续期逻辑，不是平台分支：把 @gospeak/desktop 固定为「有服务器
+// 地址」的语义，避免测试结果随 GOSPEAK_TARGET 漂移（desktop 构建下 inDesktop()
+// 恒 true，会去读真实服务器地址而全部走进无后端分支）。桌面分支由下方专门用例覆盖。
+const getBaseUrlMock = vi.fn(async () => "http://127.0.0.1:8998");
+let desktopMode = false;
+vi.mock("@gospeak/desktop", () => ({
+	inDesktop: () => desktopMode,
+	createServerConfig: () => ({
+		getBaseUrl: getBaseUrlMock,
+		getBaseUrlSync: () => "http://127.0.0.1:8998",
+		setBaseUrl: vi.fn(),
+	}),
+}));
+
 vi.mock("@gospeak/api-client/authTransport", () => ({
 	refreshSession: (...args: unknown[]) => refreshSessionMock(...args),
 	isAuthFailure: (error: unknown) => {
@@ -48,13 +62,19 @@ const fakeUser = {
 
 const fakeProfile = { display_name: "Alice II" };
 
+/** 每个用例前重置 store、mock 与平台语义（默认非桌面、服务器地址可用）。 */
+function resetStore(desktop = false) {
+	localStorage.clear();
+	userStore.clearAuth();
+	getProfileMock.mockReset();
+	refreshSessionMock.mockReset();
+	desktopMode = desktop;
+	getBaseUrlMock.mockReset();
+	getBaseUrlMock.mockResolvedValue("http://127.0.0.1:8998");
+}
+
 describe("userStore.ensureSession", () => {
-	beforeEach(() => {
-		localStorage.clear();
-		userStore.clearAuth();
-		getProfileMock.mockReset();
-		refreshSessionMock.mockReset();
-	});
+	beforeEach(() => resetStore());
 
 	it("缓存用户 + profile 成功：true，过期时间后台学习不阻塞", async () => {
 		await userStore.login(fakeUser);
@@ -108,13 +128,31 @@ describe("userStore.ensureSession", () => {
 	});
 });
 
-describe("userStore 懒续期（expires_in 驱动）", () => {
-	beforeEach(() => {
-		localStorage.clear();
-		userStore.clearAuth();
-		getProfileMock.mockReset();
-		refreshSessionMock.mockReset();
+describe("userStore.ensureSession 桌面分支", () => {
+	beforeEach(() => resetStore(true));
+
+	it("桌面端未填服务器地址：判定无会话且不发任何请求", async () => {
+		await userStore.login(fakeUser);
+		getBaseUrlMock.mockResolvedValue("");
+
+		await expect(userStore.ensureSession()).resolves.toBe(false);
+		expect(getProfileMock).not.toHaveBeenCalled();
+		expect(refreshSessionMock).not.toHaveBeenCalled();
 	});
+
+	it("桌面端已填服务器地址：正常走会话校验", async () => {
+		await userStore.login(fakeUser);
+		getBaseUrlMock.mockResolvedValue("http://127.0.0.1:8998");
+		getProfileMock.mockResolvedValue(fakeProfile);
+		refreshSessionMock.mockResolvedValue(900);
+
+		await expect(userStore.ensureSession()).resolves.toBe(true);
+		expect(getProfileMock).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("userStore 懒续期（expires_in 驱动）", () => {
+	beforeEach(() => resetStore());
 
 	it("有会话且距过期 >60s：同步放行，零网络请求", async () => {
 		await userStore.login(fakeUser, 900);
@@ -232,12 +270,7 @@ describe("userStore 懒续期（expires_in 驱动）", () => {
 });
 
 describe("userStore 网络错误不踢下线", () => {
-	beforeEach(() => {
-		localStorage.clear();
-		userStore.clearAuth();
-		getProfileMock.mockReset();
-		refreshSessionMock.mockReset();
-	});
+	beforeEach(() => resetStore());
 
 	it("无网络（非鉴权错误）：保留缓存会话并放行", async () => {
 		await userStore.login(fakeUser);

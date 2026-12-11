@@ -51,7 +51,13 @@ jobs:
           pnpm --filter @gospeak/web build:mobile
           cd desktop && go build ./...
       - name: Test
-        run: pnpm test
+        # 条件编译常量由 GOSPEAK_TARGET 决定，测试必须在三个目标下各跑一遍：
+        # conditional.test.ts 里的 runIf/skipIf 分支只有对应目标才会执行，
+        # 只跑默认 web 目标时 desktop/mobile 的折叠逻辑无人把关。
+        run: |
+          pnpm test
+          GOSPEAK_TARGET=desktop pnpm test
+          GOSPEAK_TARGET=mobile GOSPEAK_MOBILE_PLATFORM=android pnpm test
       - name: Script tests
         run: node --test scripts/*.test.mjs
       - name: Desktop preload tests
