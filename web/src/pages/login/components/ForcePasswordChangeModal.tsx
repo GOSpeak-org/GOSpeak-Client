@@ -6,6 +6,7 @@ import {
 	DialogTitle,
 } from "@gospeak/components";
 import PasswordChangeForm from "@/components/form/PasswordChangeForm";
+import { t } from "@/i18n";
 
 export interface ForcePasswordChangeModalProps {
 	open: boolean;
@@ -31,15 +32,17 @@ export default function ForcePasswordChangeModal({
 		<Dialog open onOpenChange={(v) => !v && onClose()}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>修改密码</DialogTitle>
+					<DialogTitle>{t("修改密码")}</DialogTitle>
 				</DialogHeader>
 				<p className="text-muted-foreground text-sm">
-					检测到您使用的是默认密码，建议修改后继续；也可以跳过，暂不修改。
+					{t(
+						"检测到您使用的是默认密码，建议修改后继续；也可以跳过，暂不修改。",
+					)}
 				</p>
 				<PasswordChangeForm
 					showOldPassword={false}
 					showName={true}
-					submitText="修改密码"
+					submitText={t("修改密码")}
 					onSubmit={onSubmit}
 				/>
 				{onSkip && (
@@ -49,7 +52,7 @@ export default function ForcePasswordChangeModal({
 						className="mt-2 w-full"
 						onClick={onSkip}
 					>
-						跳过，暂不修改
+						{t("跳过，暂不修改")}
 					</Button>
 				)}
 			</DialogContent>

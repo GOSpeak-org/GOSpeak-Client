@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Skeleton } from "./skeleton";
 
 describe("Skeleton", () => {
-	it("渲染带脉冲动画的占位块并对读屏隐藏", () => {
+	it("渲染带流光动画的占位块并对读屏隐藏", () => {
 		const html = renderToStaticMarkup(<Skeleton className="h-4 w-10" />);
-		expect(html).toContain("animate-pulse");
+		expect(html).toContain("skeleton-shimmer");
 		expect(html).toContain('aria-hidden="true"');
 		expect(html).toContain('data-slot="skeleton"');
 	});

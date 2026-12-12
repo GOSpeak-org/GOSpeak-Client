@@ -12,6 +12,7 @@ import {
 } from "@/utils/domainInvite";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
+import { t } from "@/i18n";
 
 const clipboard = createClipboard();
 
@@ -55,7 +56,7 @@ export default function InviteShareModal({
 			})
 			.catch(() => {
 				setQrDataUrl("");
-				setQrError("二维码生成失败，请使用复制链接分享");
+				setQrError(t("二维码生成失败，请使用复制链接分享"));
 			});
 	}, [inviteUrl]);
 
@@ -76,7 +77,7 @@ export default function InviteShareModal({
 			if (copyTimer.current !== undefined) clearTimeout(copyTimer.current);
 			copyTimer.current = setTimeout(() => setCopied(false), 2000);
 		} catch {
-			setCopyError("复制失败，请手动复制上方链接");
+			setCopyError(t("复制失败，请手动复制上方链接"));
 		}
 	};
 
@@ -89,7 +90,7 @@ export default function InviteShareModal({
 				clearTimeout(deepLinkTimer.current);
 			deepLinkTimer.current = setTimeout(() => setCopiedDeepLink(false), 2000);
 		} catch {
-			setCopyError("复制失败，请手动复制上方链接");
+			setCopyError(t("复制失败，请手动复制上方链接"));
 		}
 	};
 
@@ -99,13 +100,13 @@ export default function InviteShareModal({
 		<Dialog open onOpenChange={(v) => !v && onClose()}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>分享邀请</DialogTitle>
+					<DialogTitle>{t("分享邀请")}</DialogTitle>
 				</DialogHeader>
 				<div className="flex flex-col items-center gap-4">
 					{qrDataUrl && (
 						<img
 							src={qrDataUrl}
-							alt="邀请二维码"
+							alt={t("邀请二维码")}
 							className={
 								// ui-token-ignore: 二维码扫码需要白色 quiet zone，属功能性例外
 								"h-60 w-60 rounded-lg bg-white object-contain p-2"
@@ -126,7 +127,7 @@ export default function InviteShareModal({
 						</p>
 					)}
 					<Button className="w-full" onClick={copyLink}>
-						{copied ? "已复制" : "复制邀请链接"}
+						{copied ? t("已复制") : t("复制邀请链接")}
 					</Button>
 					{inDesktop() && deepLink && (
 						<div className="flex w-full flex-col gap-2">
@@ -138,17 +139,17 @@ export default function InviteShareModal({
 								className="w-full"
 								onClick={copyDeepLink}
 							>
-								{copiedDeepLink ? "已复制" : "复制桌面端深链"}
+								{copiedDeepLink ? t("已复制") : t("复制桌面端深链")}
 							</Button>
 							<p className="text-faint-foreground text-center text-xs">
-								已装 GOSpeak 桌面端的人打开深链会直接跳到这个邀请。
+								{t("已装 GOSpeak 桌面端的人打开深链会直接跳到这个邀请。")}
 							</p>
 						</div>
 					)}
 				</div>
 				<div className="flex justify-end">
 					<Button variant="outline" onClick={onClose}>
-						关闭
+						{t("关闭")}
 					</Button>
 				</div>
 			</DialogContent>

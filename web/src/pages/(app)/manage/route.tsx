@@ -5,6 +5,7 @@ import { MANAGE_KEEP_ALIVE_PAGES } from "./-manageKeepAlive";
 import { useUserStore } from "@/stores/userStore";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasManageAccess } from "@/access/permissions";
+import { t } from "@/i18n";
 
 /** 被踢回登录页后，登录成功要能回到原来的管理页。 */
 function rememberRedirect() {
@@ -45,14 +46,14 @@ export const Route = createFileRoute("/(app)/manage")({
 			}
 			// 网络/限流/5xx 无法完成确认：管理台按不放行处理（fail-closed），
 			// 但不当作会话失效，不清会话也不踢到登录页。
-			denyAccess("暂时无法确认管理权限，请检查网络后重试");
+			denyAccess(t("暂时无法确认管理权限，请检查网络后重试"));
 		}
 
-		if (!hasManageAccess()) denyAccess("你没有进入管理后台的权限");
+		if (!hasManageAccess()) denyAccess(t("你没有进入管理后台的权限"));
 	},
 	component: ManageLayout,
 	staticData: {
-		title: "管理",
+		title: t("管理"),
 	},
 });
 

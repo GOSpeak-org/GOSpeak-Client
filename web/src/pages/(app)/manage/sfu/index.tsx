@@ -38,6 +38,7 @@ import {
 	type FieldErrors,
 	validateSFUForm,
 } from "./components/validation";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/sfu/")({
 	beforeLoad: () => {
@@ -150,7 +151,7 @@ function SFUPage() {
 			.catch((err) => {
 				// 之前这里静默降级成空表单，界面看起来像"未配置"，用户分不清是没配还是加载失败
 				toast.error(
-					localizedApiMessage(err, "该提供商的语音配置加载失败，请刷新重试"),
+					localizedApiMessage(err, t("该提供商的语音配置加载失败，请刷新重试")),
 				);
 				populateProvider(provider, { provider }, { preserveDraft: true });
 			});
@@ -202,9 +203,9 @@ function SFUPage() {
 			setSelectedProvider(saved.provider);
 			void refetchList();
 			void refetchEffective();
-			toast.success("SFU 配置已保存");
+			toast.success(t("SFU 配置已保存"));
 		} catch (error) {
-			toastActionError(error, "保存 SFU 配置失败");
+			toastActionError(error, t("保存 SFU 配置失败"));
 		} finally {
 			setSaving(false);
 		}
@@ -214,8 +215,8 @@ function SFUPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<ServerCog size={20} />}
-				title="SFU 提供商"
-				description="选择实时语音后端，并配置对应连接参数"
+				title={t("SFU 提供商")}
+				description={t("选择实时语音后端，并配置对应连接参数")}
 				actions={
 					<button
 						type="button"
@@ -225,7 +226,7 @@ function SFUPage() {
 							void refetchEffective();
 						}}
 						disabled={saving || isLoading}
-						title="重新加载"
+						title={t("重新加载")}
 					>
 						<RefreshCcw size={16} />
 					</button>
@@ -236,7 +237,7 @@ function SFUPage() {
 
 			{!isLoading && error && (
 				<div className="border-destructive/50 bg-destructive/10 text-destructive flex items-center rounded-sm px-3 py-2 text-sm">
-					{error instanceof Error ? error.message : "加载失败"}
+					{error instanceof Error ? error.message : t("加载失败")}
 				</div>
 			)}
 
@@ -245,22 +246,22 @@ function SFUPage() {
 					<section className="border-border bg-card rounded-lg border p-4 shadow-sm md:p-5">
 						<div className="mb-4 flex flex-wrap items-end justify-between gap-3">
 							<div>
-								<div className="text-sm font-semibold">提供商选择</div>
+								<div className="text-sm font-semibold">{t("提供商选择")}</div>
 								<p className="text-faint-foreground mt-0.5 text-xs">
-									当前激活{" "}
+									{t("当前激活")}{" "}
 									<span className="text-foreground font-medium">
 										{PROVIDER_LABELS[activeProvider]}
 									</span>
-									，点击卡片可切换查看配置
+									{t("，点击卡片可切换查看配置")}
 								</p>
 							</div>
 							<div className="flex flex-wrap items-center gap-1.5">
 								<CapabilityBadge
-									label="服务端静音"
+									label={t("服务端静音")}
 									active={capabilityLevel("serverMute") !== "none"}
 								/>
 								<CapabilityBadge
-									label="服务端踢人"
+									label={t("服务端踢人")}
 									active={capabilityLevel("serverKick") !== "none"}
 								/>
 							</div>
@@ -283,7 +284,7 @@ function SFUPage() {
 						<div className="mb-3 flex flex-wrap items-start justify-between gap-3">
 							<div>
 								<div className="text-sm font-semibold">
-									{PROVIDER_LABELS[selected]} · 强制能力对比
+									{PROVIDER_LABELS[selected]} {t("· 强制能力对比")}
 								</div>
 								<p className="text-faint-foreground mt-0.5 text-xs">
 									{enforcementProfile().summary}
@@ -291,13 +292,13 @@ function SFUPage() {
 							</div>
 							<div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-2xs">
 								<span className="border-border rounded-full border px-2 py-0.5">
-									hard 原生
+									{t("hard 原生")}
 								</span>
 								<span className="border-border rounded-full border px-2 py-0.5">
-									degraded 降级
+									{t("degraded 降级")}
 								</span>
 								<span className="border-border rounded-full border px-2 py-0.5">
-									soft 信令
+									{t("soft 信令")}
 								</span>
 								<span className="border-border rounded-full border px-2 py-0.5 text-faint-foreground">
 									none
@@ -320,11 +321,13 @@ function SFUPage() {
 										</span>
 									</div>
 									<p className="text-muted-foreground text-2xs leading-relaxed">
-										<span className="text-foreground font-medium">实现：</span>
+										<span className="text-foreground font-medium">
+											{t("实现：")}
+										</span>
 										{item.impl}
 									</p>
 									<p className="text-faint-foreground mt-1 text-2xs leading-relaxed">
-										<span className="font-medium">降级/底座：</span>
+										<span className="font-medium">{t("降级/底座：")}</span>
 										{item.fallback}
 									</p>
 								</div>
@@ -332,11 +335,11 @@ function SFUPage() {
 						</div>
 
 						<div className="border-border bg-muted/40 text-muted-foreground mt-3 rounded-lg border px-3 py-2 text-2xs">
-							统一策略：业务/信令 soft 始终执行；媒体强制成功时事件标
+							{t("统一策略：业务/信令 soft 始终执行；媒体强制成功时事件标")}
 							<code className="mx-1">enforcement=hard|degraded</code>
-							，否则为
+							{t("，否则为")}
 							<code className="mx-1">soft</code>
-							。不会把 soft 伪装成 hard。
+							{t("。不会把 soft 伪装成 hard。")}
 						</div>
 					</section>
 
@@ -347,11 +350,11 @@ function SFUPage() {
 								className="text-faint-foreground mt-0.5 shrink-0"
 							/>
 							<div>
-								当前激活{" "}
+								{t("当前激活")}{" "}
 								<span className="text-foreground font-medium">
 									{PROVIDER_LABELS[activeProvider]}
 								</span>
-								。成员静音仍为前端本地远端轨道静音，不依赖服务端能力。
+								{t("。成员静音仍为前端本地远端轨道静音，不依赖服务端能力。")}
 							</div>
 						</div>
 					</section>
@@ -362,10 +365,11 @@ function SFUPage() {
 						<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 							<div>
 								<div className="text-sm font-semibold">
-									{PROVIDER_LABELS[selectedProvider ?? activeProvider]} 配置草稿
+									{PROVIDER_LABELS[selectedProvider ?? activeProvider]}{" "}
+									{t("配置草稿")}
 								</div>
 								<p className="text-faint-foreground mt-0.5 text-xs">
-									仅编辑当前提供商参数；密钥留空表示保留已有配置
+									{t("仅编辑当前提供商参数；密钥留空表示保留已有配置")}
 								</p>
 							</div>
 							<div className="flex items-center gap-2">
@@ -376,7 +380,7 @@ function SFUPage() {
 									onClick={() => void handleSave()}
 								>
 									<Save size={16} />
-									{saving ? "保存中..." : "保存并激活"}
+									{saving ? t("保存中...") : t("保存并激活")}
 								</button>
 							</div>
 						</div>

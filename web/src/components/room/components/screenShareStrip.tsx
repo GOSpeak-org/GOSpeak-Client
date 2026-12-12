@@ -5,6 +5,7 @@ import type { MemberInfo } from "@/stores/socketStore";
 import type { UserInfo } from "@/stores/userStore";
 import ScreenShareView from "../ScreenShareView";
 import type { ShareEntry } from "../hooks/useScreenShareSelection";
+import { t } from "@/i18n";
 
 interface ScreenShareStripProps {
 	/** 主画面正在播放的共享 */
@@ -30,7 +31,7 @@ function resolveSharer(
 	if (entry.isLocal) {
 		return {
 			member: undefined,
-			displayName: me?.display_name || me?.name || "我",
+			displayName: me?.display_name || me?.name || t("我"),
 		};
 	}
 	const member = members.find((item) => item.identity === entry.identity);
@@ -63,8 +64,8 @@ export default function ScreenShareStrip({
 				<ScreenShareView track={entry.track} className="rounded-lg" />
 				<div className="bg-card border-border text-foreground absolute top-3 left-3 rounded-md border px-2 py-1 text-xs shadow-sm">
 					{entry.isLocal
-						? "你正在共享屏幕"
-						: `${activeSharer.displayName} 正在共享屏幕`}
+						? t("你正在共享屏幕")
+						: t("{{p0}} 正在共享屏幕", { p0: activeSharer.displayName })}
 				</div>
 			</div>
 			<div className="mt-3 flex shrink-0 justify-end">
@@ -74,7 +75,7 @@ export default function ScreenShareStrip({
 					onClick={onExit}
 				>
 					<LogOut size={14} />
-					<span>{entry.isLocal ? "退出预览" : "退出共享"}</span>
+					<span>{entry.isLocal ? t("退出预览") : t("退出共享")}</span>
 				</button>
 			</div>
 			{entries.length > 1 && (
@@ -88,7 +89,9 @@ export default function ScreenShareStrip({
 								key={item.key}
 								type="button"
 								disabled={pending}
-								aria-label={`切换到 ${sharer.displayName} 的共享`}
+								aria-label={t("切换到 {{p0}} 的共享", {
+									p0: sharer.displayName,
+								})}
 								aria-pressed={active}
 								className={clsx(
 									"bg-card border-border text-foreground flex shrink-0 cursor-pointer items-center gap-2 rounded-sm border px-2 py-1.5 text-sm transition-colors disabled:cursor-default disabled:opacity-80",
@@ -103,7 +106,7 @@ export default function ScreenShareStrip({
 									textClass="text-2xs"
 								/>
 								<span className="max-w-24 truncate">
-									{pending ? "正在订阅..." : sharer.displayName}
+									{pending ? t("正在订阅...") : sharer.displayName}
 								</span>
 							</button>
 						);

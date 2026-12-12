@@ -24,6 +24,7 @@ const SERVER_MESSAGE_ZH: Record<string, string> = {
 	"not in a room": "你不在该房间内",
 	// 域
 	"domain not found": "域不存在或已被删除",
+	"not a member of this domain": "你不是该域成员，无法进入",
 	"invite code is invalid": "邀请码无效",
 	"invalid invite code": "邀请码无效",
 	"user is already a member": "你已经是该域成员",

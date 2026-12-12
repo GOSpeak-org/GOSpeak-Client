@@ -21,10 +21,11 @@ import { JoinRequestStatusCard } from "@/components/invite/JoinRequestStatusCard
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { localizedApiMessage } from "@gospeak/api-client";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/invite/d/$code")({
 	component: InviteLandingPage,
-	head: () => ({ meta: [{ title: "加入域 · GOSpeak" }] }),
+	head: () => ({ meta: [{ title: t("加入域 · GOSpeak") }] }),
 });
 
 type Phase = "loading" | "error" | "ready";
@@ -65,7 +66,7 @@ export function InviteLandingPage() {
 				setPhase("ready");
 			} catch {
 				if (cancelled) return;
-				setError("邀请链接无效、已过期或已停用");
+				setError(t("邀请链接无效、已过期或已停用"));
 				setPhase("error");
 			}
 		})();
@@ -111,7 +112,7 @@ export function InviteLandingPage() {
 	async function applyResult(result: InviteJoinResult) {
 		if (result.status === "joined") {
 			await domainStore.loadMyDomains().catch(() => {});
-			toast.success(`已加入「${result.domain.name}」`);
+			toast.success(t("已加入「{{p0}}」", { p0: result.domain.name }));
 			enterDomain(result.domain.uuid);
 			return;
 		}
@@ -130,7 +131,7 @@ export function InviteLandingPage() {
 		try {
 			await applyResult(await joinByCode(code));
 		} catch (e) {
-			setError(localizedApiMessage(e, "加入失败，请稍后重试"));
+			setError(localizedApiMessage(e, t("加入失败，请稍后重试")));
 		} finally {
 			setSubmitting(false);
 		}
@@ -154,7 +155,7 @@ export function InviteLandingPage() {
 			}
 			await applyResult(result);
 		} catch (e) {
-			setError(localizedApiMessage(e, "注册失败，请稍后重试"));
+			setError(localizedApiMessage(e, t("注册失败，请稍后重试")));
 		} finally {
 			setSubmitting(false);
 		}
@@ -168,10 +169,10 @@ export function InviteLandingPage() {
 				{ email, scene: "register" },
 				{ skipErrorToast: true },
 			);
-			toast.success("验证码已发送，请查收邮箱");
+			toast.success(t("验证码已发送，请查收邮箱"));
 			setCodeCountdown(res.expires_in || 60);
 		} catch (e) {
-			setError(localizedApiMessage(e, "验证码发送失败"));
+			setError(localizedApiMessage(e, t("验证码发送失败")));
 		} finally {
 			setCodeSending(false);
 		}
@@ -184,9 +185,9 @@ export function InviteLandingPage() {
 			await cancelJoinRequest(preview.domain.uuid);
 			setRequestStatus("");
 			setRequestedAt("");
-			toast.success("申请已撤销");
+			toast.success(t("申请已撤销"));
 		} catch (e) {
-			setError(localizedApiMessage(e, "撤销失败，请稍后重试"));
+			setError(localizedApiMessage(e, t("撤销失败，请稍后重试")));
 		} finally {
 			setCancelling(false);
 		}
@@ -201,11 +202,11 @@ export function InviteLandingPage() {
 			<div className="bg-card border-border w-full max-w-md rounded-lg border p-6 shadow-xl">
 				<div className="mb-5 flex items-center gap-2">
 					<span className="text-primary text-lg font-semibold">GOSpeak</span>
-					<span className="text-faint-foreground text-xs">邀请</span>
+					<span className="text-faint-foreground text-xs">{t("邀请")}</span>
 				</div>
 
 				{phase === "loading" && (
-					<LoadingRegion label="正在打开邀请">
+					<LoadingRegion label={t("正在打开邀请")}>
 						<div className="flex flex-col gap-5 py-2">
 							<div className="flex items-center gap-3">
 								<Skeleton className="size-14 shrink-0 rounded-xl" />
@@ -224,7 +225,7 @@ export function InviteLandingPage() {
 					<div className="flex flex-col gap-4">
 						<p className="text-destructive text-sm">{error}</p>
 						<p className="text-muted-foreground text-sm">
-							请向对方确认邀请链接是否已过期或停用。
+							{t("请向对方确认邀请链接是否已过期或停用。")}
 						</p>
 						<div className="flex gap-2">
 							<Button
@@ -237,19 +238,19 @@ export function InviteLandingPage() {
 											setPreview(await previewInvite(code));
 											setPhase("ready");
 										} catch {
-											setError("邀请链接无效、已过期或已停用");
+											setError(t("邀请链接无效、已过期或已停用"));
 											setPhase("error");
 										}
 									})();
 								}}
 							>
-								重试
+								{t("重试")}
 							</Button>
 							<Link
 								to="/discover"
 								className="text-muted-foreground hover:text-foreground inline-flex items-center px-2 text-sm"
 							>
-								先去发现域
+								{t("先去发现域")}
 							</Link>
 						</div>
 					</div>
@@ -276,7 +277,7 @@ export function InviteLandingPage() {
 									{preview.domain.name}
 								</h1>
 								<p className="text-muted-foreground text-xs">
-									{joined ? "你已在这个域里" : "邀请你加入这个语音域"}
+									{joined ? t("你已在这个域里") : t("邀请你加入这个语音域")}
 								</p>
 							</div>
 						</div>
@@ -291,7 +292,7 @@ export function InviteLandingPage() {
 							!joined &&
 							requestStatus !== "pending" && (
 								<p className="text-warning text-xs leading-relaxed">
-									该域开启加入审核，加入后需等待管理员通过。
+									{t("该域开启加入审核，加入后需等待管理员通过。")}
 								</p>
 							)}
 
@@ -336,7 +337,7 @@ export function InviteLandingPage() {
 									to="/login"
 									className="text-muted-foreground hover:text-foreground text-center text-sm"
 								>
-									已有账号？登录
+									{t("已有账号？登录")}
 								</Link>
 							</>
 						)}
@@ -352,18 +353,18 @@ export function InviteLandingPage() {
 									{submitting ? (
 										<Loader2 className="size-4 animate-spin" />
 									) : joined ? (
-										"进入域"
+										t("进入域")
 									) : preview.requires_approval ? (
-										"申请加入"
+										t("申请加入")
 									) : (
-										"加入"
+										t("加入")
 									)}
 								</Button>
 								<Link
 									to="/discover"
 									className="text-muted-foreground hover:text-foreground text-center text-sm"
 								>
-									取消
+									{t("取消")}
 								</Link>
 							</div>
 						)}

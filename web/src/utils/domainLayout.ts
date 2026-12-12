@@ -3,41 +3,42 @@ import type {
 	DomainLayout,
 	DomainLayoutItem,
 } from "@gospeak/api-client/domainLayout";
+import { t } from "@/i18n";
 
 export const GROUP_COLORS = [
 	{
 		value: "lime",
-		label: "青柠",
+		label: t("青柠"),
 		swatch: "bg-accent",
 		chip: "bg-accent text-accent-foreground",
 	},
 	{
 		value: "sky",
-		label: "天蓝",
+		label: t("天蓝"),
 		swatch: "bg-info",
 		chip: "bg-info text-info-foreground",
 	},
 	{
 		value: "rose",
-		label: "玫红",
+		label: t("玫红"),
 		swatch: "bg-destructive",
 		chip: "bg-destructive text-destructive-foreground",
 	},
 	{
 		value: "amber",
-		label: "琥珀",
+		label: t("琥珀"),
 		swatch: "bg-warning",
 		chip: "bg-warning text-warning-foreground",
 	},
 	{
 		value: "violet",
-		label: "紫罗兰",
+		label: t("紫罗兰"),
 		swatch: "bg-primary",
 		chip: "bg-primary text-primary-foreground",
 	},
 	{
 		value: "slate",
-		label: "石墨",
+		label: t("石墨"),
 		swatch: "bg-neutral",
 		chip: "bg-neutral text-neutral-foreground",
 	},

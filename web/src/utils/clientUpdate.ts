@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /**
  * 移动端「检查更新」：只读展示最新正式发布，不下载、不安装。
  * 桌面端的更新检查在宿主侧完成（CheckRelease/DownloadRelease），与这里独立。
@@ -90,7 +92,7 @@ export async function checkMobileUpdate(
 		headers: { Accept: "application/vnd.github+json" },
 	});
 	if (!response.ok) {
-		throw new Error("GitHub Releases 返回 " + response.status);
+		throw new Error(t("GitHub Releases 返回") + response.status);
 	}
 	const releases = (await response.json()) as GithubRelease[];
 

@@ -8,6 +8,7 @@ import { Moon, Sun } from "lucide-react";
 import NotificationButton from "@/components/common/notificationButton";
 import ConnectionIndicator from "@/components/common/connectionIndicator";
 import { toggleDark, useThemeStore } from "@/stores/themeStore";
+import { t } from "@/i18n";
 
 interface AppTitleBarProps {
 	title: string;
@@ -57,10 +58,10 @@ export default function AppTitleBar({
 								type="button"
 								className="hover:bg-muted flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-xs transition-colors"
 								onClick={() => toggleDark()}
-								aria-label={isDark ? "切换到浅色" : "切换到深色"}
+								aria-label={isDark ? t("切换到浅色") : t("切换到深色")}
 							>
 								<span className="text-muted-foreground text-xs">
-									{isDark ? "深色" : "浅色"}
+									{isDark ? t("深色") : t("浅色")}
 								</span>
 								{isDark ? (
 									<Moon className="size-4" />
@@ -70,7 +71,7 @@ export default function AppTitleBar({
 							</button>
 						</TooltipTrigger>
 						<TooltipContent side="bottom">
-							{isDark ? "切换到浅色" : "切换到深色"}
+							{isDark ? t("切换到浅色") : t("切换到深色")}
 						</TooltipContent>
 					</Tooltip>
 				</TooltipProvider>

@@ -6,6 +6,7 @@ import { type Domain, getDomain } from "@gospeak/api-client/domain";
 import AsyncState from "@/components/common/AsyncState";
 import DomainIcon from "@/components/domain/DomainIcon";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
+import { t } from "@/i18n";
 
 /** 骨架卡片与真实域卡片同构：12 格圆角域图标 + 两行文字 + 进入按钮。 */
 function DomainCardSkeletonRows({ cards }: { cards: number }) {
@@ -71,28 +72,30 @@ function DiscoverMyDomains() {
 			<AsyncState
 				compact
 				loading={(loading || domainsLoading) && myUUIDs.length > 0}
-				loadingText="正在加载我的域…"
+				loadingText={t("正在加载我的域…")}
 				skeleton={<DomainCardSkeletonRows cards={2} />}
 				empty={!loading && !domainsLoading && myUUIDs.length === 0}
 				emptyText={
 					<span className="flex flex-col items-center gap-1 text-center">
 						<span className="text-muted-foreground text-sm font-medium">
-							还没有加入任何域
+							{t("还没有加入任何域")}
 						</span>
 						<span>
-							域是独立的语音空间：在上方粘贴邀请码加入朋友的域，或点右上角「新建域」创建自己的空间。
+							{t(
+								"域是独立的语音空间：在上方粘贴邀请码加入朋友的域，或点右上角「新建域」创建自己的空间。",
+							)}
 						</span>
 					</span>
 				}
 			>
 				{failedCount > 0 && (
 					<p className="text-warning mb-2 text-xs">
-						{failedCount} 个域加载失败，未显示在列表中
+						{failedCount} {t("个域加载失败，未显示在列表中")}
 					</p>
 				)}
 				{domains.length === 0 && failedCount > 0 && (
 					<p className="text-faint-foreground text-sm">
-						已加入的域暂时都无法加载，请稍后刷新重试
+						{t("已加入的域暂时都无法加载，请稍后刷新重试")}
 					</p>
 				)}
 				{domains.length > 0 && (
@@ -112,7 +115,7 @@ function DiscoverMyDomains() {
 										{domain.name}
 									</div>
 									<div className="text-faint-foreground mt-0.5 truncate text-xs">
-										{domain.description || "暂无描述"}
+										{domain.description || t("暂无描述")}
 									</div>
 								</div>
 								<button
@@ -121,7 +124,7 @@ function DiscoverMyDomains() {
 									onClick={() => openDomain(domain)}
 								>
 									<Headphones size={14} />
-									进入
+									{t("进入")}
 								</button>
 							</div>
 						))}

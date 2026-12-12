@@ -14,6 +14,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { Field, Page, Section } from "./shared";
 import type { SettingTabConfig } from "./types";
+import { t } from "@/i18n";
 
 /** 绑定回调的 postMessage 由 OAuth 落地页同源发出，收到后刷新已绑定列表。 */
 function useBindMessage(onBound: () => void) {
@@ -44,17 +45,17 @@ export function PasswordSection() {
 	async function submit() {
 		setError("");
 		if (!next) {
-			setError("请输入新密码");
+			setError(t("请输入新密码"));
 			return;
 		}
 		if (next !== confirm) {
-			setError("两次输入的新密码不一致");
+			setError(t("两次输入的新密码不一致"));
 			return;
 		}
 		setSubmitting(true);
 		try {
 			await changePassword(current, next);
-			toast.success("密码已修改");
+			toast.success(t("密码已修改"));
 			setCurrent("");
 			setNext("");
 			setConfirm("");
@@ -66,7 +67,7 @@ export function PasswordSection() {
 	}
 
 	return (
-		<Section title="修改密码" desc="改完请用新密码登录其他设备。">
+		<Section title={t("修改密码")} desc={t("改完请用新密码登录其他设备。")}>
 			<form
 				noValidate
 				className="flex flex-col gap-2"
@@ -75,25 +76,25 @@ export function PasswordSection() {
 					void submit();
 				}}
 			>
-				<Field label="当前密码">
+				<Field label={t("当前密码")}>
 					<PasswordInput
 						autoComplete="current-password"
 						value={current}
-						placeholder="请输入当前密码"
+						placeholder={t("请输入当前密码")}
 						onChange={(e) => setCurrent(e.target.value)}
 					/>
 				</Field>
-				<Field label="新密码">
+				<Field label={t("新密码")}>
 					<PasswordInput
 						value={next}
-						placeholder="请输入新密码"
+						placeholder={t("请输入新密码")}
 						onChange={(e) => setNext(e.target.value)}
 					/>
 				</Field>
-				<Field label="确认新密码">
+				<Field label={t("确认新密码")}>
 					<PasswordInput
 						value={confirm}
-						placeholder="请再次输入新密码"
+						placeholder={t("请再次输入新密码")}
 						onChange={(e) => setConfirm(e.target.value)}
 					/>
 				</Field>
@@ -104,7 +105,7 @@ export function PasswordSection() {
 					className="self-start"
 					disabled={submitting}
 				>
-					{submitting ? "提交中…" : "修改密码"}
+					{submitting ? t("提交中…") : t("修改密码")}
 				</Button>
 			</form>
 		</Section>
@@ -151,7 +152,7 @@ export function OAuthBindingPanel() {
 		);
 		if (!win) {
 			setBinding(null);
-			toast.error("请允许弹窗后重试");
+			toast.error(t("请允许弹窗后重试"));
 		}
 	}
 
@@ -160,7 +161,7 @@ export function OAuthBindingPanel() {
 		setUnlinking(true);
 		try {
 			await unlinkAccount(pendingUnlink);
-			toast.success("已解除绑定");
+			toast.success(t("已解除绑定"));
 			refresh();
 		} catch {
 			// apiClient 已统一弹出错误
@@ -172,10 +173,13 @@ export function OAuthBindingPanel() {
 
 	return (
 		<>
-			<Section title="已绑定" desc="已关联的登录方式，解绑后该方式将无法登录。">
+			<Section
+				title={t("已绑定")}
+				desc={t("已关联的登录方式，解绑后该方式将无法登录。")}
+			>
 				{(linked.data ?? []).length === 0 ? (
 					<p className="text-faint-foreground py-2 text-sm">
-						尚未绑定任何第三方账号。
+						{t("尚未绑定任何第三方账号。")}
 					</p>
 				) : (
 					<div className="flex flex-col gap-2">
@@ -194,10 +198,10 @@ export function OAuthBindingPanel() {
 									variant="ghost"
 									size="sm"
 									onClick={() => setPendingUnlink(account.provider)}
-									aria-label={`解绑 ${account.display_name}`}
+									aria-label={t("解绑 {{p0}}", { p0: account.display_name })}
 								>
 									<Unlink size={14} />
-									解绑
+									{t("解绑")}
 								</Button>
 							</div>
 						))}
@@ -205,10 +209,10 @@ export function OAuthBindingPanel() {
 				)}
 			</Section>
 
-			<Section title="可绑定" desc="点击后在弹窗中完成第三方授权。">
+			<Section title={t("可绑定")} desc={t("点击后在弹窗中完成第三方授权。")}>
 				{available.length === 0 ? (
 					<p className="text-faint-foreground py-2 text-sm">
-						暂无可绑定的登录方式。
+						{t("暂无可绑定的登录方式。")}
 					</p>
 				) : (
 					<div className="flex flex-wrap gap-2">
@@ -233,16 +237,21 @@ export function OAuthBindingPanel() {
 				)}
 				{binding && (
 					<p className="text-muted-foreground text-xs">
-						正在等待 `${binding}` 授权完成…
+						{t("正在等待 `$")}
+						{binding}
+						{t("` 授权完成…")}
 					</p>
 				)}
 			</Section>
 
 			<ConfirmModal
 				open={!!pendingUnlink}
-				title="解除第三方绑定"
-				message={`确认解绑「${pendingUnlink}」？解绑后将无法再用该方式登录。`}
-				confirmText="解绑"
+				title={t("解除第三方绑定")}
+				message={t(
+					"确认解绑「{{pendingUnlink}}」？解绑后将无法再用该方式登录。",
+					{ pendingUnlink: pendingUnlink },
+				)}
+				confirmText={t("解绑")}
 				loading={unlinking}
 				onClose={() => setPendingUnlink(null)}
 				onConfirm={() => void handleUnlink()}
@@ -253,7 +262,10 @@ export function OAuthBindingPanel() {
 
 export function AccountTab() {
 	return (
-		<Page title="账号" desc="修改登录密码，关联或解除第三方登录账号。">
+		<Page
+			title={t("账号")}
+			desc={t("修改登录密码，关联或解除第三方登录账号。")}
+		>
 			<PasswordSection />
 			<OAuthBindingPanel />
 		</Page>
@@ -262,7 +274,7 @@ export function AccountTab() {
 
 const config: SettingTabConfig = {
 	id: "account",
-	label: "账号",
+	label: t("账号"),
 	icon: "link",
 	component: AccountTab,
 };

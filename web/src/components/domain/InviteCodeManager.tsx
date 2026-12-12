@@ -23,6 +23,7 @@ import { hasDomainPermission } from "@/access/domainPermissions";
 import { domainInviteUrl } from "@/utils/domainInvite";
 import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export default function InviteCodeManager() {
 	const isActive = useKeepAliveActive();
@@ -66,7 +67,7 @@ export default function InviteCodeManager() {
 				if (!cancelled) setInvites(list);
 			})
 			.catch((error) => {
-				if (!cancelled) toastActionError(error, "加载邀请码失败");
+				if (!cancelled) toastActionError(error, t("加载邀请码失败"));
 			})
 			.finally(() => {
 				if (!cancelled) setLoadingInvites(false);
@@ -81,7 +82,7 @@ export default function InviteCodeManager() {
 		try {
 			setInvites(await listInvites(activeDomain));
 		} catch (error) {
-			toastActionError(error, "刷新邀请码失败");
+			toastActionError(error, t("刷新邀请码失败"));
 		}
 	}
 
@@ -102,10 +103,10 @@ export default function InviteCodeManager() {
 				expires_in_hours: params.expiresInHours,
 				max_uses: params.maxUses,
 			});
-			toast.success("邀请码已创建");
+			toast.success(t("邀请码已创建"));
 			await refreshInvites();
 		} catch (error) {
-			toastActionError(error, "创建邀请码失败");
+			toastActionError(error, t("创建邀请码失败"));
 		}
 	}
 
@@ -117,22 +118,24 @@ export default function InviteCodeManager() {
 			return;
 		try {
 			await disableInvite(activeDomain, inviteID);
-			toast.success("邀请码已禁用");
+			toast.success(t("邀请码已禁用"));
 			await refreshInvites();
 		} catch (error) {
-			toastActionError(error, "禁用邀请码失败");
+			toastActionError(error, t("禁用邀请码失败"));
 		}
 	}
 
 	if (domainsLoading) {
-		return <p className="text-muted-foreground text-sm">加载域列表…</p>;
+		return <p className="text-muted-foreground text-sm">{t("加载域列表…")}</p>;
 	}
 
 	if (domains.length === 0) {
 		return (
 			<div className="text-faint-foreground flex flex-col items-center justify-center gap-2 py-8">
 				<Link2 size={24} />
-				<p className="text-sm">你没有可管理邀请码的域，需要域邀请管理权限。</p>
+				<p className="text-sm">
+					{t("你没有可管理邀请码的域，需要域邀请管理权限。")}
+				</p>
 			</div>
 		);
 	}
@@ -169,7 +172,7 @@ export default function InviteCodeManager() {
 					))}
 				</div>
 				<Button size="sm" onClick={() => setCreateOpen(true)}>
-					新建邀请码
+					{t("新建邀请码")}
 				</Button>
 			</div>
 

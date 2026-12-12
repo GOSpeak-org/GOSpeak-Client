@@ -12,6 +12,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { useUserStore } from "@/stores/userStore";
 import { takeStoredRedirect } from "@/utils/redirect";
 import { depth, useAuthParallax } from "@/hooks/useAuthParallax";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/register")({
 	// 同登录页：有缓存用户就直接进首页，不等网络。
@@ -42,27 +43,27 @@ function errMessage(e: unknown): string {
 }
 
 function registerErrorMessage(code: number, msg: string): string {
-	if (msg.includes("guest_")) return "用户名不能以 guest_ 开头";
-	if (msg.includes("bot_")) return "用户名不能以 bot_ 开头";
+	if (msg.includes("guest_")) return t("用户名不能以 guest_ 开头");
+	if (msg.includes("bot_")) return t("用户名不能以 bot_ 开头");
 	switch (code) {
 		case 1012:
-			return "用户名已存在";
+			return t("用户名已存在");
 		case 1017:
-			return "请求过于频繁，请稍后再试";
+			return t("请求过于频繁，请稍后再试");
 		case 8001:
-			return "该邮箱已被注册";
+			return t("该邮箱已被注册");
 		case 8002:
 		case 8003:
 		case 8004:
 		case 8008:
-			return "验证码无效或已过期";
+			return t("验证码无效或已过期");
 		case 2001:
 			if (msg.includes("email")) {
-				return "该服务器已开启邮箱验证，请填写邮箱与验证码";
+				return t("该服务器已开启邮箱验证，请填写邮箱与验证码");
 			}
-			return msg || "参数有误";
+			return msg || t("参数有误");
 		default:
-			return msg || "注册失败，请稍后再试";
+			return msg || t("注册失败，请稍后再试");
 	}
 }
 
@@ -92,18 +93,18 @@ function RegisterPage() {
 	useEffect(() => () => clearInterval(countdownTimer.current), []);
 
 	const usernameError =
-		touched.username && !username.trim() ? "用户名 是必填项" : "";
+		touched.username && !username.trim() ? t("用户名 是必填项") : "";
 	const passwordError =
 		touched.password && !password
-			? "密码 是必填项"
+			? t("密码 是必填项")
 			: touched.password && password.length < 8
-				? "密码至少 8 位"
+				? t("密码至少 8 位")
 				: "";
 	const confirmPasswordError =
 		touched.confirm && !confirmPassword
-			? "确认密码 是必填项"
+			? t("确认密码 是必填项")
 			: touched.confirm && confirmPassword !== password
-				? "两次输入的密码不一致"
+				? t("两次输入的密码不一致")
 				: "";
 
 	async function handleSendCode() {
@@ -118,7 +119,7 @@ function RegisterPage() {
 				// 失败文案按业务码定制，拦截器不再重复弹
 				{ skipErrorToast: true },
 			);
-			toast.success("验证码已发送，请查收邮箱");
+			toast.success(t("验证码已发送，请查收邮箱"));
 			setCodeCountdown(res.expires_in || 60);
 			countdownTimer.current = setInterval(() => {
 				setCodeCountdown((n) => {
@@ -157,7 +158,7 @@ function RegisterPage() {
 				email_code: emailCode.trim(),
 			});
 			await useUserStore.getState().login(data.user, data.expires_in);
-			toast.success("注册成功");
+			toast.success(t("注册成功"));
 			navigate({ to: resolveRegisterRedirect() });
 		} catch (err) {
 			setErrorMsg(registerErrorMessage(errCode(err), errMessage(err)));
@@ -189,7 +190,7 @@ function RegisterPage() {
 							className="text-muted-foreground mt-4 text-base plx"
 							style={depth(8)}
 						>
-							自托管游戏语音平台。房间、路由与数据，全部在你手里。
+							{t("自托管游戏语音平台。房间、路由与数据，全部在你手里。")}
 						</p>
 						<div className="eq mt-10 plx" style={depth(22)} aria-hidden="true">
 							<span />
@@ -204,9 +205,9 @@ function RegisterPage() {
 							className="text-faint-foreground mt-10 space-y-2 text-sm plx"
 							style={depth(6)}
 						>
-							<li>实时发言检测 · 成员独立音量</li>
-							<li>LiveKit 单后端 · 服务端强制静音/踢人</li>
-							<li>语音数据不经第三方</li>
+							<li>{t("实时发言检测 · 成员独立音量")}</li>
+							<li>{t("LiveKit 单后端 · 服务端强制静音/踢人")}</li>
+							<li>{t("语音数据不经第三方")}</li>
 						</ul>
 					</div>
 					<div
@@ -230,13 +231,15 @@ function RegisterPage() {
 									GO<span className="text-primary">Speak</span>
 								</h1>
 							</div>
-							<p className="text-faint-foreground mt-2 text-sm">创建你的账号</p>
+							<p className="text-faint-foreground mt-2 text-sm">
+								{t("创建你的账号")}
+							</p>
 						</div>
 						<div className="card-tilt">
 							<div className="border-foreground/10 bg-card rounded-lg border shadow-xl shadow-black/20">
 								<div className="p-6 sm:p-8">
 									<div className="mb-6 hidden text-center md:block">
-										<h2 className="text-lg font-semibold">注册账号</h2>
+										<h2 className="text-lg font-semibold">{t("注册账号")}</h2>
 										<span className="text-faint-foreground mt-1 block font-mono text-2xs uppercase tracking-widest">
 											Register
 										</span>
@@ -244,11 +247,11 @@ function RegisterPage() {
 
 									<form onSubmit={handleRegisterSubmit} noValidate>
 										<label className="relative mb-4 block">
-											<span className="mb-1 block text-sm">用户名</span>
+											<span className="mb-1 block text-sm">{t("用户名")}</span>
 											<Input
 												type="text"
 												value={username}
-												placeholder="请输入用户名"
+												placeholder={t("请输入用户名")}
 												required
 												autoComplete="username"
 												onChange={(e) => setUsername(e.target.value)}
@@ -263,10 +266,10 @@ function RegisterPage() {
 											)}
 										</label>
 										<label className="relative mb-4 block">
-											<span className="mb-1 block text-sm">密码</span>
+											<span className="mb-1 block text-sm">{t("密码")}</span>
 											<PasswordInput
 												value={password}
-												placeholder="至少 8 位"
+												placeholder={t("至少 8 位")}
 												required
 												autoComplete="new-password"
 												onChange={(e) => setPassword(e.target.value)}
@@ -281,10 +284,12 @@ function RegisterPage() {
 											)}
 										</label>
 										<label className="relative mb-4 block">
-											<span className="mb-1 block text-sm">确认密码</span>
+											<span className="mb-1 block text-sm">
+												{t("确认密码")}
+											</span>
 											<PasswordInput
 												value={confirmPassword}
-												placeholder="再次输入密码"
+												placeholder={t("再次输入密码")}
 												required
 												autoComplete="new-password"
 												onChange={(e) => setConfirmPassword(e.target.value)}
@@ -299,28 +304,30 @@ function RegisterPage() {
 											)}
 										</label>
 										<label className="mb-4 block">
-											<span className="mb-1 block text-sm">邮箱</span>
+											<span className="mb-1 block text-sm">{t("邮箱")}</span>
 											<Input
 												type="email"
 												value={email}
-												placeholder="请输入邮箱"
+												placeholder={t("请输入邮箱")}
 												autoComplete="email"
 												onChange={(e) => setEmail(e.target.value)}
 											/>
 											{email.trim() && (
 												<p className="text-faint-foreground mt-1 text-xs">
-													选填。若服务器开启邮箱验证，则邮箱与验证码必填
+													{t("选填。若服务器开启邮箱验证，则邮箱与验证码必填")}
 												</p>
 											)}
 										</label>
 										{email.trim() && (
 											<label className="relative mb-4 block">
-												<span className="mb-1 block text-sm">验证码</span>
+												<span className="mb-1 block text-sm">
+													{t("验证码")}
+												</span>
 												<div className="flex items-center gap-2">
 													<Input
 														type="text"
 														value={emailCode}
-														placeholder="请输入验证码"
+														placeholder={t("请输入验证码")}
 														autoComplete="one-time-code"
 														onChange={(e) => setEmailCode(e.target.value)}
 													/>
@@ -334,10 +341,12 @@ function RegisterPage() {
 														onClick={handleSendCode}
 													>
 														{codeSending
-															? "发送中..."
+															? t("发送中...")
 															: codeCountdown > 0
-																? `${codeCountdown}s 后重发`
-																: "发送验证码"}
+																? t("{{codeCountdown}}s 后重发", {
+																		codeCountdown: codeCountdown,
+																	})
+																: t("发送验证码")}
 													</Button>
 												</div>
 											</label>
@@ -358,7 +367,7 @@ function RegisterPage() {
 											className="mt-4 w-full"
 											disabled={submitting}
 										>
-											{submitting ? "注册中..." : "注册"}
+											{submitting ? t("注册中...") : t("注册")}
 										</Button>
 									</form>
 
@@ -367,7 +376,7 @@ function RegisterPage() {
 											to="/login"
 											className="text-primary inline-flex min-h-11 items-center justify-center px-2 text-sm hover:underline"
 										>
-											已有账号？去登录
+											{t("已有账号？去登录")}
 										</Link>
 									</div>
 								</div>

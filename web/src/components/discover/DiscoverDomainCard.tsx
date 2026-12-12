@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, Headphones } from "lucide-react";
 import type { Domain } from "@gospeak/api-client/domain";
 import DomainIcon from "@/components/domain/DomainIcon";
+import { t } from "@/i18n";
 
 interface DiscoverDomainCardProps {
 	domain: Domain;
@@ -25,17 +26,17 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 							{props.domain.name}
 						</h4>
 						<span className="bg-muted text-muted-foreground shrink-0 rounded-full px-2 py-0.5 text-2xs">
-							公开
+							{t("公开")}
 						</span>
 					</div>
 					<p className="text-muted-foreground mt-1 line-clamp-2 text-xs leading-5">
-						{props.domain.description || "暂无描述"}
+						{props.domain.description || t("暂无描述")}
 					</p>
 				</div>
 			</div>
 			<div className="border-border mt-3 flex items-center justify-between gap-3 border-t pt-2">
 				<span className="text-faint-foreground truncate text-2xs">
-					公开语音域
+					{t("公开语音域")}
 				</span>
 				{props.joined ? (
 					<button
@@ -44,7 +45,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 						onClick={props.onEnter}
 					>
 						<Headphones size={14} />
-						进入
+						{t("进入")}
 					</button>
 				) : props.pending ? (
 					<button
@@ -53,7 +54,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 						className="border-border text-muted-foreground inline-flex h-7 items-center gap-1 rounded-sm border px-2 text-xs"
 					>
 						<Clock size={14} />
-						申请审核中
+						{t("申请审核中")}
 					</button>
 				) : (
 					<button
@@ -62,7 +63,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 						onClick={props.onOpen}
 					>
 						<ArrowRight size={14} />
-						查看并加入
+						{t("查看并加入")}
 					</button>
 				)}
 			</div>

@@ -6,6 +6,7 @@ import {
 	SelectValue,
 } from "@gospeak/components";
 import type { ReactNode } from "react";
+import { t } from "@/i18n";
 
 /** 空态容器：class 与管理页既有空态逐字一致，视觉回归基线依赖该字符串。 */
 export function ManageEmpty({ children }: { children: ReactNode }) {
@@ -87,7 +88,7 @@ export function ManagePagination({
 	page,
 	totalPages,
 	total,
-	totalUnit = "条",
+	totalUnit = t("条"),
 	pageSize,
 	pageSizeOptions = PAGE_SIZE_OPTIONS,
 	onPageChange,
@@ -110,8 +111,9 @@ export function ManagePagination({
 	return (
 		<div className="border-border flex items-center justify-between gap-3 border-t px-4 py-3">
 			<span className="text-faint-foreground text-xs">
-				第 {page} / {totalPages} 页
-				{total !== undefined && `，共 ${total} ${totalUnit}`}
+				{t("第 {{page}} / {{totalPages}} 页", { page, totalPages })}
+				{total !== undefined &&
+					t("，共 {{total}} {{totalUnit}}", { total, totalUnit })}
 			</span>
 			<div className="flex items-center gap-1.5">
 				{pageSize !== undefined && onPageSizeChange && (
@@ -121,14 +123,15 @@ export function ManagePagination({
 					>
 						<SelectTrigger
 							className="h-7 w-auto gap-1 px-2 text-xs"
-							aria-label="每页条数"
+							aria-label={t("每页条数")}
 						>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
 							{pageSizeOptions.map((size) => (
 								<SelectItem key={size} value={String(size)}>
-									每页 {size} 条
+									{t("每页")}
+									{size} {t("条")}
 								</SelectItem>
 							))}
 						</SelectContent>
@@ -140,7 +143,7 @@ export function ManagePagination({
 					disabled={page <= 1}
 					onClick={() => onPageChange(page - 1)}
 				>
-					上一页
+					{t("上一页")}
 				</button>
 				<button
 					type="button"
@@ -148,7 +151,7 @@ export function ManagePagination({
 					disabled={page >= totalPages}
 					onClick={() => onPageChange(page + 1)}
 				>
-					下一页
+					{t("下一页")}
 				</button>
 			</div>
 		</div>

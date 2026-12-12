@@ -5,6 +5,7 @@ import {
 } from "@gospeak/components";
 import type { ReactNode } from "react";
 import type { DomainGroup } from "@gospeak/api-client/domainLayout";
+import { t } from "@/i18n";
 
 interface DomainLayoutContextMenuProps {
 	label: string;
@@ -41,21 +42,21 @@ export default function DomainLayoutContextMenu({
 				const items: ContextMenuItemDescriptor[] = [
 					{
 						key: "ungrouped",
-						label: "移到未分组",
+						label: t("移到未分组"),
 						onSelect: () => onMove(null),
 					},
 					...groups.map((group) => ({
 						key: group.uuid,
-						label: `移到「${group.name}」`,
+						label: t("移到「{{p0}}」", { p0: group.name }),
 						onSelect: () => onMove(group.uuid),
 					})),
 					{
 						key: "up",
-						label: "上移",
+						label: t("上移"),
 						separatorBefore: true,
 						onSelect: onMoveUp,
 					},
-					{ key: "down", label: "下移", onSelect: onMoveDown },
+					{ key: "down", label: t("下移"), onSelect: onMoveDown },
 				];
 				void showContextMenu(
 					{ items, label },

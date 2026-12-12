@@ -2,6 +2,7 @@ import { Button } from "@gospeak/components";
 import type { Domain } from "@gospeak/api-client/domain";
 import { ManageLoading } from "@/components/manage/ManageShell";
 import DiscoverDomainCard from "./DiscoverDomainCard";
+import { t } from "@/i18n";
 
 interface DiscoverDomainGridProps {
 	domains: Domain[];
@@ -23,7 +24,7 @@ function DiscoverDomainGrid(props: DiscoverDomainGridProps) {
 	return (
 		<div className="flex min-h-64 flex-col">
 			{props.loading && props.domains.length === 0 && (
-				<ManageLoading label="正在加载公开域" />
+				<ManageLoading label={t("正在加载公开域")} />
 			)}
 
 			{!props.loading && props.hasError && props.domains.length === 0 && (
@@ -31,13 +32,13 @@ function DiscoverDomainGrid(props: DiscoverDomainGridProps) {
 					role="alert"
 					className="border-destructive/20 bg-destructive/10 text-destructive flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm"
 				>
-					<span>公开域列表加载失败</span>
+					<span>{t("公开域列表加载失败")}</span>
 					<button
 						type="button"
 						className="border-border hover:bg-muted cursor-pointer rounded-sm border px-3 py-1.5 text-sm transition-colors"
 						onClick={props.onRetry}
 					>
-						重试
+						{t("重试")}
 					</button>
 				</div>
 			)}
@@ -65,7 +66,7 @@ function DiscoverDomainGrid(props: DiscoverDomainGridProps) {
 								disabled={props.page <= 1}
 								onClick={() => props.onPageChange(Math.max(1, props.page - 1))}
 							>
-								上一页
+								{t("上一页")}
 							</Button>
 							<span className="text-faint-foreground text-xs">
 								{props.page} / {props.totalPages}
@@ -76,7 +77,7 @@ function DiscoverDomainGrid(props: DiscoverDomainGridProps) {
 								disabled={props.page >= props.totalPages}
 								onClick={() => props.onPageChange(props.page + 1)}
 							>
-								下一页
+								{t("下一页")}
 							</Button>
 						</div>
 					)}
@@ -85,7 +86,7 @@ function DiscoverDomainGrid(props: DiscoverDomainGridProps) {
 
 			{!props.loading && !props.hasError && props.domains.length === 0 && (
 				<div className="text-faint-foreground flex flex-1 items-center justify-center py-14 text-sm">
-					暂无公开域
+					{t("暂无公开域")}
 				</div>
 			)}
 		</div>

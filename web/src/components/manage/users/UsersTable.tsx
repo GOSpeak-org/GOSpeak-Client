@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { UsersTableHead } from "./UsersSkeletons";
 import { ROLES, iconBtnClass, roleLabel, selectClass } from "./shared";
+import { t } from "@/i18n";
 
 export interface UsersTableProps {
 	users: BackendUser[];
@@ -87,12 +88,12 @@ export function UsersTable({
 													<Clock size={12} />
 												)}
 												{mute?.permanent
-													? "永久"
+													? t("永久")
 													: formatRemaining(mute?.expires_at ?? null)}
 											</span>
 										</ManageTag>
 									) : (
-										<ManageTag>正常</ManageTag>
+										<ManageTag>{t("正常")}</ManageTag>
 									)}
 								</td>
 							)}
@@ -106,7 +107,9 @@ export function UsersTable({
 										>
 											<SelectTrigger
 												className={selectClass}
-												aria-label={`角色 ${user.display_name || user.name}`}
+												aria-label={t("角色 {{p0}}", {
+													p0: user.display_name || user.name,
+												})}
 											>
 												<SelectValue placeholder="—" />
 											</SelectTrigger>
@@ -124,7 +127,7 @@ export function UsersTable({
 											<button
 												type="button"
 												className={iconBtnClass}
-												title="解除禁言"
+												title={t("解除禁言")}
 												disabled={cancellingId === user.uuid}
 												onClick={() => onUnmute(user.uuid)}
 											>
@@ -134,7 +137,7 @@ export function UsersTable({
 											<button
 												type="button"
 												className={iconBtnClass}
-												title="禁言"
+												title={t("禁言")}
 												onClick={() => onMute(user.uuid)}
 											>
 												<Gavel size={14} />
@@ -144,7 +147,7 @@ export function UsersTable({
 										<button
 											type="button"
 											className={iconBtnClass}
-											title="删除用户"
+											title={t("删除用户")}
 											onClick={() => onDelete(user.uuid)}
 										>
 											<Trash size={14} />

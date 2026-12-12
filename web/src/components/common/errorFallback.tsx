@@ -2,6 +2,7 @@ import { Button } from "@gospeak/components";
 import { Copy, House, RefreshCw, RotateCcw, TriangleAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createClipboard } from "@gospeak/desktop";
+import { t } from "@/i18n";
 
 const IS_DEV = import.meta.env.DEV;
 const clipboard = createClipboard();
@@ -28,13 +29,18 @@ function buildDetailsText({
 	componentStack,
 }: Pick<ErrorFallbackProps, "error" | "source" | "componentStack">): string {
 	const lines = [
-		`时间: ${new Date().toLocaleString()}`,
-		`来源: ${source ?? "unknown"}`,
-		`错误: ${error.name}: ${error.message}`,
+		t("时间: {{p0}}", { p0: new Date().toLocaleString() }),
+		t("来源: {{p0}}", { p0: source ?? "unknown" }),
+		t("错误: {{p0}}: {{p1}}", { p0: error.name, p1: error.message }),
 	];
 	if (IS_DEV) {
-		if (error.stack) lines.push(`\n堆栈:\n${error.stack}`);
-		if (componentStack) lines.push(`\n组件栈:\n${componentStack}`);
+		if (error.stack) lines.push(t("\\n堆栈:\\n{{p0}}", { p0: error.stack }));
+		if (componentStack)
+			lines.push(
+				t("\\n组件栈:\\n{{componentStack}}", {
+					componentStack: componentStack,
+				}),
+			);
 	}
 	return lines.join("\n");
 }
@@ -80,20 +86,22 @@ export function ErrorFallback({
 				<p
 					className={isPage ? "text-lg font-semibold" : "text-sm font-semibold"}
 				>
-					{title ?? (isPage ? "页面出错了" : "模块加载失败")}
+					{title ?? (isPage ? t("页面出错了") : t("模块加载失败"))}
 				</p>
 				<p className="text-muted-foreground max-w-md text-xs leading-5">
 					{description ??
 						(isPage
-							? "页面渲染时遇到异常，错误已记录。你可以重试，或返回首页继续使用。"
-							: "该区域暂时无法显示，页面其余功能仍可正常使用。")}
+							? t(
+									"页面渲染时遇到异常，错误已记录。你可以重试，或返回首页继续使用。",
+								)
+							: t("该区域暂时无法显示，页面其余功能仍可正常使用。"))}
 				</p>
 			</div>
 
 			<div className="flex flex-wrap items-center justify-center gap-2">
 				<Button size="sm" onClick={reset}>
 					<RotateCcw className="size-3.5" />
-					重试
+					{t("重试")}
 				</Button>
 				{isPage && (
 					<>
@@ -103,12 +111,12 @@ export function ErrorFallback({
 							onClick={() => window.location.reload()}
 						>
 							<RefreshCw className="size-3.5" />
-							刷新页面
+							{t("刷新页面")}
 						</Button>
 						<Button size="sm" variant="ghost" asChild>
 							<a href="/">
 								<House className="size-3.5" />
-								返回首页
+								{t("返回首页")}
 							</a>
 						</Button>
 					</>
@@ -119,7 +127,7 @@ export function ErrorFallback({
 			<div className="flex w-full max-w-lg flex-col items-center gap-1.5">
 				<details className="text-muted-foreground w-full text-left">
 					<summary className="hover:text-foreground w-fit cursor-pointer text-xs">
-						查看错误详情
+						{t("查看错误详情")}
 					</summary>
 					<pre className="bg-muted border-border mt-2 max-h-48 overflow-auto rounded-sm border p-3 text-2xs leading-relaxed whitespace-pre-wrap break-all">
 						{detailsText}
@@ -131,7 +139,7 @@ export function ErrorFallback({
 					onClick={() => void copyDetails()}
 				>
 					<Copy className="size-3" />
-					{copied ? "已复制" : "复制错误信息"}
+					{copied ? t("已复制") : t("复制错误信息")}
 				</button>
 			</div>
 		</div>

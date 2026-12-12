@@ -12,6 +12,7 @@ import { exportLogFile } from "@/utils/exportLog";
 import { MobileUpdateSection } from "@/components/mobile/mobileUpdateSection";
 import { Page, Section } from "./shared";
 import type { SettingTabConfig } from "./types";
+import { t } from "@/i18n";
 
 type ExportState =
 	| { status: "idle" }
@@ -126,26 +127,32 @@ export function AboutContent() {
 
 	return (
 		<>
-			<Section title="版本">
+			<Section title={t("版本")}>
 				<div className="border-border bg-muted/40 flex flex-col gap-1 rounded-lg border p-4 text-sm">
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-muted-foreground text-xs">客户端版本</span>
+						<span className="text-muted-foreground text-xs">
+							{t("客户端版本")}
+						</span>
 						<span className="font-medium">{__APP_VERSION__}</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-muted-foreground text-xs">运行环境</span>
+						<span className="text-muted-foreground text-xs">
+							{t("运行环境")}
+						</span>
 						<span className="font-medium">
 							{desktop
-								? "桌面端"
+								? t("桌面端")
 								: __GOSPEAK_MOBILE__
 									? __GOSPEAK_IOS__
 										? "iOS"
 										: "Android"
-									: "浏览器"}
+									: t("浏览器")}
 						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-muted-foreground text-xs">项目地址</span>
+						<span className="text-muted-foreground text-xs">
+							{t("项目地址")}
+						</span>
 						<a
 							href={REPO_URL}
 							target="_blank"
@@ -173,7 +180,7 @@ export function AboutContent() {
 								}
 								onClick={() => void checkUpdate()}
 							>
-								{updateStatus === "checking" ? "正在检查…" : "检查更新"}
+								{updateStatus === "checking" ? t("正在检查…") : t("检查更新")}
 							</Button>
 							{(updateStatus === "error" || updateStatus === "noasset") && (
 								<Button
@@ -181,34 +188,39 @@ export function AboutContent() {
 									variant="outline"
 									onClick={() => void openRelease()}
 								>
-									前往发布页
+									{t("前往发布页")}
 								</Button>
 							)}
 						</div>
 
 						{updateStatus === "latest" && (
-							<p className="text-xs">已是最新版本</p>
+							<p className="text-xs">{t("已是最新版本")}</p>
 						)}
 						{updateStatus === "noasset" && (
 							<p className="text-xs">
-								发现新版本 {release?.version}
-								，但当前平台暂无匹配安装包，请前往发布页手动下载。
+								{t("发现新版本")}
+								{release?.version}
+								{t("，但当前平台暂无匹配安装包，请前往发布页手动下载。")}
 							</p>
 						)}
 						{updateStatus === "error" && (
 							<p className="text-destructive text-xs" title={updateError}>
-								检查/下载失败：{updateError}
+								{t("检查/下载失败：")}
+								{updateError}
 							</p>
 						)}
 						{updateStatus === "done" && (
-							<p className="text-xs">已下载到 ~/Downloads/{savedFile}</p>
+							<p className="text-xs">
+								{t("已下载到 ~/Downloads/")}
+								{savedFile}
+							</p>
 						)}
 
 						{(updateStatus === "downloading" || updateStatus === "done") &&
 							release && (
 								<div className="border-border bg-muted/40 rounded-sm border px-3 py-2">
 									<div className="text-sm">
-										发现新版本
+										{t("发现新版本")}
 										<span className="ml-2 font-medium">{release.version}</span>
 									</div>
 									{release.notes ? (
@@ -228,7 +240,8 @@ export function AboutContent() {
 									/>
 								</div>
 								<p className="text-muted-foreground text-xs">
-									正在下载 {release?.assetName}… {Math.round(progress * 100)}%
+									{t("正在下载")}
+									{release?.assetName}… {Math.round(progress * 100)}%
 								</p>
 							</>
 						)}
@@ -239,8 +252,10 @@ export function AboutContent() {
 			</Section>
 
 			<Section
-				title="客户端日志"
-				desc="记录前端错误与宿主日志（各保留最近若干条，7 天后自动过期）。导出为纯文本文件。"
+				title={t("客户端日志")}
+				desc={t(
+					"记录前端错误与宿主日志（各保留最近若干条，7 天后自动过期）。导出为纯文本文件。",
+				)}
 			>
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
@@ -248,11 +263,11 @@ export function AboutContent() {
 						onClick={() => void runExport()}
 						disabled={state.status === "working"}
 					>
-						{state.status === "working" ? "正在导出…" : "导出日志"}
+						{state.status === "working" ? t("正在导出…") : t("导出日志")}
 					</Button>
 					{desktop && (
 						<Button size="sm" variant="outline" onClick={() => void reveal()}>
-							打开日志文件夹
+							{t("打开日志文件夹")}
 						</Button>
 					)}
 				</div>
@@ -260,18 +275,23 @@ export function AboutContent() {
 				{state.status === "done" && (
 					<p className="text-xs">
 						{desktop
-							? `已开始下载 ${state.file}，可在下载目录中找到。`
-							: `已下载 ${state.file}。`}
+							? t("已开始下载 {{p0}}，可在下载目录中找到。", { p0: state.file })
+							: t("已下载 {{p0}}。", { p0: state.file })}
 					</p>
 				)}
 				{state.status === "error" && (
 					<p className="text-destructive text-xs" title={state.message}>
-						导出失败：{state.message}
+						{t("导出失败：")}
+						{state.message}
 					</p>
 				)}
 
 				<p className="text-muted-foreground text-xs">
-					当前已记录 {count} 条{logsPath ? `；宿主日志目录：${logsPath}` : ""}
+					{t("当前已记录")}
+					{count} {t("条")}
+					{logsPath
+						? t("；宿主日志目录：{{logsPath}}", { logsPath: logsPath })
+						: ""}
 				</p>
 			</Section>
 		</>
@@ -281,8 +301,10 @@ export function AboutContent() {
 function AboutForm() {
 	return (
 		<Page
-			title="关于"
-			desc="版本信息与客户端日志。遇到问题时导出日志文件附在反馈里，能显著加快定位。"
+			title={t("关于")}
+			desc={t(
+				"版本信息与客户端日志。遇到问题时导出日志文件附在反馈里，能显著加快定位。",
+			)}
 		>
 			<AboutContent />
 		</Page>
@@ -291,7 +313,7 @@ function AboutForm() {
 
 const aboutTab: SettingTabConfig = {
 	id: "about",
-	label: "关于",
+	label: t("关于"),
 	icon: "info",
 	component: AboutForm,
 };

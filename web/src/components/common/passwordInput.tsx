@@ -1,6 +1,7 @@
 import { Input } from "@gospeak/components";
 import { Eye, EyeOff } from "lucide-react";
 import { forwardRef, useState } from "react";
+import { t } from "@/i18n";
 
 type PasswordInputProps = React.ComponentPropsWithoutRef<"input"> & {
 	/**
@@ -38,8 +39,8 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 					type="button"
 					className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm transition-colors"
 					onClick={() => setVisible((v) => !v)}
-					aria-label={visible ? "隐藏密码" : "显示密码"}
-					title={visible ? "隐藏密码" : "显示密码"}
+					aria-label={visible ? t("隐藏密码") : t("显示密码")}
+					title={visible ? t("隐藏密码") : t("显示密码")}
 					tabIndex={-1}
 				>
 					{visible ? <EyeOff size={14} /> : <Eye size={14} />}

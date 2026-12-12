@@ -7,11 +7,12 @@ import type { DomainRole } from "@gospeak/api-client/domain";
 import { listPermissions } from "@gospeak/api-client/permission";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { queryKeys } from "@/utils/queryKeys";
+import { t } from "@/i18n";
 
 const PERMISSION_GROUP_LABELS: Record<string, string> = {
-	domain: "域",
-	room: "房间",
-	message: "消息",
+	domain: t("域"),
+	room: t("房间"),
+	message: t("消息"),
 };
 
 function groupPermissions(codes: string[]) {
@@ -91,7 +92,7 @@ export default function DomainRolePanel(props: {
 		<>
 			<Input
 				className="h-7 w-28 px-2 text-xs"
-				placeholder="新角色名"
+				placeholder={t("新角色名")}
 				value={newRoleName}
 				onChange={(e) => setNewRoleName(e.currentTarget.value)}
 				onKeyDown={(e) => {
@@ -101,7 +102,7 @@ export default function DomainRolePanel(props: {
 			<Button
 				type="button"
 				size="xs"
-				aria-label="创建角色"
+				aria-label={t("创建角色")}
 				disabled={!newRoleName.trim() || props.saving}
 				onClick={createRole}
 			>
@@ -114,12 +115,12 @@ export default function DomainRolePanel(props: {
 		<div className="flex flex-col gap-1">
 			{props.loading && props.roles.length === 0 && (
 				<div className="text-muted-foreground px-3 py-2 text-sm">
-					正在加载角色…
+					{t("正在加载角色…")}
 				</div>
 			)}
 			{!props.loading && props.roles.length === 0 && (
 				<div className="text-faint-foreground px-3 py-2 text-sm">
-					暂无自定义角色
+					{t("暂无自定义角色")}
 				</div>
 			)}
 			{props.roles.map((role) => (
@@ -132,7 +133,7 @@ export default function DomainRolePanel(props: {
 						<span className="truncate">{role.name}</span>
 						{role.is_system && (
 							<span className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-1.5 text-2xs">
-								系统
+								{t("系统")}
 							</span>
 						)}
 					</button>
@@ -141,7 +142,7 @@ export default function DomainRolePanel(props: {
 							type="button"
 							variant="ghost"
 							size="icon-xs"
-							aria-label={`删除角色 ${role.name}`}
+							aria-label={t("删除角色 {{p0}}", { p0: role.name })}
 							className="text-destructive hover:bg-destructive/10"
 							disabled={props.saving}
 							onClick={() => void props.onDelete(role.name)}
@@ -166,7 +167,7 @@ export default function DomainRolePanel(props: {
 	const permissionBody = !selected ? (
 		<div className="text-faint-foreground flex min-h-48 flex-col items-center justify-center gap-2 text-sm">
 			<MousePointerClick className="text-faint-foreground size-5" />
-			从左侧选择角色进行权限配置
+			{t("从左侧选择角色进行权限配置")}
 		</div>
 	) : (
 		<div className="flex flex-col gap-3">
@@ -176,7 +177,7 @@ export default function DomainRolePanel(props: {
 						<span className="bg-primary h-3 w-0.5 rounded-full" />
 						{group.label}
 						<span className="text-faint-foreground font-normal">
-							{group.items.length} 项
+							{group.items.length} {t("项")}
 						</span>
 					</div>
 					<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -219,7 +220,7 @@ export default function DomainRolePanel(props: {
 		return (
 			<div className="grid min-w-0 gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
 				<ManageSection
-					title="域内角色"
+					title={t("域内角色")}
 					actions={
 						<div className="flex items-center gap-1.5">{createControls}</div>
 					}
@@ -227,8 +228,12 @@ export default function DomainRolePanel(props: {
 					{roleList}
 				</ManageSection>
 				<ManageSection
-					title={selected ? `域内权限 — ${selected}` : "域内权限"}
-					description="仅对该域生效；平台级权限请在「平台角色」页签配置"
+					title={
+						selected
+							? t("域内权限 — {{selected}}", { selected: selected })
+							: t("域内权限")
+					}
+					description={t("仅对该域生效；平台级权限请在「平台角色」页签配置")}
 					actions={
 						<Button
 							type="button"
@@ -237,7 +242,7 @@ export default function DomainRolePanel(props: {
 							onClick={() => void save()}
 						>
 							<Save size={14} />
-							保存权限
+							{t("保存权限")}
 						</Button>
 					}
 				>
@@ -256,7 +261,7 @@ export default function DomainRolePanel(props: {
 					<div className="mt-3 flex gap-2">
 						<Input
 							className="bg-card flex-1"
-							placeholder="新角色名"
+							placeholder={t("新角色名")}
 							value={newRoleName}
 							onChange={(e) => setNewRoleName(e.currentTarget.value)}
 							onKeyDown={(e) => {
@@ -269,7 +274,7 @@ export default function DomainRolePanel(props: {
 							onClick={createRole}
 						>
 							<Plus size={14} />
-							创建
+							{t("创建")}
 						</Button>
 					</div>
 				</div>
@@ -287,7 +292,7 @@ export default function DomainRolePanel(props: {
 									onClick={() => void save()}
 								>
 									<Save size={14} />
-									保存权限
+									{t("保存权限")}
 								</Button>
 							</div>
 							{permissionBody}

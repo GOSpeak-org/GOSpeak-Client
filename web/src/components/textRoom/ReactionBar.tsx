@@ -1,6 +1,7 @@
 import { reactMessage } from "@gospeak/api-client/message";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
@@ -27,7 +28,7 @@ export default function ReactionBar({
 		try {
 			await reactMessage(roomUuid, messageUuid, emoji);
 		} catch (error) {
-			toastActionError(error, "回应发送失败");
+			toastActionError(error, t("回应发送失败"));
 		}
 	}
 
@@ -41,7 +42,14 @@ export default function ReactionBar({
 						type="button"
 						className="hover:bg-muted inline-flex h-[22px] min-w-[22px] cursor-pointer items-center justify-center rounded-sm p-0 text-sm leading-none transition-colors"
 						onClick={() => handleReact(emoji)}
-						title={count > 0 ? `${emoji} · ${count} 人回应` : emoji}
+						title={
+							count > 0
+								? t("{{emoji}} · {{count}} 人回应", {
+										emoji: emoji,
+										count: count,
+									})
+								: emoji
+						}
 					>
 						{emoji}
 						{count > 0 && (

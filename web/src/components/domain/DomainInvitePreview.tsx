@@ -2,6 +2,7 @@ import { Button, Skeleton } from "@gospeak/components";
 import type { Domain } from "@gospeak/api-client/domain";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import DomainIcon from "./DomainIcon";
+import { t } from "@/i18n";
 
 export type DomainInvitePreviewStatus =
 	| "loading"
@@ -35,13 +36,13 @@ export function getDomainInviteAction(
 	if (!domain) return null;
 	if (joined) {
 		return {
-			label: "进入域",
+			label: t("进入域"),
 			disabled: false,
 			onClick: onConfirm,
 		};
 	}
 	return {
-		label: joining ? "加入中..." : "确认加入",
+		label: joining ? t("加入中...") : t("确认加入"),
 		disabled: joining,
 		onClick: onConfirm,
 	};
@@ -74,7 +75,7 @@ export default function DomainInvitePreview({
 	return (
 		<div className="min-w-0">
 			{status === "loading" && (
-				<LoadingRegion label="正在加载邀请信息">
+				<LoadingRegion label={t("正在加载邀请信息")}>
 					<div className="mb-5 flex items-start gap-3">
 						<Skeleton className="size-12 shrink-0 rounded-xl" />
 						<div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -105,10 +106,10 @@ export default function DomainInvitePreview({
 							className="border-border hover:bg-muted inline-flex h-9 cursor-pointer items-center rounded-sm border px-3 text-sm transition-colors"
 							onClick={onCancel}
 						>
-							取消
+							{t("取消")}
 						</button>
 					)}
-					{onRetry && <Button onClick={onRetry}>重试</Button>}
+					{onRetry && <Button onClick={onRetry}>{t("重试")}</Button>}
 				</div>
 			)}
 
@@ -122,7 +123,7 @@ export default function DomainInvitePreview({
 					<div className="min-w-0 flex-1">
 						<div className="font-semibold">{domain.name}</div>
 						<p className="text-muted-foreground mt-1 text-sm">
-							{domain.description || "暂无描述"}
+							{domain.description || t("暂无描述")}
 						</p>
 					</div>
 				</div>
@@ -136,7 +137,7 @@ export default function DomainInvitePreview({
 							className="border-border hover:bg-muted inline-flex h-9 cursor-pointer items-center rounded-sm border px-3 text-sm transition-colors"
 							onClick={() => onCancel?.()}
 						>
-							取消
+							{t("取消")}
 						</button>
 					)}
 					<Button disabled={action.disabled} onClick={() => action.onClick()}>

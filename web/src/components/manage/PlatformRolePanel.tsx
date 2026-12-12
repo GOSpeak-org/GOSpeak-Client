@@ -20,6 +20,7 @@ import {
 } from "@/utils/backgroundFailure";
 import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 const SYSTEM_ROLES = new Set(["admin", "user", "ban"]);
 
@@ -77,7 +78,7 @@ export default function PlatformRolePanel({
 					reportBackgroundFailure(
 						`role-perms:${role}`,
 						error,
-						"角色权限加载失败，请重新选择角色重试",
+						t("角色权限加载失败，请重新选择角色重试"),
 					),
 				);
 			})
@@ -98,9 +99,9 @@ export default function PlatformRolePanel({
 		setSaving(true);
 		try {
 			await syncRolePermissions(selectedRole, Array.from(selectedCodes));
-			toast.success("平台权限已保存");
+			toast.success(t("平台权限已保存"));
 		} catch (error) {
-			toastActionError(error, "保存权限失败");
+			toastActionError(error, t("保存权限失败"));
 		} finally {
 			setSaving(false);
 		}
@@ -114,9 +115,9 @@ export default function PlatformRolePanel({
 			await createRole(name);
 			setNewRoleName("");
 			setSelectedRole(name);
-			toast.success(`角色「${name}」已创建`);
+			toast.success(t("角色「{{name}}」已创建", { name: name }));
 		} catch (error) {
-			toastActionError(error, "创建角色失败");
+			toastActionError(error, t("创建角色失败"));
 		} finally {
 			setCreating(false);
 		}
@@ -129,9 +130,9 @@ export default function PlatformRolePanel({
 		try {
 			await deleteRole(role.id);
 			setPendingDeleteRole(null);
-			toast.success(`角色「${roleLabel(role.name)}」已删除`);
+			toast.success(t("角色「{{p0}}」已删除", { p0: roleLabel(role.name) }));
 		} catch (error) {
-			toastActionError(error, "删除角色失败");
+			toastActionError(error, t("删除角色失败"));
 		} finally {
 			setDeleting(false);
 		}
@@ -163,14 +164,14 @@ export default function PlatformRolePanel({
 	return (
 		<div className="grid min-w-0 gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
 			<ManageSection
-				title="平台角色"
+				title={t("平台角色")}
 				actions={
 					canManage ? (
 						<div className="flex items-center gap-1.5">
 							<input
 								type="text"
 								className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-7 w-28 rounded-sm border px-2 text-xs focus-visible:outline-none focus-visible:ring-2"
-								placeholder="新角色名"
+								placeholder={t("新角色名")}
 								value={newRoleName}
 								onChange={(e) => setNewRoleName(e.currentTarget.value)}
 								onKeyDown={(e) => {
@@ -200,7 +201,7 @@ export default function PlatformRolePanel({
 								<span className="truncate">{roleLabel(role.name)}</span>
 								{SYSTEM_ROLES.has(role.name) && (
 									<span className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-1.5 text-2xs">
-										系统
+										{t("系统")}
 									</span>
 								)}
 							</button>
@@ -210,7 +211,9 @@ export default function PlatformRolePanel({
 									className="text-destructive hover:bg-destructive/10 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
 									disabled={deleting}
 									onClick={() => setPendingDeleteRole(role)}
-									aria-label={`删除角色 ${roleLabel(role.name)}`}
+									aria-label={t("删除角色 {{p0}}", {
+										p0: roleLabel(role.name),
+									})}
 								>
 									<Trash2 size={14} />
 								</button>
@@ -221,8 +224,10 @@ export default function PlatformRolePanel({
 			</ManageSection>
 
 			<ManageSection
-				title={`平台权限 — ${roleLabel(selectedRole)}`}
-				description="平台级权限对所有域生效；域内角色权限请在「域内角色」页签配置"
+				title={t("平台权限 — {{p0}}", { p0: roleLabel(selectedRole) })}
+				description={t(
+					"平台级权限对所有域生效；域内角色权限请在「域内角色」页签配置",
+				)}
 				actions={
 					canManage ? (
 						<button
@@ -232,7 +237,7 @@ export default function PlatformRolePanel({
 							onClick={() => void handleSave()}
 						>
 							<Save size={14} />
-							保存
+							{t("保存")}
 						</button>
 					) : undefined
 				}
@@ -242,21 +247,24 @@ export default function PlatformRolePanel({
 						role="alert"
 						className="border-destructive/40 bg-destructive/10 text-destructive mb-2 flex flex-wrap items-center gap-2 rounded-sm border px-3 py-2 text-xs"
 					>
-						<span>{permsError}（已禁用保存，避免把权限误清空）</span>
+						<span>
+							{permsError}
+							{t("（已禁用保存，避免把权限误清空）")}
+						</span>
 						<button
 							type="button"
 							className="underline underline-offset-2"
 							onClick={() => setPermsReload((n) => n + 1)}
 						>
-							重试
+							{t("重试")}
 						</button>
 					</div>
 				)}
 				{loadingPerms || rolesLoading ? (
-					<ManageLoading label="正在加载权限..." />
+					<ManageLoading label={t("正在加载权限...")} />
 				) : permissions.length === 0 ? (
 					<p className="text-faint-foreground px-3 py-2 text-sm">
-						暂无可分配的权限
+						{t("暂无可分配的权限")}
 					</p>
 				) : (
 					<div className="flex flex-col gap-4">
@@ -264,9 +272,10 @@ export default function PlatformRolePanel({
 							<div>
 								<div className="text-muted-foreground mb-1.5 flex items-center gap-2 text-xs font-semibold">
 									<span className="bg-primary h-3 w-0.5 rounded-full" />
-									域管理（平台级）
+									{t("域管理（平台级）")}
 									<span className="text-faint-foreground font-normal">
-										对全部域生效 · {domainPerms.length} 项
+										{t("对全部域生效 ·")}
+										{domainPerms.length} {t("项")}
 									</span>
 								</div>
 								<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -278,9 +287,9 @@ export default function PlatformRolePanel({
 							<div>
 								<div className="text-muted-foreground mb-1.5 flex items-center gap-2 text-xs font-semibold">
 									<span className="bg-primary h-3 w-0.5 rounded-full" />
-									平台功能
+									{t("平台功能")}
 									<span className="text-faint-foreground font-normal">
-										{otherPerms.length} 项
+										{otherPerms.length} {t("项")}
 									</span>
 								</div>
 								<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -294,9 +303,12 @@ export default function PlatformRolePanel({
 
 			<ConfirmModal
 				open={!!pendingDeleteRole}
-				title="删除角色"
-				message={`确认删除角色「${pendingDeleteRole ? roleLabel(pendingDeleteRole.name) : ""}」？该角色下已授予的权限会一并移除，此操作不可恢复。`}
-				confirmText="删除"
+				title={t("删除角色")}
+				message={t(
+					"确认删除角色「{{p0}}」？该角色下已授予的权限会一并移除，此操作不可恢复。",
+					{ p0: pendingDeleteRole ? roleLabel(pendingDeleteRole.name) : "" },
+				)}
+				confirmText={t("删除")}
 				loading={deleting}
 				onClose={() => setPendingDeleteRole(null)}
 				onConfirm={() => void handleDelete()}

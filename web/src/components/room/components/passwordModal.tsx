@@ -9,6 +9,7 @@ import { useState } from "react";
 import PasswordInput from "@/components/common/passwordInput";
 import { textRoomStore } from "@/stores/textRoomStore";
 import { type RoomInfo, socketStore } from "@/stores/socketStore";
+import { t } from "@/i18n";
 
 interface PasswordModalProps {
 	room: RoomInfo;
@@ -41,15 +42,17 @@ export default function PasswordModal({ room, onClose }: PasswordModalProps) {
 			<DialogContent>
 				<DialogTitle className="mb-4 flex items-center gap-1.5 text-lg font-bold">
 					<Lock size={20} className="inline-block" />
-					房间需要密码
+					{t("房间需要密码")}
 				</DialogTitle>
 				<p className="text-muted-foreground mb-4 text-sm">
-					房间「{room.name}」需要密码才能加入
+					{t("房间「")}
+					{room.name}
+					{t("」需要密码才能加入")}
 				</p>
 				<form onSubmit={handleSubmit}>
 					<PasswordInput
 						autoComplete="off"
-						placeholder="请输入房间密码"
+						placeholder={t("请输入房间密码")}
 						className="mb-4"
 						value={password}
 						autoFocus
@@ -57,9 +60,9 @@ export default function PasswordModal({ room, onClose }: PasswordModalProps) {
 					/>
 					<div className="flex justify-end gap-2">
 						<Button type="button" variant="ghost" onClick={onClose}>
-							取消
+							{t("取消")}
 						</Button>
-						<Button type="submit">加入</Button>
+						<Button type="submit">{t("加入")}</Button>
 					</div>
 				</form>
 			</DialogContent>

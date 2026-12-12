@@ -2,6 +2,7 @@ import { Check, Radio } from "lucide-react";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
 import type { SFUConfig } from "@gospeak/api-client/sfu";
 import { isProviderConfigured, PROVIDER_OPTIONS } from "./constants";
+import { t } from "@/i18n";
 
 export interface ProviderCardGridProps {
 	activeProvider: SFUProvider;
@@ -65,7 +66,7 @@ export default function ProviderCardGrid({
 										{isActive && (
 											<span className="border-border bg-card text-muted-foreground inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-2xs font-semibold tracking-wide">
 												<Check size={12} />
-												当前
+												{t("当前")}
 											</span>
 										)}
 									</div>
@@ -73,7 +74,7 @@ export default function ProviderCardGrid({
 										<span
 											className={`inline-block size-1.5 rounded-full ${configured ? "bg-foreground/55" : "bg-foreground/25"}`}
 										/>
-										<span>{configured ? "已配置" : "未配置"}</span>
+										<span>{configured ? t("已配置") : t("未配置")}</span>
 									</div>
 								</div>
 							</div>
@@ -89,7 +90,7 @@ export default function ProviderCardGrid({
 
 						<div className="flex min-h-4 items-center justify-between gap-2">
 							<span className="text-faint-foreground text-2xs">
-								{isActive ? "运行中" : "点击选择"}
+								{isActive ? t("运行中") : t("点击选择")}
 							</span>
 						</div>
 					</button>

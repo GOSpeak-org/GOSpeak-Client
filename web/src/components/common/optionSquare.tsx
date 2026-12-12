@@ -7,6 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
+import { t } from "@/i18n";
 
 interface OptionSquareProps {
 	className?: string;
@@ -61,7 +62,7 @@ export default function OptionSquare({
 	}, [tooltipOpen, updateTooltipPosition]);
 
 	const showTooltip = (text?: string) => {
-		setTooltipText(text ?? label ?? actionHint ?? "双击进入");
+		setTooltipText(text ?? label ?? actionHint ?? t("双击进入"));
 		updateTooltipPosition();
 	};
 
@@ -77,7 +78,7 @@ export default function OptionSquare({
 				type="button"
 				onClick={() => {
 					if (requiresDoubleClick) {
-						showTooltip(actionHint ?? "双击进入");
+						showTooltip(actionHint ?? t("双击进入"));
 						return;
 					}
 					void onClick?.();

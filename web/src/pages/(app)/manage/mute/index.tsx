@@ -42,17 +42,18 @@ import { queryKeys } from "@/utils/queryKeys";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 /** 真实表头与骨架表头共用，列数不会漂移。 */
 function MutesTableHead() {
 	return (
 		<tr className={manageTableHeadClass}>
-			<th className="px-3 py-2 text-left">用户</th>
-			<th className="px-3 py-2 text-left">类型</th>
-			<th className="px-3 py-2 text-left">剩余时间</th>
-			<th className="px-3 py-2 text-left">原因</th>
-			<th className="px-3 py-2 text-left">操作者</th>
-			<th className="px-3 py-2 text-left">操作</th>
+			<th className="px-3 py-2 text-left">{t("用户")}</th>
+			<th className="px-3 py-2 text-left">{t("类型")}</th>
+			<th className="px-3 py-2 text-left">{t("剩余时间")}</th>
+			<th className="px-3 py-2 text-left">{t("原因")}</th>
+			<th className="px-3 py-2 text-left">{t("操作者")}</th>
+			<th className="px-3 py-2 text-left">{t("操作")}</th>
 		</tr>
 	);
 }
@@ -60,8 +61,8 @@ function MutesTableHead() {
 function MutesSkeletonTable({ rows }: { rows: number }) {
 	return (
 		<ManageSkeletonTable
-			label="正在加载禁言列表"
-			ariaLabel="正在加载禁言列表"
+			label={t("正在加载禁言列表")}
+			ariaLabel={t("正在加载禁言列表")}
 			head={<MutesTableHead />}
 		>
 			{Array.from({ length: rows }, (_, i) => (
@@ -98,7 +99,7 @@ export const Route = createFileRoute("/(app)/manage/mute/")({
 	},
 	component: MutePage,
 	staticData: {
-		title: "禁言",
+		title: t("禁言"),
 	},
 });
 
@@ -155,7 +156,7 @@ export default function MutePage() {
 		const uid = userUUID;
 		if (!uid) return;
 		if (!permanent && duration <= 0) {
-			toast.warning("请选择有效的禁言时长");
+			toast.warning(t("请选择有效的禁言时长"));
 			return;
 		}
 		setMuteError("");
@@ -187,14 +188,15 @@ export default function MutePage() {
 				request: () =>
 					createMute({ user_uuid: uid, duration, permanent, reason }),
 				settle: reconcile,
-				onError: (error) => setMuteError(toastActionError(error, "禁言失败")),
+				onError: (error) =>
+					setMuteError(toastActionError(error, t("禁言失败"))),
 				onSuccess: () => {
 					setConfirmMute(false);
 					setUserUUID("");
 					setDuration(3600);
 					setPermanent(false);
 					setReason("");
-					toast.success(permanent ? "已永久禁言该用户" : "用户已被禁言");
+					toast.success(permanent ? t("已永久禁言该用户") : t("用户已被禁言"));
 				},
 			});
 		} finally {
@@ -212,8 +214,8 @@ export default function MutePage() {
 				restore: (snap) => restoreQueries(queryClient, snap),
 				request: () => cancelMute(uid),
 				settle: reconcile,
-				onError: (error) => toastActionError(error, "解除禁言失败"),
-				onSuccess: () => toast.success("已解除禁言"),
+				onError: (error) => toastActionError(error, t("解除禁言失败")),
+				onSuccess: () => toast.success(t("已解除禁言")),
 			});
 		} finally {
 			setCancellingId(null);
@@ -227,13 +229,13 @@ export default function MutePage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<Gavel size={20} />}
-				title="禁言管理"
-				description="查看并管理当前有效禁言"
+				title={t("禁言管理")}
+				description={t("查看并管理当前有效禁言")}
 			/>
 
 			<ManageSection
-				title="当前禁言列表"
-				description={`${mutes?.length || 0} 条`}
+				title={t("当前禁言列表")}
+				description={t("{{p0}} 条", { p0: mutes?.length || 0 })}
 				padded={false}
 				actions={
 					<span className={iconBox}>
@@ -244,7 +246,7 @@ export default function MutePage() {
 				{mutesLoading ? (
 					<MutesSkeletonTable rows={4} />
 				) : (mutes?.length || 0) === 0 ? (
-					<ManageEmpty>暂无禁言记录</ManageEmpty>
+					<ManageEmpty>{t("暂无禁言记录")}</ManageEmpty>
 				) : (
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-max text-sm">
@@ -265,13 +267,13 @@ export default function MutePage() {
 													) : (
 														<Clock size={12} />
 													)}
-													{mute.permanent ? "永久" : "定时"}
+													{mute.permanent ? t("永久") : t("定时")}
 												</span>
 											</ManageTag>
 										</td>
 										<td className="text-foreground px-3 py-2 font-mono text-xs">
 											{mute.permanent
-												? "永久"
+												? t("永久")
 												: formatRemaining(mute.expires_at)}
 										</td>
 										<td className="text-foreground max-w-40 truncate px-3 py-2 text-xs">
@@ -288,7 +290,7 @@ export default function MutePage() {
 												onClick={() => void handleCancelMute(mute.user_uuid)}
 											>
 												<UserCheck size={14} />
-												解除
+												{t("解除")}
 											</button>
 										</td>
 									</tr>
@@ -300,8 +302,8 @@ export default function MutePage() {
 			</ManageSection>
 
 			<ManageSection
-				title="添加禁言"
-				description="选择用户与时长后立即生效"
+				title={t("添加禁言")}
+				description={t("选择用户与时长后立即生效")}
 				actions={
 					<span className={iconBox}>
 						<Gavel size={16} />
@@ -323,7 +325,7 @@ export default function MutePage() {
 
 					<div className="min-w-0">
 						<div className="text-muted-foreground mb-1 py-1 text-xs font-medium">
-							禁言时长
+							{t("禁言时长")}
 						</div>
 						<MuteDurationPicker
 							permanent={permanent}
@@ -340,13 +342,13 @@ export default function MutePage() {
 							className="text-muted-foreground mb-1 block py-1 text-xs font-medium"
 							htmlFor="mute-reason"
 						>
-							原因
+							{t("原因")}
 						</label>
 						<input
 							id="mute-reason"
 							type="text"
 							className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
-							placeholder="违规发言"
+							placeholder={t("违规发言")}
 							value={reason}
 							onChange={(e) => setReason(e.currentTarget.value)}
 						/>
@@ -361,27 +363,30 @@ export default function MutePage() {
 						onClick={() => setConfirmMute(true)}
 					>
 						<Gavel size={16} />
-						确认禁言
+						{t("确认禁言")}
 					</Button>
 				</div>
 			</ManageSection>
 
 			<ConfirmModal
 				open={confirmMute}
-				title="禁言用户"
+				title={t("禁言用户")}
 				message={
 					<span>
-						确认对「{userMap.get(userUUID) ?? `#${userUUID.slice(0, 8)}`}」
+						{t("确认对「")}
+						{userMap.get(userUUID) ?? `#${userUUID.slice(0, 8)}`}」
 						{permanent
-							? "永久禁言"
-							: `禁言 ${Math.max(1, Math.round(duration / 60))} 分钟`}
-						？该用户在禁言期间无法发言，可在上方列表提前解除。
+							? t("永久禁言")
+							: t("禁言 {{p0}} 分钟", {
+									p0: Math.max(1, Math.round(duration / 60)),
+								})}
+						{t("？该用户在禁言期间无法发言，可在上方列表提前解除。")}
 						{muteError && (
 							<span className="text-destructive mt-2 block">{muteError}</span>
 						)}
 					</span>
 				}
-				confirmText="禁言"
+				confirmText={t("禁言")}
 				loading={submitting}
 				onClose={() => {
 					setConfirmMute(false);

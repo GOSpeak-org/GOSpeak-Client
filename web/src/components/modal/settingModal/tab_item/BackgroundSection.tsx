@@ -8,6 +8,7 @@ import {
 	useBackgroundStore,
 } from "@/stores/backgroundStore";
 import { Field, Section } from "./shared";
+import { t } from "@/i18n";
 
 export default function BackgroundSection() {
 	const hasImage = useBackgroundStore((s) => s.hasImage);
@@ -27,19 +28,21 @@ export default function BackgroundSection() {
 	};
 
 	return (
-		<Section title="背景图">
+		<Section title={t("背景图")}>
 			<p className="text-faint-foreground -mt-1 text-xs leading-relaxed">
-				上传一张图片作为全局背景，深色与浅色模式共用。图片仅保存在本设备浏览器中。
+				{t(
+					"上传一张图片作为全局背景，深色与浅色模式共用。图片仅保存在本设备浏览器中。",
+				)}
 			</p>
 			{!available ? (
 				<p className="text-faint-foreground text-xs">
-					当前环境不支持存储背景图，功能已停用。
+					{t("当前环境不支持存储背景图，功能已停用。")}
 				</p>
 			) : hasImage && previewUrl ? (
 				<div className="border-border relative w-full overflow-hidden rounded-lg border">
 					<img
 						src={previewUrl}
-						alt="背景图预览"
+						alt={t("背景图预览")}
 						className="aspect-video w-full object-cover"
 					/>
 					<div className="absolute right-2 bottom-2 flex gap-2">
@@ -48,14 +51,14 @@ export default function BackgroundSection() {
 							className="bg-neutral text-neutral-foreground hover:bg-neutral/85 rounded-pill px-3 py-1.5 text-xs"
 							onClick={pickFile}
 						>
-							更换
+							{t("更换")}
 						</button>
 						<button
 							type="button"
 							className="bg-neutral text-neutral-foreground hover:bg-neutral/85 rounded-pill px-3 py-1.5 text-xs"
 							onClick={() => void backgroundStore.removeImage()}
 						>
-							删除
+							{t("删除")}
 						</button>
 					</div>
 				</div>
@@ -66,14 +69,14 @@ export default function BackgroundSection() {
 					className="border-border bg-card/40 hover:border-foreground/25 hover:bg-muted/40 text-faint-foreground flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed py-8 transition-colors"
 				>
 					<ImagePlus size={20} />
-					<span className="text-xs">上传背景图</span>
+					<span className="text-xs">{t("上传背景图")}</span>
 				</button>
 			)}
 			<div className="mt-2 flex flex-col gap-2">
 				<div
 					className={`flex items-center gap-3 ${controlsDisabled ? "pointer-events-none opacity-45" : ""}`}
 				>
-					<span className="text-faint-foreground text-xs">快捷预设</span>
+					<span className="text-faint-foreground text-xs">{t("快捷预设")}</span>
 					<div className="bg-muted inline-flex gap-1 rounded-pill p-1">
 						{backgroundPresets.map((option) => (
 							<button
@@ -92,10 +95,12 @@ export default function BackgroundSection() {
 						))}
 					</div>
 					{selectedPreset === "custom" ? (
-						<span className="text-faint-foreground text-2xs">自定义</span>
+						<span className="text-faint-foreground text-2xs">
+							{t("自定义")}
+						</span>
 					) : null}
 				</div>
-				<Field label={`玻璃强度 · ${glass.strength}%`}>
+				<Field label={t("玻璃强度 · {{p0}}%", { p0: glass.strength })}>
 					<Slider
 						value={[glass.strength]}
 						max={100}
@@ -104,10 +109,10 @@ export default function BackgroundSection() {
 						onValueChange={(value) =>
 							backgroundStore.setGlass({ strength: value[0] ?? 0 })
 						}
-						aria-label="玻璃强度"
+						aria-label={t("玻璃强度")}
 					/>
 				</Field>
-				<Field label={`不透明度 · ${glass.opacity}%`}>
+				<Field label={t("不透明度 · {{p0}}%", { p0: glass.opacity })}>
 					<Slider
 						value={[glass.opacity]}
 						max={100}
@@ -116,7 +121,7 @@ export default function BackgroundSection() {
 						onValueChange={(value) =>
 							backgroundStore.setGlass({ opacity: value[0] ?? 0 })
 						}
-						aria-label="不透明度"
+						aria-label={t("不透明度")}
 					/>
 				</Field>
 			</div>

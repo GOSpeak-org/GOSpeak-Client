@@ -33,23 +33,24 @@ import ScreenShareSettingsStore, {
 } from "@/stores/screenShareSettingsStore";
 import { Field, Page, Section, Toggle } from "./shared";
 import type { SettingTabConfig } from "./types";
+import { t } from "@/i18n";
 
 const BITRATE_OPTIONS: { value: AudioBitrate; label: string }[] = [
-	{ value: 32000, label: "32 kbps · 低带宽" },
-	{ value: 48000, label: "48 kbps · 省流" },
-	{ value: 64000, label: "64 kbps · 推荐" },
-	{ value: 96000, label: "96 kbps · 高音质" },
-	{ value: 128000, label: "128 kbps · 音乐/广播" },
+	{ value: 32000, label: t("32 kbps · 低带宽") },
+	{ value: 48000, label: t("48 kbps · 省流") },
+	{ value: 64000, label: t("64 kbps · 推荐") },
+	{ value: 96000, label: t("96 kbps · 高音质") },
+	{ value: 128000, label: t("128 kbps · 音乐/广播") },
 ];
 
 const SAMPLE_RATE_OPTIONS: { value: AudioSampleRate; label: string }[] = [
 	{ value: 44100, label: "44100 Hz（CD）" },
-	{ value: 48000, label: "48000 Hz（推荐）" },
+	{ value: 48000, label: t("48000 Hz（推荐）") },
 ];
 
 const SAMPLE_SIZE_OPTIONS: { value: AudioSampleSize; label: string }[] = [
 	{ value: 8, label: "8 bit" },
-	{ value: 16, label: "16 bit（推荐）" },
+	{ value: 16, label: t("16 bit（推荐）") },
 	{ value: 24, label: "24 bit" },
 	{ value: 32, label: "32 bit" },
 ];
@@ -61,13 +62,13 @@ const INPUT_MODE_OPTIONS: {
 }[] = [
 	{
 		value: "voice",
-		label: "语音通话",
-		desc: "开启回声消除 / 噪声抑制，适合游戏麦",
+		label: t("语音通话"),
+		desc: t("开启回声消除 / 噪声抑制，适合游戏麦"),
 	},
 	{
 		value: "music",
-		label: "音乐 / 乐器",
-		desc: "关闭处理链，保留更多原声与立体声",
+		label: t("音乐 / 乐器"),
+		desc: t("关闭处理链，保留更多原声与立体声"),
 	},
 ];
 
@@ -187,8 +188,8 @@ export function AudioPanel() {
 		} catch (error) {
 			toast.error(
 				error instanceof Error && error.name === "NotAllowedError"
-					? "麦克风权限被拒绝，请在浏览器设置中允许后重试"
-					: "麦克风测试失败，请检查设备是否可用",
+					? t("麦克风权限被拒绝，请在浏览器设置中允许后重试")
+					: t("麦克风测试失败，请检查设备是否可用"),
 			);
 			stopMicTest();
 		}
@@ -205,14 +206,14 @@ export function AudioPanel() {
 	return (
 		<>
 			<Section
-				title="设备"
+				title={t("设备")}
 				action={
 					<button
 						type="button"
 						className="hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors"
 						onClick={() => void store.fetchAudioDevices({ notify: true })}
 					>
-						刷新设备
+						{t("刷新设备")}
 					</button>
 				}
 			>
@@ -227,11 +228,11 @@ export function AudioPanel() {
 							className="underline underline-offset-2"
 							onClick={() => void store.fetchAudioDevices({ notify: true })}
 						>
-							重试
+							{t("重试")}
 						</button>
 					</div>
 				)}
-				<Field label="输入设备（麦克风）">
+				<Field label={t("输入设备（麦克风）")}>
 					<Select
 						value={store.selectedAudioInput || DEFAULT_DEVICE}
 						onValueChange={(value) =>
@@ -239,7 +240,7 @@ export function AudioPanel() {
 						}
 					>
 						<SelectTrigger>
-							<SelectValue placeholder="选择输入设备" />
+							<SelectValue placeholder={t("选择输入设备")} />
 						</SelectTrigger>
 						<SelectContent>
 							{store.audioinputs.map((d) => (
@@ -247,7 +248,8 @@ export function AudioPanel() {
 									key={d.deviceId || DEFAULT_DEVICE}
 									value={d.deviceId || DEFAULT_DEVICE}
 								>
-									{d.label || `麦克风 (${d.deviceId.slice(0, 8)})`}
+									{d.label ||
+										t("麦克风 ({{p0}})", { p0: d.deviceId.slice(0, 8) })}
 								</SelectItem>
 							))}
 						</SelectContent>
@@ -257,11 +259,13 @@ export function AudioPanel() {
 				{/* 移动端输出路由由原生 AudioSession 独占，浏览器设备列表不可信 */}
 				{!mobile && (
 					<Field
-						label="输出设备（扬声器）"
+						label={t("输出设备（扬声器）")}
 						hint={
 							canSwitchOutput
-								? "切换走浏览器音频图；所选设备由系统路由决定。"
-								: "当前运行环境不支持应用内切换输出设备，请使用系统音频设置。"
+								? t("切换走浏览器音频图；所选设备由系统路由决定。")
+								: t(
+										"当前运行环境不支持应用内切换输出设备，请使用系统音频设置。",
+									)
 						}
 					>
 						<Select
@@ -274,7 +278,7 @@ export function AudioPanel() {
 							}
 						>
 							<SelectTrigger>
-								<SelectValue placeholder="选择输出设备" />
+								<SelectValue placeholder={t("选择输出设备")} />
 							</SelectTrigger>
 							<SelectContent>
 								{store.audiooutputs.map((d) => (
@@ -282,7 +286,8 @@ export function AudioPanel() {
 										key={d.deviceId || DEFAULT_DEVICE}
 										value={d.deviceId || DEFAULT_DEVICE}
 									>
-										{d.label || `扬声器 (${d.deviceId.slice(0, 8)})`}
+										{d.label ||
+											t("扬声器 ({{p0}})", { p0: d.deviceId.slice(0, 8) })}
 									</SelectItem>
 								))}
 							</SelectContent>
@@ -292,8 +297,8 @@ export function AudioPanel() {
 
 				{mobile && (
 					<Field
-						label="音频路由"
-						hint="在扬声器、听筒与蓝牙耳机之间切换；仅在移动端生效。"
+						label={t("音频路由")}
+						hint={t("在扬声器、听筒与蓝牙耳机之间切换；仅在移动端生效。")}
 					>
 						<Select
 							value={mobileRoute.current}
@@ -302,7 +307,7 @@ export function AudioPanel() {
 							}
 						>
 							<SelectTrigger>
-								<SelectValue placeholder="选择音频路由" />
+								<SelectValue placeholder={t("选择音频路由")} />
 							</SelectTrigger>
 							<SelectContent>
 								{mobileRoute.options.map((option) => (
@@ -316,8 +321,10 @@ export function AudioPanel() {
 				)}
 
 				<Toggle
-					label="设备变化时提醒"
-					desc="插入或拔出麦克风/扬声器时弹窗询问是否切换；关闭后静默沿用当前设备"
+					label={t("设备变化时提醒")}
+					desc={t(
+						"插入或拔出麦克风/扬声器时弹窗询问是否切换；关闭后静默沿用当前设备",
+					)}
 					checked={store.deviceChangeNotice}
 					onChange={store.setDeviceChangeNotice}
 				/>
@@ -325,9 +332,9 @@ export function AudioPanel() {
 				<div className="border-border bg-muted/40 rounded-lg border p-3">
 					<div className="mb-2 flex items-center justify-between gap-3">
 						<div>
-							<div className="text-sm font-medium">麦克风测试</div>
+							<div className="text-sm font-medium">{t("麦克风测试")}</div>
 							<div className="text-muted-foreground text-xs">
-								本地电平检测，不会推流
+								{t("本地电平检测，不会推流")}
 							</div>
 						</div>
 						<button
@@ -335,7 +342,7 @@ export function AudioPanel() {
 							className={`inline-flex h-9 cursor-pointer items-center rounded-sm border px-3 text-sm transition-colors ${testingMic ? "border-destructive/50 text-destructive hover:bg-destructive/10" : "border-border hover:bg-muted"}`}
 							onClick={() => void startMicTest()}
 						>
-							{testingMic ? "停止" : "开始测试"}
+							{testingMic ? t("停止") : t("开始测试")}
 						</button>
 					</div>
 					<div className="bg-border h-2 w-full overflow-hidden rounded-full">
@@ -347,7 +354,7 @@ export function AudioPanel() {
 				</div>
 			</Section>
 
-			<Section title="输入模式">
+			<Section title={t("输入模式")}>
 				<div className="grid gap-2 @md:grid-cols-2">
 					{INPUT_MODE_OPTIONS.map((opt) => (
 						<button
@@ -369,9 +376,9 @@ export function AudioPanel() {
 				</div>
 			</Section>
 
-			<Section title="采集质量">
+			<Section title={t("采集质量")}>
 				<div className="grid gap-3 @md:grid-cols-2">
-					<Field label="音质（比特率）">
+					<Field label={t("音质（比特率）")}>
 						<Select
 							value={String(store.audioBitrate)}
 							onValueChange={(value) =>
@@ -390,7 +397,7 @@ export function AudioPanel() {
 							</SelectContent>
 						</Select>
 					</Field>
-					<Field label="采样率">
+					<Field label={t("采样率")}>
 						<Select
 							value={String(store.sampleRate)}
 							onValueChange={(value) =>
@@ -409,7 +416,7 @@ export function AudioPanel() {
 							</SelectContent>
 						</Select>
 					</Field>
-					<Field label="位深">
+					<Field label={t("位深")}>
 						<Select
 							value={String(store.sampleSize)}
 							onValueChange={(value) =>
@@ -431,61 +438,61 @@ export function AudioPanel() {
 				</div>
 			</Section>
 
-			<Section title="语音优化">
+			<Section title={t("语音优化")}>
 				<Toggle
-					label="回声消除"
-					desc="消除扬声器声音反馈到麦克风"
+					label={t("回声消除")}
+					desc={t("消除扬声器声音反馈到麦克风")}
 					checked={store.echoCancellation}
 					onChange={store.setEchoCancellation}
 				/>
 				<Toggle
-					label="噪声抑制"
-					desc="过滤背景噪音"
+					label={t("噪声抑制")}
+					desc={t("过滤背景噪音")}
 					checked={store.noiseSuppression}
 					onChange={store.setNoiseSuppression}
 				/>
 				<Toggle
-					label="自动增益"
-					desc="自动调节麦克风音量"
+					label={t("自动增益")}
+					desc={t("自动调节麦克风音量")}
 					checked={store.autoGainControl}
 					onChange={store.setAutoGainControl}
 				/>
 				<Toggle
-					label="人声隔离（实验性）"
-					desc="比噪声抑制更强，开启后覆盖噪声抑制，浏览器支持有限"
+					label={t("人声隔离（实验性）")}
+					desc={t("比噪声抑制更强，开启后覆盖噪声抑制，浏览器支持有限")}
 					checked={store.voiceIsolation}
 					onChange={store.setVoiceIsolation}
 				/>
 			</Section>
 
-			<Section title="网络传输优化">
+			<Section title={t("网络传输优化")}>
 				<Toggle
-					label="立体声"
-					desc="以双声道发布音频"
+					label={t("立体声")}
+					desc={t("以双声道发布音频")}
 					checked={store.stereo}
 					onChange={store.setStereo}
 				/>
 				<Toggle
-					label="DTX 不连续传输"
-					desc="静音时停止发包，节省带宽"
+					label={t("DTX 不连续传输")}
+					desc={t("静音时停止发包，节省带宽")}
 					checked={store.dtx}
 					onChange={store.setDtx}
 				/>
 				<Toggle
-					label="RED 冗余音频"
-					desc="发送冗余数据抗丢包，轻微增加带宽"
+					label={t("RED 冗余音频")}
+					desc={t("发送冗余数据抗丢包，轻微增加带宽")}
 					checked={store.red}
 					onChange={store.setRed}
 				/>
 			</Section>
 
 			<Section
-				title="屏幕共享"
-				desc="改档即时生效，影响他人看到的清晰度与上传带宽。"
+				title={t("屏幕共享")}
+				desc={t("改档即时生效，影响他人看到的清晰度与上传带宽。")}
 			>
 				<Field
-					label="共享画质"
-					hint="共享过程中改档不会中断共享，也不会重新弹出窗口选择。"
+					label={t("共享画质")}
+					hint={t("共享过程中改档不会中断共享，也不会重新弹出窗口选择。")}
 				>
 					<Select
 						value={screenShareQuality}
@@ -515,13 +522,13 @@ export function AudioPanel() {
 					variant="outline"
 					onClick={() => store.resetAudioDefaults()}
 				>
-					恢复音频默认值
+					{t("恢复音频默认值")}
 				</Button>
 			</div>
 
 			{store.inputMode === "music" && (
 				<div className="border-info/30 bg-info/10 text-info flex items-center rounded-sm px-3 py-2 text-sm">
-					音乐模式已关闭常见语音处理；若出现回声，请改回「语音通话」。
+					{t("音乐模式已关闭常见语音处理；若出现回声，请改回「语音通话」。")}
 				</div>
 			)}
 		</>
@@ -531,8 +538,10 @@ export function AudioPanel() {
 function AudioForm() {
 	return (
 		<Page
-			title="音频"
-			desc="设备、采集质量与传输参数。设备可在房间内热切换，采集/传输参数需重新进房生效。"
+			title={t("音频")}
+			desc={t(
+				"设备、采集质量与传输参数。设备可在房间内热切换，采集/传输参数需重新进房生效。",
+			)}
 		>
 			<AudioPanel />
 		</Page>
@@ -541,7 +550,7 @@ function AudioForm() {
 
 const audio: SettingTabConfig = {
 	id: "audio",
-	label: "音频",
+	label: t("音频"),
 	icon: "mic",
 	component: AudioForm,
 };

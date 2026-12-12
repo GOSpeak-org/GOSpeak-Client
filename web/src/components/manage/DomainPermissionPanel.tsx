@@ -34,6 +34,7 @@ import { apiErrorMessage } from "@gospeak/api-client";
 import { hasDomainPermission } from "@/access/domainPermissions";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export default function DomainPermissionPanel() {
 	const queryClient = useQueryClient();
@@ -91,7 +92,7 @@ export default function DomainPermissionPanel() {
 			toast.success(ok);
 		} catch (e) {
 			setError(apiErrorMessage(e));
-			toastActionError(e, ok.replace("已", ""));
+			toastActionError(e, ok.replace(t("已"), ""));
 		} finally {
 			setSaving(false);
 		}
@@ -100,31 +101,33 @@ export default function DomainPermissionPanel() {
 	const onCreateRole = (name: string, permissions: string[]) =>
 		withMutation(
 			() => createDomainRole(domainUUID, name, permissions),
-			`角色「${name}」已创建`,
+			t("角色「{{name}}」已创建", { name: name }),
 		);
 	const onUpdateRole = (roleName: string, permissions: string[]) =>
 		withMutation(
 			() => updateDomainRolePermissions(domainUUID, roleName, permissions),
-			"角色权限已保存",
+			t("角色权限已保存"),
 		);
 	const onDeleteRole = (roleName: string) =>
 		withMutation(
 			() => deleteDomainRole(domainUUID, roleName),
-			`角色「${roleName}」已删除`,
+			t("角色「{{roleName}}」已删除", { roleName: roleName }),
 		);
 	const onChangeMemberRole = (userUUID: string, roleName: string) =>
 		withMutation(
 			() => updateDomainMemberRole(domainUUID, userUUID, roleName),
-			"成员角色已更新",
+			t("成员角色已更新"),
 		);
 
 	if (domainsLoading) {
-		return <ManageLoading label="正在加载域列表..." />;
+		return <ManageLoading label={t("正在加载域列表...")} />;
 	}
 	if (domains.length === 0) {
 		return (
 			<ManageNotice>
-				你还没有加入任何语音域。域内角色与成员权限需要先加入一个域才能配置。
+				{t(
+					"你还没有加入任何语音域。域内角色与成员权限需要先加入一个域才能配置。",
+				)}
 			</ManageNotice>
 		);
 	}
@@ -135,16 +138,16 @@ export default function DomainPermissionPanel() {
 		<div className="flex min-w-0 flex-col gap-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="flex items-center gap-2">
-					<span className="text-muted-foreground text-xs">当前域</span>
+					<span className="text-muted-foreground text-xs">{t("当前域")}</span>
 					<Select
 						value={domainUUID}
 						onValueChange={(next) => setSelectedUUID(next)}
 					>
 						<SelectTrigger
 							className="h-8 w-auto min-w-40 gap-2 px-3 text-sm"
-							aria-label="选择域"
+							aria-label={t("选择域")}
 						>
-							<SelectValue placeholder="选择域" />
+							<SelectValue placeholder={t("选择域")} />
 						</SelectTrigger>
 						<SelectContent>
 							{domains.map((d) => (
@@ -166,7 +169,7 @@ export default function DomainPermissionPanel() {
 						size={14}
 						className={refreshing ? "animate-spin" : undefined}
 					/>
-					{refreshing ? "刷新中" : "刷新"}
+					{refreshing ? t("刷新中") : t("刷新")}
 				</Button>
 			</div>
 
@@ -195,8 +198,10 @@ export default function DomainPermissionPanel() {
 			/>
 
 			<ManageSection
-				title="成员角色分配"
-				description={`共 ${membersQuery.data?.length ?? 0} 位成员`}
+				title={t("成员角色分配")}
+				description={t("共 {{p0}} 位成员", {
+					p0: membersQuery.data?.length ?? 0,
+				})}
 				padded={false}
 			>
 				<DomainMemberTable
@@ -220,9 +225,11 @@ export default function DomainPermissionPanel() {
 
 			<ConfirmModal
 				open={!!pendingDeleteRole}
-				title="删除角色"
-				message={`确认删除角色「${pendingDeleteRole ?? ""}」？该角色的权限配置会一并移除。`}
-				confirmText="删除"
+				title={t("删除角色")}
+				message={t("确认删除角色「{{p0}}」？该角色的权限配置会一并移除。", {
+					p0: pendingDeleteRole ?? "",
+				})}
+				confirmText={t("删除")}
 				loading={saving}
 				onClose={() => setPendingDeleteRole(null)}
 				onConfirm={() => {

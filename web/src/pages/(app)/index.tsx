@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { domainStore } from "@/stores/domainStore";
 import { resolveFirstScreenFromCache } from "@/utils/firstScreen";
+import { t } from "@/i18n";
 
 /**
  * 首屏分流：
@@ -31,6 +32,6 @@ export const Route = createFileRoute("/(app)/")({
 		});
 	},
 	staticData: {
-		title: "工作台",
+		title: t("工作台"),
 	},
 });

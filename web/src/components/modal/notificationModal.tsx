@@ -14,6 +14,7 @@ import {
 	notificationStore,
 	useNotificationStore,
 } from "@/stores/notificationStore";
+import { t } from "@/i18n";
 
 /** 通知列表骨架：未读点 + 标题 + 范围/级别/时间，与真实条目同构。 */
 function NotificationListSkeleton({ rows = 6 }: { rows?: number }) {
@@ -60,14 +61,14 @@ function NotificationDetailSkeleton() {
 }
 
 const SCOPE_LABELS: Record<AnnouncementDTO["scope_type"], string> = {
-	platform: "全站",
-	domain: "域内",
+	platform: t("全站"),
+	domain: t("域内"),
 };
 
 const LEVEL_LABELS: Record<AnnouncementDTO["level"], string> = {
-	info: "提示",
-	warning: "警告",
-	critical: "重要",
+	info: t("提示"),
+	warning: t("警告"),
+	critical: t("重要"),
 };
 
 const LEVEL_STYLES: Record<AnnouncementDTO["level"], string> = {
@@ -124,7 +125,9 @@ export default function NotificationModal({
 				<div className="border-border flex shrink-0 items-center justify-between border-b px-3 py-2 pt-[env(safe-area-inset-top)] @md:px-4 @md:py-3">
 					<div className="flex items-center gap-2">
 						<Bell size={16} />
-						<DialogTitle className="text-base font-semibold">通知</DialogTitle>
+						<DialogTitle className="text-base font-semibold">
+							{t("通知")}
+						</DialogTitle>
 					</div>
 					<div className="flex items-center gap-1">
 						{unreadCount > 0 && (
@@ -133,14 +136,14 @@ export default function NotificationModal({
 								onClick={() => void notificationStore.markAllRead()}
 								className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-sm px-2 py-1.5 text-xs transition-colors"
 							>
-								全部已读
+								{t("全部已读")}
 							</button>
 						)}
 						<button
 							type="button"
 							onClick={onClose}
 							className="hover:bg-muted flex size-11 items-center justify-center rounded-sm"
-							aria-label="关闭"
+							aria-label={t("关闭")}
 						>
 							<X size={16} />
 						</button>
@@ -154,14 +157,14 @@ export default function NotificationModal({
 						}`}
 					>
 						{showSkeleton ? (
-							<LoadingRegion label="正在加载通知列表">
+							<LoadingRegion label={t("正在加载通知列表")}>
 								<NotificationListSkeleton />
 							</LoadingRegion>
 						) : items.length === 0 ? (
 							<div className="text-faint-foreground flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center">
 								<BellOff size={24} />
-								<p className="text-sm font-medium">暂无通知</p>
-								<p className="text-xs">有新公告时会显示在这里</p>
+								<p className="text-sm font-medium">{t("暂无通知")}</p>
+								<p className="text-xs">{t("有新公告时会显示在这里")}</p>
 							</div>
 						) : (
 							items.map((item) => {
@@ -196,7 +199,7 @@ export default function NotificationModal({
 														size={12}
 														className="text-faint-foreground shrink-0"
 													/>
-													<span className="sr-only">置顶</span>
+													<span className="sr-only">{t("置顶")}</span>
 												</>
 											)}
 										</div>
@@ -229,13 +232,13 @@ export default function NotificationModal({
 								type="button"
 								onClick={() => setSelected(null)}
 								className="hover:bg-muted mb-3 flex size-11 cursor-pointer items-center justify-center rounded-sm @md:hidden"
-								aria-label="返回通知列表"
+								aria-label={t("返回通知列表")}
 							>
 								<ArrowLeft size={20} />
 							</button>
 						)}
 						{showSkeleton ? (
-							<LoadingRegion label="正在加载通知详情">
+							<LoadingRegion label={t("正在加载通知详情")}>
 								<NotificationDetailSkeleton />
 							</LoadingRegion>
 						) : current ? (
@@ -276,7 +279,7 @@ export default function NotificationModal({
 						) : (
 							<div className="text-faint-foreground flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-sm">
 								<Inbox size={24} />
-								<span>选择一条通知查看详情</span>
+								<span>{t("选择一条通知查看详情")}</span>
 							</div>
 						)}
 					</div>

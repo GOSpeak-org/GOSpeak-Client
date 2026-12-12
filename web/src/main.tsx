@@ -15,6 +15,10 @@ import { installFatalWatcher } from "@/utils/clientLogFatal";
 import { installGlobalErrorHandlers } from "@/utils/errorReport";
 import { toastErrorOnce } from "@/utils/toast";
 import { loadPublicBaseUrl } from "@/utils/publicBaseUrl";
+import { initLocale } from "@/stores/localeStore";
+import { useTranslation } from "react-i18next";
+import { Fragment, useEffect, useState } from "react";
+import i18n from "@/i18n";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
@@ -45,16 +49,43 @@ const router = createRouter({
 });
 
 function NotFound() {
+	const { t } = useTranslation();
 	return (
 		<div className="bg-background text-foreground flex min-h-[calc(100dvh-var(--mygo-titlebar-height,0px))] flex-col items-center justify-center gap-4">
 			<span className="text-primary text-xl font-semibold">GOSpeak</span>
 			<p className="text-muted-foreground text-sm">
-				页面不存在，请检查地址或返回首页。
+				{t("notFound.description")}
 			</p>
 			<a href="/" className="text-primary text-sm underline underline-offset-4">
-				返回首页
+				{t("notFound.backHome")}
 			</a>
 		</div>
+	);
+}
+
+/**
+ * 语言切换需要让整棵组件树重新求值：全站大量文本用全局 t()（非 hook，不订阅语言变化）。
+ * 用语言作为子树 key 强制重新挂载（仅 setState 重渲染不够——children 引用不变会被 React 跳过）。
+ * router / queryClient 是模块级单例，重新挂载不会丢失路由与缓存状态。
+ */
+function App() {
+	const [locale, setLocale] = useState(i18n.language);
+
+	useEffect(() => {
+		const onLanguageChanged = (next: string) => setLocale(next);
+		i18n.on("languageChanged", onLanguageChanged);
+		return () => {
+			i18n.off("languageChanged", onLanguageChanged);
+		};
+	}, []);
+
+	return (
+		<Fragment key={locale}>
+			<QueryClientProvider client={queryClient}>
+				<RouterProvider router={router} />
+				<AppToaster />
+			</QueryClientProvider>
+		</Fragment>
 	);
 }
 
@@ -77,6 +108,7 @@ setApiErrorNotifier(toastErrorOnce);
 // 主题必须在应用根部应用一次：登录/注册/访客页没有 Header，
 // 只在 Header 里 initTheme 会让这些页面永远停在浅色。
 initTheme();
+initLocale();
 
 // 个人背景图：启动读 IndexedDB 并应用到 body；环境不支持时降级为不可用态。
 void initBackground();
@@ -111,10 +143,5 @@ if (import.meta.hot) {
 
 const appEl = document.getElementById("app");
 if (appEl) {
-	createRoot(appEl).render(
-		<QueryClientProvider client={queryClient}>
-			<RouterProvider router={router} />
-			<AppToaster />
-		</QueryClientProvider>,
-	);
+	createRoot(appEl).render(<App />);
 }

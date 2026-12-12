@@ -10,6 +10,7 @@ import {
 import { apiErrorMessage } from "@gospeak/api-client";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export const ROOM_PAGE_SIZE = 10;
 
@@ -79,10 +80,11 @@ export function useDomainRooms(uuid: string, domain?: Domain | null) {
 				},
 				request: () => deleteRoom(room.id),
 				settle: () => fetchRooms(page),
-				onError: (err) => setDeleteError(toastActionError(err, "删除房间失败")),
+				onError: (err) =>
+					setDeleteError(toastActionError(err, t("删除房间失败"))),
 				onSuccess: () => {
 					setDeletingRoom(null);
-					toast.success("房间已删除");
+					toast.success(t("房间已删除"));
 				},
 			});
 		} finally {

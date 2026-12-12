@@ -10,6 +10,7 @@ import {
 	roomNameSchema,
 } from "@/utils/formSchemas";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 interface EditRoomModalProps {
 	open: boolean;
@@ -28,9 +29,9 @@ export default function EditRoomModal({
 	const fields: FormFieldConfig[] = [
 		{
 			name: "name",
-			label: "房间名称",
+			label: t("房间名称"),
 			type: "text",
-			placeholder: "请输入房间名称",
+			placeholder: t("请输入房间名称"),
 			required: true,
 			validation: (v: string) => fieldError(roomNameSchema, v),
 		},
@@ -39,19 +40,19 @@ export default function EditRoomModal({
 			: [
 					{
 						name: "limit",
-						label: "人数上限",
+						label: t("人数上限"),
 						type: "number" as const,
 						required: true,
 						validation: (v: number) => fieldError(editRoomLimitSchema, v),
 					},
 				]),
-		{ name: "audio_only", label: "仅语音模式", type: "switch" },
-		{ name: "allow_audience", label: "允许旁听", type: "switch" },
+		{ name: "audio_only", label: t("仅语音模式"), type: "switch" },
+		{ name: "allow_audience", label: t("允许旁听"), type: "switch" },
 		{
 			name: "description",
-			label: "房间说明",
+			label: t("房间说明"),
 			type: "textarea",
-			placeholder: "选填，用于说明当前房间的主题或规则",
+			placeholder: t("选填，用于说明当前房间的主题或规则"),
 			validation: (v: string) => fieldError(roomDescriptionSchema, v),
 		},
 	];
@@ -67,10 +68,10 @@ export default function EditRoomModal({
 				allow_audience: formValues.allow_audience,
 			});
 			await onSaved(updated);
-			toast.success(`已更新房间: ${updated.name}`);
+			toast.success(t("已更新房间: {{p0}}", { p0: updated.name }));
 			onClose();
 		} catch (error) {
-			toastActionError(error, "更新房间失败");
+			toastActionError(error, t("更新房间失败"));
 		}
 	}
 
@@ -86,16 +87,18 @@ export default function EditRoomModal({
 					type="button"
 					className="hover:bg-muted absolute top-2 right-2 z-10 flex size-9 cursor-pointer items-center justify-center rounded-full border-0"
 					onClick={onClose}
-					aria-label="关闭"
+					aria-label={t("关闭")}
 				>
 					<X size={16} />
 				</button>
 				<div className="border-border shrink-0 border-b px-6 py-5">
-					<DialogTitle className="text-lg font-semibold">编辑房间</DialogTitle>
+					<DialogTitle className="text-lg font-semibold">
+						{t("编辑房间")}
+					</DialogTitle>
 					<p className="text-muted-foreground mt-1 text-sm">
-						修改房间名称、说明与接入策略。
-						{isText ? "文字房不限制人数。" : "语音房可设置人数上限。"}
-						密码不在本页修改。
+						{t("修改房间名称、说明与接入策略。")}
+						{isText ? t("文字房不限制人数。") : t("语音房可设置人数上限。")}
+						{t("密码不在本页修改。")}
 					</p>
 				</div>
 				<div className="grid min-h-0 flex-1 gap-6 overflow-y-auto px-6 py-5">
@@ -109,7 +112,7 @@ export default function EditRoomModal({
 							allow_audience: room.allow_audience,
 						}}
 						formClassName="grid gap-2 md:grid-cols-2 md:gap-x-4"
-						submitButtonText="保存修改"
+						submitButtonText={t("保存修改")}
 						onCancel={onClose}
 						onSubmit={handleSubmit}
 					/>

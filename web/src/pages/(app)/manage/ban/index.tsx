@@ -28,6 +28,7 @@ import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
+import { t } from "@/i18n";
 
 const BAN_ROLE = "ban";
 const USER_ROLE = "user";
@@ -37,9 +38,9 @@ function BanTableHead() {
 	return (
 		<tr className={manageTableHeadClass}>
 			<th className="px-3 py-2 text-left">ID</th>
-			<th className="px-3 py-2 text-left">用户名</th>
-			<th className="px-3 py-2 text-left">显示名</th>
-			<th className="px-3 py-2 text-left">操作</th>
+			<th className="px-3 py-2 text-left">{t("用户名")}</th>
+			<th className="px-3 py-2 text-left">{t("显示名")}</th>
+			<th className="px-3 py-2 text-left">{t("操作")}</th>
 		</tr>
 	);
 }
@@ -48,8 +49,8 @@ function BanTableHead() {
 function BanSkeletonTable({ rows }: { rows: number }) {
 	return (
 		<ManageSkeletonTable
-			label="正在加载封禁用户"
-			ariaLabel="正在加载封禁用户"
+			label={t("正在加载封禁用户")}
+			ariaLabel={t("正在加载封禁用户")}
 			head={<BanTableHead />}
 		>
 			{Array.from({ length: rows }, (_, i) => (
@@ -80,7 +81,7 @@ export const Route = createFileRoute("/(app)/manage/ban/")({
 	},
 	component: BanPage,
 	staticData: {
-		title: "封禁管理",
+		title: t("封禁管理"),
 	},
 });
 
@@ -137,11 +138,11 @@ export default function BanPage() {
 				restore: (snap) => restoreQueries(queryClient, snap),
 				request: () => updateUserRole(uuid, BAN_ROLE),
 				settle: reconcile,
-				onError: (error) => setBanError(toastActionError(error, "封禁失败")),
+				onError: (error) => setBanError(toastActionError(error, t("封禁失败"))),
 				onSuccess: () => {
 					setConfirmBan(false);
 					setTargetUUID("");
-					toast.success("用户已封禁");
+					toast.success(t("用户已封禁"));
 				},
 			});
 		} finally {
@@ -158,8 +159,8 @@ export default function BanPage() {
 				restore: (snap) => restoreQueries(queryClient, snap),
 				request: () => updateUserRole(uuid, USER_ROLE),
 				settle: reconcile,
-				onError: (error) => toastActionError(error, "解除封禁失败"),
-				onSuccess: () => toast.success("已解除封禁"),
+				onError: (error) => toastActionError(error, t("解除封禁失败")),
+				onSuccess: () => toast.success(t("已解除封禁")),
 			});
 		} finally {
 			setUnbanningUUID(null);
@@ -170,19 +171,19 @@ export default function BanPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<Ban size={20} />}
-				title="封禁管理"
-				description="封禁后用户无法登录与访问"
+				title={t("封禁管理")}
+				description={t("封禁后用户无法登录与访问")}
 			/>
 
 			<ManageSection
-				title="已封禁用户"
-				description={`${bannedUsers.length} 人`}
+				title={t("已封禁用户")}
+				description={t("{{p0}} 人", { p0: bannedUsers.length })}
 				padded={false}
 			>
 				{isLoading ? (
 					<BanSkeletonTable rows={4} />
 				) : bannedUsers.length === 0 ? (
-					<ManageEmpty>暂无封禁用户</ManageEmpty>
+					<ManageEmpty>{t("暂无封禁用户")}</ManageEmpty>
 				) : (
 					<div className="overflow-x-auto">
 						<table className="w-full min-w-max text-sm">
@@ -207,7 +208,7 @@ export default function BanPage() {
 												onClick={() => void handleUnban(user.uuid)}
 											>
 												<UserCheck size={14} />
-												解除封禁
+												{t("解除封禁")}
 											</button>
 										</td>
 									</tr>
@@ -218,7 +219,10 @@ export default function BanPage() {
 				)}
 			</ManageSection>
 
-			<ManageSection title="添加封禁" description="将用户角色设为 ban">
+			<ManageSection
+				title={t("添加封禁")}
+				description={t("将用户角色设为 ban")}
+			>
 				<div className="flex flex-wrap items-end gap-3">
 					<UserSearchSelect
 						id="ban-user"
@@ -238,27 +242,27 @@ export default function BanPage() {
 						onClick={() => setConfirmBan(true)}
 					>
 						<Ban size={16} />
-						确认封禁
+						{t("确认封禁")}
 					</Button>
 				</div>
 			</ManageSection>
 
 			<ConfirmModal
 				open={confirmBan}
-				title="封禁用户"
+				title={t("封禁用户")}
 				message={
 					<span>
-						确认封禁「
+						{t("确认封禁「")}
 						{targetUser?.display_name ||
 							targetUser?.name ||
 							`#${targetUUID.slice(0, 8)}`}
-						」？封禁后该用户无法登录与访问，可在上方列表解除。
+						{t("」？封禁后该用户无法登录与访问，可在上方列表解除。")}
 						{banError && (
 							<span className="text-destructive mt-2 block">{banError}</span>
 						)}
 					</span>
 				}
-				confirmText="封禁"
+				confirmText={t("封禁")}
 				loading={banning}
 				onClose={() => {
 					setConfirmBan(false);

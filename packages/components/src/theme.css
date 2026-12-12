@@ -678,3 +678,41 @@ html.bg-custom .surface-glass {
 
 /* 管理页外壳嵌在 Main 的 surface-glass 外壳内，透明继承那一层即可；
    不再单独叠 bg-background + blur，避免与其它页面出现双重玻璃层。 */
+
+/*
+ * 骨架屏流光动画（对齐 Ant Design Skeleton 的 active 效果）：
+ * 底色由 Skeleton 组件的 bg-border 提供，这里只叠一条从左扫到右的高光带。
+ * light-dark() 按各主题块写好的 color-scheme 自动选亮/暗两档高光强度，
+ * 八套主题共用这一条规则；前一条普通渐变是给不支持 light-dark() 的浏览器兜底。
+ */
+@keyframes skeleton-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+
+@utility skeleton-shimmer {
+	background-image: linear-gradient(
+		90deg,
+		transparent 25%,
+		rgb(255 255 255 / 45%) 50%,
+		transparent 75%
+	);
+	background-image: linear-gradient(
+		90deg,
+		transparent 25%,
+		light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 12%)) 50%,
+		transparent 75%
+	);
+	background-size: 200% 100%;
+	animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.skeleton-shimmer {
+		animation: none;
+	}
+}

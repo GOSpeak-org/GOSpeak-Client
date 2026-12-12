@@ -19,6 +19,7 @@ import OAuthProviderForm from "./components/OAuthProviderForm";
 import OAuthProviderTable from "./components/OAuthProviderTable";
 import ProviderPresetPicker from "./components/ProviderPresetPicker";
 import { NATIVE_PROVIDERS, type ProviderPreset } from "./components/presets";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/oauth/")({
 	beforeLoad: () => {
@@ -187,9 +188,9 @@ function OAuthPage() {
 			}
 			closeForm();
 			void refetch();
-			toast.success(isEditing ? "提供商已更新" : "提供商已创建");
+			toast.success(isEditing ? t("提供商已更新") : t("提供商已创建"));
 		} catch (error) {
-			toastActionError(error, "保存 OAuth 提供商失败");
+			toastActionError(error, t("保存 OAuth 提供商失败"));
 		} finally {
 			setSaving(false);
 		}
@@ -206,10 +207,10 @@ function OAuthPage() {
 		try {
 			await deleteProvider(p.id);
 			void refetch();
-			toast.success("提供商已删除");
+			toast.success(t("提供商已删除"));
 			setPendingDelete(null);
 		} catch (error) {
-			toastActionError(error, "删除 OAuth 提供商失败");
+			toastActionError(error, t("删除 OAuth 提供商失败"));
 		} finally {
 			setDeletingId(null);
 		}
@@ -221,15 +222,15 @@ function OAuthPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<LogIn size={20} />}
-				title="OAuth 登录配置"
-				description="管理第三方登录提供商"
+				title={t("OAuth 登录配置")}
+				description={t("管理第三方登录提供商")}
 				actions={
 					<>
 						<button
 							type="button"
 							className="hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-sm transition-colors"
 							onClick={() => void refetch()}
-							title="刷新"
+							title={t("刷新")}
 						>
 							<RefreshCcw size={16} />
 						</button>
@@ -240,7 +241,7 @@ function OAuthPage() {
 								className="gap-1.5"
 								onClick={openCreateForm}
 							>
-								<Plus size={16} /> 添加
+								<Plus size={16} /> {t("添加")}
 							</Button>
 						)}
 						{formMode !== "hidden" && (
@@ -250,7 +251,7 @@ function OAuthPage() {
 								className="gap-1.5"
 								onClick={closeForm}
 							>
-								<X size={16} /> 关闭
+								<X size={16} /> {t("关闭")}
 							</Button>
 						)}
 					</>
@@ -321,15 +322,17 @@ function OAuthPage() {
 
 			<ConfirmModal
 				open={!!pendingDelete}
-				title="删除 OAuth 提供商"
+				title={t("删除 OAuth 提供商")}
 				message={
 					<span>
-						确认删除「
+						{t("确认删除「")}
 						{pendingDelete?.display_name || pendingDelete?.name}
-						」？删除后该第三方登录入口立即失效，已绑定的用户将无法再用它登录。
+						{t(
+							"」？删除后该第三方登录入口立即失效，已绑定的用户将无法再用它登录。",
+						)}
 					</span>
 				}
-				confirmText="删除"
+				confirmText={t("删除")}
 				loading={!!deletingId}
 				onClose={() => setPendingDelete(null)}
 				onConfirm={confirmDelete}

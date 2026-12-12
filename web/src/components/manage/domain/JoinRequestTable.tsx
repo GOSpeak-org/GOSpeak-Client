@@ -3,13 +3,14 @@ import { Button, Skeleton } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { JoinRequestListItem } from "@gospeak/api-client/inviteJoin";
 import { ManagePagination } from "@/components/manage/ManageShell";
+import { t } from "@/i18n";
 
 export type JoinRequestStatusFilter = "pending" | "approved" | "rejected";
 
 const STATUS_LABELS: Record<JoinRequestStatusFilter, string> = {
-	pending: "待审核",
-	approved: "已通过",
-	rejected: "已拒绝",
+	pending: t("待审核"),
+	approved: t("已通过"),
+	rejected: t("已拒绝"),
 };
 
 export interface JoinRequestTableProps {
@@ -88,7 +89,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 				<div className="flex min-w-0 flex-1 items-center gap-2">
 					<input
 						className="border-input bg-card text-foreground focus-visible:ring-ring flex h-8 min-w-0 flex-1 rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
-						placeholder="搜索申请人"
+						placeholder={t("搜索申请人")}
 						value={props.keyword}
 						onChange={(e) => props.onKeywordChange(e.currentTarget.value)}
 						onKeyDown={(e) => {
@@ -102,7 +103,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 						onClick={props.onSearch}
 					>
 						<Search size={14} />
-						搜索
+						{t("搜索")}
 					</Button>
 				</div>
 			</div>
@@ -118,7 +119,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 
 			{!props.loading && props.items.length === 0 ? (
 				<div className="text-faint-foreground flex items-center justify-center py-8 text-sm">
-					暂无加入申请
+					{t("暂无加入申请")}
 				</div>
 			) : (
 				<div
@@ -127,17 +128,19 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 					aria-live={props.loading ? "polite" : undefined}
 					aria-busy={props.loading || undefined}
 				>
-					{props.loading && <span className="sr-only">正在加载加入申请</span>}
+					{props.loading && (
+						<span className="sr-only">{t("正在加载加入申请")}</span>
+					)}
 					<table
 						className="w-full min-w-[520px] border-collapse text-sm"
 						aria-busy={props.loading}
 					>
 						<thead>
 							<tr className="border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold">
-								<th className="px-3 py-2 text-left">申请人</th>
-								<th className="px-3 py-2 text-left">提交时间</th>
-								<th className="px-3 py-2 text-left">状态</th>
-								<th className="px-3 py-2 text-right">操作</th>
+								<th className="px-3 py-2 text-left">{t("申请人")}</th>
+								<th className="px-3 py-2 text-left">{t("提交时间")}</th>
+								<th className="px-3 py-2 text-left">{t("状态")}</th>
+								<th className="px-3 py-2 text-right">{t("操作")}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -164,10 +167,10 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 											</td>
 											<td className="px-3 py-2 text-xs">
 												{item.status === "pending"
-													? "待审核"
+													? t("待审核")
 													: item.status === "approved"
-														? "已通过"
-														: "已拒绝"}
+														? t("已通过")
+														: t("已拒绝")}
 											</td>
 											<td className="px-3 py-2 text-right">
 												{pending && (
@@ -178,7 +181,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 															disabled={props.reviewing === item.id}
 															onClick={() => props.onReview(item.id, true)}
 														>
-															通过
+															{t("通过")}
 														</Button>
 														<Button
 															variant="outline"
@@ -186,7 +189,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 															disabled={props.reviewing === item.id}
 															onClick={() => props.onReview(item.id, false)}
 														>
-															拒绝
+															{t("拒绝")}
 														</Button>
 													</div>
 												)}

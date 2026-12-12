@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 function toDate(value: string | number | null | undefined): Date | null {
 	if (value === null || value === undefined || value === "") return null;
 	const date = new Date(value);
@@ -23,7 +25,11 @@ export function formatDateLabel(
 ): string {
 	const date = toDate(value);
 	if (!date) return "";
-	return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+	return t("{{p0}}年{{p1}}月{{p2}}日", {
+		p0: date.getFullYear(),
+		p1: date.getMonth() + 1,
+		p2: date.getDate(),
+	});
 }
 
 /**
@@ -39,8 +45,13 @@ export function formatMessageTime(
 	const today = startOfDay(new Date());
 	const day = startOfDay(date);
 	if (day === today) return clock;
-	if (today - day === 24 * 60 * 60 * 1000) return `昨天 ${clock}`;
-	return `${date.getMonth() + 1}月${date.getDate()}日 ${clock}`;
+	if (today - day === 24 * 60 * 60 * 1000)
+		return t("昨天 {{clock}}", { clock: clock });
+	return t("{{p0}}月{{p1}}日 {{clock}}", {
+		p0: date.getMonth() + 1,
+		p1: date.getDate(),
+		clock: clock,
+	});
 }
 
 /** 用于分组的稳定键：YYYY-MM-DD（本地时区） */

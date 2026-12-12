@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /**
  * 屏幕共享失败时的用户提示。
  *
@@ -6,8 +8,9 @@
  */
 export type PermissionStatus = "granted" | "denied" | "unknown" | "unsupported";
 
-const GUIDE_TEXT =
-	"屏幕共享需要在 系统设置 → 隐私与安全性 → 屏幕录制 中允许 GOSpeak，然后重试";
+const GUIDE_TEXT = t(
+	"屏幕共享需要在 系统设置 → 隐私与安全性 → 屏幕录制 中允许 GOSpeak，然后重试",
+);
 
 /** 共享前的权限检查未通过时返回提示文案；通过或无需检查时返回 null。 */
 export function preflightBlockMessage(status: PermissionStatus): string | null {
@@ -31,6 +34,6 @@ export function shareFailureMessage(
 	const message =
 		error instanceof Error && error.message
 			? error.message
-			: "屏幕共享失败，请稍后重试";
-	return `屏幕共享失败：${message}`;
+			: t("屏幕共享失败，请稍后重试");
+	return t("屏幕共享失败：{{message}}", { message: message });
 }

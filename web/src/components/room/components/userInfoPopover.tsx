@@ -5,6 +5,7 @@ import { fetchUserInfo } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import { Skeleton } from "@gospeak/components";
+import { t } from "@/i18n";
 
 interface UserInfoPopoverProps {
 	identity: string;
@@ -94,7 +95,7 @@ export default function UserInfoPopover({
 				style={{ left: `${cardPos.left}px`, top: `${cardPos.top}px` }}
 			>
 				{showSkeleton ? (
-					<LoadingRegion label="正在加载用户信息">
+					<LoadingRegion label={t("正在加载用户信息")}>
 						<div className="flex flex-col items-center gap-3 p-4">
 							<Skeleton className="size-16 rounded-full" />
 							<div className="flex flex-col items-center">
@@ -106,7 +107,7 @@ export default function UserInfoPopover({
 					</LoadingRegion>
 				) : showError ? (
 					<div className="text-faint-foreground p-4 text-sm">
-						{isError ? "加载失败" : "用户不存在"}
+						{isError ? t("加载失败") : t("用户不存在")}
 					</div>
 				) : (
 					<div className="flex flex-col items-center gap-3 p-4">

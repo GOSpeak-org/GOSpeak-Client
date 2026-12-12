@@ -37,6 +37,7 @@ import type { WSConnectionState } from "@gospeak/realtime/wsClient";
 import { hasPermission } from "@/access/permissions";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 function RoomItemSkeleton() {
 	return (
@@ -86,7 +87,9 @@ function RoomListFallback({ state }: { state: WSConnectionState }) {
 		return (
 			<RoomListLoading
 				label={
-					state === "closed" ? "连接已断开，正在重连..." : "正在连接服务器..."
+					state === "closed"
+						? t("连接已断开，正在重连...")
+						: t("正在连接服务器...")
 				}
 			/>
 		);
@@ -94,9 +97,9 @@ function RoomListFallback({ state }: { state: WSConnectionState }) {
 	return (
 		<div className="flex flex-col gap-3 py-4" aria-live="polite">
 			<div className="text-muted-foreground flex flex-col items-center gap-2 py-2 text-xs">
-				<span>连接失败，请检查服务器状态</span>
+				<span>{t("连接失败，请检查服务器状态")}</span>
 				<Button variant="ghost" size="sm" onClick={() => connect()}>
-					重新连接
+					{t("重新连接")}
 				</Button>
 			</div>
 		</div>
@@ -124,16 +127,16 @@ function RoomListHeader({
 	return (
 		<div className="mt-2 flex justify-between px-2">
 			<h3 className="min-w-0 flex-1 truncate font-bold">
-				{currentDomain?.name || "选择域"}
+				{currentDomain?.name || t("选择域")}
 			</h3>
 			<div className="flex items-center gap-0.5">
 				{currentDomain && hasPermission("room:create") && (
-					<TooltipIconButton label="新建房间" onClick={onOpenCreate}>
+					<TooltipIconButton label={t("新建房间")} onClick={onOpenCreate}>
 						<CirclePlus size={16} />
 					</TooltipIconButton>
 				)}
 				<TooltipIconButton
-					label="刷新房间列表"
+					label={t("刷新房间列表")}
 					onClick={() => socketStore.listRooms()}
 				>
 					<RotateCw size={16} />
@@ -214,7 +217,7 @@ export default function RoomList() {
 		const blocks: EditBlock[] = [...groups];
 		blocks.splice(Math.min(roomLayout.ungrouped_position, blocks.length), 0, {
 			uuid: "__ungrouped__",
-			name: "未分组",
+			name: t("未分组"),
 			rooms: ungrouped,
 		});
 		setDraftBlocks(blocks);
@@ -241,11 +244,11 @@ export default function RoomList() {
 				),
 				ungrouped_room_uuids: ungrouped?.rooms.map((r) => r.uuid) ?? [],
 			});
-			toast.success("布局已保存");
+			toast.success(t("布局已保存"));
 			socketStore.listRooms();
 			setEditingLayout(false);
 		} catch (error) {
-			toastActionError(error, "保存布局失败");
+			toastActionError(error, t("保存布局失败"));
 		} finally {
 			setSavingLayout(false);
 		}
@@ -254,7 +257,7 @@ export default function RoomList() {
 	const openCreateRoomModal = () => {
 		const domainUUID = socketStore.currentDomainUUID();
 		if (!domainUUID) {
-			toast.warning("请先选择域");
+			toast.warning(t("请先选择域"));
 			return;
 		}
 		setCreateRoomOpen(true);
@@ -278,13 +281,13 @@ export default function RoomList() {
 		try {
 			await deleteRoom(room.id);
 			closeDeleteModal();
-			toast.success("房间已删除");
+			toast.success(t("房间已删除"));
 			socketStore.listRooms();
 			queryClient.invalidateQueries({ queryKey: ["my-domains-detailed"] });
 		} catch (error) {
 			const message = apiErrorMessage(error);
 			setDeleteError(message);
-			toastActionError(error, "删除房间失败");
+			toastActionError(error, t("删除房间失败"));
 		} finally {
 			setDeleting(false);
 		}
@@ -428,10 +431,10 @@ export default function RoomList() {
 									});
 								})()
 							) : roomsLoading ? (
-								<RoomListLoading label="正在加载房间..." />
+								<RoomListLoading label={t("正在加载房间...")} />
 							) : (
 								<div className="text-faint-foreground flex items-center justify-center py-10 text-xs">
-									<span>暂无房间</span>
+									<span>{t("暂无房间")}</span>
 								</div>
 							)
 						) : (
@@ -456,10 +459,12 @@ export default function RoomList() {
 			{deletingRoom && (
 				<ConfirmModal
 					open
-					title="删除房间"
+					title={t("删除房间")}
 					message={
 						<span>
-							确认删除房间 {deletingRoom.name}？删除后不可恢复。
+							{t("确认删除房间")}
+							{deletingRoom.name}
+							{t("？删除后不可恢复。")}
 							{deleteError && (
 								<span className="text-destructive mt-2 block">
 									{deleteError}
@@ -467,7 +472,7 @@ export default function RoomList() {
 							)}
 						</span>
 					}
-					confirmText="删除"
+					confirmText={t("删除")}
 					confirmPhrase={deletingRoom.name}
 					loading={deleting}
 					onClose={closeDeleteModal}

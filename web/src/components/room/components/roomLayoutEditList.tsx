@@ -18,6 +18,7 @@ import clsx from "clsx";
 import { Fragment, useState } from "react";
 import { GripVertical, Hash, Lock, Mic, Plus } from "lucide-react";
 import type { RoomInfo } from "@gospeak/realtime/types";
+import { t } from "@/i18n";
 
 export type EditBlock = {
 	uuid: string;
@@ -36,11 +37,11 @@ function AddGroupRow({ onAdd }: { onAdd: () => void }) {
 		<button
 			type="button"
 			onClick={onAdd}
-			aria-label="新建分组"
+			aria-label={t("新建分组")}
 			className="border-border text-muted-foreground hover:bg-muted hover:text-foreground flex w-full items-center justify-center gap-1 rounded-sm border border-dashed px-2 py-1.5 text-xs font-medium transition-colors"
 		>
 			<Plus size={14} />
-			新建分组
+			{t("新建分组")}
 		</button>
 	);
 }
@@ -111,7 +112,7 @@ function SortableBlock({
 			<div className="flex items-center gap-1 px-1 py-1">
 				<button
 					type="button"
-					aria-label={`拖拽排序分组 ${block.name}`}
+					aria-label={t("拖拽排序分组 {{p0}}", { p0: block.name })}
 					className="text-faint-foreground hover:text-foreground cursor-grab"
 					{...attributes}
 					{...listeners}
@@ -180,10 +181,10 @@ export default function RoomLayoutEditList({
 
 	const nextGroupName = () => {
 		const taken = new Set(blocks.map((b) => b.name));
-		if (!taken.has("新分组")) return "新分组";
+		if (!taken.has(t("新分组"))) return t("新分组");
 		let index = 2;
-		while (taken.has(`新分组 ${index}`)) index += 1;
-		return `新分组 ${index}`;
+		while (taken.has(t("新分组 {{index}}", { index: index }))) index += 1;
+		return t("新分组 {{index}}", { index: index });
 	};
 
 	const addGroup = () => {
@@ -307,7 +308,7 @@ export default function RoomLayoutEditList({
 				</DragOverlay>
 			</DndContext>
 			<Button type="button" size="xs" disabled={saving} onClick={onSave}>
-				保存布局
+				{t("保存布局")}
 			</Button>
 		</div>
 	);

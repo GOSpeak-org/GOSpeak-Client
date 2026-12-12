@@ -16,6 +16,7 @@ import {
 	canvasToPngBlob,
 	renderRoundAvatar,
 } from "./cropImage";
+import { t } from "@/i18n";
 
 interface AvatarCropperModalProps {
 	/** 待裁切的图片文件；为 null 时弹窗不渲染 */
@@ -92,7 +93,7 @@ export default function AvatarCropperModal({
 			const base = file?.name.replace(/\.[^.]+$/, "") || "avatar";
 			onConfirm(blob, `${base}.png`);
 		} catch (e) {
-			toast.error(e instanceof Error ? e.message : "头像裁切失败");
+			toast.error(e instanceof Error ? e.message : t("头像裁切失败"));
 		} finally {
 			setExporting(false);
 		}
@@ -109,9 +110,9 @@ export default function AvatarCropperModal({
 		>
 			<DialogContent className="max-w-[420px]">
 				<DialogHeader>
-					<DialogTitle>裁剪头像</DialogTitle>
+					<DialogTitle>{t("裁剪头像")}</DialogTitle>
 					<DialogDescription>
-						拖动图片调整位置，用滚轮或滑块缩放，也可旋转后再裁切。
+						{t("拖动图片调整位置，用滚轮或滑块缩放，也可旋转后再裁切。")}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -153,18 +154,18 @@ export default function AvatarCropperModal({
 							{loadState === "loading" ? (
 								<>
 									<Loader2 className="size-5 animate-spin" />
-									<span>图片加载中…</span>
+									<span>{t("图片加载中…")}</span>
 								</>
 							) : (
 								<>
-									<span>图片无法加载，请换一张重试</span>
+									<span>{t("图片无法加载，请换一张重试")}</span>
 									<Button
 										type="button"
 										variant="outline"
 										size="sm"
 										onClick={onCancel}
 									>
-										关闭
+										{t("关闭")}
 									</Button>
 								</>
 							)}
@@ -182,7 +183,7 @@ export default function AvatarCropperModal({
 							step={0.01}
 							onValueChange={(value) => setZoom(value[0] ?? MIN_ZOOM)}
 							disabled={busy}
-							aria-label="缩放"
+							aria-label={t("缩放")}
 						/>
 						<ZoomIn className="text-muted-foreground size-4 shrink-0" />
 					</div>
@@ -195,8 +196,8 @@ export default function AvatarCropperModal({
 								size="sm"
 								onClick={() => setRotation((r) => (r + 270) % 360)}
 								disabled={busy}
-								title="向左旋转 90°"
-								aria-label="向左旋转 90°"
+								title={t("向左旋转 90°")}
+								aria-label={t("向左旋转 90°")}
 							>
 								<RotateCcw className="size-4" />
 							</Button>
@@ -206,8 +207,8 @@ export default function AvatarCropperModal({
 								size="sm"
 								onClick={() => setRotation((r) => (r + 90) % 360)}
 								disabled={busy}
-								title="向右旋转 90°"
-								aria-label="向右旋转 90°"
+								title={t("向右旋转 90°")}
+								aria-label={t("向右旋转 90°")}
 							>
 								<RotateCw className="size-4" />
 							</Button>
@@ -218,11 +219,12 @@ export default function AvatarCropperModal({
 								onClick={handleReset}
 								disabled={busy}
 							>
-								重置
+								{t("重置")}
 							</Button>
 						</div>
 						<span className="text-muted-foreground text-xs whitespace-nowrap">
-							输出 {AVATAR_OUTPUT_SIZE}×{AVATAR_OUTPUT_SIZE} PNG
+							{t("输出")}
+							{AVATAR_OUTPUT_SIZE}×{AVATAR_OUTPUT_SIZE} PNG
 						</span>
 					</div>
 				</div>
@@ -234,7 +236,7 @@ export default function AvatarCropperModal({
 						onClick={onCancel}
 						disabled={exporting}
 					>
-						取消
+						{t("取消")}
 					</Button>
 					<Button
 						type="button"
@@ -242,7 +244,7 @@ export default function AvatarCropperModal({
 						disabled={!croppedArea || busy}
 					>
 						{exporting && <Loader2 className="size-4 animate-spin" />}
-						确认
+						{t("确认")}
 					</Button>
 				</div>
 			</DialogContent>

@@ -10,6 +10,7 @@ import {
 	ManageSection,
 	ManageSkeletonRegion,
 } from "@/components/manage/ManageShell";
+import { t } from "@/i18n";
 
 /** 骨架行与真实域管理行同构：两行文字 + 管理按钮。 */
 function DomainRowSkeletonRows({ rows }: { rows: number }) {
@@ -33,7 +34,7 @@ function DomainRowSkeletonRows({ rows }: { rows: number }) {
 
 export const Route = createFileRoute("/(app)/manage/domains/")({
 	component: RouteComponent,
-	staticData: { title: "域管理" },
+	staticData: { title: t("域管理") },
 });
 
 function RouteComponent() {
@@ -75,15 +76,15 @@ function RouteComponent() {
 
 	return (
 		<ManagePage>
-			<ManageHeader title="域管理" description="管理我加入的语音域" />
-			<ManageSection title="我的域" padded={false}>
+			<ManageHeader title={t("域管理")} description={t("管理我加入的语音域")} />
+			<ManageSection title={t("我的域")} padded={false}>
 				<AsyncState
 					loading={uuidsLoading || domainsLoading}
-					loadingText="正在加载你的域…"
+					loadingText={t("正在加载你的域…")}
 					skeleton={<DomainRowSkeletonRows rows={4} />}
 					error={
 						uuidsError || domainsError
-							? "域列表加载失败，请检查网络后重试"
+							? t("域列表加载失败，请检查网络后重试")
 							: null
 					}
 					onRetry={() => {
@@ -91,12 +92,12 @@ function RouteComponent() {
 						void refetchDomains();
 					}}
 					empty={!!domains && domains.domains.length === 0}
-					emptyText="暂无域，去「发现域」创建或加入一个"
+					emptyText={t("暂无域，去「发现域」创建或加入一个")}
 					compact
 				>
 					{failedCount > 0 && (
 						<div className="border-warning/30 bg-warning/10 text-warning mx-4 mt-3 rounded-sm border px-3 py-2 text-xs">
-							{failedCount} 个域的信息加载失败，列表中未显示
+							{failedCount} {t("个域的信息加载失败，列表中未显示")}
 						</div>
 					)}
 					{domains && domains.domains.length > 0 && (
@@ -109,7 +110,7 @@ function RouteComponent() {
 									<div className="min-w-0">
 										<div className="truncate font-medium">{domain.name}</div>
 										<div className="text-faint-foreground truncate text-xs">
-											{domain.description || "暂无描述"}
+											{domain.description || t("暂无描述")}
 										</div>
 									</div>
 									<Link
@@ -117,7 +118,7 @@ function RouteComponent() {
 										params={{ domainUUID: domain.uuid }}
 										className="border-border hover:bg-muted inline-flex h-9 shrink-0 items-center rounded-sm border px-3 text-sm transition-colors"
 									>
-										管理
+										{t("管理")}
 									</Link>
 								</div>
 							))}

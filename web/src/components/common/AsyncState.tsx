@@ -2,6 +2,7 @@ import { Button } from "@gospeak/components";
 import { Loader2, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { LoadingRegion } from "@/components/common/Skeletons";
+import { t } from "@/i18n";
 
 export interface AsyncStateProps {
 	loading?: boolean;
@@ -31,9 +32,9 @@ export default function AsyncState({
 	loading,
 	error,
 	empty,
-	loadingText = "加载中…",
-	emptyText = "暂无数据",
-	retryText = "重试",
+	loadingText = t("加载中…"),
+	emptyText = t("暂无数据"),
+	retryText = t("重试"),
 	onRetry,
 	className,
 	compact,
@@ -48,7 +49,7 @@ export default function AsyncState({
 		if (skeleton) {
 			return (
 				<LoadingRegion
-					label={typeof loadingText === "string" ? loadingText : "加载中"}
+					label={typeof loadingText === "string" ? loadingText : t("加载中")}
 					className={className}
 				>
 					{skeleton}

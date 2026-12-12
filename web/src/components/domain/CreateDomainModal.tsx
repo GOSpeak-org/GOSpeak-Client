@@ -11,6 +11,7 @@ import { useState } from "react";
 import { type Domain, createDomain } from "@gospeak/api-client/domain";
 import { domainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export default function CreateDomainModal({
 	open,
@@ -29,7 +30,7 @@ export default function CreateDomainModal({
 
 	const handleCreate = async () => {
 		if (!name.trim()) {
-			setError("请输入域名称");
+			setError(t("请输入域名称"));
 			return;
 		}
 		setLoading(true);
@@ -47,9 +48,9 @@ export default function CreateDomainModal({
 			setIsPublic(false);
 			onClose();
 			onCreated?.(domain);
-			toast.success(`域「${domain.name}」已创建`);
+			toast.success(t("域「{{p0}}」已创建", { p0: domain.name }));
 		} catch (e: any) {
-			const message = toastActionError(e, "创建域失败");
+			const message = toastActionError(e, t("创建域失败"));
 			setError(message);
 		} finally {
 			setLoading(false);
@@ -61,17 +62,21 @@ export default function CreateDomainModal({
 	return (
 		<Dialog open onOpenChange={(v) => !v && onClose()}>
 			<DialogContent>
-				<DialogTitle className="mb-1 text-lg font-bold">创建域</DialogTitle>
+				<DialogTitle className="mb-1 text-lg font-bold">
+					{t("创建域")}
+				</DialogTitle>
 				<p className="border-info/30 bg-info/10 text-muted-foreground mb-4 rounded-sm border px-3 py-2 text-xs leading-relaxed">
-					域是一个独立的语音空间，类似一个服务器：拥有自己的成员、语音与文字频道，以及独立的权限设置。创建后可以复制邀请链接，把朋友拉进来。
+					{t(
+						"域是一个独立的语音空间，类似一个服务器：拥有自己的成员、语音与文字频道，以及独立的权限设置。创建后可以复制邀请链接，把朋友拉进来。",
+					)}
 				</p>
 				<label className="mb-3 block">
-					<span className="mb-1 block text-sm">域名称</span>
+					<span className="mb-1 block text-sm">{t("域名称")}</span>
 					<Input
 						type="text"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder="输入域名称"
+						placeholder={t("输入域名称")}
 						autoFocus
 						onKeyDown={(e) => {
 							// 弹窗内没有 form，回车提交要自己接
@@ -80,12 +85,12 @@ export default function CreateDomainModal({
 					/>
 				</label>
 				<label className="mb-3 block">
-					<span className="mb-1 block text-sm">描述（可选）</span>
+					<span className="mb-1 block text-sm">{t("描述（可选）")}</span>
 					<textarea
 						className="border-input focus-visible:ring-ring flex w-full rounded-sm border bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2"
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
-						placeholder="简要描述"
+						placeholder={t("简要描述")}
 						rows={3}
 					/>
 				</label>
@@ -95,10 +100,10 @@ export default function CreateDomainModal({
 							checked={isPublic}
 							onCheckedChange={(checked) => setIsPublic(checked === true)}
 						/>
-						<span className="text-sm">公开域</span>
+						<span className="text-sm">{t("公开域")}</span>
 					</label>
 					<p className="text-faint-foreground mt-1 pl-6 text-xs">
-						公开域会出现在「发现域」列表；关闭后只能凭邀请链接加入。
+						{t("公开域会出现在「发现域」列表；关闭后只能凭邀请链接加入。")}
 					</p>
 				</div>
 				{error && (
@@ -108,10 +113,10 @@ export default function CreateDomainModal({
 				)}
 				<div className="flex justify-end gap-2">
 					<Button variant="outline" onClick={onClose}>
-						取消
+						{t("取消")}
 					</Button>
 					<Button onClick={handleCreate} disabled={loading}>
-						{loading ? "创建中..." : "创建"}
+						{loading ? t("创建中...") : t("创建")}
 					</Button>
 				</div>
 			</DialogContent>

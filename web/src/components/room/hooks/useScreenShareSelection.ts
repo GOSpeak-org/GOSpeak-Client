@@ -3,6 +3,7 @@ import { toast } from "@gospeak/components";
 import { useCallback, useMemo, useState } from "react";
 import { useScreenShareStore } from "@/stores/screenShareStore";
 import { useWatchScreenShare } from "../useWatchScreenShare";
+import { t } from "@/i18n";
 
 export interface ShareEntry {
 	key: string;
@@ -76,7 +77,7 @@ export function useScreenShareSelection(myName: string | undefined) {
 				await Promise.resolve(watchScreenShare(identity));
 				setActiveKey(key);
 			} catch {
-				toast.error("观看共享失败，请稍后重试");
+				toast.error(t("观看共享失败，请稍后重试"));
 			} finally {
 				setPendingIdentity(null);
 			}
@@ -99,7 +100,7 @@ export function useScreenShareSelection(myName: string | undefined) {
 			return;
 		}
 		void Promise.resolve(stopWatchingScreenShare()).catch(() => {
-			toast.error("退出共享失败，请稍后重试");
+			toast.error(t("退出共享失败，请稍后重试"));
 		});
 		setActiveKey(null);
 	}, [activeEntry, stopWatchingScreenShare]);

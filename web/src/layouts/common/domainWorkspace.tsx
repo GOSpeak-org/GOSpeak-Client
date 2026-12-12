@@ -373,8 +373,7 @@ function ChannelPicker({
 }
 
 function VoiceEmptyState() {
-	const list = useChannelList("voice").slice(0, 6);
-	const noRooms = list.length === 0;
+	const noRooms = useChannelList("voice").length === 0;
 
 	return (
 		<div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none">
@@ -384,14 +383,6 @@ function VoiceEmptyState() {
 			<h2 className="text-foreground text-lg font-bold">
 				{noRooms ? "创建第一个房间" : "选择一个房间"}
 			</h2>
-			{noRooms ? null : (
-				<>
-					<p className="text-faint-foreground max-w-xs text-sm leading-relaxed">
-						点下面的房间直接进入，切换房间不会中断通话。
-					</p>
-					<ChannelPicker kind="voice" list={list} />
-				</>
-			)}
 		</div>
 	);
 }

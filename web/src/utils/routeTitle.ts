@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /** 只取 TanStack Router 匹配结果里用得到的部分，staticData 在各页面自行声明。 */
 export interface RouteMatchLike {
 	staticData?: unknown;
@@ -5,25 +7,25 @@ export interface RouteMatchLike {
 
 // 兜底映射：只在路由未配置 staticData.title、且路径段不是动态参数时使用
 export const SEGMENT_TITLES: Record<string, string> = {
-	discover: "发现域",
-	chat: "聊天",
-	link: "分享链接",
-	profile: "个人资料",
-	guest: "访客访问",
-	login: "登录",
-	register: "注册",
-	manage: "管理",
-	domain: "语音域",
-	domains: "域管理",
-	users: "用户管理",
-	roles: "角色权限",
-	mute: "禁言",
-	ban: "封禁",
-	sfu: "SFU 管理",
-	storage: "存储",
-	email: "邮箱",
+	discover: t("发现域"),
+	chat: t("聊天"),
+	link: t("分享链接"),
+	profile: t("个人资料"),
+	guest: t("访客访问"),
+	login: t("登录"),
+	register: t("注册"),
+	manage: t("管理"),
+	domain: t("语音域"),
+	domains: t("域管理"),
+	users: t("用户管理"),
+	roles: t("角色权限"),
+	mute: t("禁言"),
+	ban: t("封禁"),
+	sfu: t("SFU 管理"),
+	storage: t("存储"),
+	email: t("邮箱"),
 	oauth: "OAuth",
-	monitor: "服务监控",
+	monitor: t("服务监控"),
 };
 
 /**

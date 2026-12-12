@@ -46,6 +46,7 @@ import { toastActionError } from "@/utils/toast";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQuickMuteForm } from "./hooks/-useQuickMuteForm";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/users/")({
 	beforeLoad: () => {
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/(app)/manage/users/")({
 	},
 	component: UsersPage,
 	staticData: {
-		title: "用户管理",
+		title: t("用户管理"),
 	},
 });
 
@@ -146,11 +147,11 @@ export function UsersPage() {
 			request: () => updateUserRole(userUUID, newRole),
 			settle: reconcile,
 			onError: (error) => {
-				const message = toastActionError(error, "修改角色失败");
+				const message = toastActionError(error, t("修改角色失败"));
 				onError?.(message);
 			},
 			onSuccess: () => {
-				toast.success(`角色已改为${roleLabel(newRole)}`);
+				toast.success(t("角色已改为{{p0}}", { p0: roleLabel(newRole) }));
 				onSuccess?.();
 			},
 		});
@@ -214,9 +215,9 @@ export function UsersPage() {
 				request: () => deleteUser(target.uuid),
 				settle: reconcile,
 				onError: (error) =>
-					setDeletingError(toastActionError(error, "删除用户失败")),
+					setDeletingError(toastActionError(error, t("删除用户失败"))),
 				onSuccess: () => {
-					toast.success("用户已删除");
+					toast.success(t("用户已删除"));
 					setDeletingUser(null);
 				},
 			});
@@ -272,11 +273,12 @@ export function UsersPage() {
 						reason: muteReason,
 					}),
 				settle: reconcile,
-				onError: (error) => setMuteError(toastActionError(error, "禁言失败")),
+				onError: (error) =>
+					setMuteError(toastActionError(error, t("禁言失败"))),
 				onSuccess: () => {
 					setConfirmMute(false);
 					quickMute.reset();
-					toast.success(mutePerm ? "已永久禁言该用户" : "用户已被禁言");
+					toast.success(mutePerm ? t("已永久禁言该用户") : t("用户已被禁言"));
 				},
 			});
 		} finally {
@@ -298,8 +300,8 @@ export function UsersPage() {
 				restore: (snap) => restoreQueries(queryClient, snap),
 				request: () => cancelMute(uid),
 				settle: reconcile,
-				onError: (error) => toastActionError(error, "解除禁言失败"),
-				onSuccess: () => toast.success("已解除禁言"),
+				onError: (error) => toastActionError(error, t("解除禁言失败")),
+				onSuccess: () => toast.success(t("已解除禁言")),
 			});
 		} finally {
 			setCancellingId(null);
@@ -310,14 +312,14 @@ export function UsersPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<Users size={20} />}
-				title="用户管理"
-				description="查看用户、调整角色，并快速处理禁言"
+				title={t("用户管理")}
+				description={t("查看用户、调整角色，并快速处理禁言")}
 			/>
 
 			<ErrorBoundary name="users-list" resetKeys={[userKeyword, userPage]}>
 				<ManageSection
-					title="用户列表"
-					description={`共 ${userTotal} 人`}
+					title={t("用户列表")}
+					description={t("共 {{userTotal}} 人", { userTotal: userTotal })}
 					padded={false}
 				>
 					<UsersSearchBar
@@ -333,12 +335,12 @@ export function UsersPage() {
 					<div className="overflow-x-auto">
 						<AsyncState
 							loading={usersLoading}
-							loadingText="正在加载用户…"
+							loadingText={t("正在加载用户…")}
 							skeleton={
 								<UsersSkeletonTable rows={8} canManageMute={canManageMute} />
 							}
 							empty={users.length === 0}
-							emptyText="暂无用户"
+							emptyText={t("暂无用户")}
 							className="border-border bg-muted/40 m-4 rounded-lg border border-dashed py-10 text-center text-sm"
 						>
 							<UsersTable
@@ -368,7 +370,7 @@ export function UsersPage() {
 						page={userPage}
 						totalPages={userTotalPages}
 						total={userTotal}
-						totalUnit="人"
+						totalUnit={t("人")}
 						pageSize={userPageSize}
 						onPageSizeChange={(size) => {
 							setUserPage(1);
@@ -395,16 +397,16 @@ export function UsersPage() {
 						resetKeys={[userKeyword, userPage]}
 					>
 						<ManageSection
-							title="活跃禁言"
-							description={`${mutes.length || 0} 条`}
+							title={t("活跃禁言")}
+							description={t("{{p0}} 条", { p0: mutes.length || 0 })}
 							padded={false}
 						>
 							<AsyncState
 								loading={mutesLoading}
-								loadingText="正在加载禁言…"
+								loadingText={t("正在加载禁言…")}
 								skeleton={<ActiveMutesSkeletonTable rows={4} />}
 								empty={mutes.length === 0}
-								emptyText="暂无活跃禁言"
+								emptyText={t("暂无活跃禁言")}
 								className="border-border bg-muted/40 m-4 rounded-lg border border-dashed py-10 text-center text-sm"
 							>
 								<ActiveMutesTable

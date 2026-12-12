@@ -1,6 +1,7 @@
 import type { UpdateSFUConfigParams } from "@gospeak/api-client/sfu";
 import { PROVIDER_FIELD_KEYS, type SecretFlags } from "./constants";
 import { z } from "zod";
+import { t } from "@/i18n";
 
 export type FieldErrors = Partial<Record<keyof UpdateSFUConfigParams, string>>;
 
@@ -36,12 +37,12 @@ function sfuSchema(form: UpdateSFUConfigParams, flags: SecretFlags) {
 				provider: z.literal("livekit"),
 				livekit_host: urlString(
 					["ws", "wss"],
-					"需要 ws:// 或 wss:// 开头的合法 URL",
+					t("需要 ws:// 或 wss:// 开头的合法 URL"),
 				),
-				livekit_key: requiredString("API Key 必填"),
+				livekit_key: requiredString(t("API Key 必填")),
 				livekit_secret: secretString(
 					flags.livekit_secret_set,
-					"API Secret 必填",
+					t("API Secret 必填"),
 				),
 			});
 		default:

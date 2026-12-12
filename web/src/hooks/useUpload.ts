@@ -4,6 +4,7 @@ import {
 	presignUpload,
 	uploadFile,
 } from "@gospeak/api-client/storage";
+import { t } from "@/i18n";
 
 export interface UploadResult {
 	public_url: string;
@@ -67,7 +68,7 @@ export function useUpload(category: string) {
 				setProgress(100);
 				return { public_url: publicUrl, object_key: presignResult.object_key };
 			} catch (e) {
-				const msg = e instanceof Error ? e.message : "上传失败";
+				const msg = e instanceof Error ? e.message : t("上传失败");
 				setError(msg);
 				throw e;
 			} finally {

@@ -8,6 +8,7 @@ import {
 import { Clock, Infinity as InfinityIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { formatDurationSeconds, formatMuteEndsAt } from "@/utils/format";
+import { t } from "@/i18n";
 
 export type MuteDurationValue = {
 	permanent: boolean;
@@ -28,13 +29,13 @@ type Preset = {
 };
 
 const PRESETS: Preset[] = [
-	{ id: "10m", label: "10 分钟", seconds: 10 * 60 },
-	{ id: "30m", label: "30 分钟", seconds: 30 * 60 },
-	{ id: "1h", label: "1 小时", seconds: 60 * 60 },
-	{ id: "6h", label: "6 小时", seconds: 6 * 60 * 60 },
-	{ id: "1d", label: "1 天", seconds: 24 * 60 * 60 },
-	{ id: "7d", label: "7 天", seconds: 7 * 24 * 60 * 60 },
-	{ id: "perm", label: "永久", permanent: true },
+	{ id: "10m", label: t("10 分钟"), seconds: 10 * 60 },
+	{ id: "30m", label: t("30 分钟"), seconds: 30 * 60 },
+	{ id: "1h", label: t("1 小时"), seconds: 60 * 60 },
+	{ id: "6h", label: t("6 小时"), seconds: 6 * 60 * 60 },
+	{ id: "1d", label: t("1 天"), seconds: 24 * 60 * 60 },
+	{ id: "7d", label: t("7 天"), seconds: 7 * 24 * 60 * 60 },
+	{ id: "perm", label: t("永久"), permanent: true },
 ];
 
 function splitSeconds(total: number) {
@@ -178,10 +179,10 @@ export default function MuteDurationPicker({
 			<Select value={activePresetId} onValueChange={handleSelectValue}>
 				<SelectTrigger
 					id="mute-duration"
-					aria-label="禁言时长"
+					aria-label={t("禁言时长")}
 					className="w-full max-w-64"
 				>
-					<SelectValue placeholder="选择禁言时长" />
+					<SelectValue placeholder={t("选择禁言时长")} />
 				</SelectTrigger>
 				<SelectContent>
 					{PRESETS.map((preset) => (
@@ -189,7 +190,7 @@ export default function MuteDurationPicker({
 							{preset.label}
 						</SelectItem>
 					))}
-					<SelectItem value="custom">自定义</SelectItem>
+					<SelectItem value="custom">{t("自定义")}</SelectItem>
 				</SelectContent>
 			</Select>
 
@@ -197,13 +198,15 @@ export default function MuteDurationPicker({
 				<div className="border-border bg-muted/40 rounded-lg border p-3">
 					<div className="text-foreground mb-2 flex items-center gap-2 text-xs font-medium">
 						<Clock size={14} />
-						<span>自定义时长</span>
-						<span className="text-muted-foreground">天 / 小时 / 分钟</span>
+						<span>{t("自定义时长")}</span>
+						<span className="text-muted-foreground">
+							{t("天 / 小时 / 分钟")}
+						</span>
 					</div>
 					<div className="grid grid-cols-3 gap-2">
 						<label className="block">
 							<span className="text-muted-foreground mb-1 block text-xs">
-								天
+								{t("天")}
 							</span>
 							<input
 								type="number"
@@ -217,7 +220,7 @@ export default function MuteDurationPicker({
 						</label>
 						<label className="block">
 							<span className="text-muted-foreground mb-1 block text-xs">
-								小时
+								{t("小时")}
 							</span>
 							<input
 								type="number"
@@ -234,7 +237,7 @@ export default function MuteDurationPicker({
 						</label>
 						<label className="block">
 							<span className="text-muted-foreground mb-1 block text-xs">
-								分钟
+								{t("分钟")}
 							</span>
 							<input
 								type="number"
@@ -262,7 +265,7 @@ export default function MuteDurationPicker({
 				) : (
 					<span className="border-border bg-card text-muted-foreground inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium">
 						<InfinityIcon size={12} />
-						永久禁言，需手动解除
+						{t("永久禁言，需手动解除")}
 					</span>
 				)}
 			</div>

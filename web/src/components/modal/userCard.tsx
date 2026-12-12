@@ -6,6 +6,7 @@ import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { useUserStore } from "@/stores/userStore";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 interface UserCardProps {
 	onClose: () => void;
@@ -37,9 +38,9 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 		try {
 			await updateProfile({ display_name: name, avatar: user?.avatar || "" });
 			await useUserStore.getState().fetchProfile();
-			toast.success("昵称已更新");
+			toast.success(t("昵称已更新"));
 		} catch (error) {
-			toastActionError(error, "昵称更新失败");
+			toastActionError(error, t("昵称更新失败"));
 		} finally {
 			setSaving(false);
 			setEditing(false);
@@ -54,7 +55,7 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 
 	const menuItems = [
 		{
-			label: "个人资料",
+			label: t("个人资料"),
 			icon: User,
 			action: () => {
 				onClose();
@@ -62,14 +63,14 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 			},
 		},
 		{
-			label: "设置",
+			label: t("设置"),
 			icon: Settings,
 			action: () => {
 				onClose();
 				onOpenSettings();
 			},
 		},
-		{ label: "退出登录", icon: LogOut, action: handleLogout },
+		{ label: t("退出登录"), icon: LogOut, action: handleLogout },
 	];
 
 	return (
@@ -88,7 +89,7 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 							type="button"
 							className="w-full truncate cursor-text text-left text-sm font-bold hover:underline"
 							onClick={startEdit}
-							title="点击修改昵称"
+							title={t("点击修改昵称")}
 						>
 							{displayName}
 						</button>

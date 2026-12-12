@@ -3,6 +3,7 @@ import DomainRoomTable from "@/components/manage/domain/DomainRoomTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { CirclePlus } from "lucide-react";
 import { btnGhostXs } from "./shared";
+import { t } from "@/i18n";
 
 export interface RoomsPanelProps {
 	rooms: RoomRecord[];
@@ -37,8 +38,8 @@ export function RoomsPanel({
 }: RoomsPanelProps) {
 	return (
 		<ManageSection
-			title="房间管理"
-			description={`${total} 个房间`}
+			title={t("房间管理")}
+			description={t("{{total}} 个房间", { total: total })}
 			padded={false}
 			actions={
 				<>
@@ -48,7 +49,7 @@ export function RoomsPanel({
 						disabled={loading || refreshing}
 						onClick={onRefresh}
 					>
-						刷新
+						{t("刷新")}
 					</button>
 					{canManageRooms && (
 						<button
@@ -57,7 +58,7 @@ export function RoomsPanel({
 							onClick={onCreate}
 						>
 							<CirclePlus size={14} />
-							新建房间
+							{t("新建房间")}
 						</button>
 					)}
 				</>

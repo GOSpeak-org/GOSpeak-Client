@@ -6,6 +6,7 @@ import {
 	newPasswordSchema,
 	requiredString,
 } from "@/utils/formSchemas";
+import { t } from "@/i18n";
 
 interface PasswordChangeFormProps {
 	onSubmit: (values: {
@@ -64,12 +65,12 @@ export default function PasswordChangeForm({
 	};
 
 	const errors: FieldErrors = {
-		username: validate("username", "用户名 是必填项"),
-		oldPassword: validate("oldPassword", "旧密码 是必填项"),
+		username: validate("username", t("用户名 是必填项")),
+		oldPassword: validate("oldPassword", t("旧密码 是必填项")),
 		newPassword: touched.newPassword
 			? fieldError(newPasswordSchema, values.newPassword)
 			: undefined,
-		confirmPassword: validate("confirmPassword", "确认密码 是必填项"),
+		confirmPassword: validate("confirmPassword", t("确认密码 是必填项")),
 	};
 
 	return (
@@ -94,7 +95,7 @@ export default function PasswordChangeForm({
 				}
 				setError("");
 				if (values.newPassword !== values.confirmPassword) {
-					setError("两次输入的密码不一致");
+					setError(t("两次输入的密码不一致"));
 					return;
 				}
 				setSubmitting(true);
@@ -106,7 +107,9 @@ export default function PasswordChangeForm({
 						name: showName ? values.name || undefined : undefined,
 					});
 				} catch (e: any) {
-					setError(e?.response?.data?.msg || e?.message || "操作失败，请重试");
+					setError(
+						e?.response?.data?.msg || e?.message || t("操作失败，请重试"),
+					);
 				} finally {
 					setSubmitting(false);
 				}
@@ -114,10 +117,10 @@ export default function PasswordChangeForm({
 		>
 			{showUsername && (
 				<label className="mb-3 block">
-					<span className="mb-1 block text-sm">用户名</span>
+					<span className="mb-1 block text-sm">{t("用户名")}</span>
 					<Input
 						value={values.username}
-						placeholder="请输入用户名"
+						placeholder={t("请输入用户名")}
 						onChange={(e) => set("username", e.target.value)}
 						onBlur={() => touch("username")}
 					/>
@@ -131,10 +134,10 @@ export default function PasswordChangeForm({
 
 			{showName && (
 				<label className="mb-3 block">
-					<span className="mb-1 block text-sm">用户名（可选）</span>
+					<span className="mb-1 block text-sm">{t("用户名（可选）")}</span>
 					<Input
 						value={values.name}
-						placeholder="留空则保持不变"
+						placeholder={t("留空则保持不变")}
 						onChange={(e) => set("name", e.target.value)}
 					/>
 				</label>
@@ -142,11 +145,11 @@ export default function PasswordChangeForm({
 
 			{showOldPassword && (
 				<label className="mb-3 block">
-					<span className="mb-1 block text-sm">旧密码</span>
+					<span className="mb-1 block text-sm">{t("旧密码")}</span>
 					<PasswordInput
 						autoComplete="current-password"
 						value={values.oldPassword}
-						placeholder="请输入旧密码"
+						placeholder={t("请输入旧密码")}
 						onChange={(e) => set("oldPassword", e.target.value)}
 						onBlur={() => touch("oldPassword")}
 					/>
@@ -159,10 +162,10 @@ export default function PasswordChangeForm({
 			)}
 
 			<label className="mb-3 block">
-				<span className="mb-1 block text-sm">新密码</span>
+				<span className="mb-1 block text-sm">{t("新密码")}</span>
 				<PasswordInput
 					value={values.newPassword}
-					placeholder="请输入新密码"
+					placeholder={t("请输入新密码")}
 					onChange={(e) => set("newPassword", e.target.value)}
 					onBlur={() => touch("newPassword")}
 				/>
@@ -174,10 +177,10 @@ export default function PasswordChangeForm({
 			</label>
 
 			<label className="mb-3 block">
-				<span className="mb-1 block text-sm">确认密码</span>
+				<span className="mb-1 block text-sm">{t("确认密码")}</span>
 				<PasswordInput
 					value={values.confirmPassword}
-					placeholder="请再次输入新密码"
+					placeholder={t("请再次输入新密码")}
 					onChange={(e) => set("confirmPassword", e.target.value)}
 					onBlur={() => touch("confirmPassword")}
 				/>
@@ -193,7 +196,7 @@ export default function PasswordChangeForm({
 			)}
 
 			<Button type="submit" className="mt-2 w-full" disabled={submitting}>
-				{submitting ? "提交中..." : submitText || "确认"}
+				{submitting ? t("提交中...") : submitText || t("确认")}
 			</Button>
 		</form>
 	);

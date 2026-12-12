@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { t } from "@/i18n";
 
 /** 只取生成 accelerator 需要的字段，便于纯函数单测。 */
 export type KeyEventLike = Pick<
@@ -135,9 +136,9 @@ export function HotkeyCapture({
 		<input
 			type="text"
 			readOnly
-			value={capturing ? "按下组合键…" : draft}
+			value={capturing ? t("按下组合键…") : draft}
 			placeholder={placeholder}
-			aria-label="快捷键"
+			aria-label={t("快捷键")}
 			className={`border-border bg-card h-9 w-full cursor-pointer rounded-sm border px-2 text-sm ${
 				capturing ? "border-primary ring-primary/30 ring-2" : ""
 			}`}

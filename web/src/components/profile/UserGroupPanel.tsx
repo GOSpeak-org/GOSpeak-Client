@@ -12,6 +12,7 @@ import {
 import { LoadingRegion } from "@/components/common/Skeletons";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 /** 骨架分组行与真实行同为「名称 + 两个操作按钮」。 */
 function UserGroupSkeletonRows({ rows }: { rows: number }) {
@@ -50,7 +51,7 @@ export default function UserGroupPanel() {
 			try {
 				setGroups(await listUserGroups());
 			} catch (err) {
-				toastActionError(err, "加载分组失败");
+				toastActionError(err, t("加载分组失败"));
 			} finally {
 				setLoading(false);
 			}
@@ -69,9 +70,9 @@ export default function UserGroupPanel() {
 				),
 			);
 			setNewName("");
-			toast.success(`分组「${name}」已创建`);
+			toast.success(t("分组「{{name}}」已创建", { name: name }));
 		} catch (err) {
-			toastActionError(err, "创建分组失败");
+			toastActionError(err, t("创建分组失败"));
 		} finally {
 			setCreating(false);
 		}
@@ -98,9 +99,9 @@ export default function UserGroupPanel() {
 					.sort((a, b) => a.group_name.localeCompare(b.group_name)),
 			);
 			setEditingId(null);
-			toast.success("分组已重命名");
+			toast.success(t("分组已重命名"));
 		} catch (err) {
-			toastActionError(err, "重命名分组失败");
+			toastActionError(err, t("重命名分组失败"));
 		}
 	}
 
@@ -112,9 +113,9 @@ export default function UserGroupPanel() {
 			await deleteUserGroup(target.id);
 			setGroups((prev) => prev.filter((item) => item.id !== target.id));
 			setDeleteTarget(null);
-			toast.success("分组已删除");
+			toast.success(t("分组已删除"));
 		} catch (err) {
-			toastActionError(err, "删除分组失败");
+			toastActionError(err, t("删除分组失败"));
 		} finally {
 			setDeleting(false);
 		}
@@ -130,9 +131,11 @@ export default function UserGroupPanel() {
 					<Users size={20} />
 				</div>
 				<div>
-					<h2 className="text-lg font-semibold">用户分组</h2>
+					<h2 className="text-lg font-semibold">{t("用户分组")}</h2>
 					<p className="text-muted-foreground mt-1 text-sm leading-6">
-						维护命名分组：创建、重命名、删除。分组目前只保存名称，成员归属与按分组筛选尚未接入。
+						{t(
+							"维护命名分组：创建、重命名、删除。分组目前只保存名称，成员归属与按分组筛选尚未接入。",
+						)}
 					</p>
 				</div>
 			</div>
@@ -142,7 +145,7 @@ export default function UserGroupPanel() {
 					type="text"
 					value={newName}
 					maxLength={50}
-					placeholder="新分组名称"
+					placeholder={t("新分组名称")}
 					className={`${inputClass} flex-1`}
 					onChange={(e) => setNewName(e.currentTarget.value)}
 					onKeyDown={(e) => {
@@ -156,7 +159,7 @@ export default function UserGroupPanel() {
 					onClick={() => void handleCreate()}
 				>
 					<Plus size={16} />
-					创建
+					{t("创建")}
 				</button>
 			</div>
 
@@ -184,7 +187,7 @@ export default function UserGroupPanel() {
 										<button
 											type="button"
 											className={`${iconBtn} text-success`}
-											title="保存"
+											title={t("保存")}
 											onClick={() => void handleRename(group)}
 										>
 											<Check size={14} />
@@ -192,7 +195,7 @@ export default function UserGroupPanel() {
 										<button
 											type="button"
 											className={iconBtn}
-											title="取消"
+											title={t("取消")}
 											onClick={() => setEditingId(null)}
 										>
 											<X size={14} />
@@ -206,7 +209,7 @@ export default function UserGroupPanel() {
 										<button
 											type="button"
 											className={iconBtn}
-											title="重命名"
+											title={t("重命名")}
 											onClick={() => startEdit(group)}
 										>
 											<Pencil size={14} />
@@ -216,7 +219,7 @@ export default function UserGroupPanel() {
 								<button
 									type="button"
 									className={`${iconBtn} hover:text-destructive`}
-									title="删除"
+									title={t("删除")}
 									onClick={() => setDeleteTarget(group)}
 								>
 									<Trash2 size={14} />
@@ -225,21 +228,23 @@ export default function UserGroupPanel() {
 						))}
 					</div>
 				) : loading ? (
-					<LoadingRegion label="正在加载分组">
+					<LoadingRegion label={t("正在加载分组")}>
 						<UserGroupSkeletonRows rows={3} />
 					</LoadingRegion>
 				) : (
 					<div className="bg-muted/40 text-faint-foreground rounded-lg px-4 py-8 text-center text-sm">
-						还没有用户分组
+						{t("还没有用户分组")}
 					</div>
 				)}
 			</div>
 
 			<ConfirmModal
 				open={!!deleteTarget}
-				title="删除用户分组"
-				message={`确定删除分组“${deleteTarget?.group_name || ""}”吗？`}
-				confirmText="删除"
+				title={t("删除用户分组")}
+				message={t("确定删除分组“{{p0}}”吗？", {
+					p0: deleteTarget?.group_name || "",
+				})}
+				confirmText={t("删除")}
 				loading={deleting}
 				onClose={() => setDeleteTarget(null)}
 				onConfirm={handleDelete}

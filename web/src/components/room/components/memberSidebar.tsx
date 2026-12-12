@@ -13,6 +13,7 @@ import {
 import { useSocketStore } from "@/stores/socketStore";
 import MemberActionsMenu from "./memberActionsMenu";
 import UserInfoPopover from "./userInfoPopover";
+import { t } from "@/i18n";
 
 // ---------- MemberListItem ----------
 interface MemberItemProps {
@@ -81,10 +82,12 @@ const MemberListItem = memo(function MemberListItem(props: MemberItemProps) {
 					<MicOff size={12} className="text-faint-foreground shrink-0" />
 				)}
 				{member.is_me && (
-					<span className="text-faint-foreground text-2xs">你</span>
+					<span className="text-faint-foreground text-2xs">{t("你")}</span>
 				)}
 				{!member.online && (
-					<span className="text-faint-foreground text-2xs shrink-0">离线</span>
+					<span className="text-faint-foreground text-2xs shrink-0">
+						{t("离线")}
+					</span>
 				)}
 			</button>
 		</div>
@@ -178,12 +181,13 @@ export default function MemberSidebar({
 			onContextMenu={(e) => e.preventDefault()}
 		>
 			<div className="border-border text-muted-foreground flex h-10 items-center border-b px-3 text-xs font-bold">
-				成员 ({roster.total})
+				{t("成员 (")}
+				{roster.total})
 			</div>
 
 			<div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{roster.loading && !hasGroups ? (
-					<LoadingRegion label="正在加载成员">
+					<LoadingRegion label={t("正在加载成员")}>
 						<MemberSkeletonRows rows={6} />
 					</LoadingRegion>
 				) : hasGroups ? (
@@ -225,7 +229,7 @@ export default function MemberSidebar({
 					</div>
 				) : (
 					<div className="text-faint-foreground flex h-20 items-center justify-center text-xs">
-						暂无成员
+						{t("暂无成员")}
 					</div>
 				)}
 			</div>

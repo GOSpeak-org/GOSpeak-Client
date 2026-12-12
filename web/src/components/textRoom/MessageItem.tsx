@@ -14,6 +14,7 @@ import type { MessageDTO } from "@/types/message";
 import { formatMessageTime } from "@/utils/chatTime";
 import MarkdownText from "./MarkdownText";
 import ReactionBar from "./ReactionBar";
+import { t } from "@/i18n";
 
 interface MessageItemProps {
 	msg?: MessageDTO;
@@ -76,7 +77,7 @@ function MessageItem({
 	if (msg.deleted) {
 		return (
 			<div className="text-muted-foreground px-4 py-1 text-sm italic select-none">
-				[消息已删除]
+				{t("[消息已删除]")}
 			</div>
 		);
 	}
@@ -101,7 +102,7 @@ function MessageItem({
 						{replyMessage.author_name || replyMessage.author_id}
 					</span>
 					<span className="truncate">
-						{replyMessage.deleted ? "[消息已删除]" : replyMessage.content}
+						{replyMessage.deleted ? t("[消息已删除]") : replyMessage.content}
 					</span>
 				</button>
 			)}
@@ -120,11 +121,11 @@ function MessageItem({
 				</span>
 				<span className="text-muted-foreground text-2xs">{time}</span>
 				{isPending && (
-					<span className="text-muted-foreground text-2xs">发送中…</span>
+					<span className="text-muted-foreground text-2xs">{t("发送中…")}</span>
 				)}
 				{msg.edited_at && (
 					<span className="text-muted-foreground text-2xs italic">
-						(已编辑)
+						{t("(已编辑)")}
 					</span>
 				)}
 			</div>
@@ -139,20 +140,20 @@ function MessageItem({
 
 			{isFailed && (
 				<div className="text-destructive flex items-center gap-2 pt-0.5 text-xs">
-					<span>{msg._error || "发送失败"}</span>
+					<span>{msg._error || t("发送失败")}</span>
 					<button
 						type="button"
 						className="text-primary cursor-pointer underline underline-offset-2"
 						onClick={() => textRoomStore.retryMessage(msg.uuid)}
 					>
-						重试
+						{t("重试")}
 					</button>
 					<button
 						type="button"
 						className="text-muted-foreground hover:text-foreground cursor-pointer underline underline-offset-2"
 						onClick={() => removeMessage(msg.uuid)}
 					>
-						删除
+						{t("删除")}
 					</button>
 				</div>
 			)}
@@ -161,7 +162,7 @@ function MessageItem({
 			{coarsePointer && (
 				<button
 					type="button"
-					aria-label="消息操作"
+					aria-label={t("消息操作")}
 					className="text-muted-foreground active:bg-muted absolute top-1 right-1 z-10 flex size-8 cursor-pointer items-center justify-center rounded-sm"
 					onClick={() => setActionsOpen((v) => !v)}
 				>
@@ -183,8 +184,8 @@ function MessageItem({
 					type="button"
 					className="ds-icon-btn text-muted-foreground size-7"
 					onClick={() => onReply?.(msg.uuid)}
-					title="回复"
-					aria-label="回复"
+					title={t("回复")}
+					aria-label={t("回复")}
 				>
 					<MessageSquarePlus size={16} />
 				</button>
@@ -192,8 +193,8 @@ function MessageItem({
 					type="button"
 					className="ds-icon-btn text-muted-foreground size-7"
 					onClick={() => onOpenThread?.(msg.uuid)}
-					title="打开线程"
-					aria-label="打开线程"
+					title={t("打开线程")}
+					aria-label={t("打开线程")}
 				>
 					<CornerDownRight size={16} />
 				</button>
@@ -202,8 +203,8 @@ function MessageItem({
 						type="button"
 						className="ds-icon-btn text-muted-foreground hover:text-destructive size-7"
 						onClick={() => setConfirmDelete(true)}
-						title="删除消息"
-						aria-label="删除消息"
+						title={t("删除消息")}
+						aria-label={t("删除消息")}
 					>
 						<Trash2 size={14} />
 					</button>
@@ -212,9 +213,11 @@ function MessageItem({
 
 			<ConfirmModal
 				open={confirmDelete}
-				title="删除消息"
-				message="确认删除这条消息？删除后其他成员也将无法看到，且不能撤销。"
-				confirmText="删除"
+				title={t("删除消息")}
+				message={t(
+					"确认删除这条消息？删除后其他成员也将无法看到，且不能撤销。",
+				)}
+				confirmText={t("删除")}
 				onClose={() => setConfirmDelete(false)}
 				onConfirm={() => {
 					setConfirmDelete(false);

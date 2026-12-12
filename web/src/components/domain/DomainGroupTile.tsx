@@ -19,6 +19,7 @@ import DomainGroupIcon from "@/components/domain/DomainGroupIcon";
 import DomainLayoutContextMenu from "@/components/domain/DomainLayoutContextMenu";
 import type { DomainDetail } from "@gospeak/api-client/domain";
 import type { DomainGroup } from "@gospeak/api-client/domainLayout";
+import { t } from "@/i18n";
 
 type PanelMode = "contents" | "edit";
 
@@ -89,7 +90,7 @@ function SortableDomainRow({
 			>
 				<button
 					type="button"
-					aria-label={`拖动 ${domain.name}`}
+					aria-label={t("拖动 {{p0}}", { p0: domain.name })}
 					{...attributes}
 					{...listeners}
 					className="text-muted-foreground hover:text-foreground flex size-5 shrink-0 cursor-grab items-center justify-center"
@@ -126,7 +127,7 @@ function UngroupedDropZone() {
 				isOver ? "bg-accent text-accent-foreground" : "text-faint-foreground",
 			)}
 		>
-			拖到这里移出分组
+			{t("拖到这里移出分组")}
 		</div>
 	);
 }
@@ -158,7 +159,10 @@ export default function DomainGroupTile({
 	const [tooltip, setTooltip] = useState<Point | null>(null);
 	useEffect(() => setDraft(group.name), [group.name]);
 
-	const tooltipLabel = `${group.name} · ${domains.length} 个域`;
+	const tooltipLabel = t("{{p0}} · {{p1}} 个域", {
+		p0: group.name,
+		p1: domains.length,
+	});
 	const updateTooltipPosition = useCallback(() => {
 		const el = groupButtonRef.current;
 		if (!el) return;
@@ -211,7 +215,7 @@ export default function DomainGroupTile({
 			<button
 				ref={groupButtonRef}
 				type="button"
-				aria-label={`打开分组 ${group.name}`}
+				aria-label={t("打开分组 {{p0}}", { p0: group.name })}
 				onMouseEnter={updateTooltipPosition}
 				onMouseLeave={() => setTooltip(null)}
 				onFocus={updateTooltipPosition}
@@ -305,7 +309,7 @@ export default function DomainGroupTile({
 				{mode === "edit" ? (
 					<div className="flex flex-col gap-2">
 						<input
-							aria-label="分组名称"
+							aria-label={t("分组名称")}
 							maxLength={16}
 							value={draft}
 							onChange={(event) => setDraft(event.target.value)}
@@ -322,7 +326,7 @@ export default function DomainGroupTile({
 								<button
 									type="button"
 									disabled={!canMoveUp}
-									aria-label="上移分组"
+									aria-label={t("上移分组")}
 									onClick={onMoveUp}
 									className="text-muted-foreground hover:text-foreground flex size-6 items-center justify-center rounded-md disabled:opacity-50"
 								>
@@ -331,7 +335,7 @@ export default function DomainGroupTile({
 								<button
 									type="button"
 									disabled={!canMoveDown}
-									aria-label="下移分组"
+									aria-label={t("下移分组")}
 									onClick={onMoveDown}
 									className="text-muted-foreground hover:text-foreground flex size-6 items-center justify-center rounded-md disabled:opacity-50"
 								>
@@ -343,7 +347,7 @@ export default function DomainGroupTile({
 								onClick={onDelete}
 								className="text-destructive flex items-center gap-1 text-xs"
 							>
-								<Trash2 size={14} /> 删除分组
+								<Trash2 size={14} /> {t("删除分组")}
 							</button>
 						</div>
 					</div>
@@ -351,7 +355,7 @@ export default function DomainGroupTile({
 					<>
 						{domains.length === 0 ? (
 							<p className="text-faint-foreground px-1 text-xs">
-								空分组：把域拖进来，或右键域选择「移到」。
+								{t("空分组：把域拖进来，或右键域选择「移到」。")}
 							</p>
 						) : (
 							<SortableContext

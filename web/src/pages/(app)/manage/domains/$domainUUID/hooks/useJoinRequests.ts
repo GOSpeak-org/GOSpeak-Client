@@ -9,6 +9,7 @@ import {
 } from "@gospeak/api-client/inviteJoin";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export function useJoinRequests(uuid: string, canReviewRequests: boolean) {
 	const [joinRequests, setJoinRequests] = useState<JoinRequestListItem[]>([]);
@@ -49,7 +50,7 @@ export function useJoinRequests(uuid: string, canReviewRequests: boolean) {
 				setCounts(result.counts);
 				setPage(nextPage);
 			} catch (err) {
-				setError(toastActionError(err, "加入申请加载失败"));
+				setError(toastActionError(err, t("加入申请加载失败")));
 			} finally {
 				setLoading(false);
 			}
@@ -70,13 +71,13 @@ export function useJoinRequests(uuid: string, canReviewRequests: boolean) {
 		setReviewingRequestID(requestID);
 		try {
 			await reviewJoinRequest(uuid, requestID, approve);
-			toast.success(approve ? "已通过加入申请" : "已拒绝加入申请");
+			toast.success(approve ? t("已通过加入申请") : t("已拒绝加入申请"));
 			await fetchJoinRequests(status, keyword, page);
 			if (approve) {
 				await domainStore.loadMembers(uuid).catch(() => {});
 			}
 		} catch (err) {
-			toastActionError(err, "审核失败，请稍后重试");
+			toastActionError(err, t("审核失败，请稍后重试"));
 		} finally {
 			setReviewingRequestID(0);
 		}
@@ -95,10 +96,12 @@ export function useJoinRequests(uuid: string, canReviewRequests: boolean) {
 				});
 			}
 			toast.success(
-				result.require_join_approval ? "已开启加入审核" : "已关闭加入审核",
+				result.require_join_approval
+					? t("已开启加入审核")
+					: t("已关闭加入审核"),
 			);
 		} catch (err) {
-			toastActionError(err, "切换加入审核失败");
+			toastActionError(err, t("切换加入审核失败"));
 		} finally {
 			setApprovalSaving(false);
 		}

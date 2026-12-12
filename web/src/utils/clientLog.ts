@@ -18,6 +18,7 @@ import {
 	transactionDone,
 	withIndexedDB,
 } from "./idb";
+import { t } from "@/i18n";
 
 export type ClientLogLevel = "error" | "warn" | "info";
 
@@ -395,29 +396,29 @@ export function buildLogText(
 	const range =
 		merged.length > 0
 			? `${formatTs(merged[0].ts)} .. ${formatTs(merged[merged.length - 1].ts)}`
-			: "无";
+			: t("无");
 
 	const head = [
-		"GOSpeak 客户端日志",
-		`生成时间: ${formatTs(now)}`,
-		`版本: ${context.version}`,
-		`运行环境: ${context.runtime}`,
-		`平台: ${context.platform}`,
-		`服务器: ${context.server || "(未配置)"}`,
-		`前端日志: ${clientEntries.length} 条`,
-		`宿主日志: ${hostEntries.length} 条`,
-		`时间范围: ${range}`,
+		t("GOSpeak 客户端日志"),
+		t("生成时间: {{p0}}", { p0: formatTs(now) }),
+		t("版本: {{p0}}", { p0: context.version }),
+		t("运行环境: {{p0}}", { p0: context.runtime }),
+		t("平台: {{p0}}", { p0: context.platform }),
+		t("服务器: {{p0}}", { p0: context.server || "(未配置)" }),
+		t("前端日志: {{p0}} 条", { p0: clientEntries.length }),
+		t("宿主日志: {{p0}} 条", { p0: hostEntries.length }),
+		t("时间范围: {{range}}", { range: range }),
 		"",
 	];
 
 	const clientSection = [
-		"===== 前端日志 =====",
-		...(clientEntries.length > 0 ? clientEntries.map(entryBlock) : ["(无)"]),
+		t("===== 前端日志 ====="),
+		...(clientEntries.length > 0 ? clientEntries.map(entryBlock) : [t("(无)")]),
 		"",
 	];
 	const hostSection = [
-		"===== 宿主日志 =====",
-		...(hostEntries.length > 0 ? hostEntries.map(entryBlock) : ["(无)"]),
+		t("===== 宿主日志 ====="),
+		...(hostEntries.length > 0 ? hostEntries.map(entryBlock) : [t("(无)")]),
 		"",
 	];
 

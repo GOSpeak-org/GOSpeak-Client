@@ -29,6 +29,7 @@ import ForgotPasswordModal from "@/pages/login/components/ForgotPasswordModal";
 import { showLoginSuccessToast } from "@/pages/login/components/loginSuccessToast";
 import { takeStoredRedirect } from "@/utils/redirect";
 import { serverConfigForPlatform } from "@/utils/serverConfigForPlatform";
+import { t } from "@/i18n";
 
 const SKIP_DEFAULT_PASSWORD_CHANGE_KEY = "gospeak_skip_default_password_change";
 
@@ -106,8 +107,8 @@ function LoginPage() {
 	const [touched, setTouched] = useState({ username: false, password: false });
 
 	const usernameError =
-		touched.username && !username.trim() ? "用户名 是必填项" : "";
-	const passwordError = touched.password && !password ? "密码 是必填项" : "";
+		touched.username && !username.trim() ? t("用户名 是必填项") : "";
+	const passwordError = touched.password && !password ? t("密码 是必填项") : "";
 
 	function completeOAuthLogin(expiresIn?: number) {
 		void (async () => {
@@ -117,7 +118,7 @@ function LoginPage() {
 				useUserStore.getState().recordSessionExpiry(expiresIn);
 				const ok = await useUserStore.getState().ensureSession();
 				if (!ok) {
-					toast.error("OAuth 登录失败：未能建立会话");
+					toast.error(t("OAuth 登录失败：未能建立会话"));
 					return;
 				}
 				showLoginSuccessToast();
@@ -234,7 +235,7 @@ function LoginPage() {
 							className="text-muted-foreground mt-4 text-base plx"
 							style={depth(8)}
 						>
-							自托管游戏语音平台。房间、路由与数据，全部在你手里。
+							{t("自托管游戏语音平台。房间、路由与数据，全部在你手里。")}
 						</p>
 						<div className="eq mt-10 plx" style={depth(22)} aria-hidden="true">
 							<span />
@@ -249,9 +250,9 @@ function LoginPage() {
 							className="text-faint-foreground mt-10 space-y-2 text-sm plx"
 							style={depth(6)}
 						>
-							<li>实时发言检测 · 成员独立音量</li>
-							<li>LiveKit 单后端 · 服务端强制静音/踢人</li>
-							<li>语音数据不经第三方</li>
+							<li>{t("实时发言检测 · 成员独立音量")}</li>
+							<li>{t("LiveKit 单后端 · 服务端强制静音/踢人")}</li>
+							<li>{t("语音数据不经第三方")}</li>
 						</ul>
 					</div>
 					<div
@@ -275,13 +276,15 @@ function LoginPage() {
 									GO<span className="text-primary">Speak</span>
 								</h1>
 							</div>
-							<p className="text-faint-foreground mt-2 text-sm">登录你的账号</p>
+							<p className="text-faint-foreground mt-2 text-sm">
+								{t("登录你的账号")}
+							</p>
 						</div>
 						<div className="card-tilt">
 							<div className="border-foreground/10 bg-card rounded-lg border shadow-xl shadow-black/20">
 								<div className="p-6 sm:p-8">
 									<div className="mb-6 hidden text-center md:block">
-										<h2 className="text-lg font-semibold">登录账号</h2>
+										<h2 className="text-lg font-semibold">{t("登录账号")}</h2>
 										<span className="text-faint-foreground mt-1 block font-mono text-2xs uppercase tracking-widest">
 											Login
 										</span>
@@ -289,11 +292,11 @@ function LoginPage() {
 
 									<form onSubmit={handleLoginSubmit} noValidate>
 										<label className="relative mb-4 block">
-											<span className="mb-1 block text-sm">用户名</span>
+											<span className="mb-1 block text-sm">{t("用户名")}</span>
 											<Input
 												type="text"
 												value={username}
-												placeholder="请输入用户名"
+												placeholder={t("请输入用户名")}
 												required
 												autoComplete="username"
 												onChange={(e) => setUsername(e.target.value)}
@@ -308,10 +311,10 @@ function LoginPage() {
 											)}
 										</label>
 										<label className="relative mb-4 block">
-											<span className="mb-1 block text-sm">密码</span>
+											<span className="mb-1 block text-sm">{t("密码")}</span>
 											<PasswordInput
 												value={password}
-												placeholder="请输入密码"
+												placeholder={t("请输入密码")}
 												required
 												autoComplete="current-password"
 												onChange={(e) => setPassword(e.target.value)}
@@ -331,7 +334,7 @@ function LoginPage() {
 											className="mt-4 w-full"
 											disabled={submitting || !serverReady}
 										>
-											{submitting ? "登录中..." : "登录"}
+											{submitting ? t("登录中...") : t("登录")}
 										</Button>
 									</form>
 
@@ -341,14 +344,14 @@ function LoginPage() {
 											className="text-primary inline-flex min-h-11 items-center justify-center px-2 text-sm hover:underline"
 											onClick={() => setShowForgotModal(true)}
 										>
-											忘记密码?
+											{t("忘记密码?")}
 										</button>
 										<span className="text-faint-foreground">·</span>
 										<Link
 											to="/register"
 											className="text-primary inline-flex min-h-11 items-center justify-center px-2 text-sm hover:underline"
 										>
-											注册账号
+											{t("注册账号")}
 										</Link>
 									</div>
 
@@ -357,7 +360,7 @@ function LoginPage() {
 										<>
 											<div className="text-faint-foreground my-3 flex items-center gap-2 text-xs">
 												<span className="bg-border h-px flex-1" />
-												或使用第三方登录
+												{t("或使用第三方登录")}
 												<span className="bg-border h-px flex-1" />
 											</div>
 											<div className="flex flex-wrap items-center justify-center gap-3">
@@ -368,8 +371,10 @@ function LoginPage() {
 															key={p.name}
 															variant="outline"
 															className="size-12 p-0"
-															title={`使用 ${label} 登录`}
-															aria-label={`使用 ${label} 登录`}
+															title={t("使用 {{label}} 登录", { label: label })}
+															aria-label={t("使用 {{label}} 登录", {
+																label: label,
+															})}
 															disabled={oauthLoading}
 															onClick={() => {
 																setOauthLoading(true);
@@ -380,7 +385,7 @@ function LoginPage() {
 																);
 																if (!win) {
 																	setOauthLoading(false);
-																	toast.error("请允许弹窗后重试 OAuth 登录");
+																	toast.error(t("请允许弹窗后重试 OAuth 登录"));
 																}
 															}}
 														>
@@ -399,7 +404,7 @@ function LoginPage() {
 									{oauthLoading && (
 										<div className="text-muted-foreground mt-3 flex items-center justify-center gap-2 text-sm">
 											<Loader2 className="size-4 animate-spin" />
-											正在完成第三方登录…
+											{t("正在完成第三方登录…")}
 										</div>
 									)}
 
@@ -407,7 +412,9 @@ function LoginPage() {
 										<div className="border-destructive/50 bg-destructive/10 text-destructive mt-2 flex items-center gap-2 rounded-sm px-3 py-2">
 											<CircleX className="size-5 shrink-0" />
 											<span className="text-sm">
-												您的账号已被封禁，无法登录。如有疑问请联系管理员。
+												{t(
+													"您的账号已被封禁，无法登录。如有疑问请联系管理员。",
+												)}
 											</span>
 										</div>
 									)}

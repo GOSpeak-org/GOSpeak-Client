@@ -3,6 +3,7 @@ import type { DomainRole } from "@gospeak/api-client/domain";
 import DomainRolePanel from "@/components/manage/DomainRolePanel";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { btnGhostXs } from "./shared";
+import { t } from "@/i18n";
 
 type RolePanelProps = ComponentProps<typeof DomainRolePanel>;
 
@@ -31,8 +32,8 @@ export function RolesPanel({
 }: RolesPanelProps) {
 	return (
 		<ManageSection
-			title="角色与权限"
-			description="配置域内角色的独立权限"
+			title={t("角色与权限")}
+			description={t("配置域内角色的独立权限")}
 			padded={false}
 			className="min-w-0"
 			actions={
@@ -42,7 +43,7 @@ export function RolesPanel({
 					disabled={loading}
 					onClick={onRefresh}
 				>
-					刷新
+					{t("刷新")}
 				</button>
 			}
 		>

@@ -1,5 +1,6 @@
 import { Button } from "@gospeak/components";
 import { Clock, XCircle } from "lucide-react";
+import { t } from "@/i18n";
 
 export interface JoinRequestStatusCardProps {
 	domainName: string;
@@ -30,7 +31,8 @@ export function JoinRequestStatusCard(props: JoinRequestStatusCardProps) {
 				<div className="min-w-0">
 					<h1 className="truncate text-lg font-semibold">{props.domainName}</h1>
 					<p className="text-muted-foreground text-xs">
-						提交于 {props.submittedAt}
+						{t("提交于")}
+						{props.submittedAt}
 					</p>
 				</div>
 			</div>
@@ -42,11 +44,13 @@ export function JoinRequestStatusCard(props: JoinRequestStatusCardProps) {
 					<XCircle size={16} className="text-destructive mt-0.5 shrink-0" />
 				)}
 				<div className="min-w-0">
-					<p className="font-medium">{pending ? "申请审核中" : "申请未通过"}</p>
+					<p className="font-medium">
+						{pending ? t("申请审核中") : t("申请未通过")}
+					</p>
 					<p className="text-muted-foreground mt-1 text-xs leading-relaxed">
 						{pending
-							? "管理员通过后即可进入该域。审核期间你暂时无法进入。"
-							: "你可以重新提交申请，或联系域管理员了解原因。"}
+							? t("管理员通过后即可进入该域。审核期间你暂时无法进入。")
+							: t("你可以重新提交申请，或联系域管理员了解原因。")}
 					</p>
 				</div>
 			</div>
@@ -59,11 +63,11 @@ export function JoinRequestStatusCard(props: JoinRequestStatusCardProps) {
 						disabled={props.cancelling}
 						onClick={props.onCancel}
 					>
-						{props.cancelling ? "撤销中..." : "撤销申请"}
+						{props.cancelling ? t("撤销中...") : t("撤销申请")}
 					</Button>
 				) : (
 					<Button className="flex-1" onClick={props.onReapply}>
-						重新申请
+						{t("重新申请")}
 					</Button>
 				)}
 			</div>

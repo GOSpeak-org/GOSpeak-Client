@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Activity, Headphones, Radio, Users } from "lucide-react";
 import { getMyDomainsDetailed } from "@gospeak/api-client/domain";
 import { useSocketStore } from "@/stores/socketStore";
+import { t } from "@/i18n";
 
 export default function StatusOverview() {
 	const connected = useSocketStore((s) => s.connected);
@@ -17,27 +18,27 @@ export default function StatusOverview() {
 
 	const stats = [
 		{
-			label: "连接状态",
-			value: connected ? "已连接" : "已断开",
-			hint: connected ? "语音服务正常" : "正在重连…",
+			label: t("连接状态"),
+			value: connected ? t("已连接") : t("已断开"),
+			hint: connected ? t("语音服务正常") : t("正在重连…"),
 			icon: Activity,
 		},
 		{
-			label: "我的域",
+			label: t("我的域"),
 			value: String(myDomains.length),
-			hint: "已加入的语音空间",
+			hint: t("已加入的语音空间"),
 			icon: Headphones,
 		},
 		{
-			label: "域内成员",
+			label: t("域内成员"),
 			value: String(totalMembers),
-			hint: "全部我的域累计",
+			hint: t("全部我的域累计"),
 			icon: Users,
 		},
 		{
-			label: "语音频道",
+			label: t("语音频道"),
 			value: String(totalRooms),
-			hint: "全部我的域累计",
+			hint: t("全部我的域累计"),
 			icon: Radio,
 		},
 	];
@@ -45,8 +46,10 @@ export default function StatusOverview() {
 	return (
 		<div className="flex h-full min-h-0 flex-col overflow-y-auto px-3 py-4">
 			<div className="mb-4 min-w-0">
-				<h2 className="text-lg font-semibold">状态概览</h2>
-				<p className="text-muted-foreground text-sm">当前账号与语音状态</p>
+				<h2 className="text-lg font-semibold">{t("状态概览")}</h2>
+				<p className="text-muted-foreground text-sm">
+					{t("当前账号与语音状态")}
+				</p>
 			</div>
 			<div className="flex flex-col gap-2">
 				{stats.map((stat) => (

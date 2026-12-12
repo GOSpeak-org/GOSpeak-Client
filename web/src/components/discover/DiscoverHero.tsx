@@ -2,6 +2,7 @@ import { toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight, Search, Shuffle } from "lucide-react";
 import { socketStore } from "@/stores/socketStore";
+import { t } from "@/i18n";
 
 interface DiscoverHeroProps {
 	value: string;
@@ -15,7 +16,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 
 	const handleJoinRandom = () => {
 		if (!currentDomainUUID) {
-			toast.warning("请先选择域");
+			toast.warning(t("请先选择域"));
 			return;
 		}
 		const rooms = socketStore
@@ -26,7 +27,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 					(room.domain_uuid || "") === currentDomainUUID,
 			);
 		if (rooms.length === 0) {
-			toast.warning("当前域没有可加入的房间");
+			toast.warning(t("当前域没有可加入的房间"));
 			return;
 		}
 		const target = [...rooms].sort((a, b) => b.count - a.count)[0];
@@ -45,7 +46,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 				to: "/domain/$domainUUID",
 				params: { domainUUID: currentDomainUUID },
 			});
-		else toast.warning("请先选择域");
+		else toast.warning(t("请先选择域"));
 	};
 
 	const chipClass =
@@ -74,18 +75,18 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 			/>
 			<div className="relative">
 				<h1 className="text-primary-foreground text-xl font-bold">
-					找到你的下一个语音房
+					{t("找到你的下一个语音房")}
 				</h1>
 				<p className="text-muted-primary-foreground mt-0.5 text-sm">
-					搜索公开语音域，或粘贴好友的邀请码即刻加入
+					{t("搜索公开语音域，或粘贴好友的邀请码即刻加入")}
 				</p>
 				<form onSubmit={props.onSubmit} className="mt-3 flex max-w-xl gap-2">
 					<input
 						type="text"
 						value={props.value}
 						onChange={(e) => props.onChange(e.currentTarget.value)}
-						placeholder="搜索域名称 / 描述，或粘贴邀请码…"
-						aria-label="搜索公开域或输入邀请码"
+						placeholder={t("搜索域名称 / 描述，或粘贴邀请码…")}
+						aria-label={t("搜索公开域或输入邀请码")}
 						className="border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground placeholder:text-faint-primary-foreground h-9 min-w-0 flex-1 rounded-field border px-3 text-sm outline-none"
 					/>
 					<button
@@ -93,7 +94,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 						className="bg-primary-foreground text-primary inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-field px-4 text-sm font-medium transition-opacity hover:opacity-90"
 					>
 						<Search size={16} />
-						搜索
+						{t("搜索")}
 					</button>
 				</form>
 				<div className="mt-3 flex flex-wrap gap-2">
@@ -103,11 +104,11 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 						onClick={handleJoinRandom}
 					>
 						<Shuffle size={16} />
-						随机加入房间
+						{t("随机加入房间")}
 					</button>
 					<button type="button" className={chipClass} onClick={handleGoDomain}>
 						<ArrowUpRight size={16} />
-						前往我的域
+						{t("前往我的域")}
 					</button>
 				</div>
 			</div>

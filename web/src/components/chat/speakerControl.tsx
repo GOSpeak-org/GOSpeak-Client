@@ -1,5 +1,6 @@
 import { HeadphoneOff, Headphones } from "lucide-react";
 import AudioControl from "./audioControl";
+import { t } from "@/i18n";
 
 interface SpeakerControlProps {
 	name?: string;
@@ -19,9 +20,9 @@ export default function SpeakerControl({
 			name={name || "output"}
 			MutedIcon={HeadphoneOff}
 			UnmutedIcon={Headphones}
-			muteLabel="扬声器静音"
-			unmuteLabel="取消扬声器静音"
-			volumeLabel="扬声器音量"
+			muteLabel={t("扬声器静音")}
+			unmuteLabel={t("取消扬声器静音")}
+			volumeLabel={t("扬声器音量")}
 			{...props}
 		/>
 	);

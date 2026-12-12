@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { toast } from "@gospeak/components";
 import { apiErrorMessage } from "@gospeak/api-client";
+import { t } from "@/i18n";
 
 /**
  * 写操作失败提示。
@@ -44,7 +45,7 @@ function alreadyToasted(error: unknown): boolean {
 /** 操作失败：拦截器已提示时静默，否则按后端 msg 提示。返回最终文案供内联展示。 */
 export function toastActionError(
 	error: unknown,
-	fallback = "操作失败",
+	fallback = t("操作失败"),
 ): string {
 	const message = apiErrorMessage(error, fallback);
 	if (!alreadyToasted(error)) toastErrorOnce(message);

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPresetAvatars } from "@gospeak/api-client/user";
+import { t } from "@/i18n";
 
 interface PresetAvatarsProps {
 	/** 当前选中的头像 URL */
@@ -20,10 +21,10 @@ export default function PresetAvatars({
 	return (
 		<div className="w-full">
 			<div className="text-muted-foreground mb-2 text-sm font-medium">
-				预设头像
+				{t("预设头像")}
 			</div>
 			{isLoading ? (
-				<span className="text-muted-foreground text-sm">加载中...</span>
+				<span className="text-muted-foreground text-sm">{t("加载中...")}</span>
 			) : data && data.length > 0 ? (
 				<div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
 					{data.map((url) => (
@@ -37,12 +38,12 @@ export default function PresetAvatars({
 							}`}
 							onClick={() => onSelect(url)}
 						>
-							<img src={url} alt="预设头像" className="rounded-full" />
+							<img src={url} alt={t("预设头像")} className="rounded-full" />
 						</button>
 					))}
 				</div>
 			) : (
-				<div className="text-faint-foreground text-sm">暂无预设头像</div>
+				<div className="text-faint-foreground text-sm">{t("暂无预设头像")}</div>
 			)}
 		</div>
 	);

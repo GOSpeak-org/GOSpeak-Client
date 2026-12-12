@@ -12,6 +12,7 @@ import { resetPassword } from "@gospeak/api-client/auth";
 import PasswordInput from "@/components/common/passwordInput";
 import { sendEmailCode } from "@gospeak/api-client/email";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export interface ForgotPasswordModalProps {
 	open: boolean;
@@ -34,9 +35,9 @@ export default function ForgotPasswordModal({
 		try {
 			await sendEmailCode({ email: email.trim(), scene: "reset_password" });
 			setStep("code");
-			toast.success("验证码已发送");
+			toast.success(t("验证码已发送"));
 		} catch (error) {
-			toastActionError(error, "验证码发送失败");
+			toastActionError(error, t("验证码发送失败"));
 		} finally {
 			setCodeSending(false);
 		}
@@ -48,9 +49,9 @@ export default function ForgotPasswordModal({
 		try {
 			await resetPassword(email, code, pwd);
 			onClose();
-			toast.success("密码已重置，请登录");
+			toast.success(t("密码已重置，请登录"));
 		} catch (error) {
-			toastActionError(error, "密码重置失败");
+			toastActionError(error, t("密码重置失败"));
 		}
 	}
 
@@ -60,56 +61,56 @@ export default function ForgotPasswordModal({
 		<Dialog open onOpenChange={(v) => !v && onClose()}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>重置密码</DialogTitle>
+					<DialogTitle>{t("重置密码")}</DialogTitle>
 				</DialogHeader>
 				{step === "email" ? (
 					<form onSubmit={handleSendCode}>
 						<label className="mb-3 block">
-							<span className="mb-1 block text-sm">邮箱</span>
+							<span className="mb-1 block text-sm">{t("邮箱")}</span>
 							<Input
 								type="email"
 								required
-								placeholder="请输入注册邮箱"
+								placeholder={t("请输入注册邮箱")}
 								value={email}
 								onChange={(e) => setEmail(e.target.value)}
 							/>
 						</label>
 						<Button type="submit" className="w-full" disabled={codeSending}>
-							{codeSending ? "发送中..." : "发送验证码"}
+							{codeSending ? t("发送中...") : t("发送验证码")}
 						</Button>
 					</form>
 				) : (
 					<form onSubmit={handleReset}>
 						<label className="mb-3 block">
-							<span className="mb-1 block text-sm">邮箱</span>
+							<span className="mb-1 block text-sm">{t("邮箱")}</span>
 							<Input type="email" value={email} disabled />
 						</label>
 						<label className="mb-3 block">
-							<span className="mb-1 block text-sm">验证码</span>
+							<span className="mb-1 block text-sm">{t("验证码")}</span>
 							<Input
 								type="text"
-								placeholder="请输入邮箱验证码"
+								placeholder={t("请输入邮箱验证码")}
 								value={code}
 								onChange={(e) => setCode(e.target.value)}
 							/>
 						</label>
 						<label className="mb-3 block">
-							<span className="mb-1 block text-sm">新密码</span>
+							<span className="mb-1 block text-sm">{t("新密码")}</span>
 							<PasswordInput
 								name="newPassword"
-								placeholder="请输入新密码"
+								placeholder={t("请输入新密码")}
 								value={newPassword}
 								onChange={(e) => setNewPassword(e.target.value)}
 							/>
 						</label>
 						<Button type="submit" className="w-full">
-							重置密码
+							{t("重置密码")}
 						</Button>
 					</form>
 				)}
 				<div className="flex justify-end">
 					<Button variant="outline" onClick={onClose}>
-						取消
+						{t("取消")}
 					</Button>
 				</div>
 			</DialogContent>

@@ -9,6 +9,7 @@ import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import { TABS } from "./tab_item";
 import type { SettingTabConfig } from "./tab_item/types";
+import { t } from "@/i18n";
 
 interface SettingModalProps {
 	open: boolean;
@@ -60,12 +61,14 @@ export default function SettingModal({
 				className="surface-glass flex h-[100dvh] w-full max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 @container sm:h-[min(90dvh,820px)] sm:w-[calc(100vw-8rem)] sm:max-w-7xl sm:rounded-2xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
 			>
 				<div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
-					<DialogTitle className="text-base font-semibold">设置</DialogTitle>
+					<DialogTitle className="text-base font-semibold">
+						{t("设置")}
+					</DialogTitle>
 					<Button
 						variant="ghost"
 						className="size-9 shrink-0 rounded-full p-0"
 						onClick={onClose}
-						aria-label="关闭设置"
+						aria-label={t("关闭设置")}
 					>
 						<X size={16} />
 					</Button>

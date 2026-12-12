@@ -1,6 +1,7 @@
 import { Button } from "@gospeak/components";
 import { useState } from "react";
 import { checkMobileUpdate, type ClientUpdateInfo } from "@/utils/clientUpdate";
+import { t } from "@/i18n";
 
 type UpdateStatus =
 	| "idle"
@@ -44,26 +45,27 @@ export function MobileUpdateSection() {
 					disabled={status === "checking"}
 					onClick={() => void check()}
 				>
-					{status === "checking" ? "正在检查…" : "检查更新"}
+					{status === "checking" ? t("正在检查…") : t("检查更新")}
 				</Button>
 			</div>
 
-			{status === "latest" && <p className="text-xs">已是最新版本</p>}
+			{status === "latest" && <p className="text-xs">{t("已是最新版本")}</p>}
 			{status === "incomparable" && (
 				<p className="text-muted-foreground text-xs">
-					当前版本无法比较，请前往发布页查看最新版本。
+					{t("当前版本无法比较，请前往发布页查看最新版本。")}
 				</p>
 			)}
 			{status === "error" && (
 				<p className="text-destructive text-xs" title={error}>
-					检查失败：{error}
+					{t("检查失败：")}
+					{error}
 				</p>
 			)}
 
 			{status === "available" && info && (
 				<div className="border-border bg-muted/40 rounded-sm border px-3 py-2">
 					<div className="text-sm">
-						发现新版本
+						{t("发现新版本")}
 						<span className="ml-2 font-medium">{info.latest}</span>
 					</div>
 					{info.notes ? (
@@ -78,7 +80,7 @@ export function MobileUpdateSection() {
 							rel="noreferrer"
 							className="text-primary mt-2 inline-block text-xs hover:underline"
 						>
-							前往发布页 ↗
+							{t("前往发布页 ↗")}
 						</a>
 					)}
 				</div>

@@ -24,6 +24,7 @@ import { useDomainRoles } from "./hooks/useDomainRoles";
 import { useDomainRooms } from "./hooks/useDomainRooms";
 import { useDomainSettings } from "./hooks/useDomainSettings";
 import { useJoinRequests } from "./hooks/useJoinRequests";
+import { t } from "@/i18n";
 
 export {
 	type DomainFormErrors,
@@ -33,7 +34,7 @@ export {
 export const Route = createFileRoute("/(app)/manage/domains/$domainUUID/")({
 	component: RouteComponent,
 	staticData: {
-		title: "域管理",
+		title: t("域管理"),
 	},
 });
 
@@ -103,7 +104,7 @@ export function RouteComponent() {
 
 	useEffect(() => {
 		if (domain) {
-			document.title = `${domain.name} 管理 | GOSpeak`;
+			document.title = t("{{p0}} 管理 | GOSpeak", { p0: domain.name });
 		}
 	}, [domain]);
 
@@ -121,8 +122,8 @@ export function RouteComponent() {
 			<ManagePage className="min-h-full w-full">
 				<ManageHeader
 					icon={<Settings2 size={20} />}
-					title={domain?.name || "域管理"}
-					description={domain?.description || "管理域设置与成员"}
+					title={domain?.name || t("域管理")}
+					description={domain?.description || t("管理域设置与成员")}
 					actions={
 						<Link
 							to="/domain/$domainUUID"
@@ -130,7 +131,7 @@ export function RouteComponent() {
 							className="hover:bg-muted inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-sm transition-colors"
 						>
 							<ArrowLeft size={16} />
-							返回
+							{t("返回")}
 						</Link>
 					}
 				/>
@@ -141,7 +142,7 @@ export function RouteComponent() {
 						onRetry={() =>
 							void domainStore.loadMyPermissions(uuid).catch(() => {})
 						}
-						retryText="重试"
+						retryText={t("重试")}
 						compact
 						className="border-warning/40 bg-warning/10 mb-1 rounded-sm border"
 					/>
@@ -286,7 +287,7 @@ export function RouteComponent() {
 
 				<AsyncState
 					loading={!domain && !domainError}
-					loadingText="正在加载域"
+					loadingText={t("正在加载域")}
 					skeleton={
 						<div className="flex flex-col gap-4 p-2">
 							<Skeleton className="h-7 w-56" />
@@ -294,9 +295,13 @@ export function RouteComponent() {
 							<Skeleton className="h-28 w-full rounded-lg" />
 						</div>
 					}
-					error={!domain && domainError ? `域加载失败：${domainError}` : null}
+					error={
+						!domain && domainError
+							? t("域加载失败：{{domainError}}", { domainError: domainError })
+							: null
+					}
 					onRetry={retryDomain}
-					retryText="重试"
+					retryText={t("重试")}
 				/>
 			</ManagePage>
 

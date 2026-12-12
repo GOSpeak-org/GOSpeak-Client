@@ -25,6 +25,7 @@ import {
 } from "@gospeak/api-client/domain";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 const UNGROUPED = "__ungrouped__";
 
@@ -51,7 +52,7 @@ function SortableHandle({ id }: { id: string }) {
 		<button
 			ref={setNodeRef}
 			type="button"
-			aria-label="拖拽排序"
+			aria-label={t("拖拽排序")}
 			style={{
 				transform: transform
 					? `translate3d(${transform.x}px, ${transform.y}px, 0)`
@@ -128,7 +129,7 @@ export default function DomainRoomLayoutPanel({
 		}));
 		next.splice(Math.min(layout.ungrouped_position, next.length), 0, {
 			uuid: UNGROUPED,
-			name: "未分组",
+			name: t("未分组"),
 			rooms: layout.ungrouped,
 		});
 		setBlocks(next);
@@ -202,10 +203,10 @@ export default function DomainRoomLayoutPanel({
 
 	const nextGroupName = (list: Block[]) => {
 		const taken = new Set(list.map((b) => b.name));
-		if (!taken.has("新分组")) return "新分组";
+		if (!taken.has(t("新分组"))) return t("新分组");
 		let index = 2;
-		while (taken.has(`新分组 ${index}`)) index += 1;
-		return `新分组 ${index}`;
+		while (taken.has(t("新分组 {{index}}", { index: index }))) index += 1;
+		return t("新分组 {{index}}", { index: index });
 	};
 
 	const addGroup = () => {
@@ -234,10 +235,10 @@ export default function DomainRoomLayoutPanel({
 		setSaving(true);
 		try {
 			await saveRoomLayout(req);
-			toast.success("布局已保存");
+			toast.success(t("布局已保存"));
 			onSaved?.();
 		} catch (error) {
-			toastActionError(error, "保存布局失败");
+			toastActionError(error, t("保存布局失败"));
 			console.error(apiErrorMessage(error));
 		} finally {
 			setSaving(false);
@@ -289,7 +290,7 @@ export default function DomainRoomLayoutPanel({
 										</span>
 									)}
 									<span className="text-faint-foreground text-2xs">
-										{block.rooms.length} 个房间
+										{block.rooms.length} {t("个房间")}
 									</span>
 								</div>
 								<SortableContext
@@ -306,7 +307,7 @@ export default function DomainRoomLayoutPanel({
 										))}
 										{block.rooms.length === 0 && (
 											<div className="text-faint-foreground px-2 py-1 text-xs">
-												暂无房间
+												{t("暂无房间")}
 											</div>
 										)}
 									</div>
@@ -336,7 +337,7 @@ export default function DomainRoomLayoutPanel({
 								{activeDrag.block.name}
 							</span>
 							<span className="text-faint-foreground text-2xs">
-								{activeDrag.block.rooms.length} 个房间
+								{activeDrag.block.rooms.length} {t("个房间")}
 							</span>
 						</div>
 					) : null}
@@ -346,7 +347,7 @@ export default function DomainRoomLayoutPanel({
 				<div className="flex items-center gap-2">
 					<Button type="button" size="xs" variant="outline" onClick={addGroup}>
 						<Plus size={14} />
-						新增分组
+						{t("新增分组")}
 					</Button>
 					<Button
 						type="button"
@@ -355,7 +356,7 @@ export default function DomainRoomLayoutPanel({
 						onClick={() => void save()}
 					>
 						<Save size={14} />
-						保存布局
+						{t("保存布局")}
 					</Button>
 				</div>
 			)}

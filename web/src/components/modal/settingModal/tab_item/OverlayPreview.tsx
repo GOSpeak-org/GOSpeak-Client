@@ -1,5 +1,6 @@
 import { Mic, MicOff } from "lucide-react";
 import { useState } from "react";
+import { t } from "@/i18n";
 
 interface PreviewMember {
 	name: string;
@@ -10,9 +11,9 @@ interface PreviewMember {
 
 // 固定示例成员，对齐 Go overlay_view.go 的 hudRow：发言者排前、静音者显示 MicOff。
 const MEMBERS: PreviewMember[] = [
-	{ name: "阿星", initial: "星", speaking: true, muted: false },
-	{ name: "小微", initial: "微", speaking: false, muted: true },
-	{ name: "老王", initial: "王", speaking: false, muted: false },
+	{ name: t("阿星"), initial: t("星"), speaking: true, muted: false },
+	{ name: t("小微"), initial: t("微"), speaking: false, muted: true },
+	{ name: t("老王"), initial: t("王"), speaking: false, muted: false },
 ];
 
 /**
@@ -39,14 +40,14 @@ export function OverlayPreview({
 			}`}
 		>
 			<div className="flex items-center justify-between gap-2">
-				<span className="text-muted-foreground text-xs">效果预览</span>
+				<span className="text-muted-foreground text-xs">{t("效果预览")}</span>
 				<button
 					type="button"
-					aria-label="切换背景"
+					aria-label={t("切换背景")}
 					className="text-muted-foreground hover:text-foreground cursor-pointer text-xs"
 					onClick={() => setDark((d) => !d)}
 				>
-					{dark ? "深色背景" : "浅色背景"}
+					{dark ? t("深色背景") : t("浅色背景")}
 				</button>
 			</div>
 
@@ -111,7 +112,7 @@ export function OverlayPreview({
 
 			{!enabled && (
 				<p className="text-muted-foreground text-xs">
-					覆盖层已关闭，开启后显示实际效果
+					{t("覆盖层已关闭，开启后显示实际效果")}
 				</p>
 			)}
 		</div>

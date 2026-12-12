@@ -8,6 +8,7 @@ import {
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export function useDomainMembers(uuid: string) {
 	const memberCache = useDomainStore((s) => s.memberCache);
@@ -27,7 +28,7 @@ export function useDomainMembers(uuid: string) {
 		domainStore.setMemberCache(uuid, value);
 	const reconcileMembers = () =>
 		domainStore.loadMembers(uuid).catch(() => {
-			toast.warning("操作已生效，但成员列表刷新失败");
+			toast.warning(t("操作已生效，但成员列表刷新失败"));
 		});
 
 	async function changeRole(userUUID: string, roleName: string) {
@@ -42,8 +43,8 @@ export function useDomainMembers(uuid: string) {
 			restore: writeMembers,
 			request: () => updateDomainMemberRole(uuid, userUUID, roleName),
 			settle: reconcileMembers,
-			onError: (err) => toastActionError(err, "成员角色更新失败"),
-			onSuccess: () => toast.success("成员角色已更新"),
+			onError: (err) => toastActionError(err, t("成员角色更新失败")),
+			onSuccess: () => toast.success(t("成员角色已更新")),
 		});
 	}
 
@@ -70,10 +71,11 @@ export function useDomainMembers(uuid: string) {
 				restore: writeMembers,
 				request: () => kickDomainMember(uuid, target.user_uuid),
 				settle: reconcileMembers,
-				onError: (err) => setKickError(toastActionError(err, "移出成员失败")),
+				onError: (err) =>
+					setKickError(toastActionError(err, t("移出成员失败"))),
 				onSuccess: () => {
 					setKickTarget(null);
-					toast.success("成员已移出域");
+					toast.success(t("成员已移出域"));
 				},
 			});
 		} finally {

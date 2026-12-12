@@ -6,6 +6,7 @@ import {
 	useTypingStore,
 } from "@/stores/typingStore";
 import { useUserStore } from "@/stores/userStore";
+import { t } from "@/i18n";
 
 /**
  * 当前活跃（非自己、未过期）输入者中最早的过期时间；没有则返回 null。
@@ -68,10 +69,10 @@ export default function TypingIndicator() {
 
 	const label =
 		names.length === 1
-			? `${names[0]} 正在输入…`
+			? t("{{p0}} 正在输入…", { p0: names[0] })
 			: names.length <= 3
-				? `${names.join("、")} 正在输入…`
-				: `${names.length} 人正在输入…`;
+				? t("{{p0}} 正在输入…", { p0: names.join("、") })
+				: t("{{p0}} 人正在输入…", { p0: names.length });
 
 	return (
 		<div

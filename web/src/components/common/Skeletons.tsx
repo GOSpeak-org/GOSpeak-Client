@@ -1,10 +1,11 @@
 import { Skeleton } from "@gospeak/components";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import { t } from "@/i18n";
 
 /** 加载区域的语义外壳：role=status + sr-only 文案，骨架块自身对读屏隐藏。 */
 export function LoadingRegion({
-	label = "加载中",
+	label = t("加载中"),
 	className,
 	children,
 }: {
@@ -34,11 +35,11 @@ export function AppLoadingSpinner() {
 	return (
 		<div
 			role="status"
-			aria-label="正在加载"
+			aria-label={t("正在加载")}
 			className="flex min-h-[calc(100dvh-var(--mygo-titlebar-height,0px))] w-full items-center justify-center"
 		>
 			<LoaderCircle className="text-primary size-8 animate-spin" />
-			<span className="sr-only">正在加载</span>
+			<span className="sr-only">{t("正在加载")}</span>
 		</div>
 	);
 }
@@ -46,7 +47,7 @@ export function AppLoadingSpinner() {
 /** 整页骨架：Suspense fallback，保留既有 aria-label 契约。 */
 export function SkeletonPage() {
 	return (
-		<LoadingRegion label="页面加载中" className="h-full p-4">
+		<LoadingRegion label={t("页面加载中")} className="h-full p-4">
 			<div className="flex h-full w-full flex-col gap-3">
 				<Skeleton className="h-6 w-40" />
 				<Skeleton className="h-24 w-full rounded-lg" />

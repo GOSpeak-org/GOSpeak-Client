@@ -5,6 +5,7 @@ import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import MessageInput from "./MessageInput";
 import MessageList from "./MessageList";
 import TypingIndicator from "./TypingIndicator";
+import { t } from "@/i18n";
 
 /**
  * 文字频道面板（Discord 版）：标题栏由 ChannelHeader 统一托管，
@@ -34,7 +35,7 @@ export default function TextRoomPanel() {
 		return (
 			<div className="text-faint-foreground flex h-full flex-col items-center justify-center gap-2 text-sm select-none">
 				<Hash size={32} strokeWidth={1.5} />
-				<span>从左侧选择一个文字频道开始聊天</span>
+				<span>{t("从左侧选择一个文字频道开始聊天")}</span>
 			</div>
 		);
 	}
@@ -46,19 +47,20 @@ export default function TextRoomPanel() {
 		<div className="flex h-full min-h-0 flex-col">
 			{searchActive && (
 				<div className="border-border text-muted-foreground border-b px-4 py-1.5 text-xs">
-					找到 {searchResults.length} 条匹配消息
+					{t("找到")}
+					{searchResults.length} {t("条匹配消息")}
 				</div>
 			)}
 			{threadParent && (
 				<div className="border-border text-muted-foreground flex shrink-0 items-center gap-2 border-b px-4 py-1.5 text-xs">
 					<CornerDownRight size={14} />
-					<span>线程视图</span>
+					<span>{t("线程视图")}</span>
 					<button
 						type="button"
 						className="text-foreground hover:underline ml-auto cursor-pointer"
 						onClick={exitThread}
 					>
-						退出线程
+						{t("退出线程")}
 					</button>
 				</div>
 			)}
@@ -69,14 +71,15 @@ export default function TextRoomPanel() {
 						<Hash size={24} strokeWidth={2} className="text-foreground" />
 					</div>
 					<h1 className="text-foreground text-xl leading-tight font-bold">
-						欢迎来到 #{textRoomName}！
+						{t("欢迎来到 #")}
+						{textRoomName}！
 					</h1>
 					<p className="text-muted-foreground mt-0.5 text-sm">
-						这是{" "}
+						{t("这是")}{" "}
 						<strong className="text-foreground font-semibold">
 							#{textRoomName}
 						</strong>{" "}
-						频道的开始。
+						{t("频道的开始。")}
 					</p>
 				</div>
 			)}

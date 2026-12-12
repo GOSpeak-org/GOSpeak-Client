@@ -2,6 +2,7 @@ import { Button, Input } from "@gospeak/components";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import PasswordInput from "@/components/common/passwordInput";
+import { t } from "@/i18n";
 
 export interface InviteRegisterSubmit {
 	username: string;
@@ -40,29 +41,31 @@ export function InviteRegisterForm(props: InviteRegisterFormProps) {
 		setTouched((state) => (state[field] ? state : { ...state, [field]: true }));
 
 	const usernameError =
-		touched.username && !username.trim() ? "用户名 是必填项" : "";
+		touched.username && !username.trim() ? t("用户名 是必填项") : "";
 	// 密码少于 8 位原先被 submit 静默拦截（只有 placeholder 提示），
 	// 这里补成可见错误，blur/change 后立即反馈。
 	const passwordError = !touched.password
 		? ""
 		: !password
-			? "密码 是必填项"
+			? t("密码 是必填项")
 			: password.length < 8
-				? "密码至少 8 位"
+				? t("密码至少 8 位")
 				: "";
 	const emailError =
 		props.emailRequired && touched.email && !email.trim()
-			? "邮箱 是必填项"
+			? t("邮箱 是必填项")
 			: "";
 	const emailCodeError =
 		props.emailRequired &&
 		email.trim() &&
 		touched.emailCode &&
 		!emailCode.trim()
-			? "验证码 是必填项"
+			? t("验证码 是必填项")
 			: "";
 
-	const submitLabel = props.requiresApproval ? "注册并提交申请" : "注册并加入";
+	const submitLabel = props.requiresApproval
+		? t("注册并提交申请")
+		: t("注册并加入");
 
 	function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
@@ -88,16 +91,16 @@ export function InviteRegisterForm(props: InviteRegisterFormProps) {
 	return (
 		<form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
 			<p className="text-muted-foreground text-sm leading-6">
-				注册后
+				{t("注册后")}
 				{props.requiresApproval
-					? "提交加入申请，管理员通过后即可进入"
-					: "立即加入"}
+					? t("提交加入申请，管理员通过后即可进入")
+					: t("立即加入")}
 				「{props.domainName}」。
 			</p>
 
 			<label className="block">
 				<span className="text-muted-foreground mb-1 block text-xs font-medium">
-					用户名
+					{t("用户名")}
 				</span>
 				<Input
 					value={username}
@@ -118,12 +121,12 @@ export function InviteRegisterForm(props: InviteRegisterFormProps) {
 
 			<label className="block">
 				<span className="text-muted-foreground mb-1 block text-xs font-medium">
-					密码
+					{t("密码")}
 				</span>
 				<PasswordInput
 					value={password}
 					autoComplete="new-password"
-					placeholder="至少 8 位"
+					placeholder={t("至少 8 位")}
 					aria-invalid={Boolean(passwordError)}
 					onChange={(e) => setPassword(e.currentTarget.value)}
 					onBlur={() => touch("password")}
@@ -137,19 +140,20 @@ export function InviteRegisterForm(props: InviteRegisterFormProps) {
 
 			<label className="block">
 				<span className="text-muted-foreground mb-1 block text-xs font-medium">
-					昵称（选填）
+					{t("昵称（选填）")}
 				</span>
 				<Input
 					value={nickname}
 					maxLength={32}
-					placeholder="不填则使用用户名"
+					placeholder={t("不填则使用用户名")}
 					onChange={(e) => setNickname(e.currentTarget.value)}
 				/>
 			</label>
 
 			<label className="block">
 				<span className="text-muted-foreground mb-1 block text-xs font-medium">
-					邮箱{props.emailRequired ? "" : "（选填）"}
+					{t("邮箱")}
+					{props.emailRequired ? "" : t("（选填）")}
 				</span>
 				<Input
 					type="email"
@@ -170,7 +174,7 @@ export function InviteRegisterForm(props: InviteRegisterFormProps) {
 				<div className="flex gap-2">
 					<Input
 						value={emailCode}
-						placeholder="验证码"
+						placeholder={t("验证码")}
 						aria-invalid={Boolean(emailCodeError)}
 						onChange={(e) => setEmailCode(e.currentTarget.value)}
 						onBlur={() => touch("emailCode")}
@@ -182,10 +186,10 @@ export function InviteRegisterForm(props: InviteRegisterFormProps) {
 						onClick={() => props.onSendEmailCode(email.trim())}
 					>
 						{props.codeSending
-							? "发送中..."
+							? t("发送中...")
 							: props.codeCountdown > 0
-								? `${props.codeCountdown}s 后重发`
-								: "发送验证码"}
+								? t("{{p0}}s 后重发", { p0: props.codeCountdown })
+								: t("发送验证码")}
 					</Button>
 				</div>
 			)}

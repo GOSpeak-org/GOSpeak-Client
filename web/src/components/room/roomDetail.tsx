@@ -14,6 +14,7 @@ import {
 	useSocketStore,
 } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
+import { t } from "@/i18n";
 
 /** 空成员列表保持同一引用，让 sortedMembers 的 useMemo 真正生效。 */
 const NO_MEMBERS: MemberInfo[] = [];
@@ -83,7 +84,7 @@ export default function RoomDetail() {
 			{!selectedRoom ? (
 				<div className="text-faint-foreground flex h-full flex-col items-center justify-center gap-2 text-xs">
 					<Volume2 size={32} strokeWidth={1.5} />
-					<span>请从左侧选择一个房间</span>
+					<span>{t("请从左侧选择一个房间")}</span>
 				</div>
 			) : !isJoined ? (
 				/* 未加入时状态直接作为面板内容，而不是盖在成员网格上的浮层卡片：
@@ -92,7 +93,7 @@ export default function RoomDetail() {
 					roomName={selectedRoom.name}
 					failed={phase === "failed"}
 					message={failedMessage || phaseLabel}
-					loadingLabel={isLoading ? phaseLabel : "准备加入..."}
+					loadingLabel={isLoading ? phaseLabel : t("准备加入...")}
 					needsPassword={needsPassword}
 					onRetry={retry}
 					onReenterPassword={() => setReenterPassword(true)}
@@ -132,7 +133,7 @@ export default function RoomDetail() {
 							))
 						) : (
 							<div className="text-faint-foreground col-span-full flex h-32 items-center justify-center text-xs">
-								已连接，等待成员加入
+								{t("已连接，等待成员加入")}
 							</div>
 						)}
 					</div>
@@ -193,7 +194,7 @@ function JoinStatus({
 				}
 				error={failed ? message : null}
 				onRetry={onRetry}
-				retryText="重试"
+				retryText={t("重试")}
 			/>
 			{/* 密码错误时只点「重试」会继续用旧密码，保留重新输入入口 */}
 			{failed && needsPassword && (
@@ -202,7 +203,7 @@ function JoinStatus({
 					className="bg-primary text-primary-foreground inline-flex h-9 cursor-pointer items-center rounded-sm px-4 text-sm font-medium hover:opacity-90"
 					onClick={onReenterPassword}
 				>
-					重新输入密码
+					{t("重新输入密码")}
 				</button>
 			)}
 		</div>

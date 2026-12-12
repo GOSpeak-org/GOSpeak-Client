@@ -11,6 +11,7 @@ import { parseInviteLink, type ParsedInviteLink } from "@/utils/domainInvite";
 import { clearPendingInvite, setPendingInvite } from "@/utils/pendingInvite";
 import { createServerConfig as createMobileServerConfig } from "@gospeak/mobile-capabilities";
 import { setPublicBaseUrl } from "@/utils/publicBaseUrl";
+import { t } from "@/i18n";
 
 /**
  * 服务器地址输入框。桌面端保存后由宿主切换回环代理并刷新；移动端直接让
@@ -104,7 +105,7 @@ export default function ServerUrlField({
 					setStatus("success");
 				} catch (error) {
 					setErrorMessage(
-						error instanceof Error ? error.message : "保存失败，请重试",
+						error instanceof Error ? error.message : t("保存失败，请重试"),
 					);
 					setStatus("error");
 				}
@@ -139,7 +140,7 @@ export default function ServerUrlField({
 	return (
 		<div className={className}>
 			<label className="block">
-				<span className="mb-1 block text-sm">服务器地址</span>
+				<span className="mb-1 block text-sm">{t("服务器地址")}</span>
 				<Input
 					type="text"
 					value={value}
@@ -172,25 +173,25 @@ export default function ServerUrlField({
 					onClick={() => persist()}
 				>
 					{status === "saving"
-						? "正在连接…"
+						? t("正在连接…")
 						: status === "success"
-							? "已连接"
-							: "连接服务器"}
+							? t("已连接")
+							: t("连接服务器")}
 				</Button>
 			)}
 
 			{!mobile && invite && (
 				<div className="border-primary/40 bg-primary/5 mt-2 flex flex-col gap-2 rounded-sm border px-3 py-2">
 					<p className="text-sm">
-						检测到邀请链接
+						{t("检测到邀请链接")}
 						<code className="text-primary mx-1 font-semibold">
 							{invite.code}
 						</code>
-						{invite.server ? `（服务器 ${invite.server}）` : ""}
+						{invite.server ? t("（服务器 {{p0}}）", { p0: invite.server }) : ""}
 					</p>
 					<div className="flex gap-2">
 						<Button size="sm" onClick={() => void enterInvite(invite)}>
-							连接并加入
+							{t("连接并加入")}
 						</Button>
 						<Button
 							size="sm"
@@ -200,7 +201,7 @@ export default function ServerUrlField({
 								setValue(saved);
 							}}
 						>
-							忽略
+							{t("忽略")}
 						</Button>
 					</div>
 				</div>
@@ -208,23 +209,25 @@ export default function ServerUrlField({
 
 			{status === "saving" ? (
 				<p className="text-muted-foreground mt-1 text-xs">
-					正在连接服务器并刷新…
+					{t("正在连接服务器并刷新…")}
 				</p>
 			) : status === "success" ? (
 				<p className="text-primary mt-1 text-xs">
-					服务器地址已更新，正在重新连接…
+					{t("服务器地址已更新，正在重新连接…")}
 				</p>
 			) : status === "error" ? (
 				<p className="text-destructive mt-1 text-xs">
-					{errorMessage || "保存失败，请重试。"}
+					{errorMessage || t("保存失败，请重试。")}
 				</p>
 			) : (
 				<p className="text-faint-foreground mt-1 text-xs">
 					{mobile
-						? "填写自托管服务器地址，保存后客户端会切换服务器并刷新。"
+						? t("填写自托管服务器地址，保存后客户端会切换服务器并刷新。")
 						: inDesktop()
-							? "登录前填写要连接的 GOSpeak 服务器，也可以直接粘贴邀请链接；保存在本机，保存后自动连接并刷新。"
-							: "登录前填写要连接的 GOSpeak 服务器。"}
+							? t(
+									"登录前填写要连接的 GOSpeak 服务器，也可以直接粘贴邀请链接；保存在本机，保存后自动连接并刷新。",
+								)
+							: t("登录前填写要连接的 GOSpeak 服务器。")}
 				</p>
 			)}
 		</div>

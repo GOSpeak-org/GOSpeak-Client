@@ -15,6 +15,7 @@ import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import { socketStore } from "@/stores/socketStore";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 interface MemberActionsMenuProps {
 	userUUID: string;
@@ -50,14 +51,14 @@ export default function MemberActionsMenu({
 				user_uuid: userUUID,
 				duration,
 				permanent,
-				reason: "房间成员管理",
+				reason: t("房间成员管理"),
 			}),
 		onSuccess: () => {
-			toast.success(permanent ? "已永久禁言该成员" : "该成员已被禁言");
+			toast.success(permanent ? t("已永久禁言该成员") : t("该成员已被禁言"));
 			setMuteOpen(false);
 			onClose();
 		},
-		onError: (error) => toastActionError(error, "禁言失败"),
+		onError: (error) => toastActionError(error, t("禁言失败")),
 	});
 
 	const handleKick = () => {
@@ -100,14 +101,14 @@ export default function MemberActionsMenu({
 							onSelect={() => setKickOpen(true)}
 						>
 							<UserMinus size={16} className="shrink-0" />
-							踢出房间
+							{t("踢出房间")}
 						</DropdownMenuItem>
 					)}
 					{canKick && canMute && <DropdownMenuSeparator />}
 					{canMute && (
 						<DropdownMenuItem onSelect={() => setMuteOpen(true)}>
 							<VolumeX size={16} className="shrink-0" />
-							禁言
+							{t("禁言")}
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuContent>
@@ -115,9 +116,11 @@ export default function MemberActionsMenu({
 
 			<ConfirmModal
 				open={kickOpen}
-				title="踢出房间"
-				message={`确定将「${displayName}」踢出当前房间吗？`}
-				confirmText="踢出"
+				title={t("踢出房间")}
+				message={t("确定将「{{displayName}}」踢出当前房间吗？", {
+					displayName: displayName,
+				})}
+				confirmText={t("踢出")}
 				confirmVariant="destructive"
 				onClose={() => setKickOpen(false)}
 				onConfirm={handleKick}
@@ -125,13 +128,13 @@ export default function MemberActionsMenu({
 
 			<ConfirmModal
 				open={muteOpen}
-				title="禁言成员"
-				confirmText={muteMutation.isPending ? "禁言中…" : "禁言"}
+				title={t("禁言成员")}
+				confirmText={muteMutation.isPending ? t("禁言中…") : t("禁言")}
 				loading={muteMutation.isPending}
 				confirmVariant="destructive"
 				message={
 					<div className="flex flex-col gap-3">
-						<div>选择禁言时长，禁言期间该成员无法发言。</div>
+						<div>{t("选择禁言时长，禁言期间该成员无法发言。")}</div>
 						<MuteDurationPicker
 							permanent={permanent}
 							duration={duration}

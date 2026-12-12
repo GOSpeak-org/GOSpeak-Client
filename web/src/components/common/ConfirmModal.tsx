@@ -7,6 +7,7 @@ import {
 } from "@gospeak/components";
 import { Loader2 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { t } from "@/i18n";
 
 export interface ConfirmModalProps {
 	open: boolean;
@@ -56,14 +57,16 @@ export default function ConfirmModal({
 		<Dialog open={open} onOpenChange={(v) => !v && requestClose()}>
 			<DialogContent showClose={false} className="max-w-md">
 				<DialogTitle className="mb-3 text-lg font-bold">
-					{title ?? "请确认"}
+					{title ?? t("请确认")}
 				</DialogTitle>
 				<div className="text-foreground text-sm leading-6">{message}</div>
 
 				{confirmPhrase && (
 					<div className="mt-3 flex flex-col gap-1.5">
 						<label htmlFor={inputId} className="text-muted-foreground text-xs">
-							请输入「{confirmPhrase}」以确认
+							{t("请输入「")}
+							{confirmPhrase}
+							{t("」以确认")}
 						</label>
 						<Input
 							id={inputId}
@@ -82,7 +85,7 @@ export default function ConfirmModal({
 
 				<div className="mt-4 flex justify-end gap-2">
 					<Button variant="outline" disabled={loading} onClick={requestClose}>
-						{cancelText ?? "取消"}
+						{cancelText ?? t("取消")}
 					</Button>
 					<Button
 						variant={confirmVariant}
@@ -90,7 +93,7 @@ export default function ConfirmModal({
 						onClick={() => void onConfirm()}
 					>
 						{loading && <Loader2 className="size-4 animate-spin" />}
-						{confirmText ?? "确认"}
+						{confirmText ?? t("确认")}
 					</Button>
 				</div>
 			</DialogContent>

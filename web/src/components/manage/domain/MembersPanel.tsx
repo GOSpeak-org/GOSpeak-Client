@@ -2,6 +2,7 @@ import type { DomainMember } from "@gospeak/api-client/domain";
 import DomainMemberTable from "@/components/manage/domain/DomainMemberTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { btnGhostXs } from "./shared";
+import { t } from "@/i18n";
 
 export interface MembersPanelProps {
 	members: DomainMember[];
@@ -34,8 +35,8 @@ export function MembersPanel({
 }: MembersPanelProps) {
 	return (
 		<ManageSection
-			title="成员管理"
-			description={`${members.length} 位成员`}
+			title={t("成员管理")}
+			description={t("{{p0}} 位成员", { p0: members.length })}
 			className="min-w-0"
 			padded={false}
 			actions={
@@ -45,7 +46,7 @@ export function MembersPanel({
 					disabled={loading || kicking}
 					onClick={onRefresh}
 				>
-					刷新
+					{t("刷新")}
 				</button>
 			}
 		>

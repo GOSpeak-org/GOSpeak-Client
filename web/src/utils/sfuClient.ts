@@ -7,6 +7,7 @@ import {
 } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
 import { isOnline } from "@/utils/connectivity";
+import { t } from "@/i18n";
 
 const STORAGE_LAST_SFU_PROVIDER = "lastSfuProvider";
 
@@ -56,7 +57,7 @@ export async function loadSfuClient(
 			...options,
 		});
 	} catch (error) {
-		toast.error("新语音后端资源加载失败，请刷新后重试");
+		toast.error(t("新语音后端资源加载失败，请刷新后重试"));
 		throw error;
 	}
 }

@@ -24,6 +24,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/storage/")({
 	beforeLoad: () => {
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/(app)/manage/storage/")({
 	},
 	component: StoragePage,
 	staticData: {
-		title: "存储",
+		title: t("存储"),
 	},
 });
 
@@ -107,9 +108,9 @@ function StoragePage() {
 			setSecretKeySet(!!saved.secret_key_set);
 			setAccessKey("");
 			setSecretKey("");
-			toast.success("存储配置已保存");
+			toast.success(t("存储配置已保存"));
 		} catch (error) {
-			toastActionError(error, "保存存储配置失败");
+			toastActionError(error, t("保存存储配置失败"));
 		} finally {
 			setSaving(false);
 		}
@@ -120,9 +121,9 @@ function StoragePage() {
 		setTesting(true);
 		try {
 			await testStorageConfig(buildInput());
-			toast.success("连接测试通过");
+			toast.success(t("连接测试通过"));
 		} catch (error) {
-			toastActionError(error, "连接测试失败");
+			toastActionError(error, t("连接测试失败"));
 		} finally {
 			setTesting(false);
 		}
@@ -132,15 +133,18 @@ function StoragePage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<HardDrive size={20} />}
-				title="存储"
-				description="配置上传后端与访问规则"
+				title={t("存储")}
+				description={t("配置上传后端与访问规则")}
 			/>
 
 			{isLoading ? (
 				<ManageLoading />
 			) : (
 				<>
-					<ManageSection title="存储后端" description="选择对象存储或本地磁盘">
+					<ManageSection
+						title={t("存储后端")}
+						description={t("选择对象存储或本地磁盘")}
+					>
 						<div className="flex flex-wrap gap-3">
 							<RadioGroup
 								value={providerType}
@@ -151,11 +155,11 @@ function StoragePage() {
 							>
 								<label className="border-border bg-card flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2">
 									<RadioGroupItem value="s3" />
-									<span className="text-sm">S3 兼容存储</span>
+									<span className="text-sm">{t("S3 兼容存储")}</span>
 								</label>
 								<label className="border-border bg-card flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2">
 									<RadioGroupItem value="local" />
-									<span className="text-sm">本地存储</span>
+									<span className="text-sm">{t("本地存储")}</span>
 								</label>
 							</RadioGroup>
 						</div>
@@ -163,8 +167,8 @@ function StoragePage() {
 
 					{providerType === "s3" && (
 						<ManageSection
-							title="S3 配置"
-							description="密钥留空表示保留已有配置"
+							title={t("S3 配置")}
+							description={t("密钥留空表示保留已有配置")}
 						>
 							<div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
 								<label className="block">
@@ -208,7 +212,7 @@ function StoragePage() {
 										autoComplete="off"
 										className={inputClass}
 										placeholder={
-											accessKeySet ? "已配置，留空保留" : "Access Key"
+											accessKeySet ? t("已配置，留空保留") : "Access Key"
 										}
 										aria-label="Access Key"
 										value={accessKey}
@@ -222,7 +226,7 @@ function StoragePage() {
 										autoComplete="off"
 										className={inputClass}
 										placeholder={
-											secretKeySet ? "已配置，留空保留" : "Secret Key"
+											secretKeySet ? t("已配置，留空保留") : "Secret Key"
 										}
 										aria-label="Secret Key"
 										value={secretKey}
@@ -234,8 +238,8 @@ function StoragePage() {
 					)}
 
 					<ManageSection
-						title="通用配置"
-						description="公开访问地址、路径与上传限制"
+						title={t("通用配置")}
+						description={t("公开访问地址、路径与上传限制")}
 						actions={
 							<div className="flex gap-2">
 								<button
@@ -244,7 +248,7 @@ function StoragePage() {
 									disabled={testing || saving}
 									onClick={handleTestConnection}
 								>
-									{testing ? "测试中..." : "测试连接"}
+									{testing ? t("测试中...") : t("测试连接")}
 								</button>
 								<button
 									type="button"
@@ -252,45 +256,49 @@ function StoragePage() {
 									disabled={saving || testing}
 									onClick={handleSave}
 								>
-									{saving ? "保存中..." : "保存配置"}
+									{saving ? t("保存中...") : t("保存配置")}
 								</button>
 							</div>
 						}
 					>
 						<label className="block">
-							<span className={labelClass}>公开访问基础 URL（可选）</span>
+							<span className={labelClass}>
+								{t("公开访问基础 URL（可选）")}
+							</span>
 							<input
 								type="text"
 								className={inputClass}
-								placeholder="https://cdn.example.com（留空则自动拼接）"
-								aria-label="公开访问基础 URL"
+								placeholder={t("https://cdn.example.com（留空则自动拼接）")}
+								aria-label={t("公开访问基础 URL")}
 								value={publicBaseURL}
 								onChange={(e) => setPublicBaseURL(e.target.value)}
 							/>
 							<p className="text-faint-foreground mt-1 text-xs">
-								用于 CDN 或自定义域名，留空时 S3 自动拼接、本地用 /uploads 前缀
+								{t(
+									"用于 CDN 或自定义域名，留空时 S3 自动拼接、本地用 /uploads 前缀",
+								)}
 							</p>
 						</label>
 						<div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
 							<label className="block">
-								<span className={labelClass}>路径前缀</span>
+								<span className={labelClass}>{t("路径前缀")}</span>
 								<input
 									type="text"
 									className={inputClass}
 									placeholder="uploads/"
-									aria-label="路径前缀"
+									aria-label={t("路径前缀")}
 									value={pathPrefix}
 									onChange={(e) => setPathPrefix(e.target.value)}
 									disabled={providerType === "local"}
 								/>
 							</label>
 							<label className="block">
-								<span className={labelClass}>最大文件大小 (MB)</span>
+								<span className={labelClass}>{t("最大文件大小 (MB)")}</span>
 								<input
 									type="number"
 									className={inputClass}
 									min={1}
-									aria-label="最大文件大小 (MB)"
+									aria-label={t("最大文件大小 (MB)")}
 									max={100}
 									value={maxFileSize}
 									onChange={(e) => setMaxFileSize(Number(e.target.value))}
@@ -298,17 +306,17 @@ function StoragePage() {
 							</label>
 						</div>
 						<label className="mt-3 block">
-							<span className={labelClass}>允许的文件类型</span>
+							<span className={labelClass}>{t("允许的文件类型")}</span>
 							<textarea
 								className={`${inputClass} h-auto py-2`}
 								rows={2}
-								aria-label="允许的文件类型"
+								aria-label={t("允许的文件类型")}
 								placeholder="image/jpeg,image/png,image/gif,image/webp"
 								value={allowedTypes}
 								onChange={(e) => setAllowedTypes(e.target.value)}
 							/>
 							<p className="text-faint-foreground mt-1 text-xs">
-								逗号分隔 MIME 类型
+								{t("逗号分隔 MIME 类型")}
 							</p>
 						</label>
 					</ManageSection>

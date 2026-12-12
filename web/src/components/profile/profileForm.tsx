@@ -8,6 +8,7 @@ import { localizedApiMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 import AvatarCropperModal from "./AvatarCropperModal";
 import PresetAvatars from "./presetAvatars";
+import { t } from "@/i18n";
 
 export type ProfileFormMode = "view" | "edit";
 
@@ -90,7 +91,7 @@ export default function ProfileForm({
 		if (!file) return;
 
 		if (file.size > 5 * 1024 * 1024) {
-			toast.warning("头像文件不能超过 5MB");
+			toast.warning(t("头像文件不能超过 5MB"));
 			target.value = "";
 			return;
 		}
@@ -99,7 +100,7 @@ export default function ProfileForm({
 				file.type,
 			)
 		) {
-			toast.warning("仅支持 JPG/PNG/GIF/WebP 格式");
+			toast.warning(t("仅支持 JPG/PNG/GIF/WebP 格式"));
 			target.value = "";
 			return;
 		}
@@ -118,10 +119,10 @@ export default function ProfileForm({
 		try {
 			const result = await upload(croppedFile);
 			setAvatar(result.public_url);
-			toast.success("头像上传成功");
+			toast.success(t("头像上传成功"));
 		} catch (e) {
 			setPreview(null);
-			toastActionError(e, "头像上传失败");
+			toastActionError(e, t("头像上传失败"));
 		}
 	};
 
@@ -133,7 +134,7 @@ export default function ProfileForm({
 	const handleSave = async () => {
 		const name = displayName.trim();
 		if (!name) {
-			toast.warning("昵称不能为空");
+			toast.warning(t("昵称不能为空"));
 			return;
 		}
 
@@ -142,13 +143,13 @@ export default function ProfileForm({
 		try {
 			await updateProfile({ display_name: name, avatar });
 			await useUserStore.getState().fetchProfile();
-			toast.success("资料已保存");
+			toast.success(t("资料已保存"));
 			setMode("view");
 			onSaved?.();
 		} catch (e) {
 			// 之前这里是空 catch：保存失败只在拦截器闪一条 toast，
 			// 用户还停在编辑态、不知道到底存没存上。
-			setSaveError(localizedApiMessage(e, "保存失败，请稍后重试"));
+			setSaveError(localizedApiMessage(e, t("保存失败，请稍后重试")));
 		} finally {
 			setSaving(false);
 		}
@@ -174,7 +175,7 @@ export default function ProfileForm({
 					<Avatar
 						src={displayAvatar || undefined}
 						name={avatarName}
-						alt="头像"
+						alt={t("头像")}
 						className={`ring-foreground/15 ring-offset-background ring-2 ring-offset-2 ${avatarSize}`}
 						textClass={avatarText}
 					/>
@@ -185,12 +186,12 @@ export default function ProfileForm({
 							className="group relative shrink-0 cursor-pointer"
 							onClick={() => fileInputRef.current?.click()}
 							disabled={uploading}
-							title="点击上传头像"
+							title={t("点击上传头像")}
 						>
 							<Avatar
 								src={displayAvatar || undefined}
 								name={avatarName}
-								alt="头像"
+								alt={t("头像")}
 								className={`ring-foreground/15 ring-offset-background ring-2 ring-offset-2 ${avatarSize}`}
 								textClass={avatarText}
 							/>
@@ -199,7 +200,7 @@ export default function ProfileForm({
 									<span className="border-primary border-t-primary size-5 animate-spin rounded-full border-2" />
 								) : (
 									<span className="text-xs text-background sm:text-sm">
-										更换头像
+										{t("更换头像")}
 									</span>
 								)}
 							</div>
@@ -243,19 +244,21 @@ export default function ProfileForm({
 			<div className="flex w-full flex-col gap-3">
 				{showUsername && (
 					<label className="w-full">
-						<span className="mb-1 block text-sm">用户名</span>
+						<span className="mb-1 block text-sm">{t("用户名")}</span>
 						<input
 							type="text"
 							className={inputClass}
 							value={user?.name || ""}
 							disabled
 						/>
-						<p className="text-faint-foreground mt-1 text-xs">用户名不可修改</p>
+						<p className="text-faint-foreground mt-1 text-xs">
+							{t("用户名不可修改")}
+						</p>
 					</label>
 				)}
 
 				<label className="w-full">
-					<span className="mb-1 block text-sm">昵称</span>
+					<span className="mb-1 block text-sm">{t("昵称")}</span>
 					{mode === "view" ? (
 						<div className="bg-muted flex w-full cursor-default rounded-sm px-3 py-2 text-sm">
 							{displayName || "—"}
@@ -265,7 +268,7 @@ export default function ProfileForm({
 							type="text"
 							className={inputClass}
 							value={displayName}
-							placeholder="请输入昵称"
+							placeholder={t("请输入昵称")}
 							maxLength={32}
 							onChange={(e) => setDisplayName(e.currentTarget.value)}
 							onKeyDown={(e) => {
@@ -284,7 +287,7 @@ export default function ProfileForm({
 
 				{showRole && !isCompact && (
 					<label className="w-full">
-						<span className="mb-1 block text-sm">角色</span>
+						<span className="mb-1 block text-sm">{t("角色")}</span>
 						<input
 							type="text"
 							className={inputClass}
@@ -308,7 +311,7 @@ export default function ProfileForm({
 						className={`border-border hover:bg-muted ${btnBase} ${isCompact ? "" : "w-full"}`}
 						onClick={enterEdit}
 					>
-						编辑资料
+						{t("编辑资料")}
 					</button>
 				) : (
 					<>
@@ -318,7 +321,7 @@ export default function ProfileForm({
 							onClick={cancelEdit}
 							disabled={saving}
 						>
-							取消
+							{t("取消")}
 						</button>
 						<button
 							type="button"
@@ -326,7 +329,7 @@ export default function ProfileForm({
 							onClick={() => void handleSave()}
 							disabled={saving || uploading}
 						>
-							保存
+							{t("保存")}
 						</button>
 					</>
 				)}

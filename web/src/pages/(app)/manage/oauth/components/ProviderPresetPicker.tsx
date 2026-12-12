@@ -1,6 +1,7 @@
 import { ArrowLeft, Plus } from "lucide-react";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { PROVIDER_PRESETS, type ProviderPreset } from "./presets";
+import { t } from "@/i18n";
 
 export interface ProviderPresetPickerProps {
 	existingNames: Set<string>;
@@ -26,10 +27,10 @@ export default function ProviderPresetPicker({
 					>
 						<ArrowLeft size={14} />
 					</button>
-					<h3 className="text-base font-bold">选择 OAuth 提供商</h3>
+					<h3 className="text-base font-bold">{t("选择 OAuth 提供商")}</h3>
 				</div>
 				<p className="text-faint-foreground text-xs">
-					选择常用提供商可自动填充端点和字段映射，也可选择自定义手动配置
+					{t("选择常用提供商可自动填充端点和字段映射，也可选择自定义手动配置")}
 				</p>
 
 				<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -47,7 +48,7 @@ export default function ProviderPresetPicker({
 								<span className="text-sm font-medium">{preset.label}</span>
 								{alreadyExists && (
 									<span className="border-border bg-card text-muted-foreground inline-flex items-center rounded-full border px-2 py-0.5 text-2xs font-medium">
-										已配置
+										{t("已配置")}
 									</span>
 								)}
 							</button>
@@ -63,8 +64,10 @@ export default function ProviderPresetPicker({
 						<div className="bg-border flex h-8 w-8 items-center justify-center rounded-full">
 							<Plus size={16} />
 						</div>
-						<span className="text-sm font-medium">自定义</span>
-						<span className="text-faint-foreground text-xs">手动填写端点</span>
+						<span className="text-sm font-medium">{t("自定义")}</span>
+						<span className="text-faint-foreground text-xs">
+							{t("手动填写端点")}
+						</span>
 					</button>
 				</div>
 			</div>

@@ -9,6 +9,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { UserCheck } from "lucide-react";
 import { useRef } from "react";
 import { ActiveMutesTableHead } from "./UsersSkeletons";
+import { t } from "@/i18n";
 
 export interface ActiveMutesTableProps {
 	mutes: MuteRecord[];
@@ -69,7 +70,9 @@ export function ActiveMutesTable({
 									{userMap.get(mute.user_uuid) || `#${mute.user_uuid}`}
 								</td>
 								<td className="px-3 py-2">
-									<ManageTag>{mute.permanent ? "永久" : "定时"}</ManageTag>
+									<ManageTag>
+										{mute.permanent ? t("永久") : t("定时")}
+									</ManageTag>
 								</td>
 								<td className="text-muted-foreground px-3 py-2 text-sm">
 									{mute.permanent
@@ -90,7 +93,7 @@ export function ActiveMutesTable({
 										onClick={() => onCancel(mute.user_uuid)}
 									>
 										<UserCheck size={14} />
-										解除
+										{t("解除")}
 									</button>
 								</td>
 							</tr>

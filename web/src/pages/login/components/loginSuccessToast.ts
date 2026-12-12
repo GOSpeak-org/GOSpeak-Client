@@ -1,5 +1,6 @@
 import { toast } from "@gospeak/components";
+import { t } from "@/i18n";
 
 export function showLoginSuccessToast() {
-	toast.success("登录成功");
+	toast.success(t("登录成功"));
 }

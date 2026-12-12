@@ -6,6 +6,7 @@ import {
 } from "@gospeak/components";
 import { Moon, Sun } from "lucide-react";
 import { useEffect } from "react";
+import LanguageSwitcher from "@/components/common/languageSwitcher";
 import NotificationButton from "@/components/common/notificationButton";
 import { useRouteTitle } from "@/hooks/useRouteTitle";
 import { initTheme, toggleDark, useThemeStore } from "@/stores/themeStore";
@@ -33,15 +34,16 @@ export default function Header() {
 				</span>
 			</div>
 			<div className="flex items-center justify-center">{title}</div>
-			<div className="flex flex-1 items-center justify-end gap-1">
+			<div className="flex flex-1 items-center justify-end gap-1.5">
 				<ConnectionIndicator />
 				<NotificationButton />
+				<LanguageSwitcher />
 				<TooltipProvider delayDuration={150}>
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<button
 								type="button"
-								className="hover:bg-muted flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-xs transition-colors"
+								className="hover:bg-muted flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors"
 								onClick={() => toggleDark()}
 								aria-label={isDark ? "切换到浅色" : "切换到深色"}
 							>

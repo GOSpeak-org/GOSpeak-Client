@@ -1,5 +1,6 @@
 import { connect } from "@/socket/lifecycle";
 import { useSocketStore } from "@/stores/socketStore";
+import { t } from "@/i18n";
 
 /**
  * 顶栏常驻连接指示。
@@ -15,10 +16,10 @@ export default function ConnectionIndicator() {
 	const state = connected ? "online" : connecting ? "connecting" : "offline";
 	const label =
 		state === "online"
-			? "已连接"
+			? t("已连接")
 			: state === "connecting"
-				? "连接中"
-				: "已断开";
+				? t("连接中")
+				: t("已断开");
 	const dot =
 		state === "online"
 			? "bg-success"
@@ -38,8 +39,8 @@ export default function ConnectionIndicator() {
 			className={`flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors ${
 				state === "offline" ? "hover:bg-muted" : "cursor-default"
 			}`}
-			title={state === "offline" ? "连接已断开，点击重新连接" : label}
-			aria-label={`服务器${label}`}
+			title={state === "offline" ? t("连接已断开，点击重新连接") : label}
+			aria-label={t("服务器{{label}}", { label: label })}
 			onClick={() => {
 				if (state === "offline") connect();
 			}}

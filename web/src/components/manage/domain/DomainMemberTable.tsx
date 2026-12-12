@@ -10,6 +10,7 @@ import {
 } from "@gospeak/components";
 import { RefreshCw, UserX } from "lucide-react";
 import type { DomainMember } from "@gospeak/api-client/domain";
+import { t } from "@/i18n";
 
 export interface DomainMemberTableProps {
 	members: DomainMember[];
@@ -30,13 +31,13 @@ export interface DomainMemberTableProps {
 export function roleLabel(role: string) {
 	switch (role) {
 		case "owner":
-			return "拥有者";
+			return t("拥有者");
 		case "admin":
-			return "管理员";
+			return t("管理员");
 		case "guest":
-			return "访客";
+			return t("访客");
 		default:
-			return "成员";
+			return t("成员");
 	}
 }
 
@@ -105,14 +106,14 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 		<div className="min-w-0">
 			<div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
 				<div className="flex items-center gap-2">
-					<h2 className="font-semibold">成员管理</h2>
+					<h2 className="font-semibold">{t("成员管理")}</h2>
 					<span className="bg-muted text-muted-foreground inline-flex items-center rounded-full px-2 py-0.5 text-xs">
 						{members.length}
 					</span>
 				</div>
 				<div className="flex items-center gap-2">
 					{refreshing && members.length > 0 && (
-						<span className="text-muted-foreground text-xs">刷新中</span>
+						<span className="text-muted-foreground text-xs">{t("刷新中")}</span>
 					)}
 					<button
 						type="button"
@@ -125,7 +126,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 						) : (
 							<RefreshCw size={14} />
 						)}
-						刷新
+						{t("刷新")}
 					</button>
 				</div>
 			</div>
@@ -134,10 +135,14 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 				<table className="w-full text-sm" aria-busy={busy}>
 					<thead>
 						<tr className="border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold tracking-wide">
-							<th className="px-3 py-2 text-left font-semibold">用户</th>
-							<th className="px-3 py-2 text-left font-semibold">角色</th>
-							<th className="px-3 py-2 text-left font-semibold">加入时间</th>
-							<th className="px-3 py-2 text-right font-semibold">操作</th>
+							<th className="px-3 py-2 text-left font-semibold">{t("用户")}</th>
+							<th className="px-3 py-2 text-left font-semibold">{t("角色")}</th>
+							<th className="px-3 py-2 text-left font-semibold">
+								{t("加入时间")}
+							</th>
+							<th className="px-3 py-2 text-right font-semibold">
+								{t("操作")}
+							</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -197,9 +202,11 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 											>
 												<SelectTrigger
 													className="h-8 w-auto gap-1 px-2 text-xs"
-													aria-label={`角色 ${memberDisplayName(member)}`}
+													aria-label={t("角色 {{p0}}", {
+														p0: memberDisplayName(member),
+													})}
 												>
-													<SelectValue placeholder="未分配" />
+													<SelectValue placeholder={t("未分配")} />
 												</SelectTrigger>
 												<SelectContent>
 													{(props.roles ?? []).map((role) => (
@@ -223,12 +230,12 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 											<button
 												type="button"
 												className="border-destructive/50 text-destructive hover:bg-destructive/10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
-												aria-label={`踢出 ${member.user_uuid}`}
+												aria-label={t("踢出 {{p0}}", { p0: member.user_uuid })}
 												disabled={props.kickDisabled}
 												onClick={() => props.onKick(member.user_uuid)}
 											>
 												<UserX size={14} />
-												踢出
+												{t("踢出")}
 											</button>
 										)}
 									</td>
@@ -241,7 +248,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 									colSpan={4}
 									className="text-faint-foreground py-10 text-center text-sm"
 								>
-									暂无成员
+									{t("暂无成员")}
 								</td>
 							</tr>
 						)}
@@ -253,7 +260,10 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 						role="alert"
 						className="border-border bg-card flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm"
 					>
-						<span className="text-destructive">成员加载失败：{error}</span>
+						<span className="text-destructive">
+							{t("成员加载失败：")}
+							{error}
+						</span>
 						{props.onRefresh && (
 							<button
 								type="button"
@@ -261,7 +271,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 								disabled={busy}
 								onClick={() => props.onRefresh?.()}
 							>
-								重试
+								{t("重试")}
 							</button>
 						)}
 					</div>
@@ -272,7 +282,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 						className="border-border bg-card flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm"
 					>
 						<span className="text-destructive">
-							成员刷新失败，已保留现有数据
+							{t("成员刷新失败，已保留现有数据")}
 						</span>
 						{props.onRefresh && (
 							<button
@@ -281,7 +291,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 								disabled={busy}
 								onClick={() => props.onRefresh?.()}
 							>
-								刷新
+								{t("刷新")}
 							</button>
 						)}
 					</div>

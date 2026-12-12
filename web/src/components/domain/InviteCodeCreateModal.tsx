@@ -13,13 +13,14 @@ import {
 	toast,
 } from "@gospeak/components";
 import { useState } from "react";
+import { t } from "@/i18n";
 
 const EXPIRY_OPTIONS = [
-	{ label: "永久", hours: 0 },
-	{ label: "1 小时", hours: 1 },
-	{ label: "24 小时", hours: 24 },
-	{ label: "7 天", hours: 24 * 7 },
-	{ label: "30 天", hours: 24 * 30 },
+	{ label: t("永久"), hours: 0 },
+	{ label: t("1 小时"), hours: 1 },
+	{ label: t("24 小时"), hours: 24 },
+	{ label: t("7 天"), hours: 24 * 7 },
+	{ label: t("30 天"), hours: 24 * 30 },
 ] as const;
 
 export default function InviteCodeCreateModal({
@@ -48,7 +49,7 @@ export default function InviteCodeCreateModal({
 			parsedMaxUses < 0 ||
 			parsedMaxUses > 65535
 		) {
-			toast.error("使用上限必须在 0 到 65535 之间");
+			toast.error(t("使用上限必须在 0 到 65535 之间"));
 			return;
 		}
 		setBusy(true);
@@ -71,19 +72,19 @@ export default function InviteCodeCreateModal({
 		<Dialog open={open} onOpenChange={(next) => !next && onClose()}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>新建邀请码</DialogTitle>
+					<DialogTitle>{t("新建邀请码")}</DialogTitle>
 				</DialogHeader>
 				<div className="flex flex-col gap-4">
 					<label className="flex flex-col gap-1 text-sm">
-						备注名
+						{t("备注名")}
 						<Input
 							value={label}
 							onChange={(e) => setLabel(e.target.value)}
-							placeholder="例如：KOL 推广"
+							placeholder={t("例如：KOL 推广")}
 						/>
 					</label>
 					<div className="flex flex-col gap-1 text-sm">
-						有效期
+						{t("有效期")}
 						<Select value={expiryHours} onValueChange={setExpiryHours}>
 							<SelectTrigger>
 								<SelectValue />
@@ -98,7 +99,7 @@ export default function InviteCodeCreateModal({
 						</Select>
 					</div>
 					<label className="flex flex-col gap-1 text-sm">
-						最大使用次数（0 表示不限，上限 65535）
+						{t("最大使用次数（0 表示不限，上限 65535）")}
 						<Input
 							type="number"
 							min={0}
@@ -110,10 +111,10 @@ export default function InviteCodeCreateModal({
 				</div>
 				<div className="flex justify-end gap-2 pt-2">
 					<Button variant="outline" onClick={onClose} disabled={busy}>
-						取消
+						{t("取消")}
 					</Button>
 					<Button onClick={() => void submit()} disabled={busy}>
-						{busy ? "创建中…" : "创建"}
+						{busy ? t("创建中…") : t("创建")}
 					</Button>
 				</div>
 			</DialogContent>

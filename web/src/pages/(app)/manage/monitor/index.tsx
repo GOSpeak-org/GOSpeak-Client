@@ -23,6 +23,7 @@ import {
 	getServerVersion,
 	type ServerUpdateInfo,
 } from "@gospeak/api-client/system";
+import { t } from "@/i18n";
 
 interface HealthSnapshot {
 	timestamp: string;
@@ -60,7 +61,7 @@ export const Route = createFileRoute("/(app)/manage/monitor/")({
 	},
 	component: MonitorPage,
 	staticData: {
-		title: "服务监控",
+		title: t("服务监控"),
 	},
 });
 
@@ -177,25 +178,28 @@ function ServerUpdateCard() {
 
 	return (
 		<>
-			<SectionTitle>软件更新</SectionTitle>
+			<SectionTitle>{t("软件更新")}</SectionTitle>
 			<div className="border-border bg-card rounded-lg border shadow-sm">
 				<div className="flex items-center justify-between gap-4 p-3">
 					<div className="min-w-0">
 						<div className="text-sm font-medium">
-							当前版本
+							{t("当前版本")}
 							<span className="text-faint-foreground ml-2 font-normal">
-								{version || (versionFailed ? "未知" : "…")}
+								{version || (versionFailed ? t("未知") : "…")}
 							</span>
 						</div>
 						{status === "checking" && (
 							<div className="text-muted-foreground text-xs">
-								正在检查 GitHub Releases…
+								{t("正在检查 GitHub Releases…")}
 							</div>
 						)}
-						{status === "latest" && <div className="text-xs">已是最新版本</div>}
+						{status === "latest" && (
+							<div className="text-xs">{t("已是最新版本")}</div>
+						)}
 						{status === "error" && (
 							<div className="text-destructive text-xs">
-								检查失败：{error || "网络异常"}
+								{t("检查失败：")}
+								{error || t("网络异常")}
 							</div>
 						)}
 					</div>
@@ -205,14 +209,14 @@ function ServerUpdateCard() {
 						disabled={status === "checking"}
 						onClick={() => void check()}
 					>
-						检查更新
+						{t("检查更新")}
 					</Button>
 				</div>
 
 				{status === "available" && info && (
 					<div className="border-t border-border px-3 py-2">
 						<div className="text-sm">
-							发现新版本
+							{t("发现新版本")}
 							<span className="ml-2 font-medium">{info.latest}</span>
 							{releaseUrl && (
 								<a
@@ -221,7 +225,7 @@ function ServerUpdateCard() {
 									rel="noreferrer"
 									className="text-primary ml-3 text-xs hover:underline"
 								>
-									查看发布页 ↗
+									{t("查看发布页 ↗")}
 								</a>
 							)}
 						</div>
@@ -238,7 +242,7 @@ function ServerUpdateCard() {
 }
 
 function MonitorPage() {
-	const [status, setStatus] = useState("连接中...");
+	const [status, setStatus] = useState(t("连接中..."));
 	const [data, setData] = useState<HealthSnapshot | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const abortRef = useRef<AbortController | null>(null);
@@ -252,7 +256,7 @@ function MonitorPage() {
 					signal: abortRef.current?.signal,
 				});
 				if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-				setStatus("已连接");
+				setStatus(t("已连接"));
 				const reader = res.body.getReader();
 				const decoder = new TextDecoder();
 				let buffer = "";
@@ -273,10 +277,10 @@ function MonitorPage() {
 						}
 					}
 				}
-				setStatus("连接已关闭");
+				setStatus(t("连接已关闭"));
 			} catch {
-				setStatus("连接中断");
-				setError("SSE 连接失败");
+				setStatus(t("连接中断"));
+				setError(t("SSE 连接失败"));
 			}
 		})();
 		return () => {
@@ -291,7 +295,7 @@ function MonitorPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<Activity size={20} />}
-				title="服务监控"
+				title={t("服务监控")}
 				description={status}
 			/>
 
@@ -303,11 +307,11 @@ function MonitorPage() {
 
 			<ServerUpdateCard />
 
-			<SectionTitle>业务实时</SectionTitle>
+			<SectionTitle>{t("业务实时")}</SectionTitle>
 			<div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
 				<MetricCard
 					icon={<Users size={16} />}
-					label="在线用户"
+					label={t("在线用户")}
 					value={
 						snap?.hub_online_user_count != null
 							? String(snap.hub_online_user_count)
@@ -316,14 +320,14 @@ function MonitorPage() {
 				/>
 				<MetricCard
 					icon={<Server size={16} />}
-					label="活跃房间"
+					label={t("活跃房间")}
 					value={
 						snap?.hub_room_count != null ? String(snap.hub_room_count) : "—"
 					}
 				/>
 				<MetricCard
 					icon={<Hash size={16} />}
-					label="信令连接"
+					label={t("信令连接")}
 					value={
 						snap?.hub_participant_count != null
 							? String(snap.hub_participant_count)
@@ -336,13 +340,13 @@ function MonitorPage() {
 			<div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
 				<MetricCard
 					icon={<Clock size={16} />}
-					label="运行时长"
+					label={t("运行时长")}
 					value={snap?.uptime || "—"}
 					dim
 				/>
 				<MetricCard
 					icon={<Cpu size={16} />}
-					label="CPU 核心"
+					label={t("CPU 核心")}
 					value={snap?.num_cpu != null ? String(snap.num_cpu) : "—"}
 				/>
 				<MetricCard
@@ -352,22 +356,22 @@ function MonitorPage() {
 				/>
 				<MetricCard
 					icon={<MemoryStick size={16} />}
-					label="堆内存"
+					label={t("堆内存")}
 					value={snap?.alloc_mb != null ? `${snap.alloc_mb} MB` : "—"}
 				/>
 				<MetricCard
 					icon={<HardDrive size={16} />}
-					label="系统内存"
+					label={t("系统内存")}
 					value={snap?.sys_mb != null ? `${snap.sys_mb} MB` : "—"}
 				/>
 				<MetricCard
 					icon={<Activity size={16} />}
-					label="GC 次数"
+					label={t("GC 次数")}
 					value={snap?.num_gc != null ? String(snap.num_gc) : "—"}
 				/>
 				<MetricCard
 					icon={<Activity size={16} />}
-					label="GC 暂停"
+					label={t("GC 暂停")}
 					value={
 						snap?.gc_pause_ms != null
 							? `${snap.gc_pause_ms.toFixed(2)} ms`
@@ -376,28 +380,28 @@ function MonitorPage() {
 				/>
 				<MetricCard
 					icon={<Hash size={16} />}
-					label="堆对象数"
+					label={t("堆对象数")}
 					value={snap?.heap_objects != null ? String(snap.heap_objects) : "—"}
 				/>
 			</div>
 
-			<SectionTitle>系统</SectionTitle>
+			<SectionTitle>{t("系统")}</SectionTitle>
 			<div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
 				<MetricCard
 					icon={<Hash size={16} />}
-					label="进程 PID"
+					label={t("进程 PID")}
 					value={snap?.pid != null ? String(snap.pid) : "—"}
 				/>
 				<MetricCard
 					icon={<Cpu size={16} />}
-					label="CPU 使用率"
+					label={t("CPU 使用率")}
 					value={
 						snap?.cpu_percent != null ? `${snap.cpu_percent.toFixed(1)}%` : "—"
 					}
 				/>
 				<MetricCard
 					icon={<HardDrive size={16} />}
-					label="磁盘使用"
+					label={t("磁盘使用")}
 					value={
 						snap?.disk_total_mb != null
 							? `${snap.disk_used_mb} / ${snap.disk_total_mb} MB`
@@ -414,42 +418,42 @@ function MonitorPage() {
 				/>
 			</div>
 
-			<SectionTitle>数据库连接池</SectionTitle>
+			<SectionTitle>{t("数据库连接池")}</SectionTitle>
 			<div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
 				<MetricCard
 					icon={<Database size={16} />}
-					label="数据库"
+					label={t("数据库")}
 					value={null}
 					badge={
 						<StatusBadge
 							ok={!!snap?.db_connected}
-							label={snap?.db_connected ? "正常" : "离线"}
+							label={snap?.db_connected ? t("正常") : t("离线")}
 						/>
 					}
 				/>
 				<MetricCard
 					icon={<Database size={16} />}
-					label="活跃连接"
+					label={t("活跃连接")}
 					value={snap?.db_in_use != null ? String(snap.db_in_use) : "—"}
 				/>
 				<MetricCard
 					icon={<Database size={16} />}
-					label="空闲连接"
+					label={t("空闲连接")}
 					value={snap?.db_idle != null ? String(snap.db_idle) : "—"}
 				/>
 				<MetricCard
 					icon={<Database size={16} />}
-					label="最大连接数"
+					label={t("最大连接数")}
 					value={snap?.db_max_open != null ? String(snap.db_max_open) : "—"}
 				/>
 				<MetricCard
 					icon={<Clock size={16} />}
-					label="等待次数"
+					label={t("等待次数")}
 					value={snap?.db_wait_count != null ? String(snap.db_wait_count) : "—"}
 				/>
 				<MetricCard
 					icon={<Clock size={16} />}
-					label="等待耗时"
+					label={t("等待耗时")}
 					value={
 						snap?.db_wait_duration_ms != null
 							? `${snap.db_wait_duration_ms} ms`
@@ -459,7 +463,9 @@ function MonitorPage() {
 			</div>
 
 			<div className="text-muted-foreground text-right text-xs">
-				{snap?.timestamp ? `最近更新: ${snap.timestamp}` : "无数据"}
+				{snap?.timestamp
+					? t("最近更新: {{p0}}", { p0: snap.timestamp })
+					: t("无数据")}
 			</div>
 		</ManagePage>
 	);

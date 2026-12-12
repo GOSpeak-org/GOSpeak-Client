@@ -1,5 +1,6 @@
 import { Mic, MicOff } from "lucide-react";
 import AudioControl from "./audioControl";
+import { t } from "@/i18n";
 
 interface MicControlProps {
 	name?: string;
@@ -19,9 +20,9 @@ export default function MicControl({ name, ...props }: MicControlProps) {
 			name={name || "input"}
 			MutedIcon={MicOff}
 			UnmutedIcon={Mic}
-			muteLabel="麦克风静音"
-			unmuteLabel="取消麦克风静音"
-			volumeLabel="麦克风音量"
+			muteLabel={t("麦克风静音")}
+			unmuteLabel={t("取消麦克风静音")}
+			volumeLabel={t("麦克风音量")}
 			{...props}
 		/>
 	);

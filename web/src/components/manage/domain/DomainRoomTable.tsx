@@ -6,6 +6,7 @@ import { ManagePagination } from "@/components/manage/ManageShell";
 import { canManageRoom } from "@/access/roomPermissions";
 import { formatDate } from "./DomainMemberTable";
 import { getAsyncViewStatus, isBusy } from "@/utils/asyncViewState";
+import { t } from "@/i18n";
 
 // 兼容既有 import：状态类型与推导函数从通用模块转发。
 export type RoomTableStatus = import("@/utils/asyncViewState").AsyncViewStatus;
@@ -17,7 +18,7 @@ export const getRoomTableStatus = (
 export const isRoomTableBusy = isBusy;
 
 export function roomTypeLabel(type?: "text" | "voice") {
-	return type === "text" ? "文字" : "语音";
+	return type === "text" ? t("文字") : t("语音");
 }
 
 export function canManageRoomAction(
@@ -57,12 +58,12 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 				<table className="w-full text-sm" aria-busy={busy}>
 					<thead>
 						<tr className="border-border border-b">
-							<th className="px-3 py-2 text-left">名称</th>
-							<th className="px-3 py-2 text-left">类型</th>
-							<th className="px-3 py-2 text-left">创建者</th>
-							<th className="px-3 py-2 text-left">人数上限</th>
-							<th className="px-3 py-2 text-left">创建时间</th>
-							<th className="px-3 py-2 text-right">操作</th>
+							<th className="px-3 py-2 text-left">{t("名称")}</th>
+							<th className="px-3 py-2 text-left">{t("类型")}</th>
+							<th className="px-3 py-2 text-left">{t("创建者")}</th>
+							<th className="px-3 py-2 text-left">{t("人数上限")}</th>
+							<th className="px-3 py-2 text-left">{t("创建时间")}</th>
+							<th className="px-3 py-2 text-right">{t("操作")}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -115,22 +116,22 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 													<button
 														type="button"
 														className={btnSm}
-														aria-label={`编辑 ${room.name}`}
+														aria-label={t("编辑 {{p0}}", { p0: room.name })}
 														onClick={() => props.onEdit(room)}
 													>
 														<Pencil size={14} />
-														编辑
+														{t("编辑")}
 													</button>
 												)}
 												{canDelete && (
 													<button
 														type="button"
 														className="border-destructive/50 text-destructive hover:bg-destructive/10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors"
-														aria-label={`删除 ${room.name}`}
+														aria-label={t("删除 {{p0}}", { p0: room.name })}
 														onClick={() => props.onDelete(room)}
 													>
 														<Trash2 size={14} />
-														删除
+														{t("删除")}
 													</button>
 												)}
 											</div>
@@ -145,7 +146,7 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 									colSpan={6}
 									className="text-faint-foreground py-10 text-center text-sm"
 								>
-									暂无房间
+									{t("暂无房间")}
 								</td>
 							</tr>
 						)}
@@ -158,7 +159,10 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 					role="alert"
 					className="border-border bg-card flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm"
 				>
-					<span className="text-destructive">房间加载失败：{error}</span>
+					<span className="text-destructive">
+						{t("房间加载失败：")}
+						{error}
+					</span>
 					{props.onRefresh && (
 						<button
 							type="button"
@@ -166,7 +170,7 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 							disabled={busy}
 							onClick={() => props.onRefresh?.()}
 						>
-							重试
+							{t("重试")}
 						</button>
 					)}
 				</div>
@@ -176,7 +180,9 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 					role="alert"
 					className="border-border bg-card flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm"
 				>
-					<span className="text-destructive">房间刷新失败，已保留现有数据</span>
+					<span className="text-destructive">
+						{t("房间刷新失败，已保留现有数据")}
+					</span>
 					{props.onRefresh && (
 						<button
 							type="button"
@@ -184,7 +190,7 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 							disabled={busy}
 							onClick={() => props.onRefresh?.()}
 						>
-							刷新
+							{t("刷新")}
 						</button>
 					)}
 				</div>

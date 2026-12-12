@@ -1,5 +1,6 @@
 import type { DomainMember } from "@gospeak/api-client/domain";
 import type { MemberInfo } from "@gospeak/realtime/types";
+import { t } from "@/i18n";
 
 export interface RosterMember {
 	identity: string;
@@ -121,12 +122,12 @@ export function buildRosterRows(
 	offline: RosterMember[],
 ): RosterRow[] {
 	const rows: RosterRow[] = [
-		{ kind: "group", title: "在线", count: online.length },
+		{ kind: "group", title: t("在线"), count: online.length },
 	];
-	if (online.length === 0) rows.push({ kind: "hint", text: "暂无在线成员" });
+	if (online.length === 0) rows.push({ kind: "hint", text: t("暂无在线成员") });
 	for (const member of online) rows.push({ kind: "member", member });
 	if (offline.length > 0) {
-		rows.push({ kind: "group", title: "离线", count: offline.length });
+		rows.push({ kind: "group", title: t("离线"), count: offline.length });
 		for (const member of offline) rows.push({ kind: "member", member });
 	}
 	return rows;

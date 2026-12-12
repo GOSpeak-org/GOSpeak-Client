@@ -25,6 +25,7 @@ import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/announcements/")({
 	beforeLoad: () => {
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/(app)/manage/announcements/")({
 		}
 	},
 	component: AnnouncementsPage,
-	staticData: { title: "公告" },
+	staticData: { title: t("公告") },
 });
 
 type AnnouncementLevel = AnnouncementDTO["level"];
@@ -71,15 +72,15 @@ function emptyForm(isPlatformAdmin: boolean): FormState {
 }
 
 const LEVEL_LABELS: Record<AnnouncementLevel, string> = {
-	info: "普通",
-	warning: "提醒",
-	critical: "重要",
+	info: t("普通"),
+	warning: t("提醒"),
+	critical: t("重要"),
 };
 
 function statusOf(item: AnnouncementDTO): string {
-	if (!item.published_at) return "草稿";
-	if (item.expires_at && item.expires_at < Date.now()) return "已过期";
-	return "已发布";
+	if (!item.published_at) return t("草稿");
+	if (item.expires_at && item.expires_at < Date.now()) return t("已过期");
+	return t("已发布");
 }
 
 export default function AnnouncementsPage() {
@@ -110,11 +111,11 @@ export default function AnnouncementsPage() {
 
 	const submit = async () => {
 		if (!form.title.trim() || !form.content.trim()) {
-			toast.error("标题与正文不能为空");
+			toast.error(t("标题与正文不能为空"));
 			return;
 		}
 		if (form.scopeType === "domain" && !form.scopeId) {
-			toast.error("请选择要发布公告的域");
+			toast.error(t("请选择要发布公告的域"));
 			return;
 		}
 		setSaving(true);
@@ -130,17 +131,17 @@ export default function AnnouncementsPage() {
 			};
 			if (form.uuid) {
 				await updateAnnouncement({ ...payload, uuid: form.uuid });
-				toast.success("公告已更新");
+				toast.success(t("公告已更新"));
 			} else {
 				await createAnnouncement(payload);
-				toast.success(form.publish ? "公告已发布" : "草稿已保存");
+				toast.success(form.publish ? t("公告已发布") : t("草稿已保存"));
 			}
 			reset();
 			await queryClient.invalidateQueries({
 				queryKey: ["manage-announcements"],
 			});
 		} catch (error) {
-			toastActionError(error, "保存失败");
+			toastActionError(error, t("保存失败"));
 		} finally {
 			setSaving(false);
 		}
@@ -158,13 +159,13 @@ export default function AnnouncementsPage() {
 		setDeleting(true);
 		try {
 			await deleteAnnouncement(item.uuid);
-			toast.success("公告已删除");
+			toast.success(t("公告已删除"));
 			await queryClient.invalidateQueries({
 				queryKey: ["manage-announcements"],
 			});
 			setDeletingItem(null);
 		} catch (error) {
-			setDeleteError(toastActionError(error, "删除失败"));
+			setDeleteError(toastActionError(error, t("删除失败")));
 		} finally {
 			setDeleting(false);
 		}
@@ -187,14 +188,14 @@ export default function AnnouncementsPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<Megaphone size={20} />}
-				title="公告"
-				description="发布全站或域内系统公告"
+				title={t("公告")}
+				description={t("发布全站或域内系统公告")}
 			/>
 
-			<ManageSection title={form.uuid ? "编辑公告" : "新建公告"}>
+			<ManageSection title={form.uuid ? t("编辑公告") : t("新建公告")}>
 				<div className="flex flex-col gap-3">
 					<div className="flex flex-wrap items-center gap-2 text-sm">
-						<span className="text-muted-foreground">范围</span>
+						<span className="text-muted-foreground">{t("范围")}</span>
 						<select
 							className="border-border bg-card h-9 rounded-sm border px-2 text-sm"
 							value={form.scopeType}
@@ -205,8 +206,8 @@ export default function AnnouncementsPage() {
 								}))
 							}
 						>
-							{isPlatformAdmin && <option value="platform">全站</option>}
-							<option value="domain">指定域</option>
+							{isPlatformAdmin && <option value="platform">{t("全站")}</option>}
+							<option value="domain">{t("指定域")}</option>
 						</select>
 						{form.scopeType === "domain" && (
 							<select
@@ -216,7 +217,7 @@ export default function AnnouncementsPage() {
 									setForm((prev) => ({ ...prev, scopeId: e.target.value }))
 								}
 							>
-								<option value="">选择域</option>
+								<option value="">{t("选择域")}</option>
 								{scopeChoices.map((d) => (
 									<option key={d.uuid} value={d.uuid}>
 										{d.name}
@@ -227,7 +228,7 @@ export default function AnnouncementsPage() {
 					</div>
 
 					<Input
-						placeholder="标题"
+						placeholder={t("标题")}
 						value={form.title}
 						onChange={(e) =>
 							setForm((prev) => ({ ...prev, title: e.target.value }))
@@ -236,7 +237,7 @@ export default function AnnouncementsPage() {
 
 					<textarea
 						className="border-border bg-card min-h-40 rounded-sm border p-3 font-mono text-sm"
-						placeholder="正文（支持 Markdown）"
+						placeholder={t("正文（支持 Markdown）")}
 						value={form.content}
 						onChange={(e) =>
 							setForm((prev) => ({ ...prev, content: e.target.value }))
@@ -245,14 +246,16 @@ export default function AnnouncementsPage() {
 
 					{form.content.trim() && (
 						<div className="border-border bg-muted/40 rounded-sm border p-3">
-							<div className="text-muted-foreground mb-2 text-2xs">预览</div>
+							<div className="text-muted-foreground mb-2 text-2xs">
+								{t("预览")}
+							</div>
 							<MarkdownText text={form.content} />
 						</div>
 					)}
 
 					<div className="flex flex-wrap items-center gap-4 text-sm">
 						<label className="flex items-center gap-2">
-							级别
+							{t("级别")}
 							<select
 								className="border-border bg-card h-9 rounded-sm border px-2"
 								value={form.level}
@@ -277,7 +280,7 @@ export default function AnnouncementsPage() {
 									setForm((prev) => ({ ...prev, pinned: v }))
 								}
 							/>
-							置顶
+							{t("置顶")}
 						</label>
 						<label className="flex items-center gap-2">
 							<Switch
@@ -286,39 +289,39 @@ export default function AnnouncementsPage() {
 									setForm((prev) => ({ ...prev, publish: v }))
 								}
 							/>
-							立即发布
+							{t("立即发布")}
 						</label>
 					</div>
 
 					<div className="flex items-center gap-2">
 						<Button onClick={submit} disabled={saving}>
-							{form.uuid ? "保存" : "创建"}
+							{form.uuid ? t("保存") : t("创建")}
 						</Button>
 						{form.uuid && (
 							<Button variant="ghost" onClick={reset}>
-								取消编辑
+								{t("取消编辑")}
 							</Button>
 						)}
 					</div>
 				</div>
 			</ManageSection>
 
-			<ManageSection title="公告列表">
+			<ManageSection title={t("公告列表")}>
 				{isLoading ? (
 					<ManageLoading />
 				) : items.length === 0 ? (
 					<div className="text-faint-foreground py-8 text-center text-sm">
-						暂无公告
+						{t("暂无公告")}
 					</div>
 				) : (
 					<table className="w-full min-w-max text-sm">
 						<thead className={manageTableHeadClass}>
 							<tr>
-								<th className="px-2 py-2 text-left">标题</th>
-								<th className="px-2 py-2 text-left">范围</th>
-								<th className="px-2 py-2 text-left">级别</th>
-								<th className="px-2 py-2 text-left">状态</th>
-								<th className="px-2 py-2 text-right">操作</th>
+								<th className="px-2 py-2 text-left">{t("标题")}</th>
+								<th className="px-2 py-2 text-left">{t("范围")}</th>
+								<th className="px-2 py-2 text-left">{t("级别")}</th>
+								<th className="px-2 py-2 text-left">{t("状态")}</th>
+								<th className="px-2 py-2 text-right">{t("操作")}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -327,7 +330,7 @@ export default function AnnouncementsPage() {
 									<td className="max-w-64 truncate px-2 py-2">{item.title}</td>
 									<td className="px-2 py-2">
 										<ManageTag>
-											{item.scope_type === "platform" ? "全站" : "域内"}
+											{item.scope_type === "platform" ? t("全站") : t("域内")}
 										</ManageTag>
 									</td>
 									<td className="px-2 py-2">{LEVEL_LABELS[item.level]}</td>
@@ -338,13 +341,13 @@ export default function AnnouncementsPage() {
 											size="xs"
 											onClick={() => edit(item)}
 										>
-											编辑
+											{t("编辑")}
 										</Button>
 										<Button
 											variant="ghost"
 											size="icon-xs"
 											onClick={() => remove(item)}
-											aria-label="删除公告"
+											aria-label={t("删除公告")}
 										>
 											<Trash2 size={14} />
 										</Button>
@@ -357,16 +360,18 @@ export default function AnnouncementsPage() {
 			</ManageSection>
 			<ConfirmModal
 				open={!!deletingItem}
-				title="删除公告"
+				title={t("删除公告")}
 				message={
 					<span>
-						确认删除公告「{deletingItem?.title}」？删除后不可恢复。
+						{t("确认删除公告「")}
+						{deletingItem?.title}
+						{t("」？删除后不可恢复。")}
 						{deleteError && (
 							<span className="text-destructive mt-2 block">{deleteError}</span>
 						)}
 					</span>
 				}
-				confirmText="删除"
+				confirmText={t("删除")}
 				loading={deleting}
 				onClose={() => {
 					setDeletingItem(null);

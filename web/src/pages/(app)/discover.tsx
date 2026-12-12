@@ -26,11 +26,12 @@ import {
 import { localizedApiMessage } from "@gospeak/api-client";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { createClipboard } from "@gospeak/desktop";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/discover")({
 	component: DiscoverPage,
 	staticData: {
-		title: "发现域",
+		title: t("发现域"),
 	},
 });
 
@@ -125,7 +126,7 @@ export function DiscoverPage() {
 			setPreviewOpen(true);
 		} catch (e) {
 			// previewInvite 已设 skipErrorToast，这里是唯一的提示出口
-			setPreviewError(localizedApiMessage(e, "邀请码无效"));
+			setPreviewError(localizedApiMessage(e, t("邀请码无效")));
 			setPreviewOpen(true);
 		} finally {
 			setPreviewLoading(false);
@@ -167,7 +168,7 @@ export function DiscoverPage() {
 		}
 		const target = joinTarget(code, domainUUID);
 		if (!target) {
-			setPreviewError("未识别到邀请码或邀请链接");
+			setPreviewError(t("未识别到邀请码或邀请链接"));
 			return;
 		}
 		setJoining(true);
@@ -178,7 +179,7 @@ export function DiscoverPage() {
 					? await joinByDomain(target.domain_uuid)
 					: await joinByCode(target.code);
 			if (result.status === "pending") {
-				setPreviewError("已提交加入申请，等待管理员审核");
+				setPreviewError(t("已提交加入申请，等待管理员审核"));
 				return;
 			}
 			await domainStore.loadMyDomains().catch(() => {});
@@ -189,7 +190,7 @@ export function DiscoverPage() {
 				params: { domainUUID: result.domain.uuid },
 			});
 		} catch (e) {
-			setPreviewError(localizedApiMessage(e, "加入失败，请稍后重试"));
+			setPreviewError(localizedApiMessage(e, t("加入失败，请稍后重试")));
 		} finally {
 			setJoining(false);
 		}
@@ -245,8 +246,8 @@ export function DiscoverPage() {
 				/>
 
 				<ManageSection
-					title="公开域"
-					description={`${publicDomains?.total ?? 0} 个公开域`}
+					title={t("公开域")}
+					description={t("{{p0}} 个公开域", { p0: publicDomains?.total ?? 0 })}
 					className="min-w-0"
 					bodyClass="!p-3"
 					actions={
@@ -261,7 +262,7 @@ export function DiscoverPage() {
 							) : (
 								<RefreshCw size={14} />
 							)}
-							刷新
+							{t("刷新")}
 						</button>
 					}
 				>
@@ -287,16 +288,16 @@ export function DiscoverPage() {
 
 				<div className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(400px,3fr)]">
 					<ManageSection
-						title="我的域"
-						description="快捷进入已加入的语音域"
+						title={t("我的域")}
+						description={t("快捷进入已加入的语音域")}
 						padded={false}
 					>
 						<DiscoverMyDomains />
 					</ManageSection>
 
 					<ManageSection
-						title="分享链接"
-						description="为你的域创建并分享邀请码"
+						title={t("分享链接")}
+						description={t("为你的域创建并分享邀请码")}
 						bodyClass="overflow-x-auto"
 					>
 						<InviteCodeManager />
@@ -345,7 +346,9 @@ function DomainJoinPreviewModal(props: {
 	return (
 		<Dialog open onOpenChange={(v) => !v && props.onCancel()}>
 			<DialogContent className="max-w-md">
-				<DialogTitle className="mb-1 text-lg font-bold">加入域</DialogTitle>
+				<DialogTitle className="mb-1 text-lg font-bold">
+					{t("加入域")}
+				</DialogTitle>
 				<DomainInvitePreview
 					domain={props.previewDomain}
 					joined={props.previewJoined}

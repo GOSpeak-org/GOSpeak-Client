@@ -10,6 +10,7 @@ import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
 import { APP_KEEP_ALIVE_PAGES } from "./-keepAlivePages";
 import { useUserStore } from "@/stores/userStore";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)")({
 	// 冷启动只读本地缓存，不等网络：有缓存用户就立刻放行，页面直接渲染出来。
@@ -66,8 +67,8 @@ function RouteComponent() {
 			name="app-shell"
 			level="page"
 			resetKeys={[location.pathname]}
-			title="界面加载失败"
-			description="应用界面遇到异常，错误已记录。可以重试或返回首页。"
+			title={t("界面加载失败")}
+			description={t("应用界面遇到异常，错误已记录。可以重试或返回首页。")}
 		>
 			<Layout>
 				<KeepAliveOutlet pages={APP_KEEP_ALIVE_PAGES} />

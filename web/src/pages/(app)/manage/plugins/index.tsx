@@ -16,6 +16,7 @@ import {
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/plugins/")({
 	beforeLoad: () => {
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/(app)/manage/plugins/")({
 		}
 	},
 	component: PluginsPage,
-	staticData: { title: "插件" },
+	staticData: { title: t("插件") },
 });
 
 interface PluginItem {
@@ -93,7 +94,7 @@ function PluginsPage() {
 
 	const install = async () => {
 		if (!source.trim()) {
-			toast.error("请填写插件来源（市场标识或 GitHub 仓库地址）");
+			toast.error(t("请填写插件来源（市场标识或 GitHub 仓库地址）"));
 			return;
 		}
 		setInstalling(true);
@@ -102,12 +103,12 @@ function PluginsPage() {
 				url: "/api/v1/plugin/install",
 				data: { source: source.trim(), ref: ref.trim() },
 			});
-			toast.success("插件已安装");
+			toast.success(t("插件已安装"));
 			setSource("");
 			setRef("");
 			await refresh();
 		} catch (err) {
-			toastActionError(err, "安装失败");
+			toastActionError(err, t("安装失败"));
 		} finally {
 			setInstalling(false);
 		}
@@ -119,16 +120,16 @@ function PluginsPage() {
 				url: `/api/v1/plugin/${action}`,
 				data: { plugin_id: item.plugin_id },
 			});
-			toast.success("操作成功");
+			toast.success(t("操作成功"));
 			await refresh();
 		} catch (err) {
-			toastActionError(err, "操作失败");
+			toastActionError(err, t("操作失败"));
 		}
 	};
 
 	const installRuntime = async () => {
 		if (!version.trim()) {
-			toast.error("请选择或填写版本号");
+			toast.error(t("请选择或填写版本号"));
 			return;
 		}
 		setRuntimeBusy(true);
@@ -138,13 +139,13 @@ function PluginsPage() {
 				data: { kind: tab, version: version.trim(), mirror: mirror.trim() },
 			});
 			if (result?.unsupported) {
-				toast.error("该运行时暂未开放");
+				toast.error(t("该运行时暂未开放"));
 				return;
 			}
-			toast.success("运行时版本已安装");
+			toast.success(t("运行时版本已安装"));
 			await refresh();
 		} catch (err) {
-			toastActionError(err, "运行时安装失败");
+			toastActionError(err, t("运行时安装失败"));
 		} finally {
 			setRuntimeBusy(false);
 		}
@@ -158,13 +159,13 @@ function PluginsPage() {
 				data: { kind: tab, version: target },
 			});
 			if (result?.unsupported) {
-				toast.error("该运行时暂未开放");
+				toast.error(t("该运行时暂未开放"));
 				return;
 			}
-			toast.success("已切换运行时版本");
+			toast.success(t("已切换运行时版本"));
 			await refresh();
 		} catch (err) {
-			toastActionError(err, "切换失败");
+			toastActionError(err, t("切换失败"));
 		} finally {
 			setRuntimeBusy(false);
 		}
@@ -174,66 +175,68 @@ function PluginsPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<PlugZap size={20} />}
-				title="插件"
-				description="安装、升级与热重载插件，并管理运行时版本"
+				title={t("插件")}
+				description={t("安装、升级与热重载插件，并管理运行时版本")}
 				actions={
 					<button
 						type="button"
 						className="hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
 						onClick={() => void refresh()}
 						disabled={installing || runtimeBusy}
-						title="重新加载"
+						title={t("重新加载")}
 					>
 						<RefreshCcw size={16} />
 					</button>
 				}
 			/>
 
-			<ManageSection title="安装插件">
+			<ManageSection title={t("安装插件")}>
 				<div className="flex flex-col gap-3">
 					<div className="flex flex-wrap items-center gap-2">
 						<Input
 							className="min-w-72 flex-1"
-							placeholder="市场标识或仓库地址，例如 https://github.com/owner/repo"
+							placeholder={t(
+								"市场标识或仓库地址，例如 https://github.com/owner/repo",
+							)}
 							value={source}
 							onChange={(e) => setSource(e.target.value)}
 						/>
 						<Input
 							className="w-36"
-							placeholder="版本/ref（可选）"
+							placeholder={t("版本/ref（可选）")}
 							value={ref}
 							onChange={(e) => setRef(e.target.value)}
 						/>
 						<Button onClick={() => void install()} disabled={installing}>
-							{installing ? "安装中..." : "安装"}
+							{installing ? t("安装中...") : t("安装")}
 						</Button>
 					</div>
 					<p className="text-faint-foreground text-2xs">
-						插件拉取后即被完全信任，拥有宿主能力；请只安装可信来源。
+						{t("插件拉取后即被完全信任，拥有宿主能力；请只安装可信来源。")}
 					</p>
 				</div>
 			</ManageSection>
 
-			<ManageSection title="插件列表">
+			<ManageSection title={t("插件列表")}>
 				{isLoading ? (
 					<ManageLoading />
 				) : error ? (
 					<div className="text-destructive py-4 text-sm">
-						插件列表加载失败，请刷新重试
+						{t("插件列表加载失败，请刷新重试")}
 					</div>
 				) : items.length === 0 ? (
 					<div className="text-faint-foreground py-8 text-center text-sm">
-						暂无已安装插件
+						{t("暂无已安装插件")}
 					</div>
 				) : (
 					<table className="w-full min-w-max text-sm">
 						<thead className={manageTableHeadClass}>
 							<tr>
-								<th className="px-2 py-2 text-left">插件 ID</th>
-								<th className="px-2 py-2 text-left">来源</th>
-								<th className="px-2 py-2 text-left">版本</th>
-								<th className="px-2 py-2 text-left">状态</th>
-								<th className="px-2 py-2 text-right">操作</th>
+								<th className="px-2 py-2 text-left">{t("插件 ID")}</th>
+								<th className="px-2 py-2 text-left">{t("来源")}</th>
+								<th className="px-2 py-2 text-left">{t("版本")}</th>
+								<th className="px-2 py-2 text-left">{t("状态")}</th>
+								<th className="px-2 py-2 text-right">{t("操作")}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -245,7 +248,9 @@ function PluginsPage() {
 									</td>
 									<td className="px-2 py-2">{item.version || "-"}</td>
 									<td className="px-2 py-2">
-										<ManageTag>{item.enabled ? "已启用" : "已停用"}</ManageTag>
+										<ManageTag>
+											{item.enabled ? t("已启用") : t("已停用")}
+										</ManageTag>
 									</td>
 									<td className="px-2 py-2 text-right whitespace-nowrap">
 										<Button
@@ -253,14 +258,14 @@ function PluginsPage() {
 											size="xs"
 											onClick={() => void lifecycle("upgrade", item)}
 										>
-											升级
+											{t("升级")}
 										</Button>
 										<Button
 											variant="ghost"
 											size="xs"
 											onClick={() => void lifecycle("reload", item)}
 										>
-											重载
+											{t("重载")}
 										</Button>
 										<Button
 											variant="ghost"
@@ -272,14 +277,14 @@ function PluginsPage() {
 												)
 											}
 										>
-											{item.enabled ? "停用" : "启用"}
+											{item.enabled ? t("停用") : t("启用")}
 										</Button>
 										<Button
 											variant="ghost"
 											size="xs"
 											onClick={() => void lifecycle("uninstall", item)}
 										>
-											卸载
+											{t("卸载")}
 										</Button>
 									</td>
 								</tr>
@@ -289,7 +294,7 @@ function PluginsPage() {
 				)}
 			</ManageSection>
 
-			<ManageSection title="运行时版本">
+			<ManageSection title={t("运行时版本")}>
 				<div className="mb-3 flex items-center gap-1.5">
 					{(["node", "python"] as const).map((kind) => (
 						<button
@@ -308,20 +313,20 @@ function PluginsPage() {
 				</div>
 				{tab === "python" ? (
 					<div className="border-border bg-muted/40 text-muted-foreground rounded-lg border px-4 py-6 text-center text-sm">
-						Python 运行时暂未开放（仅预留入口）
+						{t("Python 运行时暂未开放（仅预留入口）")}
 					</div>
 				) : (
 					<div className="flex flex-col gap-3">
 						<div className="flex flex-wrap items-center gap-2">
 							<Input
 								className="w-44"
-								placeholder="版本号，如 v20.19.0"
+								placeholder={t("版本号，如 v20.19.0")}
 								value={version}
 								onChange={(e) => setVersion(e.target.value)}
 							/>
 							<Input
 								className="min-w-56 flex-1"
-								placeholder="镜像地址（可选）"
+								placeholder={t("镜像地址（可选）")}
 								value={mirror}
 								onChange={(e) => setMirror(e.target.value)}
 							/>
@@ -329,14 +334,14 @@ function PluginsPage() {
 								onClick={() => void installRuntime()}
 								disabled={runtimeBusy}
 							>
-								安装版本
+								{t("安装版本")}
 							</Button>
 						</div>
 						{runtimesLoading ? (
 							<ManageLoading />
 						) : versions.length === 0 ? (
 							<div className="text-faint-foreground py-4 text-center text-sm">
-								暂无已安装版本，请先下载后再切换
+								{t("暂无已安装版本，请先下载后再切换")}
 							</div>
 						) : (
 							<div className="border-border rounded-lg border">
@@ -347,7 +352,7 @@ function PluginsPage() {
 									>
 										<span className="text-sm">
 											{v.kind} {v.version}
-											{v.active && <ManageTag>当前使用</ManageTag>}
+											{v.active && <ManageTag>{t("当前使用")}</ManageTag>}
 										</span>
 										<Button
 											variant="ghost"
@@ -355,7 +360,7 @@ function PluginsPage() {
 											disabled={runtimeBusy || v.active}
 											onClick={() => void switchRuntime(v.version)}
 										>
-											切换
+											{t("切换")}
 										</Button>
 									</div>
 								))}

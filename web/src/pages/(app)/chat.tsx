@@ -4,10 +4,11 @@ import ChatWindow from "@/components/chat/chatWindow";
 import MemberSidebar from "@/components/chat/memberSidebar";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { directMessageStore } from "@/stores/directMessageStore";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/chat")({
 	component: ChatPage,
-	staticData: { title: "聊天" },
+	staticData: { title: t("聊天") },
 });
 
 export function ChatPage() {

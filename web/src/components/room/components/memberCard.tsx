@@ -30,6 +30,7 @@ import {
 } from "@/stores/voiceChatStore";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 /** 禁言时长：接口要秒数、确认框要分钟，两处都从这一份派生。 */
 const BAN_MUTE_MINUTES = 60;
@@ -121,9 +122,9 @@ const MemberCard = memo(function MemberCard({
 				permanent: false,
 				reason: "",
 			});
-			toast.success("用户已被禁言");
+			toast.success(t("用户已被禁言"));
 		} catch (error) {
-			toastActionError(error, "禁言失败");
+			toastActionError(error, t("禁言失败"));
 		} finally {
 			setMuting(false);
 			setConfirmBanMute(false);
@@ -151,11 +152,13 @@ const MemberCard = memo(function MemberCard({
 						type="button"
 						disabled={pending}
 						className="bg-primary text-primary-foreground absolute right-2 bottom-9 flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
-						aria-label={`观看 ${displayName} 的屏幕共享`}
+						aria-label={t("观看 {{displayName}} 的屏幕共享", {
+							displayName: displayName,
+						})}
 						onClick={() => onWatchShare(member.identity)}
 					>
 						<MonitorUp size={12} />
-						<span>{pending ? "正在订阅共享..." : "正在共享屏幕"}</span>
+						<span>{pending ? t("正在订阅共享...") : t("正在共享屏幕")}</span>
 					</button>
 				)}
 
@@ -164,7 +167,9 @@ const MemberCard = memo(function MemberCard({
 						{displayName}
 					</span>
 					{isMuted && (
-						<span className="text-destructive shrink-0 text-2xs">已静音</span>
+						<span className="text-destructive shrink-0 text-2xs">
+							{t("已静音")}
+						</span>
 					)}
 				</div>
 
@@ -179,7 +184,9 @@ const MemberCard = memo(function MemberCard({
 							<button
 								type="button"
 								className="bg-sunken text-foreground hover:bg-muted flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors"
-								aria-label={`更多操作：${displayName}`}
+								aria-label={t("更多操作：{{displayName}}", {
+									displayName: displayName,
+								})}
 							>
 								<Ellipsis size={16} />
 							</button>
@@ -187,7 +194,7 @@ const MemberCard = memo(function MemberCard({
 						<DropdownMenuContent align="end">
 							<DropdownMenuItem onClick={() => setMuted(!isMuted)}>
 								{isMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
-								<span>{isMuted ? "取消静音" : "静音"}</span>
+								<span>{isMuted ? t("取消静音") : t("静音")}</span>
 							</DropdownMenuItem>
 							{hasPermission("mute:manage") && (
 								<DropdownMenuItem
@@ -195,7 +202,7 @@ const MemberCard = memo(function MemberCard({
 									onClick={() => setConfirmBanMute(true)}
 								>
 									<Gavel size={14} />
-									<span>禁言</span>
+									<span>{t("禁言")}</span>
 								</DropdownMenuItem>
 							)}
 							{hasPermission("signal:kick") && (
@@ -204,7 +211,7 @@ const MemberCard = memo(function MemberCard({
 									onClick={() => setConfirmKick(true)}
 								>
 									<LogOut size={14} />
-									<span>踢出房间</span>
+									<span>{t("踢出房间")}</span>
 								</DropdownMenuItem>
 							)}
 						</DropdownMenuContent>
@@ -222,7 +229,7 @@ const MemberCard = memo(function MemberCard({
 									: "text-muted-foreground hover:text-foreground",
 							)}
 							onClick={() => setMuted(!isMuted)}
-							aria-label={isMuted ? "取消静音" : "静音"}
+							aria-label={isMuted ? t("取消静音") : t("静音")}
 						>
 							{isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
 						</button>
@@ -232,14 +239,19 @@ const MemberCard = memo(function MemberCard({
 							step={1}
 							disabled={isMuted}
 							className="w-full"
-							aria-label={`${displayName} 音量`}
+							aria-label={t("{{displayName}} 音量", {
+								displayName: displayName,
+							})}
 							onValueChange={(value) => setVolume(value[0] ?? 0)}
 						/>
 						<button
 							type="button"
 							className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer text-2xs tabular-nums transition-colors"
 							onClick={() => setVolume(100)}
-							aria-label={`${displayName} 音量 ${volume}%，点击恢复 100%`}
+							aria-label={t("{{displayName}} 音量 {{volume}}%，点击恢复 100%", {
+								displayName: displayName,
+								volume: volume,
+							})}
 						>
 							{volume}%
 						</button>
@@ -249,11 +261,14 @@ const MemberCard = memo(function MemberCard({
 
 			<ConfirmModal
 				open={confirmKick}
-				title="移出语音房间"
+				title={t("移出语音房间")}
 				message={
-					<span>确认把 {displayName} 移出当前语音房间？对方可以重新加入。</span>
+					<span>
+						{t("确认把")}
+						{displayName} {t("移出当前语音房间？对方可以重新加入。")}
+					</span>
 				}
-				confirmText="移出"
+				confirmText={t("移出")}
 				onClose={() => setConfirmKick(false)}
 				onConfirm={() => {
 					const room = socketStore.currentRoom();
@@ -264,9 +279,12 @@ const MemberCard = memo(function MemberCard({
 
 			<ConfirmModal
 				open={confirmBanMute}
-				title="禁言用户"
-				message={`确认对「${displayName}」禁言 ${BAN_MUTE_MINUTES} 分钟？该用户在禁言期间无法发言，可在禁言管理中提前解除。`}
-				confirmText="禁言"
+				title={t("禁言用户")}
+				message={t(
+					"确认对「{{displayName}}」禁言 {{BAN_MUTE_MINUTES}} 分钟？该用户在禁言期间无法发言，可在禁言管理中提前解除。",
+					{ displayName: displayName, BAN_MUTE_MINUTES: BAN_MUTE_MINUTES },
+				)}
+				confirmText={t("禁言")}
 				loading={muting}
 				onClose={() => setConfirmBanMute(false)}
 				onConfirm={() => {

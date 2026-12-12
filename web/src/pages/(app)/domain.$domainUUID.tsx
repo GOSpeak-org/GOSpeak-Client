@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { domainStore } from "@/stores/domainStore";
 import { denyAccess } from "@/utils/accessDenied";
+import { t } from "@/i18n";
 
 /**
  * 域 UUID 只接受服务端确实会下发的两种形态：
@@ -29,10 +30,10 @@ export const Route = createFileRoute("/(app)/domain/$domainUUID")({
 	beforeLoad: ({ params }) => {
 		// 非法参数直接提示并回发现页，不调用 activateDomain（它会立即触发两个请求）。
 		if (!isValidDomainUUID(params.domainUUID)) {
-			denyAccess("域地址无效，已返回发现页");
+			denyAccess(t("域地址无效，已返回发现页"));
 		}
 		domainStore.activateDomain(params.domainUUID);
 	},
 	component: () => null,
-	staticData: { title: "语音域" },
+	staticData: { title: t("语音域") },
 });

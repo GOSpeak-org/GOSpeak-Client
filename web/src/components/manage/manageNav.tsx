@@ -13,6 +13,7 @@ import {
 	Users,
 } from "lucide-react";
 import { hasPermission } from "@/access/permissions";
+import { t } from "@/i18n";
 
 type ManagePath =
 	| "domains"
@@ -41,35 +42,35 @@ export const MANAGE_TABS: ManageTab[] = [
 	{
 		path: "domains",
 		to: "/manage/domains",
-		label: "域",
+		label: t("域"),
 		icon: ServerCog,
 		permissions: ["domain:read"],
 	},
 	{
 		path: "users",
 		to: "/manage/users",
-		label: "用户管理",
+		label: t("用户管理"),
 		icon: Users,
 		permissions: ["user:read"],
 	},
 	{
 		path: "roles",
 		to: "/manage/roles",
-		label: "角色权限",
+		label: t("角色权限"),
 		icon: ShieldCheck,
 		permissions: ["role:read"],
 	},
 	{
 		path: "mute",
 		to: "/manage/mute",
-		label: "禁言",
+		label: t("禁言"),
 		icon: Gavel,
 		permissions: ["mute:manage"],
 	},
 	{
 		path: "ban",
 		to: "/manage/ban",
-		label: "封禁",
+		label: t("封禁"),
 		icon: Ban,
 		permissions: ["user:update"],
 	},
@@ -83,14 +84,14 @@ export const MANAGE_TABS: ManageTab[] = [
 	{
 		path: "storage",
 		to: "/manage/storage",
-		label: "存储",
+		label: t("存储"),
 		icon: HardDrive,
 		permissions: ["storage:read", "storage:manage"],
 	},
 	{
 		path: "email",
 		to: "/manage/email",
-		label: "邮箱",
+		label: t("邮箱"),
 		icon: Mail,
 		permissions: ["email_config:read", "email_config:manage"],
 	},
@@ -104,21 +105,21 @@ export const MANAGE_TABS: ManageTab[] = [
 	{
 		path: "announcements",
 		to: "/manage/announcements",
-		label: "公告",
+		label: t("公告"),
 		icon: Megaphone,
 		permissions: ["announcement:manage", "domain:manage"],
 	},
 	{
 		path: "plugins",
 		to: "/manage/plugins",
-		label: "插件",
+		label: t("插件"),
 		icon: Package,
 		permissions: ["role:manage"],
 	},
 	{
 		path: "monitor",
 		to: "/manage/monitor",
-		label: "服务监控",
+		label: t("服务监控"),
 		icon: Activity,
 		permissions: ["role:manage"],
 	},
@@ -144,7 +145,7 @@ export default function ManageNav() {
 	return (
 		<div className="flex flex-col gap-1 p-2 select-none">
 			<div className="text-foreground hidden px-3 py-1.5 text-sm font-semibold md:block">
-				管理
+				{t("管理")}
 			</div>
 			<div className="flex flex-col gap-1 overflow-x-auto pb-1 md:overflow-visible md:pb-0">
 				{visibleTabs.map((tab) => {

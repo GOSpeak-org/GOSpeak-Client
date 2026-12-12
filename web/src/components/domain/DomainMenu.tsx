@@ -26,6 +26,7 @@ import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import { createClipboard } from "@gospeak/desktop";
+import { t } from "@/i18n";
 
 const clipboard = createClipboard();
 
@@ -84,9 +85,9 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 		if (!inviteCode) return;
 		try {
 			await clipboard.writeText(inviteCode);
-			toast.success("邀请码已复制");
+			toast.success(t("邀请码已复制"));
 		} catch {
-			toast.error("复制失败，请手动复制邀请码");
+			toast.error(t("复制失败，请手动复制邀请码"));
 		}
 	}
 
@@ -98,9 +99,9 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 			setConfirm(null);
 			setOpen(false);
 			navigate({ to: "/discover" });
-			toast.success("已离开该域");
+			toast.success(t("已离开该域"));
 		} catch (e) {
-			setActionError(toastActionError(e, "离开域失败"));
+			setActionError(toastActionError(e, t("离开域失败")));
 		} finally {
 			setBusy(false);
 		}
@@ -114,9 +115,9 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 			setConfirm(null);
 			setOpen(false);
 			navigate({ to: "/discover" });
-			toast.success("域已删除");
+			toast.success(t("域已删除"));
 		} catch (e) {
-			setActionError(toastActionError(e, "删除域失败"));
+			setActionError(toastActionError(e, t("删除域失败")));
 		} finally {
 			setBusy(false);
 		}
@@ -124,14 +125,14 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 
 	return (
 		<>
-			<TooltipIconButton label="域设置" onClick={() => setOpen(true)}>
+			<TooltipIconButton label={t("域设置")} onClick={() => setOpen(true)}>
 				<MoreHorizontal size={16} />
 			</TooltipIconButton>
 
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent className="max-w-md">
 					<DialogTitle className="text-lg font-bold">
-						{domain?.name ?? "域"}
+						{domain?.name ?? t("域")}
 					</DialogTitle>
 					{domain?.description && (
 						<p className="text-muted-foreground -mt-2 text-sm leading-6">
@@ -141,13 +142,15 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 
 					{inviteCode && (
 						<div className="border-border flex items-center gap-2 rounded-sm border px-3 py-2">
-							<span className="text-muted-foreground text-xs">邀请码</span>
+							<span className="text-muted-foreground text-xs">
+								{t("邀请码")}
+							</span>
 							<code className="flex-1 truncate text-sm">{inviteCode}</code>
 							<Button
 								variant="ghost"
 								size="icon-xs"
-								title="复制邀请码"
-								aria-label="复制邀请码"
+								title={t("复制邀请码")}
+								aria-label={t("复制邀请码")}
 								onClick={() => void copyInvite()}
 							>
 								<Copy size={14} />
@@ -166,7 +169,7 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 								}}
 							>
 								<Share2 size={16} />
-								分享邀请
+								{t("分享邀请")}
 							</Button>
 						)}
 						{canManage && (
@@ -182,7 +185,7 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 								}}
 							>
 								<Settings size={16} />
-								域管理
+								{t("域管理")}
 							</Button>
 						)}
 						{isJoined && !isOwner && (
@@ -195,7 +198,7 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 								}}
 							>
 								<LogOut size={16} />
-								离开域
+								{t("离开域")}
 							</Button>
 						)}
 						{isOwner && (
@@ -208,7 +211,7 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 								}}
 							>
 								<Trash2 size={16} />
-								删除域
+								{t("删除域")}
 							</Button>
 						)}
 					</div>
@@ -225,13 +228,15 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 
 			<ConfirmModal
 				open={confirm === "leave"}
-				title="离开域"
+				title={t("离开域")}
 				message={
 					<span>
-						确认离开「{domain?.name}」？离开后需要重新通过邀请码加入。
+						{t("确认离开「")}
+						{domain?.name}
+						{t("」？离开后需要重新通过邀请码加入。")}
 					</span>
 				}
-				confirmText="离开"
+				confirmText={t("离开")}
 				confirmVariant="destructive"
 				loading={busy}
 				onClose={() => setConfirm(null)}
@@ -240,17 +245,20 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 
 			<ConfirmModal
 				open={confirm === "delete"}
-				title="删除域"
+				title={t("删除域")}
 				message={
 					<span>
-						删除「{domain?.name}
-						」会永久移除该域的所有房间、消息、成员与角色配置， 此操作不可撤销。
+						{t("删除「")}
+						{domain?.name}
+						{t(
+							"」会永久移除该域的所有房间、消息、成员与角色配置， 此操作不可撤销。",
+						)}
 						{actionError && (
 							<span className="text-destructive mt-2 block">{actionError}</span>
 						)}
 					</span>
 				}
-				confirmText="永久删除"
+				confirmText={t("永久删除")}
 				confirmPhrase={domain?.name}
 				loading={busy}
 				onClose={() => setConfirm(null)}

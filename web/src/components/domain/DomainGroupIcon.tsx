@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Folder } from "lucide-react";
 import { colorChip } from "@/utils/domainLayout";
+import { t } from "@/i18n";
 
 interface GroupPreviewDomain {
 	uuid?: string;
@@ -31,7 +32,7 @@ export default function DomainGroupIcon({
 	active,
 	domains = [],
 }: DomainGroupIconProps) {
-	const label = `${name} · ${count} 个域`;
+	const label = t("{{name}} · {{count}} 个域", { name: name, count: count });
 	const previews = domains.slice(0, GRID_SLOTS);
 	return (
 		<span

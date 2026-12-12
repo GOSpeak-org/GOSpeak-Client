@@ -15,6 +15,7 @@ import type {
 	VoicePhase,
 	VoiceProviderAdapter,
 } from "./voiceSessionTypes";
+import { t } from "@/i18n";
 
 export class VoiceJoinAbortError extends Error {
 	name = "AbortError";
@@ -285,7 +286,7 @@ async function executeVoiceJoin(
 					console.error("[runVoiceJoin] signal join failed after media:", err);
 					// media 已 ready、外层 try/catch 已经返回，这里的失败原本只把
 					// phase 置为 failed（error: null），用户看不到任何原因。
-					toastActionError(err, "语音信令连接失败，请重新进入房间");
+					toastActionError(err, t("语音信令连接失败，请重新进入房间"));
 					onPhase("failed");
 					await activeClient.leaveRoom().catch(() => {});
 					await activeClient.destroy().catch(() => {});

@@ -13,6 +13,7 @@ import { VoicePanel } from "@/components/modal/settingModal/tab_item/voice";
 import { clearSessionForServerSwitch } from "@/components/mobile/serverSwitch";
 import AppSettingsSection from "@/components/mobile/appSettingsSection";
 import { useUserStore } from "@/stores/userStore";
+import { t } from "@/i18n";
 
 /**
  * 窄视口 / 移动端设置页（`/settings`）：Layout 在 isMobile 时导航到这里而不是弹窗，
@@ -40,41 +41,43 @@ export default function SettingsPage() {
 			<header className="border-border bg-card sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b px-2">
 				<button
 					type="button"
-					aria-label="返回"
+					aria-label={t("返回")}
 					className="hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-sm transition-colors"
 					onClick={() => navigate({ to: "/discover" })}
 				>
 					<ArrowLeft size={20} />
 				</button>
-				<h1 className="text-base font-semibold">设置</h1>
+				<h1 className="text-base font-semibold">{t("设置")}</h1>
 			</header>
 
 			<div className="flex flex-col gap-3 p-3">
 				<section className="bg-card border-border rounded-lg border p-4">
-					<h2 className="mb-3 text-sm font-semibold">服务器</h2>
+					<h2 className="mb-3 text-sm font-semibold">{t("服务器")}</h2>
 					<ServerUrlField
 						mobile={mobile}
 						onBeforeSwitch={clearSessionForServerSwitch}
 					/>
 					<p className="text-muted-foreground mt-3 text-xs">
-						切换服务器会清除当前登录会话并重新加载客户端，请使用新服务器的账号重新登录。
+						{t(
+							"切换服务器会清除当前登录会话并重新加载客户端，请使用新服务器的账号重新登录。",
+						)}
 					</p>
 				</section>
 
 				<section className="bg-card border-border rounded-lg border p-4">
-					<h2 className="mb-3 text-sm font-semibold">外观</h2>
+					<h2 className="mb-3 text-sm font-semibold">{t("外观")}</h2>
 					<div className="text-muted-foreground flex items-center gap-2 text-sm">
 						<Palette size={16} />
-						<span>主题</span>
+						<span>{t("主题")}</span>
 						<span className="text-muted-foreground ml-auto text-xs">
-							跟随系统
+							{t("跟随系统")}
 						</span>
 					</div>
 				</section>
 
 				<details className="bg-card border-border rounded-lg border">
 					<summary className="cursor-pointer px-4 py-3 text-sm font-semibold select-none">
-						音频设备
+						{t("音频设备")}
 					</summary>
 					<div className="border-border border-t p-4">
 						<AudioPanel />
@@ -83,7 +86,7 @@ export default function SettingsPage() {
 
 				<details className="bg-card border-border rounded-lg border">
 					<summary className="cursor-pointer px-4 py-3 text-sm font-semibold select-none">
-						语音行为
+						{t("语音行为")}
 					</summary>
 					<div className="border-border border-t p-4">
 						<VoicePanel />
@@ -91,12 +94,12 @@ export default function SettingsPage() {
 				</details>
 
 				<section className="bg-card border-border rounded-lg border p-4">
-					<h2 className="mb-3 text-sm font-semibold">账号</h2>
+					<h2 className="mb-3 text-sm font-semibold">{t("账号")}</h2>
 					<div className="flex items-center gap-3">
 						<UserRound className="text-muted-foreground" size={32} />
 						<div className="min-w-0 flex-1">
 							<div className="truncate text-sm font-medium">
-								{user?.display_name || user?.name || "未登录"}
+								{user?.display_name || user?.name || t("未登录")}
 							</div>
 							<div className="text-muted-foreground text-xs">
 								{user?.role ?? ""}
@@ -112,7 +115,7 @@ export default function SettingsPage() {
 						onClick={() => void doLogout()}
 					>
 						<LogOut size={16} />
-						{loggingOut ? "退出中…" : "退出登录"}
+						{loggingOut ? t("退出中…") : t("退出登录")}
 					</Button>
 				</section>
 

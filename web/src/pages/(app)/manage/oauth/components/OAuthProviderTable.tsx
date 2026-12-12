@@ -13,6 +13,7 @@ import {
 } from "@/components/manage/ManageShell";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { NATIVE_PROVIDERS } from "./presets";
+import { t } from "@/i18n";
 
 export interface OAuthProviderTableProps {
 	loading: boolean;
@@ -56,12 +57,12 @@ function SkeletonRows({ rows }: { rows: number }) {
 function OAuthTableHead() {
 	return (
 		<tr className={manageTableHeadClass}>
-			<th className="px-3 py-2 text-left">名称</th>
-			<th className="px-3 py-2 text-left">显示名称</th>
-			<th className="px-3 py-2 text-left">类型</th>
-			<th className="px-3 py-2 text-left">回调 URL</th>
-			<th className="px-3 py-2 text-left">状态</th>
-			<th className="px-3 py-2 text-left">操作</th>
+			<th className="px-3 py-2 text-left">{t("名称")}</th>
+			<th className="px-3 py-2 text-left">{t("显示名称")}</th>
+			<th className="px-3 py-2 text-left">{t("类型")}</th>
+			<th className="px-3 py-2 text-left">{t("回调 URL")}</th>
+			<th className="px-3 py-2 text-left">{t("状态")}</th>
+			<th className="px-3 py-2 text-left">{t("操作")}</th>
 		</tr>
 	);
 }
@@ -79,12 +80,14 @@ export default function OAuthProviderTable({
 		"hover:bg-muted inline-flex size-11 min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 	return (
-		<ManageSection title="已配置提供商" padded={false}>
+		<ManageSection title={t("已配置提供商")} padded={false}>
 			{!loading && providers.length === 0 ? (
-				<ManageEmpty>暂无 OAuth 提供商配置，点击「添加」开始配置</ManageEmpty>
+				<ManageEmpty>
+					{t("暂无 OAuth 提供商配置，点击「添加」开始配置")}
+				</ManageEmpty>
 			) : loading ? (
 				<ManageSkeletonTable
-					label="正在加载 OAuth 提供商"
+					label={t("正在加载 OAuth 提供商")}
 					head={<OAuthTableHead />}
 				>
 					<SkeletonRows rows={4} />
@@ -107,9 +110,9 @@ export default function OAuthProviderTable({
 									<td className="px-3 py-2">{p.display_name || "-"}</td>
 									<td className="px-3 py-2">
 										{isNative(p.name) ? (
-											<ManageTag>内置</ManageTag>
+											<ManageTag>{t("内置")}</ManageTag>
 										) : (
-											<ManageTag>通用</ManageTag>
+											<ManageTag>{t("通用")}</ManageTag>
 										)}
 									</td>
 									<td className="text-muted-foreground max-w-48 truncate px-3 py-2 text-xs">
@@ -117,9 +120,9 @@ export default function OAuthProviderTable({
 									</td>
 									<td className="px-3 py-2">
 										{p.enabled ? (
-											<ManageTag>启用</ManageTag>
+											<ManageTag>{t("启用")}</ManageTag>
 										) : (
-											<ManageTag>已禁用</ManageTag>
+											<ManageTag>{t("已禁用")}</ManageTag>
 										)}
 									</td>
 									<td className="px-3 py-2">
@@ -127,7 +130,9 @@ export default function OAuthProviderTable({
 											<button
 												type="button"
 												className={iconBtn}
-												aria-label={`编辑 ${p.display_name || p.name}`}
+												aria-label={t("编辑 {{p0}}", {
+													p0: p.display_name || p.name,
+												})}
 												onClick={() => onEdit(p)}
 											>
 												<Pencil size={14} />
@@ -135,7 +140,9 @@ export default function OAuthProviderTable({
 											<button
 												type="button"
 												className={`${iconBtn} text-muted-foreground`}
-												aria-label={`删除 ${p.display_name || p.name}`}
+												aria-label={t("删除 {{p0}}", {
+													p0: p.display_name || p.name,
+												})}
 												disabled={deletingId === p.id}
 												onClick={() => onDelete(p)}
 											>

@@ -11,6 +11,7 @@ import {
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { t } from "@/i18n";
 
 export interface FormFieldConfig {
 	label: string;
@@ -118,7 +119,7 @@ function Field({
 							aria-describedby={ariaDescribedBy}
 							aria-required={ariaRequired}
 						>
-							<SelectValue placeholder={field.placeholder ?? "请选择"} />
+							<SelectValue placeholder={field.placeholder ?? t("请选择")} />
 						</SelectTrigger>
 						<SelectContent>
 							{options.map((o) => (
@@ -230,7 +231,7 @@ export function Form({
 	defaultValues = {},
 	formClassName,
 	showSubmitButton = true,
-	submitButtonText = "提交",
+	submitButtonText = t("提交"),
 	onCancel,
 	actionsFullWidthOnMobile = false,
 	onValuesChange,
@@ -304,7 +305,7 @@ export function Form({
 								actionsFullWidthOnMobile ? "w-full sm:w-auto" : undefined
 							}
 						>
-							取消
+							{t("取消")}
 						</Button>
 					)}
 					<Button
@@ -314,7 +315,7 @@ export function Form({
 							actionsFullWidthOnMobile ? "w-full sm:w-auto" : undefined
 						}
 					>
-						{submitting ? "提交中..." : submitButtonText}
+						{submitting ? t("提交中...") : submitButtonText}
 					</Button>
 				</div>
 			)}

@@ -4,6 +4,7 @@
 	"private": true,
 	"packageManager": "pnpm@10.11.0",
 	"scripts": {
+		"dev": "turbo run dev --filter=@gospeak/web",
 		"test": "turbo run test",
 		"test:web": "pnpm --filter @gospeak/web test",
 		"lint": "turbo run lint",

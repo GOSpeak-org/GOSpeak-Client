@@ -8,6 +8,7 @@ import {
 } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { BackendUser } from "@gospeak/api-client/auth";
+import { t } from "@/i18n";
 
 // Radix Select 不允许空字符串作为 value，用哨兵值表示「未选择」
 const NONE_VALUE = "__none__";
@@ -41,7 +42,7 @@ export default function UserSearchSelect({
 				className="text-muted-foreground mb-1 block py-1 text-xs font-medium"
 				htmlFor={id}
 			>
-				用户
+				{t("用户")}
 			</label>
 			<div className="flex flex-col gap-2">
 				<form
@@ -56,13 +57,13 @@ export default function UserSearchSelect({
 						<input
 							type="search"
 							className="min-w-0 grow bg-transparent text-sm outline-none"
-							placeholder="搜索用户名、显示名、邮箱"
+							placeholder={t("搜索用户名、显示名、邮箱")}
 							value={searchValue}
 							onChange={(e) => onSearchInput(e.currentTarget.value)}
 						/>
 					</label>
 					<Button type="submit" variant="outline">
-						搜索
+						{t("搜索")}
 					</Button>
 				</form>
 				<Select
@@ -71,10 +72,10 @@ export default function UserSearchSelect({
 					disabled={disabled}
 				>
 					<SelectTrigger id={id} className="h-9">
-						<SelectValue placeholder="选择用户" />
+						<SelectValue placeholder={t("选择用户")} />
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value={NONE_VALUE}>选择用户</SelectItem>
+						<SelectItem value={NONE_VALUE}>{t("选择用户")}</SelectItem>
 						{users.map((u) => (
 							<SelectItem key={u.uuid} value={u.uuid}>
 								{u.display_name || u.name} ({u.name})
@@ -83,7 +84,9 @@ export default function UserSearchSelect({
 					</SelectContent>
 				</Select>
 				{loading && (
-					<span className="text-muted-foreground text-xs">搜索中...</span>
+					<span className="text-muted-foreground text-xs">
+						{t("搜索中...")}
+					</span>
 				)}
 			</div>
 		</div>

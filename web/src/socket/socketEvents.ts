@@ -23,6 +23,7 @@ import type {
 	RoomPresenceEvent,
 	UnmuteEvent,
 } from "@gospeak/realtime/types";
+import { t } from "@/i18n";
 
 export type SpeechRestrictionInfo = {
 	permanent: boolean;
@@ -73,7 +74,7 @@ export function bindServerEvents(
 		(room: RoomInfo & { error?: string }) => {
 			console.log("[Socket] room:created", room.name, room.error);
 			if (room.error) {
-				toast.error(`创建房间失败: ${room.error}`);
+				toast.error(t("创建房间失败: {{p0}}", { p0: room.error }));
 				return;
 			}
 			deps.setRooms((prev) => addCreatedRoom(prev, room));
@@ -203,10 +204,10 @@ export function bindServerEvents(
 			if (data.target_identity !== deps.currentUserName()) return;
 			const kickMsg =
 				data.enforcement === "soft"
-					? "你已被移出房间（软踢：请断开本地媒体）"
+					? t("你已被移出房间（软踢：请断开本地媒体）")
 					: data.enforcement === "degraded"
-						? "你已被移出房间（降级强制）"
-						: "你已被移出房间";
+						? t("你已被移出房间（降级强制）")
+						: t("你已被移出房间");
 			toast.error(kickMsg);
 			deps.setCurrentRoom(null);
 			deps.setSelectedRoomInfo(null);
@@ -223,14 +224,14 @@ export function bindServerEvents(
 			if (data.user_uuid !== deps.currentUserUUID()) return;
 			const mode =
 				data.enforcement === "hard"
-					? "服务端原生强制停止推流"
+					? t("服务端原生强制停止推流")
 					: data.enforcement === "degraded"
-						? "服务端降级强制停止推流"
-						: "请停止本地推流（软禁言）";
+						? t("服务端降级强制停止推流")
+						: t("请停止本地推流（软禁言）");
 			toast.warning(
 				data.permanent
-					? `你已被永久禁言，当前为仅收听模式（${mode}）`
-					: `你已被禁言，当前为仅收听模式（${mode}）${data.reason ? `，原因: ${data.reason}` : ""}`,
+					? t("你已被永久禁言，当前为仅收听模式（{{mode}}）", { mode: mode })
+					: `你已被禁言，当前为仅收听模式（${mode}）${data.reason ? t("，原因: {{p0}}", { p0: data.reason }) : ""}`,
 			);
 			deps.setSpeechRestricted(true);
 			deps.setSpeechRestrictionInfo({
@@ -244,7 +245,7 @@ export function bindServerEvents(
 	adapter.onServerEvent(EVENTS.USER_UNMUTED, (data: UnmuteEvent) => {
 		console.log("[Socket] user:unmuted", data.user_uuid);
 		if (data.user_uuid !== deps.currentUserUUID()) return;
-		toast.success("你的禁言已被解除，可以重新发言");
+		toast.success(t("你的禁言已被解除，可以重新发言"));
 		deps.setSpeechRestricted(false);
 		deps.setSpeechRestrictionInfo(null);
 	});

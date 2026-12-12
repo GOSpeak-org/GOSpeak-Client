@@ -1,6 +1,7 @@
 import { Button } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
+import { t } from "@/i18n";
 
 export function UsersSearchBar({
 	value,
@@ -30,17 +31,18 @@ export function UsersSearchBar({
 					<input
 						type="search"
 						className="min-w-0 grow bg-transparent text-sm outline-none"
-						placeholder="搜索用户名、显示名、邮箱"
+						placeholder={t("搜索用户名、显示名、邮箱")}
 						value={value}
 						onChange={(e) => onValueChange(e.currentTarget.value)}
 					/>
 				</label>
 				<Button type="submit" variant="outline">
-					搜索
+					{t("搜索")}
 				</Button>
 			</form>
 			<span className="text-faint-foreground text-xs">
-				第 {page} / {totalPages} 页
+				{t("第")}
+				{page} / {totalPages} {t("页")}
 			</span>
 		</div>
 	);

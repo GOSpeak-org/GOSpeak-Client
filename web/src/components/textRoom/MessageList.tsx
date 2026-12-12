@@ -10,6 +10,7 @@ import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import type { MessageDTO } from "@/types/message";
 import { dayKey, formatDateLabel } from "@/utils/chatTime";
 import MessageItem from "./MessageItem";
+import { t } from "@/i18n";
 
 /** 骨架消息行直接复用真实 MessageItem 的 loading 形态。 */
 function MessageSkeletonRows({ rows }: { rows: number }) {
@@ -173,7 +174,7 @@ export default function MessageList({
 	if (needsPassword && visibleMessages.length === 0) {
 		return (
 			<div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6">
-				<p className="text-sm font-medium">这个文字房需要密码</p>
+				<p className="text-sm font-medium">{t("这个文字房需要密码")}</p>
 				<p className="text-muted-foreground text-xs">{textRoomError}</p>
 				<form
 					className="flex w-full max-w-xs gap-2"
@@ -191,12 +192,12 @@ export default function MessageList({
 				>
 					<PasswordInput
 						value={password}
-						placeholder="房间密码"
+						placeholder={t("房间密码")}
 						autoComplete="off"
 						onChange={(e) => setPassword(e.target.value)}
 					/>
 					<Button type="submit" disabled={!password || retrying}>
-						{retrying ? <Loader2 className="size-4 animate-spin" /> : "进入"}
+						{retrying ? <Loader2 className="size-4 animate-spin" /> : t("进入")}
 					</Button>
 				</form>
 			</div>
@@ -214,7 +215,7 @@ export default function MessageList({
 				skeleton={<MessageSkeletonRows rows={6} />}
 				error={visibleMessages.length === 0 ? textRoomError : null}
 				empty={visibleMessages.length === 0 && !searchActive}
-				emptyText={searchActive ? "没有匹配消息" : "暂无消息"}
+				emptyText={searchActive ? t("没有匹配消息") : t("暂无消息")}
 				onRetry={() => void textRoomStore.loadInitial()}
 			>
 				{rows.length > 0 && (

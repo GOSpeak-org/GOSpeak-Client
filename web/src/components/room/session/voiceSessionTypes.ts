@@ -1,6 +1,7 @@
 import type { SFUClient, SFUProvider } from "@gospeak/sfu-client/types";
 import type { JoinTokenResponse } from "@gospeak/api-client/sfu";
 import type { MemberInfo } from "@/stores/socketStore";
+import { t } from "@/i18n";
 
 export type VoicePhase =
 	| "idle"
@@ -75,23 +76,23 @@ export function isVoiceInteractive(phase: VoicePhase): boolean {
 export function voicePhaseLabel(phase: VoicePhase): string {
 	switch (phase) {
 		case "resolving":
-			return "准备加入...";
+			return t("准备加入...");
 		case "loading_sfu":
-			return "加载语音引擎...";
+			return t("加载语音引擎...");
 		case "joining_media":
-			return "连接媒体...";
+			return t("连接媒体...");
 		case "media_ready":
-			return "媒体已连接";
+			return t("媒体已连接");
 		case "joining_signal":
-			return "加入房间...";
+			return t("加入房间...");
 		case "reconnecting":
-			return "正在重连...";
+			return t("正在重连...");
 		case "leaving":
-			return "正在离开...";
+			return t("正在离开...");
 		case "failed":
-			return "加入失败";
+			return t("加入失败");
 		case "ready":
-			return "已连接";
+			return t("已连接");
 		default:
 			return "";
 	}

@@ -4,17 +4,20 @@ import {
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
+import { t } from "@/i18n";
 
 /** 真实表头与骨架表头共用，列数随权限一致。 */
 export function UsersTableHead({ canManageMute }: { canManageMute: boolean }) {
 	return (
 		<tr className={manageTableHeadClass}>
 			<th className="w-16 px-3 py-2 text-left">ID</th>
-			<th className="px-3 py-2 text-left">用户名</th>
-			<th className="px-3 py-2 text-left">显示名</th>
-			<th className="w-24 px-3 py-2 text-left">角色</th>
-			{canManageMute && <th className="w-28 px-3 py-2 text-left">禁言</th>}
-			<th className="w-48 px-3 py-2 text-left">操作</th>
+			<th className="px-3 py-2 text-left">{t("用户名")}</th>
+			<th className="px-3 py-2 text-left">{t("显示名")}</th>
+			<th className="w-24 px-3 py-2 text-left">{t("角色")}</th>
+			{canManageMute && (
+				<th className="w-28 px-3 py-2 text-left">{t("禁言")}</th>
+			)}
+			<th className="w-48 px-3 py-2 text-left">{t("操作")}</th>
 		</tr>
 	);
 }
@@ -32,9 +35,9 @@ export function UsersSkeletonTable({
 			aria-live="polite"
 			aria-busy="true"
 			className="overflow-x-auto"
-			aria-label="正在加载用户"
+			aria-label={t("正在加载用户")}
 		>
-			<span className="sr-only">正在加载用户</span>
+			<span className="sr-only">{t("正在加载用户")}</span>
 			<table className="w-full min-w-max text-sm">
 				<thead>
 					<UsersTableHead canManageMute={canManageMute} />
@@ -73,12 +76,12 @@ export function UsersSkeletonTable({
 export function ActiveMutesTableHead() {
 	return (
 		<tr className={manageTableHeadClass}>
-			<th className="px-3 py-2 text-left">用户</th>
-			<th className="w-20 px-3 py-2 text-left">类型</th>
-			<th className="w-32 px-3 py-2 text-left">剩余时间</th>
-			<th className="px-3 py-2 text-left">原因</th>
-			<th className="w-32 px-3 py-2 text-left">操作者</th>
-			<th className="w-24 px-3 py-2 text-left">操作</th>
+			<th className="px-3 py-2 text-left">{t("用户")}</th>
+			<th className="w-20 px-3 py-2 text-left">{t("类型")}</th>
+			<th className="w-32 px-3 py-2 text-left">{t("剩余时间")}</th>
+			<th className="px-3 py-2 text-left">{t("原因")}</th>
+			<th className="w-32 px-3 py-2 text-left">{t("操作者")}</th>
+			<th className="w-24 px-3 py-2 text-left">{t("操作")}</th>
 		</tr>
 	);
 }
@@ -90,9 +93,9 @@ export function ActiveMutesSkeletonTable({ rows }: { rows: number }) {
 			aria-live="polite"
 			aria-busy="true"
 			className="overflow-x-auto"
-			aria-label="正在加载活跃禁言"
+			aria-label={t("正在加载活跃禁言")}
 		>
-			<span className="sr-only">正在加载活跃禁言</span>
+			<span className="sr-only">{t("正在加载活跃禁言")}</span>
 			<table className="w-full min-w-max text-sm">
 				<thead>
 					<ActiveMutesTableHead />

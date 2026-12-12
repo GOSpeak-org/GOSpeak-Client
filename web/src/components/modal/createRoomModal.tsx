@@ -14,6 +14,7 @@ import {
 	roomNameSchema,
 	roomPasswordSchema,
 } from "@/utils/formSchemas";
+import { t } from "@/i18n";
 
 export interface CreateRoomConfig {
 	name: string;
@@ -56,26 +57,26 @@ export default function CreateRoomModal({
 	const fields: Array<FormFieldConfig & { kind?: "switch" }> = [
 		{
 			name: "type",
-			label: "房间类型",
+			label: t("房间类型"),
 			type: "select",
 			options: [
-				{ value: "voice", label: "语音房" },
-				{ value: "text", label: "文字房" },
+				{ value: "voice", label: t("语音房") },
+				{ value: "text", label: t("文字房") },
 			],
 		},
 		{
 			name: "name",
-			label: "房间名称",
+			label: t("房间名称"),
 			type: "text",
-			placeholder: "请输入房间名称",
+			placeholder: t("请输入房间名称"),
 			required: true,
 			validation: (v: string) => fieldError(roomNameSchema, v),
 		},
 		{
 			name: "password",
-			label: "房间密码",
+			label: t("房间密码"),
 			type: "password",
-			placeholder: "选填，留空表示公开房间",
+			placeholder: t("选填，留空表示公开房间"),
 			validation: (v: string) => fieldError(roomPasswordSchema, v),
 		},
 		...(isText
@@ -83,42 +84,42 @@ export default function CreateRoomModal({
 			: [
 					{
 						name: "limit",
-						label: "人数上限",
+						label: t("人数上限"),
 						type: "number" as const,
 						required: true,
 						validation: (v: number) => fieldError(createRoomLimitSchema, v),
 					},
 				]),
-		{ name: "audio_only", label: "仅语音模式", type: "switch" },
-		{ name: "allow_audience", label: "允许旁听", type: "switch" },
-		{ name: "joinAfterCreate", label: "创建后进入域页", type: "switch" },
+		{ name: "audio_only", label: t("仅语音模式"), type: "switch" },
+		{ name: "allow_audience", label: t("允许旁听"), type: "switch" },
+		{ name: "joinAfterCreate", label: t("创建后进入域页"), type: "switch" },
 		{
 			name: "description",
-			label: "房间说明",
+			label: t("房间说明"),
 			type: "textarea",
-			placeholder: "选填，用于说明当前房间的主题或规则",
+			placeholder: t("选填，用于说明当前房间的主题或规则"),
 			validation: (v: string) => fieldError(roomDescriptionSchema, v),
 		},
 	];
 
 	const summary = {
-		name: values.name.trim() || "未命名房间",
+		name: values.name.trim() || t("未命名房间"),
 		limit: values.limit || 0,
-		kind: values.type === "text" ? "文字房" : "语音房",
+		kind: values.type === "text" ? t("文字房") : t("语音房"),
 		mode:
 			values.type === "text"
-				? "文字聊天"
+				? t("文字聊天")
 				: values.audio_only
-					? "语音"
-					: "音视频",
-		audience: values.allow_audience ? "允许旁听" : "仅成员加入",
+					? t("语音")
+					: t("音视频"),
+		audience: values.allow_audience ? t("允许旁听") : t("仅成员加入"),
 	};
 
 	async function handleSubmit(formValues: Record<string, any>) {
 		try {
 			const duuid = domainUUID.trim();
 			if (!duuid) {
-				toast.warning("请先选择域");
+				toast.warning(t("请先选择域"));
 				return;
 			}
 			const payload: CreateRoomConfig = {
@@ -161,7 +162,7 @@ export default function CreateRoomModal({
 				created_at: Date.now(),
 			});
 			socketStore.listRooms();
-			toast.success(`已创建房间: ${payload.name}`);
+			toast.success(t("已创建房间: {{p0}}", { p0: payload.name }));
 			onClose();
 
 			if (payload.joinAfterCreate) {
@@ -169,7 +170,7 @@ export default function CreateRoomModal({
 			}
 		} catch (error) {
 			console.error("[Room] create failed:", error);
-			toastActionError(error, "创建房间失败");
+			toastActionError(error, t("创建房间失败"));
 		}
 	}
 
@@ -185,14 +186,18 @@ export default function CreateRoomModal({
 					type="button"
 					className="hover:bg-muted absolute top-2 right-2 z-10 flex size-9 cursor-pointer items-center justify-center rounded-full border-0"
 					onClick={onClose}
-					aria-label="关闭"
+					aria-label={t("关闭")}
 				>
 					<X size={16} />
 				</button>
 				<div className="border-border shrink-0 border-b px-6 py-5">
-					<DialogTitle className="text-lg font-semibold">新建房间</DialogTitle>
+					<DialogTitle className="text-lg font-semibold">
+						{t("新建房间")}
+					</DialogTitle>
 					<p className="text-muted-foreground mt-1 text-sm">
-						填写基础配置后创建房间。语音房可设置人数上限，文字房不限制人数；房间说明与接入策略会随房间信息一起保存。
+						{t(
+							"填写基础配置后创建房间。语音房可设置人数上限，文字房不限制人数；房间说明与接入策略会随房间信息一起保存。",
+						)}
 					</p>
 				</div>
 
@@ -203,7 +208,7 @@ export default function CreateRoomModal({
 							defaultValues={values}
 							onValuesChange={setValues}
 							formClassName="grid gap-2 md:grid-cols-2 md:gap-x-4"
-							submitButtonText="创建房间"
+							submitButtonText={t("创建房间")}
 							onCancel={onClose}
 							actionsFullWidthOnMobile
 							onSubmit={handleSubmit}
@@ -211,30 +216,32 @@ export default function CreateRoomModal({
 					</div>
 
 					<aside className="bg-muted rounded-lg p-4">
-						<div className="text-sm font-medium">配置预览</div>
+						<div className="text-sm font-medium">{t("配置预览")}</div>
 						<div className="mt-4 space-y-3 text-sm">
 							<div>
-								<div className="text-muted-foreground">房间名称</div>
+								<div className="text-muted-foreground">{t("房间名称")}</div>
 								<div className="mt-1 font-medium break-words">
 									{summary.name}
 								</div>
 							</div>
 							<div>
-								<div className="text-muted-foreground">接入规模</div>
+								<div className="text-muted-foreground">{t("接入规模")}</div>
 								<div className="mt-1 font-medium">
-									{isText ? "不限制人数" : `最多 ${summary.limit || "-"} 人`}
+									{isText
+										? t("不限制人数")
+										: t("最多 {{p0}} 人", { p0: summary.limit || "-" })}
 								</div>
 							</div>
 							<div>
-								<div className="text-muted-foreground">媒体模式</div>
+								<div className="text-muted-foreground">{t("媒体模式")}</div>
 								<div className="mt-1 font-medium">{summary.mode}</div>
 							</div>
 							<div>
-								<div className="text-muted-foreground">房间类型</div>
+								<div className="text-muted-foreground">{t("房间类型")}</div>
 								<div className="mt-1 font-medium">{summary.kind}</div>
 							</div>
 							<div>
-								<div className="text-muted-foreground">加入策略</div>
+								<div className="text-muted-foreground">{t("加入策略")}</div>
 								<div className="mt-1 font-medium">{summary.audience}</div>
 							</div>
 						</div>

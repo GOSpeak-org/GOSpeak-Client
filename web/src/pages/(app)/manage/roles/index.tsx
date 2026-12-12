@@ -6,6 +6,7 @@ import DomainPermissionPanel from "@/components/manage/DomainPermissionPanel";
 import PlatformRolePanel from "@/components/manage/PlatformRolePanel";
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
 import { hasAnyPermission, hasPermission } from "@/access/permissions";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/roles/")({
 	beforeLoad: () => {
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/(app)/manage/roles/")({
 	},
 	component: RolesPage,
 	staticData: {
-		title: "角色权限",
+		title: t("角色权限"),
 	},
 });
 
@@ -43,8 +44,10 @@ function RolesPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<ShieldCheck size={20} />}
-				title="角色权限"
-				description="分别管理平台角色与域内角色；平台权限跨域生效，域内权限只属于所选域"
+				title={t("角色权限")}
+				description={t(
+					"分别管理平台角色与域内角色；平台权限跨域生效，域内权限只属于所选域",
+				)}
 			/>
 
 			<div className="border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border shadow-sm">
@@ -54,14 +57,14 @@ function RolesPage() {
 						className={tabClass(scope === "platform")}
 						onClick={() => setScope("platform")}
 					>
-						平台角色
+						{t("平台角色")}
 					</button>
 					<button
 						type="button"
 						className={tabClass(scope === "domain")}
 						onClick={() => setScope("domain")}
 					>
-						域内角色
+						{t("域内角色")}
 					</button>
 				</div>
 				<div className="min-w-0 p-3 md:p-4">

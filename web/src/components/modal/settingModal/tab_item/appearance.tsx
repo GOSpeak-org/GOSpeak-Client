@@ -10,6 +10,7 @@ import {
 import BackgroundSection from "./BackgroundSection";
 import { Page, Section, Toggle } from "./shared";
 import type { SettingTabConfig } from "./types";
+import { t } from "@/i18n";
 
 function ThemeCard({
 	option,
@@ -52,25 +53,29 @@ function AppearanceForm() {
 
 	return (
 		<Page
-			title="外观"
-			desc="浅色与深色主题分开保存。打开深色模式后，下方列表切换为深色主题配置；关闭则配置浅色主题。"
+			title={t("外观")}
+			desc={t(
+				"浅色与深色主题分开保存。打开深色模式后，下方列表切换为深色主题配置；关闭则配置浅色主题。",
+			)}
 		>
-			<Section title="显示模式">
+			<Section title={t("显示模式")}>
 				<Toggle
-					label="深色模式"
-					desc="关闭时配置浅色主题；开启时切换到深色模式，并配置深色主题。两种选择会分别记住。"
+					label={t("深色模式")}
+					desc={t(
+						"关闭时配置浅色主题；开启时切换到深色模式，并配置深色主题。两种选择会分别记住。",
+					)}
 					checked={isDark}
 					onChange={setDarkMode}
 				/>
 			</Section>
 
-			<Section title={isDark ? "深色主题" : "浅色主题"}>
+			<Section title={isDark ? t("深色主题") : t("浅色主题")}>
 				<p className="text-muted-foreground -mt-1 mb-1 text-xs leading-relaxed">
-					当前正在配置
+					{t("当前正在配置")}
 					<span className="text-muted-foreground mx-1 font-medium">
-						{isDark ? "深色" : "浅色"}
+						{isDark ? t("深色") : t("浅色")}
 					</span>
-					模式主题。已选：
+					{t("模式主题。已选：")}
 					<span className="text-muted-foreground mx-1 font-medium">
 						{activeTheme}
 					</span>
@@ -98,7 +103,7 @@ function AppearanceForm() {
 
 const appearance: SettingTabConfig = {
 	id: "appearance",
-	label: "外观",
+	label: t("外观"),
 	icon: "palette",
 	component: AppearanceForm,
 };

@@ -58,6 +58,7 @@ import {
 	voicePhaseLabel,
 } from "../session/voiceSessionTypes";
 import type { VoiceJoinCoordinator } from "../session/runVoiceJoin";
+import { t } from "@/i18n";
 
 /**
  * 音频播放层与信令面的唯一接缝。
@@ -459,8 +460,8 @@ export function useVoiceSession() {
 					console.warn("[RoomDetail] SFU disconnected unexpectedly", info);
 					const disconnectedMsg =
 						info?.reason === "DUPLICATE_IDENTITY"
-							? "该账号已在其他设备加入此房间"
-							: "连接已断开";
+							? t("该账号已在其他设备加入此房间")
+							: t("连接已断开");
 					reconnectingClientsRef.current.delete(joinedClient);
 					setSession((s) =>
 						s && s.client === joinedClient
@@ -510,7 +511,7 @@ export function useVoiceSession() {
 							: s,
 					);
 					clearReconnectingToast();
-					toast.success("已重连");
+					toast.success(t("已重连"));
 				});
 
 				setSession({
@@ -536,14 +537,16 @@ export function useVoiceSession() {
 				}
 				console.error("[RoomDetail] createSFUClient / joinRoom failed:", err);
 				const message =
-					err instanceof Error && err.message ? err.message : "加入房间失败";
+					err instanceof Error && err.message ? err.message : t("加入房间失败");
 				setSession((s) =>
 					s && s.roomName === newRoom
 						? { ...s, status: "failed", error: message, client: null }
 						: s,
 				);
 				toast.error(
-					message === "加入房间失败" ? message : `加入房间失败：${message}`,
+					message === t("加入房间失败")
+						? message
+						: t("加入房间失败：{{message}}", { message: message }),
 				);
 				if (createdClient) {
 					void teardownClient(createdClient);
@@ -570,12 +573,12 @@ export function useVoiceSession() {
 		} | null;
 		const msg = tokenError?.response?.data?.msg || tokenError?.message || "";
 		if (msg.includes("room is full")) {
-			toast.error("房间已满，无法加入");
+			toast.error(t("房间已满，无法加入"));
 			socketStore.clearSelectedRoom();
 			return;
 		}
 		if (msg) {
-			toast.error(`加入房间失败：${msg}`);
+			toast.error(t("加入房间失败：{{msg}}", { msg: msg }));
 			setSession((s) =>
 				s
 					? { ...s, status: "failed", error: msg }

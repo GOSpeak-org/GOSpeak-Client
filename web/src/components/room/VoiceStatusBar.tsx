@@ -32,6 +32,7 @@ import ScreenShareSettingsStore, {
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
 import { useVoiceSessionContext } from "./VoiceSessionProvider";
+import { t } from "@/i18n";
 
 const TONE = {
 	success: { dot: "bg-success", text: "text-success" },
@@ -73,7 +74,7 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 	useEffect(() => {
 		if (!sfuClient?.setScreenShareQuality) return;
 		void sfuClient.setScreenShareQuality(quality).catch((error: unknown) => {
-			console.warn("[voice] 设置共享画质失败:", error);
+			console.warn(t("[voice] 设置共享画质失败:"), error);
 		});
 	}, [sfuClient, quality]);
 
@@ -112,11 +113,11 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 		: undefined;
 
 	const state = (() => {
-		if (phase === "failed") return { tone: "error", label: "连接失败" };
-		if (isReconnecting) return { tone: "warning", label: "正在重连…" };
-		if (isJoined) return { tone: "success", label: "语音已连接" };
+		if (phase === "failed") return { tone: "error", label: t("连接失败") };
+		if (isReconnecting) return { tone: "warning", label: t("正在重连…") };
+		if (isJoined) return { tone: "success", label: t("语音已连接") };
 		if (isLoading) return { tone: "warning", label: phaseLabel };
-		return { tone: "muted", label: "准备连接…" };
+		return { tone: "muted", label: t("准备连接…") };
 	})();
 	const tone = TONE[state.tone as keyof typeof TONE];
 
@@ -132,7 +133,7 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 				type="button"
 				className="hover:bg-muted flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-1 py-0.5 text-left transition-colors"
 				onClick={openVoiceRoom}
-				title="返回语音房间"
+				title={t("返回语音房间")}
 			>
 				<span className={clsx("size-2 shrink-0 rounded-full", tone.dot)} />
 				<span className="flex min-w-0 flex-col">
@@ -157,8 +158,8 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 					>
 						<SelectTrigger
 							className="h-7 w-auto shrink-0 px-2 text-xs"
-							title="共享画质"
-							aria-label="共享画质"
+							title={t("共享画质")}
+							aria-label={t("共享画质")}
 						>
 							<SelectValue />
 						</SelectTrigger>
@@ -204,8 +205,8 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 								}
 							})();
 						}}
-						title={localSharing ? "停止共享屏幕" : "共享屏幕"}
-						aria-label={localSharing ? "停止共享屏幕" : "共享屏幕"}
+						title={localSharing ? t("停止共享屏幕") : t("共享屏幕")}
+						aria-label={localSharing ? t("停止共享屏幕") : t("共享屏幕")}
 					>
 						<MonitorUp size={16} />
 					</button>
@@ -215,8 +216,8 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 				type="button"
 				className="text-muted-foreground hover:bg-muted hover:text-destructive flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
 				onClick={() => void handleManualLeave()}
-				title="断开连接"
-				aria-label="断开连接"
+				title={t("断开连接")}
+				aria-label={t("断开连接")}
 			>
 				<PhoneOff size={16} />
 			</button>

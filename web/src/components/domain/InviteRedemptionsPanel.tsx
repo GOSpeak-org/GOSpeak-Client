@@ -7,14 +7,15 @@ import {
 	listRedemptions,
 } from "@gospeak/api-client/invite";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 const FAIL_LABEL: Record<string, string> = {
-	expired: "已过期",
-	exhausted: "已达上限",
-	invalid: "无效",
-	disabled: "已禁用",
-	rejected: "审核拒绝",
-	already_member: "已是成员",
+	expired: t("已过期"),
+	exhausted: t("已达上限"),
+	invalid: t("无效"),
+	disabled: t("已禁用"),
+	rejected: t("审核拒绝"),
+	already_member: t("已是成员"),
 };
 
 const PAGE_SIZE = 20;
@@ -43,7 +44,7 @@ export default function InviteRedemptionsPanel({
 				setTotal(result.total);
 			})
 			.catch((error) => {
-				if (!cancelled) toastActionError(error, "加载使用记录失败");
+				if (!cancelled) toastActionError(error, t("加载使用记录失败"));
 			})
 			.finally(() => {
 				if (!cancelled) setLoading(false);
@@ -58,16 +59,17 @@ export default function InviteRedemptionsPanel({
 	return (
 		<div className="border-border bg-card flex h-full w-80 flex-col gap-3 border-l p-4">
 			<div className="flex items-center justify-between">
-				<h3 className="text-sm font-semibold">使用记录</h3>
+				<h3 className="text-sm font-semibold">{t("使用记录")}</h3>
 				<Button variant="ghost" size="sm" onClick={onClose}>
-					关闭
+					{t("关闭")}
 				</Button>
 			</div>
 			<p className="text-muted-foreground text-xs">
-				{invite.label || invite.code.slice(0, 8)} · 共 {total} 条
+				{invite.label || invite.code.slice(0, 8)} {t("· 共")}
+				{total} {t("条")}
 			</p>
 			{!loading && items.length === 0 && (
-				<p className="text-faint-foreground text-xs">还没有使用记录</p>
+				<p className="text-faint-foreground text-xs">{t("还没有使用记录")}</p>
 			)}
 			<ul
 				className="flex-1 overflow-auto"
@@ -96,8 +98,12 @@ export default function InviteRedemptionsPanel({
 								<div className="flex items-center justify-between">
 									<span>
 										{item.success
-											? "成功"
-											: `失败 · ${FAIL_LABEL[item.fail_reason ?? ""] ?? item.fail_reason}`}
+											? t("成功")
+											: t("失败 · {{p0}}", {
+													p0:
+														FAIL_LABEL[item.fail_reason ?? ""] ??
+														item.fail_reason,
+												})}
 									</span>
 									<span className="text-muted-foreground">
 										{new Date(item.created_at).toLocaleString("zh-CN")}
@@ -119,7 +125,7 @@ export default function InviteRedemptionsPanel({
 						disabled={page <= 1}
 						onClick={() => setPage((p) => p - 1)}
 					>
-						上一页
+						{t("上一页")}
 					</Button>
 					<span className="text-muted-foreground text-xs">
 						{page} / {pageCount}
@@ -130,7 +136,7 @@ export default function InviteRedemptionsPanel({
 						disabled={page >= pageCount}
 						onClick={() => setPage((p) => p + 1)}
 					>
-						下一页
+						{t("下一页")}
 					</Button>
 				</div>
 			)}

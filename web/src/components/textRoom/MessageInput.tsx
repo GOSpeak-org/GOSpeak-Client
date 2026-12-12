@@ -13,6 +13,7 @@ import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
+import { t } from "@/i18n";
 
 interface UploadingFile {
 	uploadId: string;
@@ -209,7 +210,7 @@ export default function MessageInput() {
 					: `[${file.name}](${result.public_url})`;
 				setContent((prev) => `${prev.trimEnd()}\n${token}\n`);
 			} catch (err) {
-				toastActionError(err, "上传失败");
+				toastActionError(err, t("上传失败"));
 			} finally {
 				setUploadingFiles((prev) => prev.slice(1));
 			}
@@ -242,7 +243,7 @@ export default function MessageInput() {
 					ref={mentionRef}
 					id="mention-listbox"
 					role="listbox"
-					aria-label="成员提及候选"
+					aria-label={t("成员提及候选")}
 					className="bg-popover border-border absolute bottom-full left-4 z-20 mb-2 w-56 overflow-hidden rounded-lg border shadow-xl"
 				>
 					{mentionOptions.map((name, index) => (
@@ -281,7 +282,7 @@ export default function MessageInput() {
 				<div className="text-muted-foreground mb-1 flex items-center gap-2 px-1 text-xs">
 					<CornerDownRight size={14} className="shrink-0" />
 					<span className="truncate">
-						{threadParent ? "回复到线程" : "回复中..."}
+						{threadParent ? t("回复到线程") : t("回复中...")}
 					</span>
 					<button
 						type="button"
@@ -290,7 +291,7 @@ export default function MessageInput() {
 							if (threadParent) exitThread();
 							else setReplyTo(null);
 						}}
-						aria-label="取消回复"
+						aria-label={t("取消回复")}
 					>
 						<X size={14} />
 					</button>
@@ -304,7 +305,7 @@ export default function MessageInput() {
 					onInput={handleInput}
 					onKeyDown={handleKeyDown}
 					onBlur={stop}
-					placeholder={`发送至频道 ${roomName ?? "文字频道"}`}
+					placeholder={t("发送至频道 {{p0}}", { p0: roomName ?? "文字频道" })}
 					disabled={false}
 					className="text-foreground placeholder:text-faint-foreground max-h-36 min-h-[36px] w-full flex-1 resize-none bg-transparent py-2 text-sm leading-5 outline-none disabled:cursor-not-allowed disabled:opacity-50"
 					rows={1}
@@ -320,8 +321,8 @@ export default function MessageInput() {
 					<button
 						type="button"
 						className={iconBtn}
-						title="发送"
-						aria-label="发送"
+						title={t("发送")}
+						aria-label={t("发送")}
 						disabled={!content.trim() || uploading}
 						onClick={handleSend}
 					>
@@ -330,8 +331,8 @@ export default function MessageInput() {
 					<button
 						type="button"
 						className={iconBtn}
-						title="上传附件"
-						aria-label="上传附件"
+						title={t("上传附件")}
+						aria-label={t("上传附件")}
 						disabled={uploading}
 						onClick={() => fileInputRef.current?.click()}
 					>
@@ -345,8 +346,8 @@ export default function MessageInput() {
 						type="button"
 						className={iconBtn}
 						data-active={chatFullscreen}
-						title={chatFullscreen ? "退出全屏" : "全屏"}
-						aria-label={chatFullscreen ? "退出全屏" : "全屏"}
+						title={chatFullscreen ? t("退出全屏") : t("全屏")}
+						aria-label={chatFullscreen ? t("退出全屏") : t("全屏")}
 						aria-pressed={chatFullscreen}
 						onClick={toggleChatFullscreen}
 					>

@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { GROUP_COLORS } from "@/utils/domainLayout";
+import { t } from "@/i18n";
 
 interface DomainGroupColorPickerProps {
 	value: string;
@@ -14,7 +15,7 @@ export default function DomainGroupColorPicker({
 		<div
 			className="flex flex-wrap items-center gap-1.5"
 			role="group"
-			aria-label="分组颜色"
+			aria-label={t("分组颜色")}
 		>
 			{GROUP_COLORS.map((option) => (
 				<button

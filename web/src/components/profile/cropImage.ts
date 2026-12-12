@@ -1,4 +1,5 @@
 import type { Area } from "react-easy-crop";
+import { t } from "@/i18n";
 
 /** 头像导出边长（正方形，圆形裁剪后输出） */
 export const AVATAR_OUTPUT_SIZE = 512;
@@ -11,7 +12,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 	return new Promise((resolve, reject) => {
 		const img = new Image();
 		img.onload = () => resolve(img);
-		img.onerror = () => reject(new Error("图片加载失败，请换一张图片重试"));
+		img.onerror = () => reject(new Error(t("图片加载失败，请换一张图片重试")));
 		img.src = src;
 	});
 }
@@ -57,7 +58,7 @@ export async function renderRoundAvatar(
 	stage.width = Math.max(1, Math.ceil(rotated.width * scale));
 	stage.height = Math.max(1, Math.ceil(rotated.height * scale));
 	const stageCtx = stage.getContext("2d");
-	if (!stageCtx) throw new Error("无法创建画布上下文");
+	if (!stageCtx) throw new Error(t("无法创建画布上下文"));
 	stageCtx.imageSmoothingEnabled = true;
 	stageCtx.imageSmoothingQuality = "high";
 	stageCtx.translate(stage.width / 2, stage.height / 2);
@@ -70,7 +71,7 @@ export async function renderRoundAvatar(
 	output.width = outputSize;
 	output.height = outputSize;
 	const ctx = output.getContext("2d");
-	if (!ctx) throw new Error("无法创建画布上下文");
+	if (!ctx) throw new Error(t("无法创建画布上下文"));
 	ctx.imageSmoothingEnabled = true;
 	ctx.imageSmoothingQuality = "high";
 	ctx.save();
@@ -99,7 +100,7 @@ export function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 	return new Promise((resolve, reject) => {
 		canvas.toBlob((blob) => {
 			if (blob) resolve(blob);
-			else reject(new Error("头像导出失败"));
+			else reject(new Error(t("头像导出失败")));
 		}, "image/png");
 	});
 }

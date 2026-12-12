@@ -19,6 +19,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/manage/email/")({
 	beforeLoad: () => {
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/(app)/manage/email/")({
 	},
 	component: EmailPage,
 	staticData: {
-		title: "邮箱",
+		title: t("邮箱"),
 	},
 });
 
@@ -112,9 +113,9 @@ function EmailPage() {
 			setEmailCodeSecret("");
 			// invalidate 已经会触发重新拉取，再 refetch 一次等于打两遍接口
 			await queryClient.invalidateQueries({ queryKey: ["email-config"] });
-			toast.success("邮箱配置已保存");
+			toast.success(t("邮箱配置已保存"));
 		} catch (error) {
-			toastActionError(error, "保存邮箱配置失败");
+			toastActionError(error, t("保存邮箱配置失败"));
 		} finally {
 			setSaving(false);
 		}
@@ -124,15 +125,15 @@ function EmailPage() {
 		<ManagePage>
 			<ManageHeader
 				icon={<Mail size={20} />}
-				title="邮箱配置"
-				description="SMTP 与邮箱验证码参数"
+				title={t("邮箱配置")}
+				description={t("SMTP 与邮箱验证码参数")}
 				actions={
 					<button
 						type="button"
 						className="hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
 						onClick={() => void refetch()}
 						disabled={saving || isLoading}
-						title="重新加载"
+						title={t("重新加载")}
 					>
 						<RefreshCcw size={16} />
 					</button>
@@ -143,7 +144,7 @@ function EmailPage() {
 
 			{!isLoading && error && (
 				<div className="border-destructive/50 bg-destructive/10 text-destructive flex items-center gap-2 rounded-sm px-3 py-2 text-sm">
-					{error instanceof Error ? error.message : "加载失败"}
+					{error instanceof Error ? error.message : t("加载失败")}
 				</div>
 			)}
 
@@ -151,27 +152,32 @@ function EmailPage() {
 				<>
 					<ManageNotice tone={config.available ? "info" : "warning"}>
 						{config.available
-							? "邮箱验证能力已就绪，注册和重置密码均使用验证码流程。"
-							: "邮箱验证未就绪。配置完整 SMTP 并开启启用开关后，注册将要求邮箱验证码，重置密码将切换为邮箱验证码流程。"}
+							? t("邮箱验证能力已就绪，注册和重置密码均使用验证码流程。")
+							: t(
+									"邮箱验证未就绪。配置完整 SMTP 并开启启用开关后，注册将要求邮箱验证码，重置密码将切换为邮箱验证码流程。",
+								)}
 					</ManageNotice>
 
 					<section className="border-border bg-card flex items-center justify-between gap-4 rounded-xl border px-4 py-3 shadow-sm md:px-5">
 						<div className="min-w-0">
 							<div className="text-foreground text-sm font-semibold">
-								启用邮箱验证
+								{t("启用邮箱验证")}
 							</div>
 							<p className="text-faint-foreground mt-0.5 text-xs">
-								关闭时保持现有注册与登录行为，重置密码将被禁用
+								{t("关闭时保持现有注册与登录行为，重置密码将被禁用")}
 							</p>
 						</div>
 						<Switch
 							checked={enabled}
 							onCheckedChange={setEnabled}
-							aria-label="启用邮箱验证"
+							aria-label={t("启用邮箱验证")}
 						/>
 					</section>
 
-					<ManageSection title="SMTP 配置" description="发信服务器与身份">
+					<ManageSection
+						title={t("SMTP 配置")}
+						description={t("发信服务器与身份")}
+					>
 						<div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
 							<Field label="SMTP Host">
 								<input
@@ -193,7 +199,7 @@ function EmailPage() {
 									disabled={saving}
 								/>
 							</Field>
-							<Field label="用户名">
+							<Field label={t("用户名")}>
 								<input
 									type="text"
 									className={inputClass}
@@ -203,20 +209,20 @@ function EmailPage() {
 									disabled={saving}
 								/>
 							</Field>
-							<Field label="密码 / 授权码">
+							<Field label={t("密码 / 授权码")}>
 								<PasswordInput
 									native
 									autoComplete="off"
 									className={inputClass}
 									placeholder={
-										smtpPasswordSet ? "已配置，留空保留" : "SMTP 密码"
+										smtpPasswordSet ? t("已配置，留空保留") : t("SMTP 密码")
 									}
 									value={smtpPassword}
 									onChange={(e) => setSmtpPassword(e.currentTarget.value)}
 									disabled={saving}
 								/>
 							</Field>
-							<Field label="发件地址">
+							<Field label={t("发件地址")}>
 								<input
 									type="text"
 									className={inputClass}
@@ -226,7 +232,7 @@ function EmailPage() {
 									disabled={saving}
 								/>
 							</Field>
-							<Field label="发件人名称">
+							<Field label={t("发件人名称")}>
 								<input
 									type="text"
 									className={inputClass}
@@ -240,8 +246,8 @@ function EmailPage() {
 					</ManageSection>
 
 					<ManageSection
-						title="验证码参数"
-						description="有效期、冷却与签名密钥"
+						title={t("验证码参数")}
+						description={t("有效期、冷却与签名密钥")}
 						actions={
 							<button
 								type="button"
@@ -250,12 +256,12 @@ function EmailPage() {
 								onClick={handleSave}
 							>
 								<Save size={16} />
-								{saving ? "保存中..." : "保存配置"}
+								{saving ? t("保存中...") : t("保存配置")}
 							</button>
 						}
 					>
 						<div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-							<Field label="验证码有效期">
+							<Field label={t("验证码有效期")}>
 								<input
 									type="text"
 									className={inputClass}
@@ -265,7 +271,7 @@ function EmailPage() {
 									disabled={saving}
 								/>
 							</Field>
-							<Field label="发送冷却时间">
+							<Field label={t("发送冷却时间")}>
 								<input
 									type="text"
 									className={inputClass}
@@ -275,13 +281,15 @@ function EmailPage() {
 									disabled={saving}
 								/>
 							</Field>
-							<Field label="验证码签名密钥">
+							<Field label={t("验证码签名密钥")}>
 								<PasswordInput
 									native
 									autoComplete="off"
 									className={inputClass}
 									placeholder={
-										emailCodeSecretSet ? "已配置，留空保留" : "验证码签名密钥"
+										emailCodeSecretSet
+											? t("已配置，留空保留")
+											: t("验证码签名密钥")
 									}
 									value={emailCodeSecret}
 									onChange={(e) => setEmailCodeSecret(e.currentTarget.value)}

@@ -9,6 +9,7 @@ import {
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
 import type { ConversationDTO } from "@gospeak/api-client/conversation";
+import { t } from "@/i18n";
 
 /** 会话项：单一根节点，加载态只替换叶子内容，行高与真实态严格一致。 */
 function ConversationItem({
@@ -96,17 +97,17 @@ export default function ConversationList() {
 	return (
 		<div className="flex h-full w-full flex-col overflow-hidden select-none">
 			<div className="border-border flex h-10 items-center border-b px-3">
-				<h3 className="text-sm font-bold">聊天</h3>
+				<h3 className="text-sm font-bold">{t("聊天")}</h3>
 			</div>
 			<div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				<AsyncState
 					loading={loadingList && conversations.length === 0}
-					loadingText="正在加载会话…"
+					loadingText={t("正在加载会话…")}
 					skeleton={Array.from({ length: 6 }, (_, i) => (
 						<ConversationItem key={i} loading />
 					))}
 					empty={conversations.length === 0 && !loadingList}
-					emptyText="暂无会话"
+					emptyText={t("暂无会话")}
 					compact
 				>
 					{conversations.map((conv) => (

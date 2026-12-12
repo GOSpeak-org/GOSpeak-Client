@@ -11,6 +11,7 @@ import { toastActionError } from "@/utils/toast";
 import { canManageRoomItem } from "../roomListUtils";
 import MemberItemButton from "./memberItemButton";
 import PasswordModal from "./passwordModal";
+import { t } from "@/i18n";
 
 // 子项
 export interface RoomItemPropsType {
@@ -129,7 +130,7 @@ export function RoomItem({
 		return () => ro.disconnect();
 	}, [room.name]);
 
-	const tipText = `${room.name}${room.has_password ? " · 需要密码" : ""}`;
+	const tipText = `${room.name}${room.has_password ? t("· 需要密码") : ""}`;
 
 	const showTip = (e: React.MouseEvent) => {
 		if (!truncated) return;
@@ -179,7 +180,7 @@ export function RoomItem({
 			return;
 		}
 		void socketStore.leaveRoom(room.name, room.domain_uuid).catch((error) => {
-			toastActionError(error, "离开房间失败，请重试");
+			toastActionError(error, t("离开房间失败，请重试"));
 		});
 		socketStore.clearCurrentRoom();
 		socketStore.clearSelectedRoom();
@@ -240,7 +241,10 @@ export function RoomItem({
 
 						<div className="flex shrink-0 items-center gap-1.5 text-xs">
 							{room.type === "text" && unread > 0 && (
-								<Badge count={unread} title={`${unread} 条未读消息`} />
+								<Badge
+									count={unread}
+									title={t("{{unread}} 条未读消息", { unread: unread })}
+								/>
 							)}
 							{room.type !== "text" && (
 								<div className="text-muted-foreground text-xs">{`${room.count}/${room.limit}`}</div>
@@ -281,7 +285,7 @@ export function RoomItem({
 								className="bg-foreground text-background pointer-events-none fixed z-toast -translate-x-1/2 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap shadow-lg"
 								style={{ left: `${clickHint.x}px`, top: `${clickHint.y}px` }}
 							>
-								双击进入
+								{t("双击进入")}
 							</div>
 						)}
 						{contextMenu && (
@@ -301,7 +305,7 @@ export function RoomItem({
 									onClick={handleJoin}
 								>
 									<Mic size={14} />
-									<span>进入房间</span>
+									<span>{t("进入房间")}</span>
 								</button>
 								{canEdit && (
 									<button
@@ -314,7 +318,7 @@ export function RoomItem({
 										}}
 									>
 										<Pencil size={14} />
-										<span>编辑房间</span>
+										<span>{t("编辑房间")}</span>
 									</button>
 								)}
 								{isInRoom() && (
@@ -325,7 +329,7 @@ export function RoomItem({
 										onClick={handleLeave}
 									>
 										<LogOut size={14} />
-										<span>退出房间</span>
+										<span>{t("退出房间")}</span>
 									</button>
 								)}
 								{canDelete && (
@@ -339,7 +343,7 @@ export function RoomItem({
 										}}
 									>
 										<Trash2 size={14} />
-										<span>删除房间</span>
+										<span>{t("删除房间")}</span>
 									</button>
 								)}
 							</div>

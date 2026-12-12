@@ -8,6 +8,7 @@ import {
 	isTrustedPluginMessage,
 	resolvePluginEntrySrc,
 } from "../-pluginIframe";
+import { t } from "@/i18n";
 
 interface PluginPageInfo {
 	plugin_id: string;
@@ -18,7 +19,7 @@ interface PluginPageInfo {
 
 export const Route = createFileRoute("/(app)/plugins/$pluginId/$")({
 	component: PluginPageHost,
-	staticData: { title: "插件页面" },
+	staticData: { title: t("插件页面") },
 });
 
 function PluginPageHost() {
@@ -43,7 +44,7 @@ function PluginPageHost() {
 			} catch {
 				if (!cancelled) {
 					setPages([]);
-					setLoadError("插件页面不可用或尚未被管理员确认");
+					setLoadError(t("插件页面不可用或尚未被管理员确认"));
 				}
 			}
 		})();
@@ -129,17 +130,21 @@ function PluginPageHost() {
 
 	if (pages === null)
 		return (
-			<div className="p-4 text-sm text-muted-foreground">正在加载插件页面…</div>
+			<div className="p-4 text-sm text-muted-foreground">
+				{t("正在加载插件页面…")}
+			</div>
 		);
 	if (!page)
 		return (
 			<div className="p-4 text-sm text-destructive">
-				{loadError || "插件页面未确认"}
+				{loadError || t("插件页面未确认")}
 			</div>
 		);
 	if (page.plugin_id !== pluginId)
 		return (
-			<div className="p-4 text-sm text-destructive">插件页面标识不匹配</div>
+			<div className="p-4 text-sm text-destructive">
+				{t("插件页面标识不匹配")}
+			</div>
 		);
 
 	const fallbackSrc = `/plugins/${encodeURIComponent(pluginId)}/${splatPath}`;
@@ -153,7 +158,7 @@ function PluginPageHost() {
 		<div className="h-full w-full min-h-0 min-w-0">
 			<iframe
 				ref={iframeRef}
-				title={`插件页面：${pluginId}`}
+				title={t("插件页面：{{pluginId}}", { pluginId: pluginId })}
 				src={src}
 				sandbox={PLUGIN_IFRAME_SANDBOX}
 				referrerPolicy="no-referrer"

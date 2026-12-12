@@ -8,6 +8,7 @@ import {
 	useVoiceChatActions,
 	useVoiceChatStore,
 } from "@/stores/voiceChatStore";
+import { t } from "@/i18n";
 
 // mic 发布条件：未本地静音 且 未被服务端禁言。任一不满足即停止发布。
 function micShouldPublish() {
@@ -58,7 +59,7 @@ export function useRoomAudioBridge(client: SFUClient | null, joined: boolean) {
 		void client.setMicEnabled(micShouldPublish()).catch((err: unknown) => {
 			console.warn("[voice] setMicEnabled failed:", err);
 			if (micShouldPublish()) {
-				toast.error("无法开启麦克风，请在浏览器地址栏允许麦克风权限后重试");
+				toast.error(t("无法开启麦克风，请在浏览器地址栏允许麦克风权限后重试"));
 			}
 		});
 	}, [client, joined, isInputMute, speechRestricted]);

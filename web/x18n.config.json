@@ -1,0 +1,10 @@
+{
+	"$schema": "https://x18n.dev/schema/config.json",
+	"sourceLocale": "zh-CN",
+	"presets": ["i18next"],
+	"keySeparator": false,
+	"namespace": { "separator": false },
+	"resources": [
+		{ "pattern": "src/i18n/locales/{locale}.json" }
+	]
+}

@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /**
  * 时间/时长格式化工具函数。
  */
@@ -10,7 +12,7 @@
 export function formatRemaining(expiresAt: string | null): string {
 	if (!expiresAt) return "—";
 	const remaining = new Date(expiresAt).getTime() - Date.now();
-	if (remaining <= 0) return "已过期";
+	if (remaining <= 0) return t("已过期");
 	const mins = Math.floor(remaining / 60000);
 	const secs = Math.floor((remaining % 60000) / 1000);
 	if (mins >= 60) {
@@ -32,10 +34,11 @@ export function formatDurationSeconds(totalSeconds: number): string {
 	const minutes = Math.floor((totalSeconds % 3600) / 60);
 	const seconds = Math.floor(totalSeconds % 60);
 	const parts: string[] = [];
-	if (days > 0) parts.push(`${days}天`);
-	if (hours > 0) parts.push(`${hours}小时`);
-	if (minutes > 0) parts.push(`${minutes}分钟`);
-	if (parts.length === 0 && seconds > 0) parts.push(`${seconds}秒`);
+	if (days > 0) parts.push(t("{{days}}天", { days: days }));
+	if (hours > 0) parts.push(t("{{hours}}小时", { hours: hours }));
+	if (minutes > 0) parts.push(t("{{minutes}}分钟", { minutes: minutes }));
+	if (parts.length === 0 && seconds > 0)
+		parts.push(t("{{seconds}}秒", { seconds: seconds }));
 	return parts.join(" ") || "—";
 }
 

@@ -2,6 +2,7 @@ import { Button, Switch } from "@gospeak/components";
 import { ArrowLeft, Save } from "lucide-react";
 import type { ReactNode } from "react";
 import PasswordInput from "@/components/common/passwordInput";
+import { t } from "@/i18n";
 
 export interface OAuthProviderFormProps {
 	isEditing: boolean;
@@ -93,37 +94,37 @@ export default function OAuthProviderForm(props: OAuthProviderFormProps) {
 					)}
 					<h3 className="text-base font-bold">
 						{props.isEditing
-							? "编辑提供商"
-							: `配置 ${props.displayName || props.name}`}
+							? t("编辑提供商")
+							: t("配置 {{p0}}", { p0: props.displayName || props.name })}
 					</h3>
-					{!props.isNative && !props.isEditing && <Tag>通用 OAuth2</Tag>}
-					{props.isNative && <Tag>内置实现</Tag>}
+					{!props.isNative && !props.isEditing && <Tag>{t("通用 OAuth2")}</Tag>}
+					{props.isNative && <Tag>{t("内置实现")}</Tag>}
 				</div>
 
 				<div className="text-muted-foreground mt-1 text-xs font-semibold">
-					基本信息
+					{t("基本信息")}
 				</div>
 				<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-					<FormField label="名称（唯一标识）">
+					<FormField label={t("名称（唯一标识）")}>
 						<input
 							type="text"
 							className={inputClass}
-							placeholder="如 my-oauth、gitlab、gitea"
+							placeholder={t("如 my-oauth、gitlab、gitea")}
 							value={props.name}
 							onChange={(e) => props.setName(e.currentTarget.value)}
 							disabled={props.isEditing}
 						/>
 					</FormField>
-					<FormField label="显示名称">
+					<FormField label={t("显示名称")}>
 						<input
 							type="text"
 							className={inputClass}
-							placeholder="登录页显示的名称"
+							placeholder={t("登录页显示的名称")}
 							value={props.displayName}
 							onChange={(e) => props.setDisplayName(e.currentTarget.value)}
 						/>
 					</FormField>
-					<FormField label="图标 URL">
+					<FormField label={t("图标 URL")}>
 						<input
 							type="text"
 							className={inputClass}
@@ -135,7 +136,7 @@ export default function OAuthProviderForm(props: OAuthProviderFormProps) {
 				</div>
 
 				<div className="text-muted-foreground mt-1 text-xs font-semibold">
-					OAuth 端点
+					{t("OAuth 端点")}
 				</div>
 				<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
 					<FormField label="Client ID">
@@ -153,13 +154,13 @@ export default function OAuthProviderForm(props: OAuthProviderFormProps) {
 							autoComplete="off"
 							className={inputClass}
 							placeholder={
-								props.isEditing ? "留空保持原值" : "OAuth App Client Secret"
+								props.isEditing ? t("留空保持原值") : "OAuth App Client Secret"
 							}
 							value={props.clientSecret}
 							onChange={(e) => props.setClientSecret(e.currentTarget.value)}
 						/>
 					</FormField>
-					<FormField label="授权 URL (Auth URL)">
+					<FormField label={t("授权 URL (Auth URL)")}>
 						<input
 							type="text"
 							className={inputClass}
@@ -186,7 +187,7 @@ export default function OAuthProviderForm(props: OAuthProviderFormProps) {
 							onChange={(e) => props.setUserInfoURL(e.currentTarget.value)}
 						/>
 					</FormField>
-					<FormField label="回调 URL (Redirect URL)">
+					<FormField label={t("回调 URL (Redirect URL)")}>
 						<input
 							type="text"
 							className={inputClass}
@@ -209,46 +210,48 @@ export default function OAuthProviderForm(props: OAuthProviderFormProps) {
 				{props.showFieldMapping && (
 					<>
 						<div className="text-muted-foreground mt-1 text-xs font-semibold">
-							用户信息字段映射
+							{t("用户信息字段映射")}
 						</div>
 						<p className="text-faint-foreground text-xs">
-							指定 UserInfo API 返回 JSON 中各字段的 key 名，用于解析用户信息
+							{t(
+								"指定 UserInfo API 返回 JSON 中各字段的 key 名，用于解析用户信息",
+							)}
 						</p>
 						<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-							<FormField label="UID 字段名">
+							<FormField label={t("UID 字段名")}>
 								<input
 									type="text"
 									className={inputClass}
-									placeholder="id（默认）"
+									placeholder={t("id（默认）")}
 									value={props.uidField}
 									onChange={(e) => props.setUidField(e.currentTarget.value)}
 								/>
 							</FormField>
-							<FormField label="用户名字段名">
+							<FormField label={t("用户名字段名")}>
 								<input
 									type="text"
 									className={inputClass}
-									placeholder="username（默认）"
+									placeholder={t("username（默认）")}
 									value={props.usernameField}
 									onChange={(e) =>
 										props.setUsernameField(e.currentTarget.value)
 									}
 								/>
 							</FormField>
-							<FormField label="头像字段名">
+							<FormField label={t("头像字段名")}>
 								<input
 									type="text"
 									className={inputClass}
-									placeholder="avatar_url（默认）"
+									placeholder={t("avatar_url（默认）")}
 									value={props.avatarField}
 									onChange={(e) => props.setAvatarField(e.currentTarget.value)}
 								/>
 							</FormField>
-							<FormField label="邮箱字段名">
+							<FormField label={t("邮箱字段名")}>
 								<input
 									type="text"
 									className={inputClass}
-									placeholder="email（默认）"
+									placeholder={t("email（默认）")}
 									value={props.emailField}
 									onChange={(e) => props.setEmailField(e.currentTarget.value)}
 								/>
@@ -258,21 +261,21 @@ export default function OAuthProviderForm(props: OAuthProviderFormProps) {
 				)}
 
 				<div className="flex items-center justify-between py-2">
-					<span className="text-sm font-medium">启用</span>
+					<span className="text-sm font-medium">{t("启用")}</span>
 					<Switch
 						checked={props.enabled}
 						onCheckedChange={props.setEnabled}
-						aria-label="启用"
+						aria-label={t("启用")}
 					/>
 				</div>
 
 				<div className="flex gap-2">
 					<Button type="submit" variant="outline" disabled={props.saving}>
 						<Save size={16} />
-						{props.saving ? "保存中..." : "保存"}
+						{props.saving ? t("保存中...") : t("保存")}
 					</Button>
 					<Button type="button" variant="ghost" onClick={props.onCancel}>
-						取消
+						{t("取消")}
 					</Button>
 				</div>
 			</form>

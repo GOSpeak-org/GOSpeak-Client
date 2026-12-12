@@ -12,6 +12,7 @@ import {
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
 import { dayKey, formatDateLabel, formatMessageTime } from "@/utils/chatTime";
+import { t } from "@/i18n";
 
 type Row =
 	| { kind: "date"; key: string; label: string }
@@ -90,7 +91,7 @@ function ChatMessageRow({
 					{loading ? (
 						<Skeleton className="h-5 w-3/4" />
 					) : msg?.deleted ? (
-						"[消息已删除]"
+						t("[消息已删除]")
 					) : (
 						msg?.content
 					)}
@@ -100,20 +101,23 @@ function ChatMessageRow({
 						role="alert"
 						className="text-destructive mt-1 flex items-center gap-3 text-xs"
 					>
-						<span>发送失败：{msg._error || "请稍后重试"}</span>
+						<span>
+							{t("发送失败：")}
+							{msg._error || t("请稍后重试")}
+						</span>
 						<button
 							type="button"
 							className="underline underline-offset-2"
 							onClick={() => directMessageStore.retryDirect(convID, msg.uuid)}
 						>
-							重试
+							{t("重试")}
 						</button>
 						<button
 							type="button"
 							className="text-muted-foreground underline underline-offset-2"
 							onClick={() => directMessageStore.dismissFailed(convID, msg.uuid)}
 						>
-							删除
+							{t("删除")}
 						</button>
 					</div>
 				)}
@@ -166,7 +170,7 @@ export default function ChatWindow() {
 	const peerName =
 		activeConversation?.other_display_name ||
 		activeConversation?.other_identity ||
-		"选择一个会话";
+		t("选择一个会话");
 
 	const rows = useMemo(() => buildRows(messages), [messages]);
 
@@ -242,7 +246,7 @@ export default function ChatWindow() {
 						className="text-muted-foreground shrink-0"
 					/>
 					<span className="text-foreground truncate text-sm font-semibold">
-						选择一个会话
+						{t("选择一个会话")}
 					</span>
 				</header>
 				<ChatEmptyState />
@@ -273,10 +277,10 @@ export default function ChatWindow() {
 			>
 				<AsyncState
 					loading={isLoading && messages.length === 0}
-					loadingText="正在加载消息…"
+					loadingText={t("正在加载消息…")}
 					skeleton={<ChatMessagesSkeleton rows={6} />}
 					empty={messages.length === 0 && !isLoading}
-					emptyText="发送一条消息开始对话"
+					emptyText={t("发送一条消息开始对话")}
 				>
 					{rows.length > 0 && (
 						<div
@@ -325,7 +329,7 @@ export default function ChatWindow() {
 							value={content}
 							onInput={handleInput}
 							onKeyDown={handleKeyDown}
-							placeholder={`发送至 ${peerName}`}
+							placeholder={t("发送至 {{peerName}}", { peerName: peerName })}
 							className="text-foreground placeholder:text-faint-foreground max-h-24 min-h-[36px] w-full flex-1 resize-none bg-transparent py-2 text-sm leading-5 outline-none"
 							rows={1}
 						/>
@@ -333,7 +337,7 @@ export default function ChatWindow() {
 							<button
 								type="button"
 								className={iconBtn}
-								title="发送"
+								title={t("发送")}
 								disabled={!content.trim()}
 								onClick={handleSend}
 							>

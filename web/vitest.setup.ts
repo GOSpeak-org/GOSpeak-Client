@@ -28,6 +28,10 @@ Object.defineProperty(globalThis, "localStorage", {
 	writable: true,
 });
 
+// i18n 在模块顶层按 localStorage/navigator.language 探测语言；测试断言基于
+// 中文原文，固定为中文避免 jsdom 默认 en-US 导致 t() 返回英文译文。
+(globalThis.localStorage as Storage).setItem("gospeak-locale", "zh-CN");
+
 // jsdom 未实现 matchMedia，themeStore 等模块顶层会读取 prefers-color-scheme
 if (typeof window !== "undefined" && !window.matchMedia) {
 	Object.defineProperty(window, "matchMedia", {

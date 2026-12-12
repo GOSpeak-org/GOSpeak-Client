@@ -2,6 +2,7 @@ import { Button, Switch } from "@gospeak/components";
 import { Globe, Lock, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useRef } from "react";
 import type { Domain } from "@gospeak/api-client/domain";
+import { t } from "@/i18n";
 
 export interface DomainSettingsFormProps {
 	canManage: boolean;
@@ -64,31 +65,33 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 	if (!props.canManage) {
 		return (
 			<div className="grid gap-3 text-sm">
-				<div className="text-muted-foreground">当前账号无编辑权限</div>
+				<div className="text-muted-foreground">{t("当前账号无编辑权限")}</div>
 				<div className="flex items-center gap-3">
 					<DomainAvatarPreview
 						name={props.domain?.name ?? ""}
 						iconUrl={props.domain?.icon_url ?? ""}
 					/>
-					<span className="text-muted-foreground text-xs">域头像</span>
+					<span className="text-muted-foreground text-xs">{t("域头像")}</span>
 				</div>
 				<dl className="grid gap-2">
 					<div>
-						<dt className="text-muted-foreground text-xs">域名称</dt>
+						<dt className="text-muted-foreground text-xs">{t("域名称")}</dt>
 						<dd>{props.domain?.name}</dd>
 					</div>
 					<div>
-						<dt className="text-muted-foreground text-xs">描述</dt>
+						<dt className="text-muted-foreground text-xs">{t("描述")}</dt>
 						<dd>{props.domain?.description || "-"}</dd>
 					</div>
 					<div>
-						<dt className="text-muted-foreground text-xs">公开状态</dt>
-						<dd>{props.domain?.is_public ? "公开" : "私有"}</dd>
+						<dt className="text-muted-foreground text-xs">{t("公开状态")}</dt>
+						<dd>{props.domain?.is_public ? t("公开") : t("私有")}</dd>
 					</div>
 					<div>
-						<dt className="text-muted-foreground text-xs">加入审核</dt>
+						<dt className="text-muted-foreground text-xs">{t("加入审核")}</dt>
 						<dd>
-							{props.domain?.require_join_approval ? "需审核" : "无需审核"}
+							{props.domain?.require_join_approval
+								? t("需审核")
+								: t("无需审核")}
 						</dd>
 					</div>
 				</dl>
@@ -110,7 +113,7 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 							onClick={() => fileInputRef.current?.click()}
 						>
 							<Upload size={14} />
-							{props.iconUploading ? "上传中" : "上传头像"}
+							{props.iconUploading ? t("上传中") : t("上传头像")}
 						</Button>
 						{props.iconUrl && (
 							<Button
@@ -121,14 +124,14 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 								onClick={props.onRemoveIcon}
 							>
 								<Trash2 size={14} />
-								移除头像
+								{t("移除头像")}
 							</Button>
 						)}
 					</div>
 					<span className="text-muted-foreground text-xs">
 						{props.iconUploading
-							? `正在上传 ${props.iconProgress}%`
-							: "支持 PNG / JPG / WebP，按 1:1 展示"}
+							? t("正在上传 {{p0}}%", { p0: props.iconProgress })
+							: t("支持 PNG / JPG / WebP，按 1:1 展示")}
 					</span>
 					{props.iconError && (
 						<span role="alert" className="text-destructive text-xs">
@@ -150,7 +153,7 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 			</div>
 			<label className="block">
 				<span className="text-muted-foreground mb-1 block text-xs font-medium">
-					域名称
+					{t("域名称")}
 				</span>
 				<input
 					id="domain-name"
@@ -177,7 +180,7 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 			</label>
 			<label className="block">
 				<span className="text-muted-foreground mb-1 block text-xs font-medium">
-					描述
+					{t("描述")}
 				</span>
 				<textarea
 					id="domain-description"
@@ -193,7 +196,7 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 					) : (
 						<Lock size={16} className="text-faint-foreground" />
 					)}
-					公开域
+					{t("公开域")}
 				</span>
 				<Switch
 					checked={props.isPublic}
@@ -204,7 +207,7 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 			<label className="border-border flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2.5">
 				<span className="flex items-center gap-2 text-sm">
 					<ShieldCheck size={16} className="text-warning" />
-					加入需审核
+					{t("加入需审核")}
 				</span>
 				<Switch
 					checked={props.requireJoinApproval}
@@ -223,7 +226,7 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 				disabled={props.saving || props.iconUploading}
 			>
 				<Save size={16} />
-				保存设置
+				{t("保存设置")}
 			</button>
 		</form>
 	);

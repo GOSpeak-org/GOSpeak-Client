@@ -1,6 +1,7 @@
 import { inMobile } from "@gospeak/mobile-capabilities";
 import { apiClient } from "@gospeak/api-client";
 import { reportError } from "@/utils/errorReport";
+import { t } from "@/i18n";
 
 type PushTokenReporter = (token: string) => void | Promise<void>;
 
@@ -37,7 +38,7 @@ function delay(ms: number): Promise<void> {
 
 async function reportOnce(token: string): Promise<void> {
 	if (!reporter) {
-		console.info("[push] token 上报未配置", token.slice(0, 6));
+		console.info(t("[push] token 上报未配置"), token.slice(0, 6));
 		return;
 	}
 	await reporter(token);

@@ -1,5 +1,6 @@
 import { Button } from "@gospeak/components";
 import { ArrowUpDown, Check } from "lucide-react";
+import { t } from "@/i18n";
 
 export default function RoomLayoutEditBar({
 	editing,
@@ -18,7 +19,7 @@ export default function RoomLayoutEditBar({
 				type="button"
 				size="xs"
 				variant={editing ? "outline" : "ghost"}
-				aria-label={editing ? "退出编辑布局" : "编辑布局与排序"}
+				aria-label={editing ? t("退出编辑布局") : t("编辑布局与排序")}
 				aria-pressed={editing}
 				onClick={onToggle}
 			>
@@ -29,7 +30,7 @@ export default function RoomLayoutEditBar({
 					type="button"
 					size="xs"
 					disabled={saving}
-					aria-label="保存布局"
+					aria-label={t("保存布局")}
 					onClick={onSave}
 				>
 					<Check size={14} />

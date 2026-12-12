@@ -10,6 +10,7 @@
 
 import { currentEntries, type ClientLogEntry } from "./clientLog";
 import { reportFatalToHost } from "./clientLogDesktop";
+import { t } from "@/i18n";
 
 export const STORM_WINDOW_MS = 60_000;
 export const STORM_THRESHOLD = 5;
@@ -69,8 +70,11 @@ export function installFatalWatcher(): () => void {
 		if (isErrorStorm(uncaughtErrorTimestamps(currentEntries()), Date.now())) {
 			fired.storm = true;
 			reportFatalToHost(
-				"前端连续抛出未捕获错误，界面已无法继续运行。",
-				`最近 ${STORM_WINDOW_MS / 1000} 秒内达到 ${STORM_THRESHOLD} 次未捕获错误。`,
+				t("前端连续抛出未捕获错误，界面已无法继续运行。"),
+				t("最近 {{p0}} 秒内达到 {{STORM_THRESHOLD}} 次未捕获错误。", {
+					p0: STORM_WINDOW_MS / 1000,
+					STORM_THRESHOLD: STORM_THRESHOLD,
+				}),
 			);
 		}
 	};
@@ -82,8 +86,10 @@ export function installFatalWatcher(): () => void {
 		if (isBlank()) {
 			fired.blank = true;
 			reportFatalToHost(
-				"前端未能渲染：应用挂载点为空。",
-				`挂载后 ${WHITE_SCREEN_DELAY_MS / 1000} 秒内 #app 仍没有内容。`,
+				t("前端未能渲染：应用挂载点为空。"),
+				t("挂载后 {{p0}} 秒内 #app 仍没有内容。", {
+					p0: WHITE_SCREEN_DELAY_MS / 1000,
+				}),
 			);
 		}
 	}, WHITE_SCREEN_DELAY_MS);

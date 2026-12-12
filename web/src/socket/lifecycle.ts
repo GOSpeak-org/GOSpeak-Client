@@ -36,6 +36,7 @@ import {
 	useSocketStore,
 } from "@/stores/socketStore";
 import { setTransportProbe } from "@/utils/connectivity";
+import { t } from "@/i18n";
 
 const tabLock = createTabLock({
 	channelName: "gospeak_socket_tab",
@@ -109,7 +110,7 @@ adapter.onConnected(() => {
 	if (noticeId !== null) {
 		toast.dismiss(noticeId);
 		useSocketStore.setState({ disconnectNoticeId: null });
-		toast.success("已重新连接");
+		toast.success(t("已重新连接"));
 	}
 	// 重连时的 rejoin 由用户意图（rejoinIntent）派生，而非手工维护的 pending 标志
 	const intent = useSocketStore.getState().rejoinIntent;
@@ -139,7 +140,7 @@ adapter.onConnected(() => {
 				// 语音会话 UI 已随失败关闭：清意图，避免下次重连幽灵重注册
 				setRejoinIntent(null);
 				console.warn("[Socket] voice room re-register failed:", err);
-				toast.error("语音房间连接已断开，请重新进入房间");
+				toast.error(t("语音房间连接已断开，请重新进入房间"));
 				clearSelectedRoom();
 			});
 	}
@@ -150,7 +151,7 @@ adapter.onConnected(() => {
 adapter.onConnectError((err: Error) => {
 	setConnecting(false);
 	console.error("[Socket] connect_error:", err.message);
-	toast.error(`连接服务器失败: ${err.message}`);
+	toast.error(t("连接服务器失败: {{p0}}", { p0: err.message }));
 });
 
 adapter.onDisconnected((reason: string) => {
@@ -176,7 +177,7 @@ adapter.onDisconnected((reason: string) => {
 	}
 	// 主动断连（登出 / 让出标签页）不打扰用户，只有意外掉线才提示
 	if (!state.intentionalDisconnect && useUserStore.getState().user) {
-		const noticeId = toast.warning("连接已断开，正在尝试重连…", {
+		const noticeId = toast.warning(t("连接已断开，正在尝试重连…"), {
 			duration: Number.POSITIVE_INFINITY,
 		});
 		useSocketStore.setState({ disconnectNoticeId: noticeId });
@@ -199,8 +200,8 @@ export async function connectWithLock(url: string): Promise<string> {
 	const ok = await tabLock.claim();
 	if (!ok) {
 		setConnecting(false);
-		toast.error("已在其他标签页连接，请关闭其他标签页后重试");
-		throw new Error("已在其他标签页连接，请关闭其他标签页后重试");
+		toast.error(t("已在其他标签页连接，请关闭其他标签页后重试"));
+		throw new Error(t("已在其他标签页连接，请关闭其他标签页后重试"));
 	}
 	if (adapter.isConnected()) {
 		const current = adapter.getCurrentUrl?.();
@@ -245,7 +246,9 @@ export async function connectWithLock(url: string): Promise<string> {
 	} catch (err) {
 		setConnecting(false);
 		toast.error(
-			`获取连接地址失败: ${err instanceof Error ? err.message : String(err)}`,
+			t("获取连接地址失败: {{p0}}", {
+				p0: err instanceof Error ? err.message : String(err),
+			}),
 		);
 		throw err;
 	}
@@ -254,7 +257,7 @@ export async function connectWithLock(url: string): Promise<string> {
 export function connect() {
 	if (adapter.isConnected() || useSocketStore.getState().connecting) return;
 	if (!useUserStore.getState().user) {
-		toast.warning("请先登录");
+		toast.warning(t("请先登录"));
 		return;
 	}
 	const socketUrl = import.meta.env.VITE_SOCKET_URL || "";
@@ -322,7 +325,7 @@ if (typeof window !== "undefined") {
 	// 若异常出现他页 claimed，本页主动让出
 	tabLock.setOnForeignClaim(() => {
 		if (!adapter.isConnected() && !useSocketStore.getState().connecting) return;
-		toast.warning("连接已切换到其他标签页");
+		toast.warning(t("连接已切换到其他标签页"));
 		disconnect();
 	});
 	// 确保监听已建立，能响应他页 probe（Web Locks 模式下为 no-op）

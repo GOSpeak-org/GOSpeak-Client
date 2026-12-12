@@ -19,23 +19,24 @@ import ServerUrlField from "@/components/common/serverUrlField";
 import { createDesktop } from "@gospeak/desktop";
 import { useEffect, useState } from "react";
 import type { SettingTabConfig } from "./types";
+import { t } from "@/i18n";
 
 const POLICY_OPTIONS: { value: OverlayPolicy; label: string; desc: string }[] =
 	[
 		{
 			value: "auto",
-			label: "自动（离开 GOSpeak 时显示）",
-			desc: "已进入语音房间且 GOSpeak 不在前台时显示；切回 GOSpeak 自动隐藏",
+			label: t("自动（离开 GOSpeak 时显示）"),
+			desc: t("已进入语音房间且 GOSpeak 不在前台时显示；切回 GOSpeak 自动隐藏"),
 		},
 		{
 			value: "always",
-			label: "始终显示",
-			desc: "只要在语音房间里就一直显示，适合把游戏放在另一块屏幕",
+			label: t("始终显示"),
+			desc: t("只要在语音房间里就一直显示，适合把游戏放在另一块屏幕"),
 		},
 		{
 			value: "manual",
-			label: "手动",
-			desc: "只由快捷键或托盘控制显隐",
+			label: t("手动"),
+			desc: t("只由快捷键或托盘控制显隐"),
 		},
 	];
 
@@ -46,23 +47,23 @@ const CLOSE_ACTION_OPTIONS: {
 }[] = [
 	{
 		value: "ask",
-		label: "每次询问",
-		desc: "关闭窗口时弹出确认框，可选择隐藏到托盘或退出应用",
+		label: t("每次询问"),
+		desc: t("关闭窗口时弹出确认框，可选择隐藏到托盘或退出应用"),
 	},
 	{
 		value: "tray",
-		label: "隐藏到托盘",
-		desc: "GOSpeak 继续在后台运行，通话与消息提醒不受影响",
+		label: t("隐藏到托盘"),
+		desc: t("GOSpeak 继续在后台运行，通话与消息提醒不受影响"),
 	},
 	{
 		value: "quit",
-		label: "退出应用",
-		desc: "关闭窗口即结束 GOSpeak，断开当前语音房间",
+		label: t("退出应用"),
+		desc: t("关闭窗口即结束 GOSpeak，断开当前语音房间"),
 	},
 ];
 
 const SCALE_OPTIONS: { value: number; label: string }[] = [
-	{ value: 0, label: "自动（按显示器）" },
+	{ value: 0, label: t("自动（按显示器）") },
 	{ value: 0.8, label: "80%" },
 	{ value: 1, label: "100%" },
 	{ value: 1.25, label: "125%" },
@@ -104,16 +105,18 @@ function DesktopForm() {
 
 	return (
 		<Page
-			title="应用设置"
-			desc="仅在 GOSpeak 桌面端（MyGo 宿主）中可用。游戏内覆盖层、开机自启等原生能力。"
+			title={t("应用设置")}
+			desc={t(
+				"仅在 GOSpeak 桌面端（MyGo 宿主）中可用。游戏内覆盖层、开机自启等原生能力。",
+			)}
 		>
 			<Section
-				title="游戏内覆盖层"
-				desc="无边框、透明、无阴影的置顶浮动层，只显示房间成员。默认关闭。"
+				title={t("游戏内覆盖层")}
+				desc={t("无边框、透明、无阴影的置顶浮动层，只显示房间成员。默认关闭。")}
 			>
 				<Toggle
-					label="启用游戏内覆盖层"
-					desc="总开关；显示时机由下方策略决定"
+					label={t("启用游戏内覆盖层")}
+					desc={t("总开关；显示时机由下方策略决定")}
 					checked={cfg?.enabled ?? false}
 					onChange={(v) => {
 						patch({ enabled: v });
@@ -121,7 +124,7 @@ function DesktopForm() {
 					}}
 				/>
 
-				<Field label="显示策略">
+				<Field label={t("显示策略")}>
 					<Select
 						value={cfg?.policy ?? "auto"}
 						onValueChange={(value) => {
@@ -143,12 +146,16 @@ function DesktopForm() {
 				</Field>
 				{cfg?.policy === "auto" && (
 					<p className="text-muted-foreground text-xs">
-						自动模式：进入语音房间后，切到其他应用时显示，切回 GOSpeak
-						自动隐藏；显隐快捷键的最后一次操作优先生效，直到条件再次变化。
+						{t(
+							"自动模式：进入语音房间后，切到其他应用时显示，切回 GOSpeak 自动隐藏；显隐快捷键的最后一次操作优先生效，直到条件再次变化。",
+						)}
 					</p>
 				)}
 
-				<Field label="HUD 大小" desc="自动会按显示器分辨率选择合适大小">
+				<Field
+					label={t("HUD 大小")}
+					desc={t("自动会按显示器分辨率选择合适大小")}
+				>
 					<Select
 						value={String(cfg?.scale ?? 0)}
 						onValueChange={(value) => {
@@ -171,8 +178,10 @@ function DesktopForm() {
 				</Field>
 
 				<Toggle
-					label="防录屏"
-					desc="开启后直播、录屏与截图看不到覆盖层；仅 macOS 与 Windows 生效"
+					label={t("防录屏")}
+					desc={t(
+						"开启后直播、录屏与截图看不到覆盖层；仅 macOS 与 Windows 生效",
+					)}
 					checked={cfg?.contentProtection ?? false}
 					onChange={(v) => {
 						patch({ contentProtection: v });
@@ -181,7 +190,7 @@ function DesktopForm() {
 				/>
 
 				<Field
-					label="不透明度"
+					label={t("不透明度")}
 					hint={`${Math.round((cfg?.opacity ?? 1) * 100)}%`}
 				>
 					<input
@@ -205,8 +214,8 @@ function DesktopForm() {
 				/>
 
 				<Field
-					label="显隐快捷键"
-					desc="全局快捷键，点击输入框后按下组合键即可设置；Esc 取消"
+					label={t("显隐快捷键")}
+					desc={t("全局快捷键，点击输入框后按下组合键即可设置；Esc 取消")}
 				>
 					<HotkeyCapture
 						value={cfg?.hotkey ?? ""}
@@ -219,8 +228,10 @@ function DesktopForm() {
 				</Field>
 
 				<Field
-					label="锁定/解锁位置快捷键"
-					desc="解锁后可拖动覆盖层到任意位置，锁定后不拦截游戏鼠标；点击输入框后按键设置"
+					label={t("锁定/解锁位置快捷键")}
+					desc={t(
+						"解锁后可拖动覆盖层到任意位置，锁定后不拦截游戏鼠标；点击输入框后按键设置",
+					)}
 				>
 					<HotkeyCapture
 						value={cfg?.lockHotkey ?? ""}
@@ -233,40 +244,41 @@ function DesktopForm() {
 				</Field>
 
 				<p className="text-muted-foreground text-xs">
-					若覆盖层未显示，请把游戏的显示模式改为「无边框窗口」—— Windows
-					的独占全屏无法被任何置顶窗口覆盖。
+					{t(
+						"若覆盖层未显示，请把游戏的显示模式改为「无边框窗口」—— Windows 的独占全屏无法被任何置顶窗口覆盖。",
+					)}
 				</p>
 			</Section>
 
-			<Section title="启动与常驻">
+			<Section title={t("启动与常驻")}>
 				<div className="border-border flex flex-col gap-2 border-t py-3">
 					<div className="text-sm font-medium">
-						开机自动启动
+						{t("开机自动启动")}
 						<span className="text-muted-foreground ml-2 font-normal text-xs">
-							{autostartEnabled ? "已开启" : "未开启"}
+							{autostartEnabled ? t("已开启") : t("未开启")}
 						</span>
 					</div>
 					<p className="text-muted-foreground text-xs">
-						登录系统后自动打开 GOSpeak。请在系统设置中管理开机自启项。
+						{t("登录系统后自动打开 GOSpeak。请在系统设置中管理开机自启项。")}
 					</p>
 					{autostartSettingsUrl ? (
 						<Button
 							variant="outline"
 							size="sm"
 							className="self-start"
-							aria-label="去系统设置开启自启动"
+							aria-label={t("去系统设置开启自启动")}
 							onClick={() =>
 								void createBrowser().openExternal(autostartSettingsUrl)
 							}
 						>
-							去系统设置开启
+							{t("去系统设置开启")}
 						</Button>
 					) : null}
 				</div>
 
 				<Field
-					label="关闭主窗口时"
-					desc="与关闭弹窗里的「记住我的选择」是同一个设置"
+					label={t("关闭主窗口时")}
+					desc={t("与关闭弹窗里的「记住我的选择」是同一个设置")}
 				>
 					<Select
 						value={closeAction}
@@ -300,14 +312,18 @@ function DesktopForm() {
 			</Section>
 
 			<Section
-				title="服务器"
-				desc="桌面端连接的后端地址，持久化保存在本机；保存后自动连接并刷新。"
+				title={t("服务器")}
+				desc={t(
+					"桌面端连接的后端地址，持久化保存在本机；保存后自动连接并刷新。",
+				)}
 			>
 				<ServerUrlField />
 			</Section>
 
 			<div className="border-info/30 bg-info/10 text-info flex items-center rounded-sm px-3 py-2 text-xs">
-				提示：原生通知、系统托盘、文件对话框等桌面能力也通过同一套接口提供，由宿主（MyGo）实现。
+				{t(
+					"提示：原生通知、系统托盘、文件对话框等桌面能力也通过同一套接口提供，由宿主（MyGo）实现。",
+				)}
 			</div>
 		</Page>
 	);
@@ -315,7 +331,7 @@ function DesktopForm() {
 
 const desktopTab: SettingTabConfig = {
 	id: "desktop",
-	label: "应用设置",
+	label: t("应用设置"),
 	icon: "monitor",
 	component: DesktopForm,
 };

@@ -20,6 +20,7 @@ import {
 } from "@/stores/voiceChatStore";
 
 import type { VoicePhase } from "../session/voiceSessionTypes";
+import { t } from "@/i18n";
 
 interface MobileSessionBridgeInput {
 	isJoined: boolean;
@@ -61,7 +62,7 @@ export function useMobileSessionBridge({
 		if (!isJoined || !currentRoom) return;
 		void mediaControl.setMetadata({
 			title: currentRoom,
-			subtitle: "GOSpeak 语音房间",
+			subtitle: t("GOSpeak 语音房间"),
 			muted: isInputMute,
 		});
 		return () => {
@@ -109,7 +110,7 @@ export function useMobileSessionBridge({
 			void localNotification.notify({
 				id: 2001,
 				title: "GOSpeak",
-				body: "你已被移出房间",
+				body: t("你已被移出房间"),
 			});
 		});
 	}, [mobile]);
@@ -118,8 +119,8 @@ export function useMobileSessionBridge({
 		if (!inMobile() || phase !== "failed") return;
 		void mobile.localNotification.notify({
 			id: 2002,
-			title: "语音连接已断开",
-			body: "返回房间可重新连接",
+			title: t("语音连接已断开"),
+			body: t("返回房间可重新连接"),
 		});
 	}, [mobile, phase]);
 }

@@ -1,4 +1,5 @@
 import { MessageSquareText } from "lucide-react";
+import { t } from "@/i18n";
 
 /**
  * 聊天主区空态：未选中会话时展示。
@@ -14,9 +15,11 @@ export default function ChatEmptyState() {
 					className="text-foreground"
 				/>
 			</div>
-			<h2 className="text-foreground text-lg font-bold">选择一个会话</h2>
+			<h2 className="text-foreground text-lg font-bold">{t("选择一个会话")}</h2>
 			<p className="text-faint-foreground max-w-xs text-sm leading-relaxed">
-				在左侧会话列表选择会话，或点击右侧成员发起私聊。切换会话不会清空聊天记录。
+				{t(
+					"在左侧会话列表选择会话，或点击右侧成员发起私聊。切换会话不会清空聊天记录。",
+				)}
 			</p>
 		</div>
 	);

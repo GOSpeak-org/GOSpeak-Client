@@ -11,6 +11,7 @@ import { domainStore } from "@/stores/domainStore";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
+import { t } from "@/i18n";
 
 export function useDomainRoles(uuid: string) {
 	const [roles, setRoles] = useState<DomainRole[]>([]);
@@ -52,8 +53,9 @@ export function useDomainRoles(uuid: string) {
 				restore: (snap) => setRoles(snap),
 				request: () => createDomainRole(uuid, name, permissions),
 				settle: refresh,
-				onError: (err) => setError(toastActionError(err, "创建角色失败")),
-				onSuccess: () => toast.success(`角色「${name}」已创建`),
+				onError: (err) => setError(toastActionError(err, t("创建角色失败"))),
+				onSuccess: () =>
+					toast.success(t("角色「{{name}}」已创建", { name: name })),
 			});
 		} finally {
 			setSaving(false);
@@ -81,8 +83,9 @@ export function useDomainRoles(uuid: string) {
 						// 权限刷新失败不覆盖角色保存成功的结果
 					}
 				},
-				onError: (err) => setError(toastActionError(err, "保存角色权限失败")),
-				onSuccess: () => toast.success("角色权限已保存"),
+				onError: (err) =>
+					setError(toastActionError(err, t("保存角色权限失败"))),
+				onSuccess: () => toast.success(t("角色权限已保存")),
 			});
 		} finally {
 			setSaving(false);
@@ -108,9 +111,11 @@ export function useDomainRoles(uuid: string) {
 				restore: (snap) => setRoles(snap),
 				request: () => deleteDomainRole(uuid, roleName),
 				settle: refresh,
-				onError: (err) => setError(toastActionError(err, "删除角色失败")),
+				onError: (err) => setError(toastActionError(err, t("删除角色失败"))),
 				onSuccess: () => {
-					toast.success(`角色「${roleName}」已删除`);
+					toast.success(
+						t("角色「{{roleName}}」已删除", { roleName: roleName }),
+					);
 					setPendingDeleteRole(null);
 				},
 			});

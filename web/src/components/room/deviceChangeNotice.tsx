@@ -16,6 +16,7 @@ import DeviceChangeStore, {
 	type DeviceSwap,
 } from "@/stores/deviceChangeStore";
 import { startDeviceChangeWatch } from "@/stores/deviceChangeStore";
+import { t } from "@/i18n";
 
 function SwapRow({
 	icon,
@@ -27,8 +28,8 @@ function SwapRow({
 	swap: DeviceSwap;
 }) {
 	const fromLabel = swap.from
-		? swap.from.label || `设备 ${swap.from.id.slice(0, 8)}`
-		: "（已移除）";
+		? swap.from.label || t("设备 {{p0}}", { p0: swap.from.id.slice(0, 8) })
+		: t("（已移除）");
 	return (
 		<div className="border-border bg-muted/40 rounded-lg border p-3">
 			<div className="text-faint-foreground mb-2 flex items-center gap-1.5 text-xs">
@@ -47,7 +48,7 @@ function SwapRow({
 				</span>
 				<MoveRight size={14} className="text-faint-foreground" />
 				<span className="font-medium">
-					{swap.to.label || `设备 ${swap.to.id.slice(0, 8)}`}
+					{swap.to.label || t("设备 {{p0}}", { p0: swap.to.id.slice(0, 8) })}
 				</span>
 			</div>
 		</div>
@@ -94,10 +95,10 @@ export default function DeviceChangeNotice() {
 			>
 				<div className="border-border border-b px-6 py-5">
 					<DialogHeader>
-						<DialogTitle>检测到音频设备变化</DialogTitle>
+						<DialogTitle>{t("检测到音频设备变化")}</DialogTitle>
 					</DialogHeader>
 					<DialogDescription className="mt-1">
-						继续使用新设备会自动切换，也可以保持当前设置。
+						{t("继续使用新设备会自动切换，也可以保持当前设置。")}
 					</DialogDescription>
 				</div>
 
@@ -105,20 +106,20 @@ export default function DeviceChangeNotice() {
 					{pending.inputs && (
 						<SwapRow
 							icon={<MicOff size={14} />}
-							title="输入设备（麦克风）"
+							title={t("输入设备（麦克风）")}
 							swap={pending.inputs}
 						/>
 					)}
 					{pending.outputs && (
 						<SwapRow
 							icon={<HeadphoneOff size={14} />}
-							title="输出设备（扬声器）"
+							title={t("输出设备（扬声器）")}
 							swap={pending.outputs}
 						/>
 					)}
 					{pending.inputs && (
 						<p className="text-faint-foreground text-xs">
-							房间内切换会立即生效，无需重新进入。
+							{t("房间内切换会立即生效，无需重新进入。")}
 						</p>
 					)}
 				</div>
@@ -128,10 +129,10 @@ export default function DeviceChangeNotice() {
 						<Checkbox
 							checked={dontAskAgain}
 							onCheckedChange={(v) => setDontAskAgain(v === true)}
-							aria-label="以后不再显示"
+							aria-label={t("以后不再显示")}
 						/>
 						<span className="text-muted-foreground">
-							以后不再显示（可在设置 → 音频中恢复）
+							{t("以后不再显示（可在设置 → 音频中恢复）")}
 						</span>
 					</label>
 					<div className="flex justify-end gap-2">
@@ -140,10 +141,10 @@ export default function DeviceChangeNotice() {
 							variant="outline"
 							onClick={() => close(false)}
 						>
-							取消
+							{t("取消")}
 						</Button>
 						<Button type="button" onClick={() => close(true)}>
-							确认切换
+							{t("确认切换")}
 						</Button>
 					</div>
 				</div>

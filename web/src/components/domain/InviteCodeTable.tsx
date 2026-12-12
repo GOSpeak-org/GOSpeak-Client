@@ -2,23 +2,24 @@
 import { Button, Skeleton } from "@gospeak/components";
 import { Ban, Copy, History } from "lucide-react";
 import { type DomainInvite, inviteStatus } from "@gospeak/api-client/invite";
+import { t } from "@/i18n";
 
 const STATUS_LABEL: Record<ReturnType<typeof inviteStatus>, string> = {
-	active: "生效中",
-	expired: "已过期",
-	exhausted: "已用完",
-	disabled: "已禁用",
+	active: t("生效中"),
+	expired: t("已过期"),
+	exhausted: t("已用完"),
+	disabled: t("已禁用"),
 };
 
 function usageText(invite: DomainInvite): string {
 	const used = `${invite.used_count}`;
 	return invite.max_uses > 0
 		? `${used} / ${invite.max_uses}`
-		: `${used} / 不限`;
+		: t("{{used}} / 不限", { used: used });
 }
 
 function expiryText(invite: DomainInvite): string {
-	if (!invite.expires_at) return "永久";
+	if (!invite.expires_at) return t("永久");
 	return new Date(invite.expires_at).toLocaleString("zh-CN");
 }
 
@@ -66,7 +67,7 @@ export default function InviteCodeTable({
 	onCopy?: (invite: DomainInvite) => void;
 }) {
 	if (!loading && invites.length === 0) {
-		return <p className="text-faint-foreground text-sm">还没有邀请码</p>;
+		return <p className="text-faint-foreground text-sm">{t("还没有邀请码")}</p>;
 	}
 	return (
 		<div
@@ -74,16 +75,16 @@ export default function InviteCodeTable({
 			aria-live={loading ? "polite" : undefined}
 			aria-busy={loading || undefined}
 		>
-			{loading && <span className="sr-only">正在加载邀请码</span>}
+			{loading && <span className="sr-only">{t("正在加载邀请码")}</span>}
 			<table className="w-full text-sm" aria-busy={loading}>
 				<thead>
 					<tr className="text-muted-foreground border-border border-b text-left text-xs">
-						<th className="py-2">备注</th>
-						<th className="py-2">邀请码</th>
-						<th className="py-2">有效期</th>
-						<th className="py-2">已用 / 上限</th>
-						<th className="py-2">状态</th>
-						<th className="py-2 text-right">操作</th>
+						<th className="py-2">{t("备注")}</th>
+						<th className="py-2">{t("邀请码")}</th>
+						<th className="py-2">{t("有效期")}</th>
+						<th className="py-2">{t("已用 / 上限")}</th>
+						<th className="py-2">{t("状态")}</th>
+						<th className="py-2 text-right">{t("操作")}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -110,7 +111,7 @@ export default function InviteCodeTable({
 												<Button
 													variant="ghost"
 													size="sm"
-													aria-label="复制邀请码"
+													aria-label={t("复制邀请码")}
 													onClick={() => onCopy(invite)}
 												>
 													<Copy size={14} />
@@ -119,7 +120,7 @@ export default function InviteCodeTable({
 											<Button
 												variant="ghost"
 												size="sm"
-												aria-label="查看使用记录"
+												aria-label={t("查看使用记录")}
 												onClick={() => onShowRedemptions(invite)}
 											>
 												<History size={14} />
@@ -131,7 +132,7 @@ export default function InviteCodeTable({
 													onClick={() => onDisable(invite.id)}
 												>
 													<Ban size={14} />
-													禁用
+													{t("禁用")}
 												</Button>
 											)}
 										</div>

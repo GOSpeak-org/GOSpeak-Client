@@ -1,4 +1,5 @@
 import OptionSquare from "@/components/common/optionSquare";
+import { t } from "@/i18n";
 
 interface DomainIconProps {
 	name: string;
@@ -41,7 +42,7 @@ export default function DomainIcon({
 			onDoubleClick={onClick}
 			active={active}
 			requiresDoubleClick={requiresDoubleClick}
-			actionHint="双击进入"
+			actionHint={t("双击进入")}
 			className={className}
 		>
 			{visual}

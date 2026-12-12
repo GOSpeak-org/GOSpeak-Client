@@ -7,6 +7,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { AlertTriangle } from "lucide-react";
 import type { SecretFlags } from "./constants";
 import type { FieldErrors } from "./validation";
+import { t } from "@/i18n";
 
 type ConfigSources = Record<
 	"livekit_host" | "livekit_key" | "livekit_secret",
@@ -49,7 +50,7 @@ function FormField({
 				{overridden && (
 					<span className="border-warning/40 bg-warning/10 text-warning inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-normal">
 						<AlertTriangle size={12} />
-						环境变量覆盖，修改不生效
+						{t("环境变量覆盖，修改不生效")}
 					</span>
 				)}
 			</span>
@@ -74,7 +75,7 @@ export default function ProviderConfigForm({
 		return (
 			<div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
 				<FormField
-					label="Host（后端 LiveKit 地址）"
+					label={t("Host（后端 LiveKit 地址）")}
 					error={errors.livekit_host}
 					overridden={sources?.livekit_host === "env"}
 				>
@@ -115,7 +116,9 @@ export default function ProviderConfigForm({
 						autoComplete="off"
 						className={cls(errors.livekit_secret)}
 						placeholder={
-							secretFlags.livekit_secret_set ? "已配置，留空保留" : "API secret"
+							secretFlags.livekit_secret_set
+								? t("已配置，留空保留")
+								: "API secret"
 						}
 						value={form.livekit_secret ?? ""}
 						onChange={(event) =>

@@ -1,5 +1,6 @@
 import type { BackendUser } from "@gospeak/api-client/auth";
 import ConfirmModal from "@/components/common/ConfirmModal";
+import { t } from "@/i18n";
 
 export interface DeleteModalState {
 	target: BackendUser | null;
@@ -42,14 +43,14 @@ export function UsersConfirmModals({
 		<>
 			<ConfirmModal
 				open={!!deleteModal.target}
-				title="删除用户"
+				title={t("删除用户")}
 				message={
 					<span>
-						确认删除用户
+						{t("确认删除用户")}
 						{deleteModal.target
 							? `「${deleteModal.target.display_name || deleteModal.target.name}」`
 							: ""}
-						？该用户的账号与登录凭据将被永久移除，此操作不可恢复。
+						{t("？该用户的账号与登录凭据将被永久移除，此操作不可恢复。")}
 						{deleteModal.error && (
 							<span className="text-destructive mt-2 block">
 								{deleteModal.error}
@@ -57,7 +58,7 @@ export function UsersConfirmModals({
 						)}
 					</span>
 				}
-				confirmText="永久删除"
+				confirmText={t("永久删除")}
 				confirmPhrase={
 					deleteModal.target
 						? deleteModal.target.display_name || deleteModal.target.name
@@ -70,16 +71,18 @@ export function UsersConfirmModals({
 
 			<ConfirmModal
 				open={muteModal.open}
-				title="禁言用户"
+				title={t("禁言用户")}
 				message={
 					<span>
-						确认对「
+						{t("确认对「")}
 						{muteModal.userMap.get(muteModal.userId) ?? `#${muteModal.userId}`}
 						」
 						{muteModal.permanent
-							? "永久禁言"
-							: `禁言 ${Math.max(1, Math.round(muteModal.duration / 60))} 分钟`}
-						？该用户在禁言期间无法发言，可在下方列表提前解除。
+							? t("永久禁言")
+							: t("禁言 {{p0}} 分钟", {
+									p0: Math.max(1, Math.round(muteModal.duration / 60)),
+								})}
+						{t("？该用户在禁言期间无法发言，可在下方列表提前解除。")}
 						{muteModal.error && (
 							<span className="text-destructive mt-2 block">
 								{muteModal.error}
@@ -87,7 +90,7 @@ export function UsersConfirmModals({
 						)}
 					</span>
 				}
-				confirmText="禁言"
+				confirmText={t("禁言")}
 				loading={muteModal.loading}
 				onClose={muteModal.onClose}
 				onConfirm={muteModal.onConfirm}
@@ -95,14 +98,14 @@ export function UsersConfirmModals({
 
 			<ConfirmModal
 				open={!!banModal.target}
-				title="封禁用户"
+				title={t("封禁用户")}
 				message={
 					<span>
-						确认封禁「
+						{t("确认封禁「")}
 						{banModal.target?.display_name ||
 							banModal.target?.name ||
 							`#${banModal.target?.uuid.slice(0, 8) ?? ""}`}
-						」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。
+						{t("」？封禁后该用户无法登录与访问，请在「封禁管理」页解除。")}
 						{banModal.error && (
 							<span className="text-destructive mt-2 block">
 								{banModal.error}
@@ -110,7 +113,7 @@ export function UsersConfirmModals({
 						)}
 					</span>
 				}
-				confirmText="封禁"
+				confirmText={t("封禁")}
 				loading={banModal.loading}
 				onClose={banModal.onClose}
 				onConfirm={banModal.onConfirm}
