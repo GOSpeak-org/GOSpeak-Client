@@ -17,6 +17,12 @@ export interface Updater {
 	onProgress(handler: (fraction: number) => void): () => void;
 	/** Open the GitHub releases page in the system browser when no installer matches. */
 	openReleasePage(): Promise<void>;
+	/**
+	 * The host build version injected at compile time, without any network call.
+	 * Use this — not the web bundle version — for anything the updater compares
+	 * against, so the version shown in the UI is the one being compared.
+	 */
+	currentVersion(): Promise<string>;
 	/** Check GitHub Releases for a newer desktop release and its matching installer. */
 	checkRelease(): Promise<ReleaseInfo>;
 	/** Download the chosen installer to ~/Downloads, reporting progress on updater.progress. */
@@ -28,6 +34,9 @@ const webFallback: Updater = {
 		return () => {};
 	},
 	async openReleasePage() {},
+	async currentVersion() {
+		return "";
+	},
 	async checkRelease() {
 		return {
 			available: false,
@@ -45,6 +54,8 @@ const native: Updater = {
 	onProgress: (handler) =>
 		bridge.listen(desktopEvents.updaterProgress, (p) => handler(p as number)),
 	openReleasePage: () => bridge.invoke(command("Updater", "OpenReleasePage")),
+	currentVersion: () =>
+		bridge.invoke<string>(command("Updater", "CurrentVersion")),
 	checkRelease: () =>
 		bridge.invoke<ReleaseInfo>(command("Updater", "CheckRelease")),
 	downloadRelease: (url) =>

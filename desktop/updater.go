@@ -21,6 +21,14 @@ const releasePageURL = "https://github.com/GOSpeak-org/GOSpeak-Client/releases?q
 // Check/Install；安装由用户运行下载好的安装包完成。
 type Updater struct{}
 
+// CurrentVersion 返回宿主构建时注入的版本号，不发网络请求。
+//
+// 前端「关于」页必须显示这个值而不是前端构建版本：CheckRelease 用 version
+// 做比较，显示同一个值才能让「界面上的版本」与「参与比较的版本」自洽。
+func (Updater) CurrentVersion(ctx context.Context) (string, error) {
+	return version, nil
+}
+
 // OpenReleasePage opens the GitHub releases page in the system browser —
 // the fallback when no matching installer is available or a step fails.
 func (Updater) OpenReleasePage(ctx context.Context) error {

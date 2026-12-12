@@ -91,7 +91,10 @@ export default defineConfig(async ({ mode }) => {
     // 代理
     server: {
       port: 3000,
-      strictPort: false,
+      // 端口必须固定：桌面端 dev（GOSPEAK_DESKTOP_DEV=1）把 devWindowURL 写死成
+      // http://127.0.0.1:3000，端口被占时若静默漂移到 3001，窗口会加载到空地址白屏。
+      // 宁可启动直接失败，也不要让地址与端口不一致。
+      strictPort: true,
       open: true,
       host: "0.0.0.0",
       proxy: {

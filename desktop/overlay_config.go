@@ -26,6 +26,12 @@ const (
 	overlayPolicyAlways = "always"
 )
 
+// 默认全局快捷键：开箱即可显示/解锁覆盖层，无需先在设置里录制。
+const (
+	overlayDefaultHotkey     = "Ctrl+Shift+O"
+	overlayDefaultLockHotkey = "Ctrl+Shift+L"
+)
+
 // OverlayConfig is the persisted, UI-facing overlay configuration. Keep the
 // JSON tags in sync with OverlayConfig in packages/desktop/src/capabilities/overlay.ts.
 type OverlayConfig struct {
@@ -75,10 +81,12 @@ var overlayCfg = struct {
 	snap                 OverlaySnapshot
 	mu                   sync.Mutex
 }{
-	enabled: false,
-	opacity: 1.0,
-	policy:  overlayPolicyAuto,
-	locked:  true,
+	enabled:    false,
+	opacity:    1.0,
+	hotkey:     overlayDefaultHotkey,
+	lockHotkey: overlayDefaultLockHotkey,
+	policy:     overlayPolicyAuto,
+	locked:     true,
 }
 
 const overlayConfigFileName = "overlay-config.json"
@@ -176,8 +184,14 @@ func loadOverlayConfig() {
 	if cfg.Opacity >= 0.05 && cfg.Opacity <= 1 {
 		overlayCfg.opacity = cfg.Opacity
 	}
-	overlayCfg.hotkey = cfg.Hotkey
-	overlayCfg.lockHotkey = cfg.LockHotkey
+	// 旧配置或用户尚未录制时为空：回退到默认组合键，设置页显示真实值而非
+	// 灰色占位符，宿主也能立即注册可用的全局快捷键。
+	if cfg.Hotkey != "" {
+		overlayCfg.hotkey = cfg.Hotkey
+	}
+	if cfg.LockHotkey != "" {
+		overlayCfg.lockHotkey = cfg.LockHotkey
+	}
 	overlayCfg.contentProtection = cfg.ContentProtection
 	if cfg.Scale >= 0 && cfg.Scale <= 2 {
 		overlayCfg.scale = cfg.Scale

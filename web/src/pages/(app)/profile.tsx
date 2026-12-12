@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import ProfileForm from "@/components/profile/profileForm";
-import UserGroupPanel from "@/components/profile/UserGroupPanel";
 import { t } from "@/i18n";
 
 export const Route = createFileRoute("/(app)/profile")({
@@ -14,7 +13,7 @@ export function ProfilePage() {
 	return (
 		<div className="flex h-full w-full items-start justify-center overflow-auto p-4">
 			<div className="w-full max-w-5xl">
-				<div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+				<div className="grid gap-4">
 					<section className="border-border bg-card rounded-lg border p-5 shadow-sm">
 						<div>
 							<h2 className="text-xl font-semibold">{t("个人资料")}</h2>
@@ -26,7 +25,6 @@ export function ProfilePage() {
 						</div>
 						<ProfileForm variant="page" initialMode="view" />
 					</section>
-					<UserGroupPanel />
 				</div>
 			</div>
 		</div>

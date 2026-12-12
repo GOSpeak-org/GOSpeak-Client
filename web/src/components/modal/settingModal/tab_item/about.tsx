@@ -1,15 +1,13 @@
 import { Button } from "@gospeak/components";
-import {
-	createBrowser,
-	createClientLog,
-	createUpdater,
-	inDesktop,
-	type ReleaseInfo,
-} from "@gospeak/desktop";
+import { createBrowser, createClientLog, inDesktop } from "@gospeak/desktop";
 import { useEffect, useState } from "react";
 import { currentEntries } from "@/utils/clientLog";
 import { exportLogFile } from "@/utils/exportLog";
-import { MobileUpdateSection } from "@/components/mobile/mobileUpdateSection";
+import {
+	clientUpdateSource,
+	serverUpdateSource,
+} from "@/components/update/sources";
+import { UpdatePanel } from "@/components/update/updatePanel";
 import { Page, Section } from "./shared";
 import type { SettingTabConfig } from "./types";
 import { t } from "@/i18n";
@@ -20,19 +18,15 @@ type ExportState =
 	| { status: "done"; file: string }
 	| { status: "error"; message: string };
 
-type UpdateState =
-	| "idle"
-	| "checking"
-	| "latest"
-	| "noasset"
-	| "downloading"
-	| "done"
-	| "error";
-
 const REPO_URL = "https://github.com/GOSpeak-org/GOSpeak-Client";
 
 /**
  * 关于/日志的可复用内容（不含 Page 壳），供桌面 tab 与移动端设置页共用。
+ *
+ * 版本与更新只有一处：客户端更新与服务端更新是两个独立分区，各自一个
+ * 入口，共用一个 UpdatePanel。历史上这里曾同时存在「版本」卡片里的更新
+ * 按钮与「软件更新」分区，两套版本号来源不同（前端构建版本 vs 宿主版本），
+ * 同屏出现重复与「当前版本 未知」，已合并为单一事实源。
  *
  * 导出按钮在 Web 与桌面端共用同一个实现（exportLogFile），差异只在交付方式：
  * Web 走浏览器下载，桌面端由宿主接管下载并落到下载目录。
@@ -41,15 +35,13 @@ export function AboutContent() {
 	const [state, setState] = useState<ExportState>({ status: "idle" });
 	const [count, setCount] = useState(0);
 	const [logsPath, setLogsPath] = useState("");
+	const [clientVersion, setClientVersion] = useState(__APP_VERSION__);
 	const desktop = inDesktop();
-	const updater = createUpdater();
 	const browser = createBrowser();
 
-	const [updateStatus, setUpdateStatus] = useState<UpdateState>("idle");
-	const [release, setRelease] = useState<ReleaseInfo | null>(null);
-	const [progress, setProgress] = useState(0);
-	const [updateError, setUpdateError] = useState("");
-	const [savedFile, setSavedFile] = useState("");
+	// 客户端更新源按运行环境固定：桌面 / 移动 / Web 各一个适配器，
+	// 引用稳定，不会让 UpdatePanel 反复重新订阅。
+	const [clientSource] = useState(clientUpdateSource);
 
 	useEffect(() => {
 		setCount(currentEntries().length);
@@ -60,48 +52,20 @@ export function AboutContent() {
 			.catch(() => {});
 	}, [desktop]);
 
-	// 下载进度由宿主通过 updater.progress 广播（0..1）。
-	// updater 由 createUpdater() 返回模块级稳定对象，onProgress 身份不变。
+	// 桌面端以宿主注入的版本为准：它才是 CheckRelease 用来比较的值。
+	// 前端构建版本可能与宿主版本不一致，显示后者才能与「检查更新」自洽。
 	useEffect(() => {
-		if (!desktop) return;
-		return updater.onProgress(setProgress);
-	}, [desktop, updater.onProgress]);
-
-	// 检查到匹配当前平台的安装包后直接下载，不再需要用户二次点击。
-	const checkUpdate = async () => {
-		setUpdateStatus("checking");
-		setUpdateError("");
-		setRelease(null);
-		setSavedFile("");
-		try {
-			const info = await updater.checkRelease();
-			setRelease(info);
-			if (!info.available) {
-				setUpdateStatus("latest");
-				return;
-			}
-			if (!info.assetName || !info.url) {
-				setUpdateStatus("noasset");
-				return;
-			}
-			setUpdateStatus("downloading");
-			setProgress(0);
-			await updater.downloadRelease(info.url);
-			setUpdateStatus("done");
-			setSavedFile(info.assetName);
-		} catch (e) {
-			setUpdateStatus("error");
-			setUpdateError(e instanceof Error ? e.message : String(e));
-		}
-	};
-
-	const openRelease = async () => {
-		try {
-			await updater.openReleasePage();
-		} catch {
-			// 宿主不支持时静默，发布页链接仍在提示里
-		}
-	};
+		let disposed = false;
+		void clientSource
+			.currentVersion()
+			.then((v) => {
+				if (!disposed && v) setClientVersion(v);
+			})
+			.catch(() => {});
+		return () => {
+			disposed = true;
+		};
+	}, [clientSource]);
 
 	const runExport = async () => {
 		setState({ status: "working" });
@@ -133,7 +97,7 @@ export function AboutContent() {
 						<span className="text-muted-foreground text-xs">
 							{t("客户端版本")}
 						</span>
-						<span className="font-medium">{__APP_VERSION__}</span>
+						<span className="font-medium">{clientVersion}</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
 						<span className="text-muted-foreground text-xs">
@@ -168,87 +132,17 @@ export function AboutContent() {
 						</a>
 					</div>
 				</div>
+			</Section>
 
-				{desktop && (
-					<div className="flex flex-col gap-2">
-						<div className="flex flex-wrap items-center gap-2">
-							<Button
-								size="sm"
-								variant="outline"
-								disabled={
-									updateStatus === "checking" || updateStatus === "downloading"
-								}
-								onClick={() => void checkUpdate()}
-							>
-								{updateStatus === "checking" ? t("正在检查…") : t("检查更新")}
-							</Button>
-							{(updateStatus === "error" || updateStatus === "noasset") && (
-								<Button
-									size="sm"
-									variant="outline"
-									onClick={() => void openRelease()}
-								>
-									{t("前往发布页")}
-								</Button>
-							)}
-						</div>
+			<Section title={t("客户端更新")}>
+				<UpdatePanel source={clientSource} />
+			</Section>
 
-						{updateStatus === "latest" && (
-							<p className="text-xs">{t("已是最新版本")}</p>
-						)}
-						{updateStatus === "noasset" && (
-							<p className="text-xs">
-								{t("发现新版本")}
-								{release?.version}
-								{t("，但当前平台暂无匹配安装包，请前往发布页手动下载。")}
-							</p>
-						)}
-						{updateStatus === "error" && (
-							<p className="text-destructive text-xs" title={updateError}>
-								{t("检查/下载失败：")}
-								{updateError}
-							</p>
-						)}
-						{updateStatus === "done" && (
-							<p className="text-xs">
-								{t("已下载到 ~/Downloads/")}
-								{savedFile}
-							</p>
-						)}
-
-						{(updateStatus === "downloading" || updateStatus === "done") &&
-							release && (
-								<div className="border-border bg-muted/40 rounded-sm border px-3 py-2">
-									<div className="text-sm">
-										{t("发现新版本")}
-										<span className="ml-2 font-medium">{release.version}</span>
-									</div>
-									{release.notes ? (
-										<div className="text-muted-foreground mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-xs">
-											{release.notes}
-										</div>
-									) : null}
-								</div>
-							)}
-
-						{updateStatus === "downloading" && (
-							<>
-								<div className="bg-border h-1.5 w-full overflow-hidden rounded-sm">
-									<div
-										className="bg-primary h-full transition-[width]"
-										style={{ width: `${Math.round(progress * 100)}%` }}
-									/>
-								</div>
-								<p className="text-muted-foreground text-xs">
-									{t("正在下载")}
-									{release?.assetName}… {Math.round(progress * 100)}%
-								</p>
-							</>
-						)}
-					</div>
-				)}
-
-				{__GOSPEAK_MOBILE__ && <MobileUpdateSection />}
+			<Section
+				title={t("服务端更新")}
+				desc={t("当前连接的服务端版本；检查会读取服务端发布记录。")}
+			>
+				<UpdatePanel source={serverUpdateSource} />
 			</Section>
 
 			<Section

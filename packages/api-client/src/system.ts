@@ -20,7 +20,7 @@ export interface ServerUpdateInfo {
 	url?: string;
 }
 
-/** 当前服务端版本（无网络请求，仅 admin）。 */
+/** 当前服务端版本（无网络请求；已登录用户均可读）。 */
 export async function getServerVersion(): Promise<ServerVersionInfo> {
 	const data = await apiClient.get<ServerVersionInfo>({
 		url: "/api/v1/system/update/current",
@@ -34,7 +34,7 @@ export async function getServerVersion(): Promise<ServerVersionInfo> {
 	);
 }
 
-/** 检查服务端更新（读 GitHub Releases，带服务端缓存；仅 admin）。 */
+/** 检查服务端更新（读 GitHub Releases，带服务端缓存与按 IP 限流）。 */
 export async function checkServerUpdate(): Promise<ServerUpdateInfo> {
 	const data = await apiClient.get<ServerUpdateInfo>({
 		url: "/api/v1/system/update/check",

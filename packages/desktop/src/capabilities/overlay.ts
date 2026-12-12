@@ -99,8 +99,8 @@ const webFallback: Overlay = {
 		return {
 			enabled: false,
 			opacity: 1,
-			hotkey: "",
-			lockHotkey: "",
+			hotkey: "Ctrl+Shift+O",
+			lockHotkey: "Ctrl+Shift+L",
 			policy: "auto",
 			contentProtection: false,
 			scale: 0,

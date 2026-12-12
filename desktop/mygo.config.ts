@@ -26,8 +26,11 @@ export default defineConfig({
 	// registerDeepLink 兜底注册。
 	urlSchemes: ["gospeak"],
 	// Dev server of the web frontend (@gospeak/web, vite port 3000). Start it
-	// first with `pnpm dev:web`; launch mygo with GOSPEAK_DESKTOP_DEV=1.
-	devUrl: "http://localhost:3000",
+	// first with `pnpm --filter @gospeak/web dev:desktop`（desktop target，
+	// 否则桌面能力会被条件编译剔除）; launch mygo with GOSPEAK_DESKTOP_DEV=1.
+	// 与 app/desktop/windows.go 的 devWindowURL 保持一致：用 127.0.0.1 而非
+	// localhost，避免 macOS 上 localhost 先解析到 ::1 导致白屏。
+	devUrl: "http://127.0.0.1:3000",
 	// Build the web frontend in DESKTOP target (conditional-compilation
 	// constants: __GOSPEAK_DESKTOP__=true, desktop branches included) and sync
 	// it into the Go embed directory consumed by proxyserver.go

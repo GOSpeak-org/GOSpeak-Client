@@ -11,7 +11,7 @@ Go 1.27 + MyGo 0.8.3 原生宿主。**自带前端**（embed `webui/dist`），�
 
 ## 窗口与页面
 
-`windows.go`：`TitleBarStyle: mygo.TitleBarHidden` + 高度 28px（与 Web 自绘标题栏对齐，见 `web/src/components/titleBar/`）。dev 直连 `http://localhost:3000`（HMR）；release 加载回环代理地址。
+`windows.go`：`TitleBarStyle: mygo.TitleBarHidden` + 高度 28px（与 Web 自绘标题栏对齐，见 `web/src/components/titleBar/`）。dev 直连 `http://127.0.0.1:3000`（HMR，见下方「dev 模式」）；release 加载回环代理地址。
 
 ## 回环反代（`proxyserver.go`）
 
@@ -52,6 +52,25 @@ Go 1.27 + MyGo 0.8.3 原生宿主。**自带前端**（embed `webui/dist`），�
 pnpm --filter @gospeak/desktop-app dev     # mygo dev（GOSPEAK_DESKTOP_DEV=1 走 Vite）
 pnpm --filter @gospeak/desktop-app build   # mygo build（打包）
 ```
+
+### dev 模式：直接复用前端 dev server
+
+设 `GOSPEAK_DESKTOP_DEV=1` 后窗口加载 `http://127.0.0.1:3000`（Vite dev server），
+不启回环代理，前端改动走 HMR 即时生效，**不需要重新打包同步 `webui/dist`**。
+
+两个前提，漏了会白屏：
+
+1. **dev server 必须用 desktop 目标启动**：`pnpm --filter @gospeak/web dev:desktop`。
+   直接跑 `pnpm dev`（无 `GOSPEAK_TARGET`）时 `__GOSPEAK_DESKTOP__=false`，
+   `desktop.tsx` 整个 tab 与所有桌面能力会被条件编译剔除——界面看着像桌面端，
+   实际更新/覆盖层/托盘全是 web fallback 空实现。
+2. **地址固定 127.0.0.1:3000**：`devWindowURL`（`windows.go`）与 `devUrl`
+   （`mygo.config.ts`）必须一致，且不能用 `localhost`——macOS 上它会优先解析到
+   `::1`，而 Vite 只监听 IPv4。`vite.config.ts` 的 `strictPort: true` 保证端口被占时
+   启动直接失败，不会静默漂移到 3001。
+
+启动期 `probeDevServer`（`devprobe.go`）会探测一次该地址，连不上时在日志里直接
+给出要跑的命令，而不是留一个空窗口。
 
 `mygo.config.ts` 的 `buildCommand` 先做 `GOSPEAK_TARGET=desktop` 前端构建，再同步到 `webui/dist` 并生成 `.gz` 边车（宿主直接发预压缩字节）。
 

@@ -76,6 +76,7 @@ function DesktopForm() {
 	const [cfg, setCfg] = useState<OverlayConfig | null>(null);
 	const [autostartEnabled, setAutostartEnabled] = useState(false);
 	const [closeAction, setCloseActionState] = useState<CloseAction>("ask");
+	const [locked, setLocked] = useState(true);
 
 	// 开机自启跳转目标：让系统设置成为唯一入口，应用内不做开关。
 	const autostartSettingsUrl = /Mac/i.test(navigator.platform)
@@ -90,6 +91,11 @@ function DesktopForm() {
 			.getConfig()
 			.then(setCfg)
 			.catch(() => {});
+		void desktop.overlay
+			.getLocked()
+			.then(setLocked)
+			.catch(() => {});
+		const unsubLock = desktop.overlay.onLockChange(setLocked);
 		void desktop.autostart
 			.isEnabled()
 			.then(setAutostartEnabled)
@@ -98,6 +104,7 @@ function DesktopForm() {
 			.getCloseAction()
 			.then(setCloseActionState)
 			.catch(() => {});
+		return () => unsubLock();
 	}, []);
 
 	const patch = (partial: Partial<OverlayConfig>) =>
@@ -227,6 +234,18 @@ function DesktopForm() {
 					/>
 				</Field>
 
+				<Toggle
+					label={t("锁定覆盖层位置")}
+					desc={t(
+						"锁定后位置固定、鼠标穿透给游戏；关闭后可在游戏中拖动覆盖层调整位置",
+					)}
+					checked={locked}
+					onChange={(v) => {
+						setLocked(v);
+						void desktop.overlay.setLocked(v);
+					}}
+				/>
+
 				<Field
 					label={t("锁定/解锁位置快捷键")}
 					desc={t(
@@ -244,9 +263,7 @@ function DesktopForm() {
 				</Field>
 
 				<p className="text-muted-foreground text-xs">
-					{t(
-						"若覆盖层未显示，请把游戏的显示模式改为「无边框窗口」—— Windows 的独占全屏无法被任何置顶窗口覆盖。",
-					)}
+					{t("若覆盖层未显示，请改用「无边框窗口」")}
 				</p>
 			</Section>
 

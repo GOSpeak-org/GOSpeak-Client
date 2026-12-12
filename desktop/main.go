@@ -74,6 +74,9 @@ func main() {
 	registerDeepLink()
 	startupMark("deep link registered")
 
+	// 精简菜单栏：macOS 只留必需的 App / Edit，Windows / Linux 移除整个菜单栏。
+	configureAppMenu()
+
 	mygo.App.WhenReady(func() {
 		startupMark("app ready")
 		// Open the host log file before anything can fail, so a crash during
@@ -97,6 +100,13 @@ func main() {
 				reportFatal("本地回环代理启动失败。", err.Error())
 			}
 			startupMark("loopback proxy listening on %s", proxyLoopbackURL)
+		} else if err := probeDevServer(context.Background(), devWindowURL); err != nil {
+			// dev 模式没有回环代理兜底：dev server 没起或端口不对，窗口只会白屏。
+			// 这里明确说清楚要跑哪个命令，而不是让人对着空窗口猜。
+			log.Printf("[GOSpeak] dev server 不可用：%v", err)
+			log.Printf("[GOSpeak] 请先运行：pnpm --filter @gospeak/web dev:desktop")
+		} else {
+			startupMark("dev server reachable at %s", devWindowURL)
 		}
 		openMainWindow()
 		startupMark("main window created (page load started)")

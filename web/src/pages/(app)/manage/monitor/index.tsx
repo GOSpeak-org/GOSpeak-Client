@@ -13,16 +13,13 @@ import {
 } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Skeleton } from "@gospeak/components";
+import { Skeleton } from "@gospeak/components";
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { useUserStore } from "@/stores/userStore";
-import {
-	checkServerUpdate,
-	getServerVersion,
-	type ServerUpdateInfo,
-} from "@gospeak/api-client/system";
+import { UpdatePanel } from "@/components/update/updatePanel";
+import { serverUpdateSource } from "@/components/update/sources";
 import { t } from "@/i18n";
 
 interface HealthSnapshot {
@@ -121,121 +118,24 @@ function SectionTitle({ children }: { children: ReactNode }) {
 	);
 }
 
-type UpdateStatus = "idle" | "checking" | "latest" | "available" | "error";
-
-/** 只允许 http/https 的发布页链接：后端字段来自 GitHub API，不能直接信任。 */
-export function safeHttpUrl(raw: string | undefined): string | null {
-	if (!raw) return null;
-	try {
-		const url = new URL(raw);
-		return url.protocol === "http:" || url.protocol === "https:"
-			? url.href
-			: null;
-	} catch {
-		return null;
-	}
-}
-
 /**
- * 服务端更新检查卡片。仅平台管理员（role === "admin"）可见：
- * 路由本身按 role:manage 门控，但更新检查端点与卡片都只对 admin 开放，
- * 与后端 /system/update/* 的 RequireRole("admin") 保持一致。
+ * 服务端更新卡片。仅平台管理员（role === "admin"）可见：
+ * 路由本身按 role:manage 门控，更新检查端点对登录用户开放后，这里仍按
+ * 「服务监控」页自身的准入条件展示，避免普通用户看到运维面板。
+ *
+ * 与关于页的服务端更新分区共用同一个 UpdatePanel 与同一个数据源，
+ * 不在这里重复写按钮、状态与发布说明渲染。
  */
 function ServerUpdateCard() {
 	const isAdmin = useUserStore((s) => s.user?.role === "admin");
 
-	const [version, setVersion] = useState("");
-	const [versionFailed, setVersionFailed] = useState(false);
-	const [status, setStatus] = useState<UpdateStatus>("idle");
-	const [info, setInfo] = useState<ServerUpdateInfo | null>(null);
-	const [error, setError] = useState("");
-
-	useEffect(() => {
-		if (!isAdmin) return;
-		void getServerVersion()
-			.then((v) => setVersion(v.version))
-			// 拉取失败不能让「当前版本」永远停在「…」：明确回退成「未知」。
-			.catch(() => setVersionFailed(true));
-	}, [isAdmin]);
-
 	if (!isAdmin) return null;
-
-	const releaseUrl = safeHttpUrl(info?.url);
-
-	const check = async () => {
-		setStatus("checking");
-		setError("");
-		try {
-			const result = await checkServerUpdate();
-			setInfo(result);
-			if (result.current) setVersion(result.current);
-			setStatus(result.available ? "available" : "latest");
-		} catch (e) {
-			setStatus("error");
-			setError(e instanceof Error ? e.message : String(e));
-		}
-	};
 
 	return (
 		<>
-			<SectionTitle>{t("软件更新")}</SectionTitle>
-			<div className="border-border bg-card rounded-lg border shadow-sm">
-				<div className="flex items-center justify-between gap-4 p-3">
-					<div className="min-w-0">
-						<div className="text-sm font-medium">
-							{t("当前版本")}
-							<span className="text-faint-foreground ml-2 font-normal">
-								{version || (versionFailed ? t("未知") : "…")}
-							</span>
-						</div>
-						{status === "checking" && (
-							<div className="text-muted-foreground text-xs">
-								{t("正在检查 GitHub Releases…")}
-							</div>
-						)}
-						{status === "latest" && (
-							<div className="text-xs">{t("已是最新版本")}</div>
-						)}
-						{status === "error" && (
-							<div className="text-destructive text-xs">
-								{t("检查失败：")}
-								{error || t("网络异常")}
-							</div>
-						)}
-					</div>
-					<Button
-						size="sm"
-						variant="outline"
-						disabled={status === "checking"}
-						onClick={() => void check()}
-					>
-						{t("检查更新")}
-					</Button>
-				</div>
-
-				{status === "available" && info && (
-					<div className="border-t border-border px-3 py-2">
-						<div className="text-sm">
-							{t("发现新版本")}
-							<span className="ml-2 font-medium">{info.latest}</span>
-							{releaseUrl && (
-								<a
-									href={releaseUrl}
-									target="_blank"
-									rel="noreferrer"
-									className="text-primary ml-3 text-xs hover:underline"
-								>
-									{t("查看发布页 ↗")}
-								</a>
-							)}
-						</div>
-						{info.notes ? (
-							<div className="text-faint-foreground mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-xs">
-								{info.notes}
-							</div>
-						) : null}
-					</div>
-				)}
+			<SectionTitle>{t("服务端更新")}</SectionTitle>
+			<div className="border-border bg-card rounded-lg border p-3 shadow-sm">
+				<UpdatePanel source={serverUpdateSource} />
 			</div>
 		</>
 	);

@@ -16,6 +16,9 @@ func TestExternalTarget(t *testing.T) {
 		{"same origin query", devWindowURL + "/?x=1", ""},
 		{"other https host", "https://example.com/a", "https://example.com/a"},
 		{"other port", "http://localhost:4000/x", "http://localhost:4000/x"},
+		// dev 窗口地址是 127.0.0.1：localhost 属于另一个 origin，必须按外部链接处理，
+		// 否则同源判定与实际加载地址不一致（历史上 macOS 上 localhost 会解析到 ::1）。
+		{"localhost is not the dev origin", "http://localhost:3000/room/1", "http://localhost:3000/room/1"},
 		{"protocol relative", "//example.com/x", "//example.com/x"},
 		{"mailto", "mailto:a@b.com", "mailto:a@b.com"},
 		{"tel", "tel:+123", "tel:+123"},

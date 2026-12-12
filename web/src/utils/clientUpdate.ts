@@ -1,17 +1,20 @@
 import { t } from "@/i18n";
+import {
+	compareVersion,
+	parseVersion,
+	safeHttpUrl,
+	truncateNotes,
+} from "./version";
 
 /**
- * 移动端「检查更新」：只读展示最新正式发布，不下载、不安装。
- * 桌面端的更新检查在宿主侧完成（CheckRelease/DownloadRelease），与这里独立。
+ * 客户端更新检查的公共结果形状。
+ *
+ * 桌面端（宿主 CheckRelease）、移动端 / Web（GitHub Releases 直读）、
+ * 服务端（/system/update/check）各自取数，但都归一成这个结构再交给 UI，
+ * 组件层因此不需要知道数据从哪来。
  */
-
-const RELEASES_URL =
-	"https://api.github.com/repos/GOSpeak-org/GOSpeak-Client/releases?per_page=30";
-const MOBILE_TAG_PREFIX = "gospeak-mobile-v";
-const NOTES_MAX = 2000;
-
 export interface ClientUpdateInfo {
-	/** 当前运行版本（来自构建注入的 __APP_VERSION__）。 */
+	/** 当前运行版本。 */
 	current: string;
 	/** 最新正式版版本号；没有发布时为空。 */
 	latest: string;
@@ -25,6 +28,13 @@ export interface ClientUpdateInfo {
 	url: string | null;
 }
 
+const RELEASES_URL =
+	"https://api.github.com/repos/GOSpeak-org/GOSpeak-Client/releases?per_page=30";
+
+/** 各端发布 tag 前缀（与根仓 scripts/release/release-naming.mjs 一致）。 */
+export const MOBILE_TAG_PREFIX = "gospeak-mobile-v";
+export const WEB_TAG_PREFIX = "gospeak-web-v";
+
 interface GithubRelease {
 	tag_name?: string;
 	body?: string;
@@ -33,60 +43,13 @@ interface GithubRelease {
 	prerelease?: boolean;
 }
 
-interface ParsedVersion {
-	core: [number, number, number];
-	pre: string;
-}
-
-function parseVersion(raw: string): ParsedVersion | null {
-	const value = raw.trim().replace(/^v/, "");
-	const [core, ...preParts] = value.split("-");
-	const parts = core.split(".");
-	if (parts.length !== 3) return null;
-	const nums = parts.map(Number);
-	if (nums.some((n) => !Number.isInteger(n) || n < 0)) return null;
-	return {
-		core: [nums[0], nums[1], nums[2]],
-		pre: preParts.join("-"),
-	};
-}
-
-/** >0 表示 a 更新；任一版本不可解析时返回 0（调用方据此标记不可比较）。 */
-function compareVersion(a: string, b: string): number {
-	const pa = parseVersion(a);
-	const pb = parseVersion(b);
-	if (!pa || !pb) return 0;
-	for (let i = 0; i < 3; i++) {
-		if (pa.core[i] !== pb.core[i]) return pa.core[i] > pb.core[i] ? 1 : -1;
-	}
-	if (pa.pre === pb.pre) return 0;
-	if (!pa.pre) return 1;
-	if (!pb.pre) return -1;
-	return pa.pre > pb.pre ? 1 : -1;
-}
-
-function safeHttpUrl(raw: string | undefined): string | null {
-	if (!raw) return null;
-	try {
-		const url = new URL(raw);
-		return url.protocol === "http:" || url.protocol === "https:"
-			? url.href
-			: null;
-	} catch {
-		return null;
-	}
-}
-
-function truncateNotes(notes: string): string {
-	const chars = Array.from(notes.trim());
-	return chars.length <= NOTES_MAX
-		? chars.join("")
-		: chars.slice(0, NOTES_MAX - 1).join("") + "…";
-}
-
-/** 拉取最新稳定的移动端 Release，与当前版本比较后返回可展示的信息。 */
-export async function checkMobileUpdate(
+/**
+ * 拉取最新稳定的指定组件 Release，与当前版本比较后返回可展示的信息。
+ * 跳过 draft / prerelease 与非本组件前缀的条目。
+ */
+export async function checkGithubUpdate(
 	current: string,
+	tagPrefix: string,
 ): Promise<ClientUpdateInfo> {
 	const response = await fetch(RELEASES_URL, {
 		headers: { Accept: "application/vnd.github+json" },
@@ -101,8 +64,8 @@ export async function checkMobileUpdate(
 	for (const release of releases) {
 		if (release.draft || release.prerelease) continue;
 		const tag = release.tag_name ?? "";
-		if (!tag.startsWith(MOBILE_TAG_PREFIX)) continue;
-		const version = tag.slice(MOBILE_TAG_PREFIX.length);
+		if (!tag.startsWith(tagPrefix)) continue;
+		const version = tag.slice(tagPrefix.length);
 		if (!latest || compareVersion(version, latestVersion) > 0) {
 			latest = release;
 			latestVersion = version;
@@ -121,4 +84,17 @@ export async function checkMobileUpdate(
 		notes: truncateNotes(latest?.body ?? ""),
 		url: safeHttpUrl(latest?.html_url),
 	};
+}
+
+/**
+ * 拉取最新稳定的移动端 Release。
+ * 移动端只展示版本与发布说明，不下载、不安装。
+ */
+export function checkMobileUpdate(current: string): Promise<ClientUpdateInfo> {
+	return checkGithubUpdate(current, MOBILE_TAG_PREFIX);
+}
+
+/** 拉取最新稳定的 Web 端 Release（浏览器 / 服务端托管的前端）。 */
+export function checkWebUpdate(current: string): Promise<ClientUpdateInfo> {
+	return checkGithubUpdate(current, WEB_TAG_PREFIX);
 }

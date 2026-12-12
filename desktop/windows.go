@@ -15,7 +15,12 @@ import (
 // GOSPEAK_DESKTOP_DEV=1: the window loads the Vite dev server directly (HMR),
 // whose built-in proxy keeps /api and /ws same-origin. Keep in sync with
 // devUrl in mygo.config.ts.
-const devWindowURL = "http://localhost:3000"
+//
+// 用 127.0.0.1 而不是 localhost：Vite 默认只监听 IPv4，而 macOS 上
+// localhost 会优先解析到 ::1，WebView 命中 IPv6 时连接被拒、页面白屏。
+// 地址写死 + vite strictPort=true 配合，端口被占时构建期就失败，
+// 不会静默漂移到 3001 让窗口加载到空地址。
+const devWindowURL = "http://127.0.0.1:3000"
 
 func isDevMode() bool {
 	return os.Getenv("GOSPEAK_DESKTOP_DEV") == "1"
