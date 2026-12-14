@@ -8,7 +8,7 @@ import {
 import { Clock, Infinity as InfinityIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { formatDurationSeconds, formatMuteEndsAt } from "@/utils/format";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type MuteDurationValue = {
 	permanent: boolean;

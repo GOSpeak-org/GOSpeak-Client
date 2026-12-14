@@ -10,7 +10,7 @@ import {
 import { UpdatePanel } from "@/components/update/updatePanel";
 import { Page, Section } from "./shared";
 import type { SettingTabConfig } from "./types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type ExportState =
 	| { status: "idle" }

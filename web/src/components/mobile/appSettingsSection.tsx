@@ -1,7 +1,7 @@
 import { createPush } from "@gospeak/mobile-capabilities";
 import { useEffect, useState } from "react";
 import { AboutContent } from "@/components/modal/settingModal/tab_item/about";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 移动端「应用设置」区块：关于/版本/日志 + 系统权限引导。

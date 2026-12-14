@@ -1,7 +1,7 @@
 import { reactMessage } from "@gospeak/api-client/message";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 

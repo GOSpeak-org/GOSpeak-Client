@@ -2,7 +2,7 @@ import { Button, Skeleton } from "@gospeak/components";
 import type { Domain } from "@gospeak/api-client/domain";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import DomainIcon from "./DomainIcon";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type DomainInvitePreviewStatus =
 	| "loading"

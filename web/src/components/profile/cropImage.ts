@@ -1,5 +1,5 @@
 import type { Area } from "react-easy-crop";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 头像导出边长（正方形，圆形裁剪后输出） */
 export const AVATAR_OUTPUT_SIZE = 512;

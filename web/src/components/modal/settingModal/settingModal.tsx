@@ -9,7 +9,7 @@ import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import { TABS } from "./tab_item";
 import type { SettingTabConfig } from "./tab_item/types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface SettingModalProps {
 	open: boolean;

@@ -1,7 +1,7 @@
 import { ArrowRight, Clock, Headphones } from "lucide-react";
 import type { Domain } from "@gospeak/api-client/domain";
 import DomainIcon from "@/components/domain/DomainIcon";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface DiscoverDomainCardProps {
 	domain: Domain;

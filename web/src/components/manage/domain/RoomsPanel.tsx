@@ -3,7 +3,7 @@ import DomainRoomTable from "@/components/manage/domain/DomainRoomTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { CirclePlus } from "lucide-react";
 import { btnGhostXs } from "./shared";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface RoomsPanelProps {
 	rooms: RoomRecord[];

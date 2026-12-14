@@ -1,7 +1,7 @@
 import { Skeleton } from "@gospeak/components";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 加载区域的语义外壳：role=status + sr-only 文案，骨架块自身对读屏隐藏。 */
 export function LoadingRegion({

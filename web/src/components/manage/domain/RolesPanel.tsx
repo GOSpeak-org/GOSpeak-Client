@@ -3,7 +3,7 @@ import type { DomainRole } from "@gospeak/api-client/domain";
 import DomainRolePanel from "@/components/manage/DomainRolePanel";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { btnGhostXs } from "./shared";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type RolePanelProps = ComponentProps<typeof DomainRolePanel>;
 

@@ -10,7 +10,7 @@ import {
 	ManageSection,
 	ManageSkeletonRegion,
 } from "@/components/manage/ManageShell";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 骨架行与真实域管理行同构：两行文字 + 管理按钮。 */
 function DomainRowSkeletonRows({ rows }: { rows: number }) {

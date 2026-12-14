@@ -20,7 +20,7 @@ import { hasPermission } from "@/access/permissions";
 import { useUserStore } from "@/stores/userStore";
 import { UpdatePanel } from "@/components/update/updatePanel";
 import { serverUpdateSource } from "@/components/update/sources";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface HealthSnapshot {
 	timestamp: string;

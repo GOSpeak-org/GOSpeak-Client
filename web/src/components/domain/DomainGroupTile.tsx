@@ -19,7 +19,7 @@ import DomainGroupIcon from "@/components/domain/DomainGroupIcon";
 import DomainLayoutContextMenu from "@/components/domain/DomainLayoutContextMenu";
 import type { DomainDetail } from "@gospeak/api-client/domain";
 import type { DomainGroup } from "@gospeak/api-client/domainLayout";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type PanelMode = "contents" | "edit";
 

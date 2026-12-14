@@ -13,7 +13,7 @@ import {
 	Users,
 } from "lucide-react";
 import { hasPermission } from "@/access/permissions";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type ManagePath =
 	| "domains"

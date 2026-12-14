@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 import {
 	compareVersion,
 	parseVersion,

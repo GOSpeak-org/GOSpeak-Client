@@ -2,7 +2,7 @@ import type { RoomLayoutView } from "@gospeak/api-client/domain";
 import DomainRoomLayoutPanel from "@/components/manage/DomainRoomLayoutPanel";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { apiErrorMessage } from "@gospeak/api-client";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface RoomLayoutPanelProps {
 	domainUUID: string;

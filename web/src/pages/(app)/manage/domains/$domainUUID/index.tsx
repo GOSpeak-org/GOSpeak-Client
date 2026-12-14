@@ -24,7 +24,7 @@ import { useDomainRoles } from "./hooks/useDomainRoles";
 import { useDomainRooms } from "./hooks/useDomainRooms";
 import { useDomainSettings } from "./hooks/useDomainSettings";
 import { useJoinRequests } from "./hooks/useJoinRequests";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export {
 	type DomainFormErrors,

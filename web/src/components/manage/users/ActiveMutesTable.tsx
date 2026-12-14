@@ -9,7 +9,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { UserCheck } from "lucide-react";
 import { useRef } from "react";
 import { ActiveMutesTableHead } from "./UsersSkeletons";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface ActiveMutesTableProps {
 	mutes: MuteRecord[];

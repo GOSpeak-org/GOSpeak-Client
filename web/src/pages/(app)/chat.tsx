@@ -4,7 +4,7 @@ import ChatWindow from "@/components/chat/chatWindow";
 import MemberSidebar from "@/components/chat/memberSidebar";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { directMessageStore } from "@/stores/directMessageStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/chat")({
 	component: ChatPage,

@@ -12,6 +12,7 @@
 			"web/src/**/*.{ts,tsx,js,json,jsonc,css,scss}",
 			"packages/api-client/**/*.{ts,tsx,json,jsonc}",
 			"packages/components/**/*.{ts,tsx,json,jsonc,css}",
+			"packages/i18n/**/*.{ts,tsx,json,jsonc}",
 			"packages/platform/**/*.{ts,json,jsonc}",
 			"packages/protocol/**/*.{ts,tsx,json,jsonc}",
 			"packages/realtime/**/*.{ts,tsx,json,jsonc}",

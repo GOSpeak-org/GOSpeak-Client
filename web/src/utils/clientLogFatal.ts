@@ -10,7 +10,7 @@
 
 import { currentEntries, type ClientLogEntry } from "./clientLog";
 import { reportFatalToHost } from "./clientLogDesktop";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const STORM_WINDOW_MS = 60_000;
 export const STORM_THRESHOLD = 5;

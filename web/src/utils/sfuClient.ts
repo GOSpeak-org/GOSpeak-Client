@@ -7,7 +7,7 @@ import {
 } from "@gospeak/sfu-client/types";
 import { toast } from "@gospeak/components";
 import { isOnline } from "@/utils/connectivity";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const STORAGE_LAST_SFU_PROVIDER = "lastSfuProvider";
 

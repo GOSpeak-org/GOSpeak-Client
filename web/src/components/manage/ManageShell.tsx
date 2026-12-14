@@ -1,7 +1,7 @@
 import { Skeleton } from "@gospeak/components";
 import type { ReactNode } from "react";
 import { LoadingRegion } from "@/components/common/Skeletons";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 管理页根容器：由 manage 布局统一滚动，避免子页切换时整壳卸载跳闪 */
 export function ManagePage({

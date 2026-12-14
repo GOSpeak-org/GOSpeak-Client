@@ -23,7 +23,7 @@ import { hasDomainPermission } from "@/access/domainPermissions";
 import { domainInviteUrl } from "@/utils/domainInvite";
 import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export default function InviteCodeManager() {
 	const isActive = useKeepAliveActive();

@@ -2,7 +2,7 @@ import { toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight, Search, Shuffle } from "lucide-react";
 import { socketStore } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface DiscoverHeroProps {
 	value: string;

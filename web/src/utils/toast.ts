@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
 import { toast } from "@gospeak/components";
 import { apiErrorMessage } from "@gospeak/api-client";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 写操作失败提示。

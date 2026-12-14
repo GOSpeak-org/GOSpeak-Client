@@ -6,7 +6,7 @@ import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { useUserStore } from "@/stores/userStore";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface UserCardProps {
 	onClose: () => void;

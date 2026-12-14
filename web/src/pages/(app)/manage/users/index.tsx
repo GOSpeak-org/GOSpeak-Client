@@ -46,7 +46,7 @@ import { toastActionError } from "@/utils/toast";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQuickMuteForm } from "./hooks/-useQuickMuteForm";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/manage/users/")({
 	beforeLoad: () => {

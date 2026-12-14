@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 屏幕共享失败时的用户提示。

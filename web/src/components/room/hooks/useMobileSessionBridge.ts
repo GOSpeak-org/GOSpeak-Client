@@ -20,7 +20,7 @@ import {
 } from "@/stores/voiceChatStore";
 
 import type { VoicePhase } from "../session/voiceSessionTypes";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface MobileSessionBridgeInput {
 	isJoined: boolean;

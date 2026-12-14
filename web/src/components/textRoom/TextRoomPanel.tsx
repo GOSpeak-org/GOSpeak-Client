@@ -5,7 +5,7 @@ import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import MessageInput from "./MessageInput";
 import MessageList from "./MessageList";
 import TypingIndicator from "./TypingIndicator";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 文字频道面板（Discord 版）：标题栏由 ChannelHeader 统一托管，

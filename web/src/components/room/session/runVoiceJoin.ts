@@ -15,7 +15,7 @@ import type {
 	VoicePhase,
 	VoiceProviderAdapter,
 } from "./voiceSessionTypes";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export class VoiceJoinAbortError extends Error {
 	name = "AbortError";

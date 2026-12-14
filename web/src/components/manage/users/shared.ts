@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 // 用户管理页共享常量与文案，页面与下沉组件同源于此。
 export const ROLES = ["user", "admin", "ban"];

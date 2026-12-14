@@ -18,7 +18,7 @@ import {
 	transactionDone,
 	withIndexedDB,
 } from "./idb";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type ClientLogLevel = "error" | "warn" | "info";
 

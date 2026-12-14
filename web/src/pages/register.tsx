@@ -12,7 +12,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { useUserStore } from "@/stores/userStore";
 import { takeStoredRedirect } from "@/utils/redirect";
 import { depth, useAuthParallax } from "@/hooks/useAuthParallax";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/register")({
 	// 同登录页：有缓存用户就直接进首页，不等网络。

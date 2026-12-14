@@ -13,7 +13,7 @@ import {
 	toast,
 } from "@gospeak/components";
 import { useState } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const EXPIRY_OPTIONS = [
 	{ label: t("永久"), hours: 0 },

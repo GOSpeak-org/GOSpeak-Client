@@ -3,7 +3,7 @@ import type {
 	SFUConfigSource,
 } from "@gospeak/api-client/sfu";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const SRC_LABEL: Record<SFUConfigSource, string> = {
 	env: t("环境变量"),

@@ -9,7 +9,7 @@ import {
 } from "@gospeak/api-client/inviteJoin";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function useJoinRequests(uuid: string, canReviewRequests: boolean) {
 	const [joinRequests, setJoinRequests] = useState<JoinRequestListItem[]>([]);

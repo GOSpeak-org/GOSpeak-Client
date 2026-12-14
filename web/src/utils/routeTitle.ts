@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 只取 TanStack Router 匹配结果里用得到的部分，staticData 在各页面自行声明。 */
 export interface RouteMatchLike {

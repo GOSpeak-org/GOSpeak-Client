@@ -15,10 +15,8 @@ import { installFatalWatcher } from "@/utils/clientLogFatal";
 import { installGlobalErrorHandlers } from "@/utils/errorReport";
 import { toastErrorOnce } from "@/utils/toast";
 import { loadPublicBaseUrl } from "@/utils/publicBaseUrl";
-import { initLocale } from "@/stores/localeStore";
-import { useTranslation } from "react-i18next";
+import i18n, { initLocale, useTranslation } from "@gospeak/i18n";
 import { Fragment, useEffect, useState } from "react";
-import i18n from "@/i18n";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 

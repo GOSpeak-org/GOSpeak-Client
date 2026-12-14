@@ -7,7 +7,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { AlertTriangle } from "lucide-react";
 import type { SecretFlags } from "./constants";
 import type { FieldErrors } from "./validation";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type ConfigSources = Record<
 	"livekit_host" | "livekit_key" | "livekit_secret",

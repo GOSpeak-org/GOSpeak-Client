@@ -7,7 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface OptionSquareProps {
 	className?: string;

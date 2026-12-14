@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { GROUP_COLORS } from "@/utils/domainLayout";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface DomainGroupColorPickerProps {
 	value: string;

@@ -5,7 +5,7 @@ import { fetchUserInfo } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { LoadingRegion } from "@/components/common/Skeletons";
 import { Skeleton } from "@gospeak/components";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface UserInfoPopoverProps {
 	identity: string;

@@ -16,7 +16,7 @@ import DeviceChangeStore, {
 	type DeviceSwap,
 } from "@/stores/deviceChangeStore";
 import { startDeviceChangeWatch } from "@/stores/deviceChangeStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 function SwapRow({
 	icon,

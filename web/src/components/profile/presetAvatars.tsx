@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPresetAvatars } from "@gospeak/api-client/user";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface PresetAvatarsProps {
 	/** 当前选中的头像 URL */

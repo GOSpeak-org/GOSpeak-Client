@@ -5,7 +5,7 @@ import type { MemberInfo } from "@/stores/socketStore";
 import type { UserInfo } from "@/stores/userStore";
 import ScreenShareView from "../ScreenShareView";
 import type { ShareEntry } from "../hooks/useScreenShareSelection";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface ScreenShareStripProps {
 	/** 主画面正在播放的共享 */

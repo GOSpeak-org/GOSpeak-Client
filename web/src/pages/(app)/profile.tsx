@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import ProfileForm from "@/components/profile/profileForm";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/profile")({
 	component: ProfilePage,

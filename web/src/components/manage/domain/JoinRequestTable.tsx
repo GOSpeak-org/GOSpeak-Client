@@ -3,7 +3,7 @@ import { Button, Skeleton } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { JoinRequestListItem } from "@gospeak/api-client/inviteJoin";
 import { ManagePagination } from "@/components/manage/ManageShell";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type JoinRequestStatusFilter = "pending" | "approved" | "rejected";
 

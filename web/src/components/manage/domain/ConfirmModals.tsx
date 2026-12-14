@@ -2,7 +2,7 @@ import type { DomainMember } from "@gospeak/api-client/domain";
 import type { RoomRecord } from "@gospeak/api-client/room";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { memberDisplayName } from "@/components/manage/domain/DomainMemberTable";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface DomainConfirmModalsProps {
 	kickTarget: DomainMember | null;

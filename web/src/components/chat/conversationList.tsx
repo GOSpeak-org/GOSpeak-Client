@@ -9,7 +9,7 @@ import {
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
 import type { ConversationDTO } from "@gospeak/api-client/conversation";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 会话项：单一根节点，加载态只替换叶子内容，行高与真实态严格一致。 */
 function ConversationItem({

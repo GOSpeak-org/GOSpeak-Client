@@ -8,7 +8,7 @@ import { localizedApiMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 import AvatarCropperModal from "./AvatarCropperModal";
 import PresetAvatars from "./presetAvatars";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type ProfileFormMode = "view" | "edit";
 

@@ -15,7 +15,7 @@ import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import { socketStore } from "@/stores/socketStore";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface MemberActionsMenuProps {
 	userUUID: string;

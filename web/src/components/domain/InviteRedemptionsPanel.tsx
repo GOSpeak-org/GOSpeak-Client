@@ -7,7 +7,7 @@ import {
 	listRedemptions,
 } from "@gospeak/api-client/invite";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const FAIL_LABEL: Record<string, string> = {
 	expired: t("已过期"),

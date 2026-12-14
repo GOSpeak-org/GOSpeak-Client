@@ -19,7 +19,7 @@ import ServerUrlField from "@/components/common/serverUrlField";
 import { createDesktop } from "@gospeak/desktop";
 import { useEffect, useState } from "react";
 import type { SettingTabConfig } from "./types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const POLICY_OPTIONS: { value: OverlayPolicy; label: string; desc: string }[] =
 	[

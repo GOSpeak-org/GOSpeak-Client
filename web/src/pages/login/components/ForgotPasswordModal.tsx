@@ -12,7 +12,7 @@ import { resetPassword } from "@gospeak/api-client/auth";
 import PasswordInput from "@/components/common/passwordInput";
 import { sendEmailCode } from "@gospeak/api-client/email";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface ForgotPasswordModalProps {
 	open: boolean;

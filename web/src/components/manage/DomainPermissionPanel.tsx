@@ -34,7 +34,7 @@ import { apiErrorMessage } from "@gospeak/api-client";
 import { hasDomainPermission } from "@/access/domainPermissions";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export default function DomainPermissionPanel() {
 	const queryClient = useQueryClient();

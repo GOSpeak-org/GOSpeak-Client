@@ -25,7 +25,7 @@ import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/manage/announcements/")({
 	beforeLoad: () => {

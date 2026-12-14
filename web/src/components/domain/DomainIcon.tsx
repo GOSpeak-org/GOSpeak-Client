@@ -1,5 +1,5 @@
 import OptionSquare from "@/components/common/optionSquare";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface DomainIconProps {
 	name: string;

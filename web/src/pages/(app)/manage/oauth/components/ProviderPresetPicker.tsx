@@ -1,7 +1,7 @@
 import { ArrowLeft, Plus } from "lucide-react";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { PROVIDER_PRESETS, type ProviderPreset } from "./presets";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface ProviderPresetPickerProps {
 	existingNames: Set<string>;

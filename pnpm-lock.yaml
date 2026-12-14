@@ -205,6 +205,40 @@ importers:
         specifier: ^5.1.1
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/i18n:
+    dependencies:
+      i18next:
+        specifier: ^27.2.12
+        version: 27.2.12(typescript@7.0.2)
+      react-i18next:
+        specifier: ^18.0.3
+        version: 18.0.3(@types/react@19.3.2)(i18next@27.2.12(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+      zustand:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/react@19.3.2)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    devDependencies:
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.2))(@types/react@19.3.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.2
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.0.1
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/mobile-capabilities:
     dependencies:
       '@capacitor/core':
@@ -344,6 +378,9 @@ importers:
       '@gospeak/desktop':
         specifier: workspace:*
         version: link:../packages/desktop
+      '@gospeak/i18n':
+        specifier: workspace:*
+        version: link:../packages/i18n
       '@gospeak/mobile-capabilities':
         specifier: workspace:*
         version: link:../packages/mobile-capabilities
@@ -392,9 +429,6 @@ importers:
       dompurify:
         specifier: ^3.4.17
         version: 3.5.0
-      i18next:
-        specifier: ^27.2.12
-        version: 27.2.12(typescript@7.0.2)
       idb-keyval:
         specifier: ^6.3.0
         version: 6.3.0
@@ -422,9 +456,6 @@ importers:
       react-hook-form:
         specifier: ^7.91.0
         version: 7.92.0(@types/react@19.3.2)(react@19.3.1)
-      react-i18next:
-        specifier: ^18.0.3
-        version: 18.0.3(@types/react@19.3.2)(i18next@27.2.12(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

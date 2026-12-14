@@ -1,7 +1,7 @@
 import { toast } from "@gospeak/components";
 import type { SFUClient, SFUProvider } from "@gospeak/sfu-client/types";
 import type { VoicePhase } from "./voiceSessionTypes";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const RECONNECTING_TOAST_ID = "voice-session-reconnecting";
 

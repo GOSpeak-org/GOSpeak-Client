@@ -2,7 +2,7 @@ import { Button, Switch } from "@gospeak/components";
 import { ArrowLeft, Save } from "lucide-react";
 import type { ReactNode } from "react";
 import PasswordInput from "@/components/common/passwordInput";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface OAuthProviderFormProps {
 	isEditing: boolean;

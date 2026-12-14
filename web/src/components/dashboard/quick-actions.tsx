@@ -4,7 +4,7 @@ import { ArrowRight, CirclePlus, Radio } from "lucide-react";
 import { useState } from "react";
 import CreateRoomModal from "@/components/modal/createRoomModal";
 import { socketStore } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface QuickActionsProps {
 	compact?: boolean;

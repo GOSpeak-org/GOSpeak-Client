@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { domainStore } from "@/stores/domainStore";
 import { denyAccess } from "@/utils/accessDenied";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 域 UUID 只接受服务端确实会下发的两种形态：

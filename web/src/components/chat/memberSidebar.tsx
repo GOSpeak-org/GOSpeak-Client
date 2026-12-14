@@ -10,7 +10,7 @@ import {
 	useMemberRoster,
 } from "@/hooks/useMemberRoster";
 import { useSocketStore } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface MemberSidebarProps {
 	onStartChat: (identity: string, display_name: string, avatar: string) => void;

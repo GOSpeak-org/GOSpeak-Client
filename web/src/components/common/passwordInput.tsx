@@ -1,7 +1,7 @@
 import { Input } from "@gospeak/components";
 import { Eye, EyeOff } from "lucide-react";
 import { forwardRef, useState } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type PasswordInputProps = React.ComponentPropsWithoutRef<"input"> & {
 	/**

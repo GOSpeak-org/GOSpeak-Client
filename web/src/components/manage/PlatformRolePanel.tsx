@@ -20,7 +20,7 @@ import {
 } from "@/utils/backgroundFailure";
 import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const SYSTEM_ROLES = new Set(["admin", "user", "ban"]);
 

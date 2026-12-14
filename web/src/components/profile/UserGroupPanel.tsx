@@ -12,7 +12,7 @@ import {
 import { LoadingRegion } from "@/components/common/Skeletons";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 骨架分组行与真实行同为「名称 + 两个操作按钮」。 */
 function UserGroupSkeletonRows({ rows }: { rows: number }) {

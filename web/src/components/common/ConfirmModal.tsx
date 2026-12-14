@@ -7,7 +7,7 @@ import {
 } from "@gospeak/components";
 import { Loader2 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface ConfirmModalProps {
 	open: boolean;

@@ -1,7 +1,7 @@
 import type { UpdateSFUConfigParams } from "@gospeak/api-client/sfu";
 import { PROVIDER_FIELD_KEYS, type SecretFlags } from "./constants";
 import { z } from "zod";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type FieldErrors = Partial<Record<keyof UpdateSFUConfigParams, string>>;
 

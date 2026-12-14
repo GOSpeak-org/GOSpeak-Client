@@ -11,7 +11,7 @@ import { useState } from "react";
 import { type Domain, createDomain } from "@gospeak/api-client/domain";
 import { domainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export default function CreateDomainModal({
 	open,

@@ -10,7 +10,7 @@ import {
 	roomNameSchema,
 } from "@/utils/formSchemas";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface EditRoomModalProps {
 	open: boolean;

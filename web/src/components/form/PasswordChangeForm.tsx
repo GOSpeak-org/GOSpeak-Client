@@ -6,7 +6,7 @@ import {
 	newPasswordSchema,
 	requiredString,
 } from "@/utils/formSchemas";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface PasswordChangeFormProps {
 	onSubmit: (values: {

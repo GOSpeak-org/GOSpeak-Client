@@ -58,7 +58,7 @@ import {
 	voicePhaseLabel,
 } from "../session/voiceSessionTypes";
 import type { VoiceJoinCoordinator } from "../session/runVoiceJoin";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 音频播放层与信令面的唯一接缝。

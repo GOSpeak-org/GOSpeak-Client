@@ -1,7 +1,7 @@
 import { Button } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function UsersSearchBar({
 	value,

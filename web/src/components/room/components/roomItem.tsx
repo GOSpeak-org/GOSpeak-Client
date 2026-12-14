@@ -11,7 +11,7 @@ import { toastActionError } from "@/utils/toast";
 import { canManageRoomItem } from "../roomListUtils";
 import MemberItemButton from "./memberItemButton";
 import PasswordModal from "./passwordModal";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 // 子项
 export interface RoomItemPropsType {

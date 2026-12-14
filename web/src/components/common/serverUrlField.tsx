@@ -11,7 +11,7 @@ import { parseInviteLink, type ParsedInviteLink } from "@/utils/domainInvite";
 import { clearPendingInvite, setPendingInvite } from "@/utils/pendingInvite";
 import { createServerConfig as createMobileServerConfig } from "@gospeak/mobile-capabilities";
 import { setPublicBaseUrl } from "@/utils/publicBaseUrl";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 服务器地址输入框。桌面端保存后由宿主切换回环代理并刷新；移动端直接让

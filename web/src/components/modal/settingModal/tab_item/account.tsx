@@ -14,7 +14,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { Field, Page, Section } from "./shared";
 import type { SettingTabConfig } from "./types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 绑定回调的 postMessage 由 OAuth 落地页同源发出，收到后刷新已绑定列表。 */
 function useBindMessage(onBound: () => void) {

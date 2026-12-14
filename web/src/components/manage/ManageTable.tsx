@@ -6,7 +6,7 @@ import {
 	SelectValue,
 } from "@gospeak/components";
 import type { ReactNode } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 空态容器：class 与管理页既有空态逐字一致，视觉回归基线依赖该字符串。 */
 export function ManageEmpty({ children }: { children: ReactNode }) {

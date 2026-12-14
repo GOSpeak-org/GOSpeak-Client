@@ -8,7 +8,7 @@ import {
 	useVoiceChatActions,
 	useVoiceChatStore,
 } from "@/stores/voiceChatStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 // mic 发布条件：未本地静音 且 未被服务端禁言。任一不满足即停止发布。
 function micShouldPublish() {

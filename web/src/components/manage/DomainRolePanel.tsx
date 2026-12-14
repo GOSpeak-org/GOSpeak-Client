@@ -7,7 +7,7 @@ import type { DomainRole } from "@gospeak/api-client/domain";
 import { listPermissions } from "@gospeak/api-client/permission";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { queryKeys } from "@/utils/queryKeys";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const PERMISSION_GROUP_LABELS: Record<string, string> = {
 	domain: t("域"),

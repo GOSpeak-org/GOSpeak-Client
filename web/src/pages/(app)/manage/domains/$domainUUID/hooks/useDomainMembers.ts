@@ -8,7 +8,7 @@ import {
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function useDomainMembers(uuid: string) {
 	const memberCache = useDomainStore((s) => s.memberCache);

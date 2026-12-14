@@ -12,7 +12,7 @@ import {
 } from "@/utils/domainInvite";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const clipboard = createClipboard();
 

@@ -33,7 +33,7 @@ import ScreenShareSettingsStore, {
 } from "@/stores/screenShareSettingsStore";
 import { Field, Page, Section, Toggle } from "./shared";
 import type { SettingTabConfig } from "./types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const BITRATE_OPTIONS: { value: AudioBitrate; label: string }[] = [
 	{ value: 32000, label: t("32 kbps · 低带宽") },

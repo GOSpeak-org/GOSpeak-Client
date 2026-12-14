@@ -123,6 +123,7 @@ export default defineConfig(async ({ mode }) => {
           "!**/packages/sfu-client/src/**",
           "!**/packages/components/src/**",
           "!**/packages/desktop/src/**",
+          "!**/packages/i18n/src/**",
           "!**/packages/mobile-capabilities/src/**",
           "!**/packages/api-client/src/**",
           "!**/packages/protocol/src/**",
@@ -145,6 +146,7 @@ export default defineConfig(async ({ mode }) => {
         "@gospeak/components",
         // workspace 源码直引（不预打包），保证 define 注入的条件编译常量生效且支持 HMR
         "@gospeak/desktop",
+        "@gospeak/i18n",
         "@gospeak/mobile-capabilities",
         "@gospeak/api-client",
         "@gospeak/protocol",

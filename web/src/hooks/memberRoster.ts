@@ -1,6 +1,6 @@
 import type { DomainMember } from "@gospeak/api-client/domain";
 import type { MemberInfo } from "@gospeak/realtime/types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface RosterMember {
 	identity: string;

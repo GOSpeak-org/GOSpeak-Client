@@ -14,7 +14,7 @@ import {
 	notificationStore,
 	useNotificationStore,
 } from "@/stores/notificationStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 通知列表骨架：未读点 + 标题 + 范围/级别/时间，与真实条目同构。 */
 function NotificationListSkeleton({ rows = 6 }: { rows?: number }) {

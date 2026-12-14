@@ -8,7 +8,7 @@ import { Moon, Sun } from "lucide-react";
 import NotificationButton from "@/components/common/notificationButton";
 import ConnectionIndicator from "@/components/common/connectionIndicator";
 import { toggleDark, useThemeStore } from "@/stores/themeStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface AppTitleBarProps {
 	title: string;

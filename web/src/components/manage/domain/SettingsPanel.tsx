@@ -3,7 +3,7 @@ import {
 	type DomainSettingsFormProps,
 	DomainSettingsForm,
 } from "./DomainSettingsForm";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function SettingsPanel(props: DomainSettingsFormProps) {
 	return (

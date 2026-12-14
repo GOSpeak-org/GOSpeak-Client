@@ -1,6 +1,6 @@
 import { connect } from "@/socket/lifecycle";
 import { useSocketStore } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 顶栏常驻连接指示。

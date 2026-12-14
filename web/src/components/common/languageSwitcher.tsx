@@ -7,9 +7,12 @@ import {
 	DropdownMenuTrigger,
 } from "@gospeak/components";
 import { Check, Languages } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import type { Locale } from "@/i18n";
-import { setLocale, useLocaleStore } from "@/stores/localeStore";
+import {
+	setLocale,
+	useTranslation,
+	useLocaleStore,
+	type Locale,
+} from "@gospeak/i18n";
 
 const LOCALE_OPTIONS: { value: Locale; label: string }[] = [
 	{ value: "zh-CN", label: "简体中文" },

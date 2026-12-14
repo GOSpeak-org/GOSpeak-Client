@@ -4,7 +4,7 @@ import i18n, {
 	LOCALE_STORAGE_KEY,
 	isLocale,
 	type Locale,
-} from "@/i18n";
+} from "./i18n";
 
 interface LocaleState {
 	locale: Locale;

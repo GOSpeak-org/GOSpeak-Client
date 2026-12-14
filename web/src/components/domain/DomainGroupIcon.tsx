@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Folder } from "lucide-react";
 import { colorChip } from "@/utils/domainLayout";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface GroupPreviewDomain {
 	uuid?: string;

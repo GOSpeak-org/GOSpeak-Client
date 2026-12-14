@@ -4,7 +4,7 @@ import {
 	manageTableHeadClass,
 	manageTableRowClass,
 } from "@/components/manage/ManageShell";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 真实表头与骨架表头共用，列数随权限一致。 */
 export function UsersTableHead({ canManageMute }: { canManageMute: boolean }) {

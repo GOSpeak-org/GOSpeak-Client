@@ -4,7 +4,7 @@ import {
 	presignUpload,
 	uploadFile,
 } from "@gospeak/api-client/storage";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface UploadResult {
 	public_url: string;

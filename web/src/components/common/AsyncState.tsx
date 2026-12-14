@@ -2,7 +2,7 @@ import { Button } from "@gospeak/components";
 import { Loader2, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { LoadingRegion } from "@/components/common/Skeletons";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface AsyncStateProps {
 	loading?: boolean;

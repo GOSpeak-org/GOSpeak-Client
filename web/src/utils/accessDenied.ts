@@ -1,6 +1,6 @@
 import { toast } from "@gospeak/components";
 import { redirect } from "@tanstack/react-router";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 权限不足时的统一出口：**先给提示再跳转**。

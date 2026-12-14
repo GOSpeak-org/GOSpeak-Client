@@ -13,7 +13,7 @@ import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface UploadingFile {
 	uploadId: string;

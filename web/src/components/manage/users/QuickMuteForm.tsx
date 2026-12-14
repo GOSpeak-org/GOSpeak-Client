@@ -11,7 +11,7 @@ import { ManageSection } from "@/components/manage/ManageShell";
 import MuteDurationPicker from "@/components/manage/MuteDurationPicker";
 import { Gavel } from "lucide-react";
 import { NONE_USER } from "./shared";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface QuickMuteValue {
 	userId: string;

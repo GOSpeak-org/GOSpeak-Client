@@ -9,7 +9,7 @@ import { useState } from "react";
 import PasswordInput from "@/components/common/passwordInput";
 import { textRoomStore } from "@/stores/textRoomStore";
 import { type RoomInfo, socketStore } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface PasswordModalProps {
 	room: RoomInfo;

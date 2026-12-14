@@ -21,7 +21,7 @@ import { JoinRequestStatusCard } from "@/components/invite/JoinRequestStatusCard
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { localizedApiMessage } from "@gospeak/api-client";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/invite/d/$code")({
 	component: InviteLandingPage,

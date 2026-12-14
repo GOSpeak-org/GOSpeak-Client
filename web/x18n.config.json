@@ -5,6 +5,6 @@
 	"keySeparator": false,
 	"namespace": { "separator": false },
 	"resources": [
-		{ "pattern": "src/i18n/locales/{locale}.json" }
+		{ "pattern": "../packages/i18n/src/locales/{locale}.json" }
 	]
 }

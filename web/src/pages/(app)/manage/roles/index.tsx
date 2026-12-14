@@ -6,7 +6,7 @@ import DomainPermissionPanel from "@/components/manage/DomainPermissionPanel";
 import PlatformRolePanel from "@/components/manage/PlatformRolePanel";
 import { ManageHeader, ManagePage } from "@/components/manage/ManageShell";
 import { hasAnyPermission, hasPermission } from "@/access/permissions";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/manage/roles/")({
 	beforeLoad: () => {

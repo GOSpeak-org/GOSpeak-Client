@@ -6,7 +6,7 @@ import {
 	useTypingStore,
 } from "@/stores/typingStore";
 import { useUserStore } from "@/stores/userStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 当前活跃（非自己、未过期）输入者中最早的过期时间；没有则返回 null。

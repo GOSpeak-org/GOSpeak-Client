@@ -37,7 +37,7 @@ import type { WSConnectionState } from "@gospeak/realtime/wsClient";
 import { hasPermission } from "@/access/permissions";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 function RoomItemSkeleton() {
 	return (

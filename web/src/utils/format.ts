@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 时间/时长格式化工具函数。

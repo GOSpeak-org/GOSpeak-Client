@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { domainStore } from "@/stores/domainStore";
 import { resolveFirstScreenFromCache } from "@/utils/firstScreen";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 首屏分流：

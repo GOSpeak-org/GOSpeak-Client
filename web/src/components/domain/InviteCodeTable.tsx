@@ -2,7 +2,7 @@
 import { Button, Skeleton } from "@gospeak/components";
 import { Ban, Copy, History } from "lucide-react";
 import { type DomainInvite, inviteStatus } from "@gospeak/api-client/invite";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const STATUS_LABEL: Record<ReturnType<typeof inviteStatus>, string> = {
 	active: t("生效中"),

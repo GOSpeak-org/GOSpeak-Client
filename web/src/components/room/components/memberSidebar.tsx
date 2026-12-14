@@ -13,7 +13,7 @@ import {
 import { useSocketStore } from "@/stores/socketStore";
 import MemberActionsMenu from "./memberActionsMenu";
 import UserInfoPopover from "./userInfoPopover";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 // ---------- MemberListItem ----------
 interface MemberItemProps {

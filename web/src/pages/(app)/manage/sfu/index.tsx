@@ -38,7 +38,7 @@ import {
 	type FieldErrors,
 	validateSFUForm,
 } from "./components/validation";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/manage/sfu/")({
 	beforeLoad: () => {

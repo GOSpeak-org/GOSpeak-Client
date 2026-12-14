@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Activity, Headphones, Radio, Users } from "lucide-react";
 import { getMyDomainsDetailed } from "@gospeak/api-client/domain";
 import { useSocketStore } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export default function StatusOverview() {
 	const connected = useSocketStore((s) => s.connected);

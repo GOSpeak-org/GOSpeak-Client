@@ -1,5 +1,5 @@
 import { MessageSquareText } from "lucide-react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 聊天主区空态：未选中会话时展示。

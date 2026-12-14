@@ -1,7 +1,7 @@
 import { inMobile } from "@gospeak/mobile-capabilities";
 import { apiClient } from "@gospeak/api-client";
 import { reportError } from "@/utils/errorReport";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type PushTokenReporter = (token: string) => void | Promise<void>;
 

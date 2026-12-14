@@ -1,6 +1,6 @@
 import { Mic, MicOff } from "lucide-react";
 import { useState } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface PreviewMember {
 	name: string;

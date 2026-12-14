@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { UsersTableHead } from "./UsersSkeletons";
 import { ROLES, iconBtnClass, roleLabel, selectClass } from "./shared";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface UsersTableProps {
 	users: BackendUser[];

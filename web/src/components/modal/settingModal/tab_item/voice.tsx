@@ -6,7 +6,7 @@ import {
 } from "@/stores/voiceChatStore";
 import { Field, Page, Section, Toggle } from "./shared";
 import type { SettingTabConfig } from "./types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function VoicePanel() {
 	const muteOnJoin = useAudioDeviceStore((s) => s.muteOnJoin);

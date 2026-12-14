@@ -10,7 +10,7 @@ import {
 } from "@gospeak/components";
 import { RefreshCw, UserX } from "lucide-react";
 import type { DomainMember } from "@gospeak/api-client/domain";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface DomainMemberTableProps {
 	members: DomainMember[];

@@ -10,7 +10,7 @@ import {
 import BackgroundSection from "./BackgroundSection";
 import { Page, Section, Toggle } from "./shared";
 import type { SettingTabConfig } from "./types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 function ThemeCard({
 	option,

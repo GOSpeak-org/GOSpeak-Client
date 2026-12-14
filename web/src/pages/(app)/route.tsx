@@ -10,7 +10,7 @@ import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
 import { APP_KEEP_ALIVE_PAGES } from "./-keepAlivePages";
 import { useUserStore } from "@/stores/userStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)")({
 	// 冷启动只读本地缓存，不等网络：有缓存用户就立刻放行，页面直接渲染出来。

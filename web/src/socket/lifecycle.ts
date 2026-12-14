@@ -36,7 +36,7 @@ import {
 	useSocketStore,
 } from "@/stores/socketStore";
 import { setTransportProbe } from "@/utils/connectivity";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const tabLock = createTabLock({
 	channelName: "gospeak_socket_tab",

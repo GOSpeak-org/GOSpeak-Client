@@ -23,7 +23,7 @@ import type {
 	RoomPresenceEvent,
 	UnmuteEvent,
 } from "@gospeak/realtime/types";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type SpeechRestrictionInfo = {
 	permanent: boolean;

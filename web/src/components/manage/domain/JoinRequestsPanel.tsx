@@ -3,7 +3,7 @@ import {
 	type JoinRequestTableProps,
 } from "@/components/manage/domain/JoinRequestTable";
 import { ManageSection } from "@/components/manage/ManageShell";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function JoinRequestsPanel({
 	counts,

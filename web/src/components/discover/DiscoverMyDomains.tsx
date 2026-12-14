@@ -6,7 +6,7 @@ import { type Domain, getDomain } from "@gospeak/api-client/domain";
 import AsyncState from "@/components/common/AsyncState";
 import DomainIcon from "@/components/domain/DomainIcon";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 骨架卡片与真实域卡片同构：12 格圆角域图标 + 两行文字 + 进入按钮。 */
 function DomainCardSkeletonRows({ cards }: { cards: number }) {

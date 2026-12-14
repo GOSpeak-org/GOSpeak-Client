@@ -3,7 +3,7 @@ import type {
 	DomainLayout,
 	DomainLayoutItem,
 } from "@gospeak/api-client/domainLayout";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const GROUP_COLORS = [
 	{

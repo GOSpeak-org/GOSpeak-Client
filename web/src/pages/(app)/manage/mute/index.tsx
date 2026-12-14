@@ -42,7 +42,7 @@ import { queryKeys } from "@/utils/queryKeys";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 真实表头与骨架表头共用，列数不会漂移。 */
 function MutesTableHead() {

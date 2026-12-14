@@ -11,7 +11,7 @@ import {
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface FormFieldConfig {
 	label: string;

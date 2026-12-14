@@ -10,7 +10,7 @@ import { useUpload } from "@/hooks/useUpload";
 import { domainStore } from "@/stores/domainStore";
 import { domainNameSchema, fieldError } from "@/utils/formSchemas";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface DomainFormErrors {
 	name?: string;

@@ -1,6 +1,6 @@
 import { Button } from "@gospeak/components";
 import { ArrowUpDown, Check } from "lucide-react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export default function RoomLayoutEditBar({
 	editing,

@@ -26,7 +26,7 @@ import {
 import { localizedApiMessage } from "@gospeak/api-client";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { createClipboard } from "@gospeak/desktop";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/discover")({
 	component: DiscoverPage,

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import React from "react";
 import { render, screen, act } from "@testing-library/react";
-import i18n, { t } from "@/i18n";
-import { setLocale } from "@/stores/localeStore";
+import i18n, { setLocale, t } from "./index";
 
 /**
  * 回归保护：全站文本用全局 t()（非 hook），语言切换必须让使用它的组件重新求值。

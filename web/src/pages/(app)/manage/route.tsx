@@ -5,7 +5,7 @@ import { MANAGE_KEEP_ALIVE_PAGES } from "./-manageKeepAlive";
 import { useUserStore } from "@/stores/userStore";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasManageAccess } from "@/access/permissions";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 被踢回登录页后，登录成功要能回到原来的管理页。 */
 function rememberRedirect() {

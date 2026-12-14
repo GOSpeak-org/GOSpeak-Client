@@ -2,7 +2,7 @@ import type { DomainMember } from "@gospeak/api-client/domain";
 import DomainMemberTable from "@/components/manage/domain/DomainMemberTable";
 import { ManageSection } from "@/components/manage/ManageShell";
 import { btnGhostXs } from "./shared";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface MembersPanelProps {
 	members: DomainMember[];

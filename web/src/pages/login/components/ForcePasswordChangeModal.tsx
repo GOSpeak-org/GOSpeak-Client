@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 } from "@gospeak/components";
 import PasswordChangeForm from "@/components/form/PasswordChangeForm";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface ForcePasswordChangeModalProps {
 	open: boolean;

@@ -28,7 +28,7 @@ import { queryKeys } from "@/utils/queryKeys";
 import { toastActionError } from "@/utils/toast";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const BAN_ROLE = "ban";
 const USER_ROLE = "user";

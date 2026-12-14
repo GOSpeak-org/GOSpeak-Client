@@ -8,7 +8,7 @@ import {
 	isTrustedPluginMessage,
 	resolvePluginEntrySrc,
 } from "../-pluginIframe";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface PluginPageInfo {
 	plugin_id: string;

@@ -13,7 +13,7 @@ import { VoicePanel } from "@/components/modal/settingModal/tab_item/voice";
 import { clearSessionForServerSwitch } from "@/components/mobile/serverSwitch";
 import AppSettingsSection from "@/components/mobile/appSettingsSection";
 import { useUserStore } from "@/stores/userStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /**
  * 窄视口 / 移动端设置页（`/settings`）：Layout 在 isMobile 时导航到这里而不是弹窗，

@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 function toDate(value: string | number | null | undefined): Date | null {
 	if (value === null || value === undefined || value === "") return null;

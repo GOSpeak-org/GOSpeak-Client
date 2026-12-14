@@ -30,7 +30,7 @@ import {
 } from "@/stores/voiceChatStore";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 禁言时长：接口要秒数、确认框要分钟，两处都从这一份派生。 */
 const BAN_MUTE_MINUTES = 60;

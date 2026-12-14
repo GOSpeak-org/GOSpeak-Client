@@ -10,7 +10,7 @@ import {
 import { apiErrorMessage } from "@gospeak/api-client";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const ROOM_PAGE_SIZE = 10;
 

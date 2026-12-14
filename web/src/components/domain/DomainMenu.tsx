@@ -26,7 +26,7 @@ import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import { createClipboard } from "@gospeak/desktop";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const clipboard = createClipboard();
 

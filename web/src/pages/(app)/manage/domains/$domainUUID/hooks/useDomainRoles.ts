@@ -11,7 +11,7 @@ import { domainStore } from "@/stores/domainStore";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { runOptimistic } from "@/utils/optimistic";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export function useDomainRoles(uuid: string) {
 	const [roles, setRoles] = useState<DomainRole[]>([]);

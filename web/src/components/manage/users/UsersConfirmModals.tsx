@@ -1,6 +1,6 @@
 import type { BackendUser } from "@gospeak/api-client/auth";
 import ConfirmModal from "@/components/common/ConfirmModal";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface DeleteModalState {
 	target: BackendUser | null;

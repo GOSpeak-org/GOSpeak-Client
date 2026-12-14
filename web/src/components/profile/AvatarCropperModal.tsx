@@ -16,7 +16,7 @@ import {
 	canvasToPngBlob,
 	renderRoundAvatar,
 } from "./cropImage";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface AvatarCropperModalProps {
 	/** 待裁切的图片文件；为 null 时弹窗不渲染 */

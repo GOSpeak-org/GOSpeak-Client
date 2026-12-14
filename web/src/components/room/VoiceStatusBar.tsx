@@ -32,7 +32,7 @@ import ScreenShareSettingsStore, {
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
 import { useVoiceSessionContext } from "./VoiceSessionProvider";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const TONE = {
 	success: { dot: "bg-success", text: "text-success" },

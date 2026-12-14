@@ -29,7 +29,7 @@ import ForgotPasswordModal from "@/pages/login/components/ForgotPasswordModal";
 import { showLoginSuccessToast } from "@/pages/login/components/loginSuccessToast";
 import { takeStoredRedirect } from "@/utils/redirect";
 import { serverConfigForPlatform } from "@/utils/serverConfigForPlatform";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 const SKIP_DEFAULT_PASSWORD_CHANGE_KEY = "gospeak_skip_default_password_change";
 

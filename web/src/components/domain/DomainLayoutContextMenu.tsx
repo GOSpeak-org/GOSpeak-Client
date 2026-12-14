@@ -5,7 +5,7 @@ import {
 } from "@gospeak/components";
 import type { ReactNode } from "react";
 import type { DomainGroup } from "@gospeak/api-client/domainLayout";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface DomainLayoutContextMenuProps {
 	label: string;

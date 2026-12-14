@@ -1,7 +1,7 @@
 import type { SFUClient, SFUProvider } from "@gospeak/sfu-client/types";
 import type { JoinTokenResponse } from "@gospeak/api-client/sfu";
 import type { MemberInfo } from "@/stores/socketStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export type VoicePhase =
 	| "idle"

@@ -6,7 +6,7 @@ import { ManagePagination } from "@/components/manage/ManageShell";
 import { canManageRoom } from "@/access/roomPermissions";
 import { formatDate } from "./DomainMemberTable";
 import { getAsyncViewStatus, isBusy } from "@/utils/asyncViewState";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 // 兼容既有 import：状态类型与推导函数从通用模块转发。
 export type RoomTableStatus = import("@/utils/asyncViewState").AsyncViewStatus;

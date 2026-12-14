@@ -19,7 +19,7 @@ import OAuthProviderForm from "./components/OAuthProviderForm";
 import OAuthProviderTable from "./components/OAuthProviderTable";
 import ProviderPresetPicker from "./components/ProviderPresetPicker";
 import { NATIVE_PROVIDERS, type ProviderPreset } from "./components/presets";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/manage/oauth/")({
 	beforeLoad: () => {

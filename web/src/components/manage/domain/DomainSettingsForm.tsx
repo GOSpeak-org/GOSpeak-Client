@@ -2,7 +2,7 @@ import { Button, Switch } from "@gospeak/components";
 import { Globe, Lock, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useRef } from "react";
 import type { Domain } from "@gospeak/api-client/domain";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface DomainSettingsFormProps {
 	canManage: boolean;

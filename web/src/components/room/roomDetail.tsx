@@ -14,7 +14,7 @@ import {
 	useSocketStore,
 } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 空成员列表保持同一引用，让 sortedMembers 的 useMemo 真正生效。 */
 const NO_MEMBERS: MemberInfo[] = [];

@@ -13,7 +13,7 @@ import {
 } from "@/components/manage/ManageShell";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { NATIVE_PROVIDERS } from "./presets";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface OAuthProviderTableProps {
 	loading: boolean;

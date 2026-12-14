@@ -3,7 +3,7 @@ import { toast } from "@gospeak/components";
 import { useCallback, useMemo, useState } from "react";
 import { useScreenShareStore } from "@/stores/screenShareStore";
 import { useWatchScreenShare } from "../useWatchScreenShare";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface ShareEntry {
 	key: string;

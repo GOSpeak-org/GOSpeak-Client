@@ -12,7 +12,7 @@ import {
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
 import { dayKey, formatDateLabel, formatMessageTime } from "@/utils/chatTime";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 type Row =
 	| { kind: "date"; key: string; label: string }

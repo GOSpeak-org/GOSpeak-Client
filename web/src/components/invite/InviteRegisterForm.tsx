@@ -2,7 +2,7 @@ import { Button, Input } from "@gospeak/components";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import PasswordInput from "@/components/common/passwordInput";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface InviteRegisterSubmit {
 	username: string;

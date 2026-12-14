@@ -14,7 +14,7 @@ import {
 	roomNameSchema,
 	roomPasswordSchema,
 } from "@/utils/formSchemas";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export interface CreateRoomConfig {
 	name: string;

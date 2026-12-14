@@ -14,7 +14,7 @@ import type { MessageDTO } from "@/types/message";
 import { formatMessageTime } from "@/utils/chatTime";
 import MarkdownText from "./MarkdownText";
 import ReactionBar from "./ReactionBar";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 interface MessageItemProps {
 	msg?: MessageDTO;

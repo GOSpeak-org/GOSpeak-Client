@@ -8,7 +8,7 @@ import {
 	useBackgroundStore,
 } from "@/stores/backgroundStore";
 import { Field, Section } from "./shared";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export default function BackgroundSection() {
 	const hasImage = useBackgroundStore((s) => s.hasImage);

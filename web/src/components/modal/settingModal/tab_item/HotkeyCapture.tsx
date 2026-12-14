@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 只取生成 accelerator 需要的字段，便于纯函数单测。 */
 export type KeyEventLike = Pick<

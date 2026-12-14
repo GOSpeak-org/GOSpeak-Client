@@ -10,7 +10,7 @@ import {
 	notificationStore,
 	useNotificationStore,
 } from "@/stores/notificationStore";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 顶栏通知入口：铃铛 + 未读数字徽章，点击打开通知弹窗。 */
 export default function NotificationButton() {

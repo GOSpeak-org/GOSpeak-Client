@@ -19,7 +19,7 @@ import PasswordInput from "@/components/common/passwordInput";
 import { denyAccess } from "@/utils/accessDenied";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/manage/email/")({
 	beforeLoad: () => {

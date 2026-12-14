@@ -1,6 +1,6 @@
 import { Button } from "@gospeak/components";
 import { useEffect, useState } from "react";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 import type { UpdateCheckResult, UpdateSource } from "./types";
 
 type Phase =

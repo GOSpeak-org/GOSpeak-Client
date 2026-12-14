@@ -10,7 +10,7 @@ import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import type { MessageDTO } from "@/types/message";
 import { dayKey, formatDateLabel } from "@/utils/chatTime";
 import MessageItem from "./MessageItem";
-import { t } from "@/i18n";
+import { t } from "@gospeak/i18n";
 
 /** 骨架消息行直接复用真实 MessageItem 的 loading 形态。 */
 function MessageSkeletonRows({ rows }: { rows: number }) {
