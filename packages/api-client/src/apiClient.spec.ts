@@ -114,6 +114,13 @@ describe("apiClient error toast policy", () => {
 		expect((error as { __toastShown?: boolean }).__toastShown).toBe(true);
 	});
 
+	it("marks canceled requests as handled without toasting", async () => {
+		const error = { code: "ERR_CANCELED", config: {} };
+		await expect(rejectHandler(error)).rejects.toBe(error);
+		expect(notify).not.toHaveBeenCalled();
+		expect((error as { __toastShown?: boolean }).__toastShown).toBe(true);
+	});
+
 	it("keeps the interceptor quiet for skipErrorToast callers but marks them unhandled", async () => {
 		const error = httpError(400, { msg: "bad" }, { skipErrorToast: true });
 		await expect(rejectHandler(error)).rejects.toBe(error);

@@ -67,6 +67,7 @@ beforeEach(() => {
 	harness.stop.mockClear();
 	harness.disconnect.mockClear();
 	harness.publications = new Map([["mic", { track: { stop: harness.stop } }]]);
+	vi.restoreAllMocks();
 });
 
 describe("LiveKitSFUClient.leaveRoom cleanup", () => {
@@ -107,6 +108,33 @@ describe("LiveKitSFUClient.leaveRoom cleanup", () => {
 
 		expect(harness.stop).toHaveBeenCalledTimes(1);
 		expect(harness.disconnect).toHaveBeenCalledTimes(1);
+	});
+
+	it("still disconnects and reports the failure when stopping a track throws", async () => {
+		harness.publications = new Map([
+			[
+				"mic",
+				{
+					track: {
+						stop: () => {
+							throw new Error("track already disposed");
+						},
+					},
+				},
+			],
+		]);
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		const client = new LiveKitSFUClient();
+
+		await expect(client.leaveRoom()).resolves.toBeUndefined();
+
+		expect(harness.disconnect).toHaveBeenCalledTimes(1);
+		expect(consoleError).toHaveBeenCalledWith(
+			"[sfu] leave cleanup failed",
+			expect.objectContaining({ step: "track.stop" }),
+		);
 	});
 
 	it("is idempotent", async () => {

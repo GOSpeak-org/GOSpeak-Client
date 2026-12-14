@@ -66,6 +66,28 @@ describe("useMobileAudioRoute", () => {
 		expect(result.current.current).toBe("speaker");
 	});
 
+	it("ignores a selection that finishes after unmount", async () => {
+		let resolveSet!: () => void;
+		m.set.mockImplementationOnce(
+			() =>
+				new Promise<void>((resolve) => {
+					resolveSet = resolve;
+				}),
+		);
+
+		const { result, unmount } = renderHook(() => useMobileAudioRoute());
+		await waitFor(() => expect(result.current.options).toHaveLength(2));
+		m.current.mockClear();
+
+		const selecting = result.current.select("bluetooth");
+		unmount();
+		resolveSet();
+		await selecting;
+
+		// 卸载后跨桥返回的 set/refresh 不得再回读原生状态、写 state
+		expect(m.current).not.toHaveBeenCalled();
+	});
+
 	it("follows system route changes", async () => {
 		let emit!: (kind: string) => void;
 		m.onRouteChange.mockImplementationOnce(

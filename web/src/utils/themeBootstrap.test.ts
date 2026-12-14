@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { THEME_STORAGE, themeBootstrapScript } from "./themeBootstrap";
 
 function runBootstrap(): void {
@@ -13,6 +13,11 @@ beforeEach(() => {
 	localStorage.clear();
 	root().removeAttribute("data-theme");
 	root().classList.remove("dark");
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
 
 describe("themeBootstrapScript", () => {
@@ -59,5 +64,29 @@ describe("themeBootstrapScript", () => {
 		// 引导脚本与 store 是同一份 key 的两处消费方，任何一处改了 key 都会在这里炸
 		expect(root().dataset.theme).toBe(state.theme);
 		expect(root().classList.contains("dark")).toBe(state.isDark);
+	});
+
+	it("still applies the default theme and reports when storage is unreadable", () => {
+		const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		vi.stubGlobal("localStorage", {
+			getItem: () => {
+				throw new Error("storage blocked");
+			},
+			setItem: () => {},
+			removeItem: () => {},
+			clear: () => {},
+		});
+
+		runBootstrap();
+
+		// 隐私模式 / 存储被禁用时也要有主题，不能停在无 data-theme 的白屏
+		expect(root().dataset.theme).toBe(
+			dark ? THEME_STORAGE.defaultDark : THEME_STORAGE.defaultLight,
+		);
+		expect(root().classList.contains("dark")).toBe(dark);
+		expect(consoleError).toHaveBeenCalled();
 	});
 });

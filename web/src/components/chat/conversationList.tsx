@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import clsx from "clsx";
 import { useEffect } from "react";
 import { Badge, Skeleton } from "@gospeak/components";
@@ -104,7 +103,8 @@ export default function ConversationList() {
 					loading={loadingList && conversations.length === 0}
 					loadingText={t("正在加载会话…")}
 					skeleton={Array.from({ length: 6 }, (_, i) => (
-						<ConversationItem key={i} loading />
+						// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+						<ConversationItem key={`skeleton-${i}`} loading />
 					))}
 					empty={conversations.length === 0 && !loadingList}
 					emptyText={t("暂无会话")}

@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Skeleton } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CornerDownLeft, MessageSquareText } from "lucide-react";
@@ -131,7 +130,8 @@ function ChatMessagesSkeleton({ rows }: { rows: number }) {
 		<div data-skeleton="chat-messages" className="flex flex-col">
 			<ChatDateRow loading />
 			{Array.from({ length: rows }, (_, i) => (
-				<ChatMessageRow key={i} loading convID="" />
+				// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+				<ChatMessageRow key={`skeleton-${i}`} loading convID="" />
 			))}
 		</div>
 	);

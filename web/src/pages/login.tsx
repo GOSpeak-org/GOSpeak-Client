@@ -7,7 +7,7 @@ import {
 	useRouter,
 } from "@tanstack/react-router";
 import { CircleX, Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
 	firstChangePassword as firstChangePasswordApi,
@@ -84,16 +84,38 @@ function LoginPage() {
 		if (!inMobile() && !inDesktop()) return true;
 		return serverConfigForPlatform().getBaseUrlSync().trim() !== "";
 	});
+	const [serverCheckError, setServerCheckError] = useState<string | null>(null);
+	const [serverChecking, setServerChecking] = useState(false);
 	// 权威值可能晚于首帧到达（移动端来自原生插件、桌面来自宿主文件）。
 	// 以前这里只刷新桌面端，移动端镜像一旦是空的就永远停在「服务器就绪=false」，
 	// 登录按钮被禁用，表现为进不去页面。
-	useEffect(() => {
+	const refreshServerReady = useCallback(async () => {
 		if (!inMobile() && !inDesktop()) return;
-		void serverConfigForPlatform()
-			.getBaseUrl()
-			.then((url) => setServerReady(url.trim() !== ""))
-			.catch(() => {});
+		setServerChecking(true);
+		setServerCheckError(null);
+		try {
+			const url = await serverConfigForPlatform().getBaseUrl();
+			const ready = url.trim() !== "";
+			setServerReady(ready);
+			if (!ready) {
+				setServerCheckError(t("未配置服务器地址，请在下方填写"));
+			}
+		} catch (error) {
+			// 读不到权威地址时按钮不能永久禁用：给出可见原因并允许重试
+			setServerReady(false);
+			setServerCheckError(
+				error instanceof Error && error.message
+					? t("读取服务器地址失败：{{message}}", { message: error.message })
+					: t("读取服务器地址失败，请重试"),
+			);
+		} finally {
+			setServerChecking(false);
+		}
 	}, []);
+
+	useEffect(() => {
+		void refreshServerReady();
+	}, [refreshServerReady]);
 
 	const { data: oauthProviders } = useQuery({
 		queryKey: ["oauth-providers"],
@@ -332,10 +354,27 @@ function LoginPage() {
 											type="submit"
 											size="lg"
 											className="mt-4 w-full"
-											disabled={submitting || !serverReady}
+											disabled={submitting || serverChecking || !serverReady}
 										>
 											{submitting ? t("登录中...") : t("登录")}
 										</Button>
+										{serverCheckError && (
+											<div
+												role="alert"
+												className="border-destructive/50 bg-destructive/10 text-destructive mt-3 flex items-center justify-between gap-2 rounded-sm border px-3 py-2"
+											>
+												<span className="text-xs">{serverCheckError}</span>
+												<Button
+													type="button"
+													size="sm"
+													variant="outline"
+													disabled={serverChecking}
+													onClick={() => void refreshServerReady()}
+												>
+													{serverChecking ? t("重试中…") : t("重试")}
+												</Button>
+											</div>
+										)}
 									</form>
 
 									<div className="mt-1 flex items-center justify-center">

@@ -1,6 +1,22 @@
 import { isSFUProvider } from "@gospeak/sfu-client/types";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
 
+export type ProviderReloadLogLevel = "info" | "warn" | "error";
+
+/** 结构化日志端口：宿主可注入自己的日志/上报实现；未注入时落到 console（web 的 clientLog 会采集 error/warn）。 */
+export type ProviderReloadLogger = (
+	level: ProviderReloadLogLevel,
+	message: string,
+	context?: Record<string, unknown>,
+) => void;
+
+const consoleLogger: ProviderReloadLogger = (level, message, context) => {
+	const line = `[realtime/providerReload] ${message}`;
+	if (level === "error") console.error(line, context);
+	else if (level === "warn") console.warn(line, context);
+	else console.info(line, context);
+};
+
 export type ProviderReloadDeps = {
 	showToast: (
 		msg: string,
@@ -14,6 +30,7 @@ export type ProviderReloadDeps = {
 	/** rejoin 兜底探测：超时仍未恢复连接则退回整页刷新 */
 	isConnected?: () => boolean;
 	reload?: () => void;
+	log?: ProviderReloadLogger;
 	delayMs?: number;
 	rejoinTimeoutMs?: number;
 };
@@ -22,10 +39,11 @@ export function createProviderReloadHandler(deps: ProviderReloadDeps) {
 	const delayMs = deps.delayMs ?? 500;
 	const rejoinTimeoutMs = deps.rejoinTimeoutMs ?? 10000;
 	const reload = deps.reload ?? (() => window.location.reload());
+	const log = deps.log ?? consoleLogger;
 
 	return (provider?: string) => {
-		console.log("[Socket] sfu:provider-changed", provider);
 		const rejoinable = deps.canRejoin?.() ?? false;
+		log("info", "sfu:provider-changed", { provider, rejoinable });
 		deps.showToast(
 			rejoinable
 				? "语音后端已切换，正在重新连接"
@@ -34,7 +52,10 @@ export function createProviderReloadHandler(deps: ProviderReloadDeps) {
 		);
 		// provider 来自网络事件，白名单运行时校验后再当作 SFUProvider 使用
 		if (isSFUProvider(provider)) {
-			void deps.preloadSfuClient(provider).catch(() => {});
+			void deps.preloadSfuClient(provider).catch((error: unknown) => {
+				// 预加载失败不能静默：页面随后会刷新或 rejoin，但失败原因必须留下
+				log("error", "sfu provider preload failed", { provider, error });
+			});
 		}
 		// rejoin 优先：保持房间意图不清，重连 socket 后由 intent 派生的 rejoin
 		// 与 voice session 自愈在新 provider 上重建会话，避免整页刷新丢状态。
@@ -44,9 +65,9 @@ export function createProviderReloadHandler(deps: ProviderReloadDeps) {
 				// 兜底：rejoin 超时仍未恢复连接（如重连持续失败），退回整页刷新
 				window.setTimeout(() => {
 					if (!deps.isConnected?.()) {
-						console.warn(
-							"[Socket] provider rejoin timeout, falling back to reload",
-						);
+						log("warn", "provider rejoin timeout, falling back to reload", {
+							provider,
+						});
 						reload();
 					}
 				}, rejoinTimeoutMs);

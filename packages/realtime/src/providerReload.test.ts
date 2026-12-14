@@ -34,17 +34,28 @@ describe("handleProviderChanged", () => {
 	it("still reloads when preload fails", async () => {
 		vi.useFakeTimers();
 		const preloadSfuClient = vi.fn().mockRejectedValue(new Error("boom"));
+		const log = vi.fn();
 		const reload = vi.fn();
 		const { createProviderReloadHandler } = await import("./providerReload");
 		const handle = createProviderReloadHandler({
 			showToast: vi.fn(),
 			preloadSfuClient,
+			log,
 			reload: () => reload(),
 			delayMs: 500,
 		});
 		handle("livekit");
 		await vi.advanceTimersByTimeAsync(500);
 		expect(reload).toHaveBeenCalledTimes(1);
+		// 预加载失败不能静默：必须带 provider 与原始错误上报
+		expect(log).toHaveBeenCalledWith(
+			"error",
+			"sfu provider preload failed",
+			expect.objectContaining({
+				provider: "livekit",
+				error: expect.any(Error),
+			}),
+		);
 	});
 
 	it("prefers in-place rejoin over reload when rejoin is available", async () => {

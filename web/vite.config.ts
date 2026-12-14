@@ -23,7 +23,9 @@ function findAvailablePort(startPort: number): Promise<number> {
   });
 }
 
-// @ts-ignore
+// Vite 8 的 HTMLOptions 类型未覆盖构建期 html.minify 对象配置；该配置由 Vite
+// 运行时解析，类型缺口在这里显式说明，避免继续使用无原因的 @ts-ignore。
+// @ts-expect-error 上述 HTMLOptions 类型缺口，配置在 Vite 运行时有效。
 export default defineConfig(async ({ mode }) => {
   const base = "/";
   const isProduction = mode === "production";

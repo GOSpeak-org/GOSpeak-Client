@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import {
 	Dialog,
 	DialogContent,
@@ -22,7 +21,8 @@ function NotificationListSkeleton({ rows = 6 }: { rows?: number }) {
 		<div data-skeleton="notification-list" className="flex flex-col">
 			{Array.from({ length: rows }, (_, i) => (
 				<div
-					key={i}
+					// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+					key={`skeleton-${i}`}
 					className="border-border flex w-full flex-col items-start gap-1.5 border-b border-l-2 border-l-transparent px-3 py-2.5"
 				>
 					<div className="flex w-full items-center gap-1.5">

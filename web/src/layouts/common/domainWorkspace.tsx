@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
-import MemberSidebar from "@/components/room/components/memberSidebar";
+import MemberSidebar from "@/components/memberSidebar/memberSidebar";
 import { visibleRoomsForDomain } from "@/components/room/roomListUtils";
 import RoomDetail from "@/components/room/roomDetail";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
@@ -290,7 +290,7 @@ export default function DomainWorkspace({
 			{/* 成员列表：原组件、原位置、原宽度，从顶部开始 */}
 			{membersOpen && !mobileHideMembers && (
 				<ErrorBoundary name="member-sidebar" title="成员列表加载失败">
-					<MemberSidebar />
+					<MemberSidebar mode="room" />
 				</ErrorBoundary>
 			)}
 		</div>

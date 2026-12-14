@@ -273,25 +273,36 @@ export class LiveKitSFUClient implements SFUClient {
 		this.onReconnectedCb = undefined;
 		const localParticipant = this.room.localParticipant;
 		try {
-			// 设备被拔掉 / 权限被收回时，停麦或停摄像头可能直接抛错。逐步吞掉，
-			// 否则一步失败就会跳过后面的清理（人已离房但麦克风指示灯还亮着）。
-			await localParticipant.setMicrophoneEnabled(false).catch((error) => {
-				console.warn("[sfu] disable microphone on leave failed:", error);
-			});
-			await localParticipant.setCameraEnabled(false).catch((error) => {
-				console.warn("[sfu] disable camera on leave failed:", error);
-			});
-			await localParticipant.setScreenShareEnabled(false).catch(() => {});
+			// 设备被拔掉 / 权限被收回时，停麦、停摄像头、停共享都可能直接抛错。
+			// 每一步独立 try/catch，失败统一走同一日志出口，绝不因前一步失败跳过后面的清理。
+			const disableSteps: Array<[string, () => Promise<unknown>]> = [
+				["microphone", () => localParticipant.setMicrophoneEnabled(false)],
+				["camera", () => localParticipant.setCameraEnabled(false)],
+				["screenShare", () => localParticipant.setScreenShareEnabled(false)],
+			];
+			for (const [step, disable] of disableSteps) {
+				try {
+					await disable();
+				} catch (error) {
+					logLeaveCleanupFailure(step, error);
+				}
+			}
 		} finally {
 			// finally 保证无论上面哪步（包括同步抛错）失败，本地 track 一定停、
 			// 与 SFU 的连接一定断；disconnect 自身失败也不外抛——调用方是
 			// `void leaveRoom()`，抛出去只会变成无人处理的 rejected promise。
 			localParticipant.trackPublications.forEach((publication) => {
-				publication.track?.stop();
+				try {
+					publication.track?.stop();
+				} catch (error) {
+					logLeaveCleanupFailure("track.stop", error);
+				}
 			});
-			await this.room.disconnect().catch((error) => {
-				console.warn("[sfu] room disconnect on leave failed:", error);
-			});
+			try {
+				await this.room.disconnect();
+			} catch (error) {
+				logLeaveCleanupFailure("room.disconnect", error);
+			}
 		}
 	}
 
@@ -555,6 +566,11 @@ export class LiveKitSFUClient implements SFUClient {
 
 function publicationKey(identity: string, source: "screen" | "camera"): string {
 	return `${identity}:${source}`;
+}
+
+/** leaveRoom 的唯一清理日志出口：局部失败也要留下可诊断的上下文。 */
+function logLeaveCleanupFailure(step: string, error: unknown): void {
+	console.error("[sfu] leave cleanup failed", { step, error });
 }
 
 function remoteVideoPublicationInfo(

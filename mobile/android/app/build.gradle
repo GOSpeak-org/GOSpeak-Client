@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// 正式 APK 签名：四个环境变量缺一不可，禁止回退 debug 签名。
+// CI（.github/workflows/release.yml 的 mobile job）负责把 secret ANDROID_KEYSTORE_BASE64
+// 解码成 ANDROID_KEYSTORE_PATH，并导出 ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS /
+// ANDROID_KEY_PASSWORD；本地构建需自行设置这四个环境变量。
+def releaseSigningEnv = [
+    ANDROID_KEYSTORE_PATH: System.getenv("ANDROID_KEYSTORE_PATH"),
+    ANDROID_KEYSTORE_PASSWORD: System.getenv("ANDROID_KEYSTORE_PASSWORD"),
+    ANDROID_KEY_ALIAS: System.getenv("ANDROID_KEY_ALIAS"),
+    ANDROID_KEY_PASSWORD: System.getenv("ANDROID_KEY_PASSWORD"),
+]
+def missingSigningEnv = releaseSigningEnv.findAll { key, value -> !value?.trim() }.keySet().sort()
+
 android {
     namespace = "dev.gospeak.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,11 +28,45 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            // 缺变量时不能在这里直接 throw：signingConfigs 在配置阶段求值，
+            // assembleDebug（本地开发）也会被波及。真正的失败由下面的
+            // taskGraph 检查在 release 构建前给出。
+            if (missingSigningEnv.isEmpty()) {
+                storeFile file(releaseSigningEnv.ANDROID_KEYSTORE_PATH)
+                storePassword releaseSigningEnv.ANDROID_KEYSTORE_PASSWORD
+                keyAlias releaseSigningEnv.ANDROID_KEY_ALIAS
+                keyPassword releaseSigningEnv.ANDROID_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+// 正式包缺签名变量时必须在构建前失败，且不能静默回退 debug 签名。
+// 只在 release 产物任务入图时检查，assembleDebug / 单元测试不受影响。
+gradle.taskGraph.whenReady { graph ->
+    if (missingSigningEnv.isEmpty()) {
+        return
+    }
+    def releaseBuildTask = graph.allTasks.find { task ->
+        task.name == "assembleRelease" ||
+            task.name == "bundleRelease" ||
+            task.name.startsWith("packageRelease")
+    }
+    if (releaseBuildTask != null) {
+        throw new GradleException(
+            "正式 APK 签名配置缺失：缺少环境变量 ${missingSigningEnv.join(', ')}。" +
+            "\nCI 通过 secret ANDROID_KEYSTORE_BASE64 解码到 ANDROID_KEYSTORE_PATH，并导出" +
+            " ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD；" +
+            "本地构建请设置这四个环境变量后重试。禁止使用 debug 签名发布正式包。")
     }
 }
 

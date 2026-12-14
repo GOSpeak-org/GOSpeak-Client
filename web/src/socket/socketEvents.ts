@@ -6,6 +6,7 @@ import type { PrivateMessageDTO } from "@gospeak/protocol/conversation";
 import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
 import { EVENTS } from "@gospeak/realtime/events";
 import type { MessageDTO } from "@/types/message";
+import { log } from "@/utils/clientLog";
 import {
 	applyTypingEvent,
 	type TypingEventPayload,
@@ -72,7 +73,9 @@ export function bindServerEvents(
 	adapter.onServerEvent(
 		EVENTS.ROOM_CREATED,
 		(room: RoomInfo & { error?: string }) => {
-			console.log("[Socket] room:created", room.name, room.error);
+			log("info", "socket", `room:created ${room.name}`, {
+				extra: { room: room.name, error: room.error },
+			});
 			if (room.error) {
 				toast.error(t("创建房间失败: {{p0}}", { p0: room.error }));
 				return;
@@ -83,7 +86,9 @@ export function bindServerEvents(
 
 	adapter.onServerEvent(EVENTS.ROOM_UPDATED, (room: RoomInfo) => {
 		if (!room?.name) return;
-		console.log("[Socket] room:updated", room.name, "count=", room.count);
+		log("info", "socket", `room:updated ${room.name} count=${room.count}`, {
+			extra: { room: room.name, count: room.count },
+		});
 		// 仅覆盖服务端实际返回的字段（name/has_password/members/count/created_at），
 		// 保留 DB 字段（id/uuid/description/limit/audio_only/allow_audience）不被零值覆盖。
 		// members 由 rooms[] 派生，无需单独维护。
@@ -99,7 +104,9 @@ export function bindServerEvents(
 			stream?: string;
 			domain_uuid?: string;
 		}) => {
-			console.log("[Socket] member:joined", data.identity);
+			log("info", "socket", `member:joined ${data.room}/${data.identity}`, {
+				extra: { room: data.room, identity: data.identity },
+			});
 			// 只做计数增量：本地不拼装缺 name/avatar 的空壳成员，
 			// 服务端在 member:joined 后紧跟广播 room:updated 全量补齐成员明细。
 			deps.setRooms((prev) => applyMemberJoined(prev, data));
@@ -121,7 +128,9 @@ export function bindServerEvents(
 			id: string;
 			domain_uuid?: string;
 		}) => {
-			console.log("[Socket] member:left", data.identity);
+			log("info", "socket", `member:left ${data.room}/${data.identity}`, {
+				extra: { room: data.room, identity: data.identity },
+			});
 			deps.setRooms((prev) => applyMemberLeft(prev, data));
 			deps.emitPresence({
 				type: "member_left",
@@ -140,7 +149,9 @@ export function bindServerEvents(
 	adapter.onServerEvent(
 		EVENTS.ROOM_LEFT,
 		(data: { room: string; domain_uuid?: string }) => {
-			console.log("[Socket] room:left", data.room);
+			log("info", "socket", `room:left ${data.room}`, {
+				extra: { room: data.room, domain_uuid: data.domain_uuid },
+			});
 			if (data.room !== deps.currentRoom()) return;
 			// 切房时旧房的 room:left 会早于新房 join ack 到达：此刻 currentRoom
 			// 仍指向旧房，但用户意图已经切到新房。此时只清服务端派生的
@@ -178,7 +189,9 @@ export function bindServerEvents(
 			count: number;
 			layout?: RoomListLayoutPayload;
 		}) => {
-			console.log("[Socket] room:list:result", data.rooms.length, "rooms");
+			log("info", "socket", `room:list:result ${data.rooms.length} rooms`, {
+				extra: { rooms: data.rooms.length, count: data.count },
+			});
 			// wire 契约 members: MemberInfo[]，但旧后端对空房可能发 null，入口统一归一
 			deps.setRooms(
 				data.rooms.map((room) => ({ ...room, members: room.members ?? [] })),
@@ -195,11 +208,17 @@ export function bindServerEvents(
 			enforcement?: string;
 			domain_uuid?: string;
 		}) => {
-			console.log(
-				"[Socket] room:kicked",
-				data.room,
-				data.target_identity,
-				data.enforcement,
+			log(
+				"info",
+				"socket",
+				`room:kicked ${data.room}/${data.target_identity}`,
+				{
+					extra: {
+						room: data.room,
+						target_identity: data.target_identity,
+						enforcement: data.enforcement,
+					},
+				},
 			);
 			if (data.target_identity !== deps.currentUserName()) return;
 			const kickMsg =
@@ -220,7 +239,12 @@ export function bindServerEvents(
 	adapter.onServerEvent(
 		EVENTS.USER_MUTED,
 		(data: MuteEvent & { enforcement?: string }) => {
-			console.log("[Socket] user:muted", data.user_uuid, data.enforcement);
+			log("info", "socket", `user:muted ${data.user_uuid}`, {
+				extra: {
+					user_uuid: data.user_uuid,
+					enforcement: data.enforcement,
+				},
+			});
 			if (data.user_uuid !== deps.currentUserUUID()) return;
 			const mode =
 				data.enforcement === "hard"
@@ -243,7 +267,9 @@ export function bindServerEvents(
 	);
 
 	adapter.onServerEvent(EVENTS.USER_UNMUTED, (data: UnmuteEvent) => {
-		console.log("[Socket] user:unmuted", data.user_uuid);
+		log("info", "socket", `user:unmuted ${data.user_uuid}`, {
+			extra: { user_uuid: data.user_uuid },
+		});
 		if (data.user_uuid !== deps.currentUserUUID()) return;
 		toast.success(t("你的禁言已被解除，可以重新发言"));
 		deps.setSpeechRestricted(false);

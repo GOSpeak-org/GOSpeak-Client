@@ -22,7 +22,7 @@ import {
 	remapRecordKey,
 } from "@/utils/chat-merge";
 import { localizedApiMessage } from "@gospeak/api-client";
-import { chatCache } from "@/utils/idb-cache";
+import { chatCache, type CachedConversation } from "@/utils/idb-cache";
 
 /** 私聊消息视图 DTO：服务端字段 + 本地发送状态。 */
 export type PrivateMessageView = PrivateMessageDTO & {
@@ -112,7 +112,15 @@ function replaceConversationID(from: string, to: string) {
 		activeConversationID:
 			prev.activeConversationID === from ? to : prev.activeConversationID,
 	}));
-	void chatCache.renameConversation(from, to).catch(() => undefined);
+	void chatCache.renameConversation(from, to).catch((error: unknown) => {
+		// 内存已切到真实会话 ID，回滚才会让 UI 指回临时 ID；缓存只是预热层，
+		// 下次 loadConversations 的网络结果会整体覆盖。这里只记录失败，避免静默。
+		console.warn("[directMessage] rename cached conversation failed", {
+			from,
+			to,
+			error,
+		});
+	});
 }
 
 function resolvePrivateConversationID(dto: PrivateMessageDTO) {
@@ -234,7 +242,14 @@ async function loadConversations() {
 	const seq = ++conversationsRequestSeq;
 	useDirectMessageStore.setState({ loadingList: true });
 	try {
-		const cached = await chatCache.getConversations();
+		let cached: CachedConversation[] = [];
+		try {
+			cached = await chatCache.getConversations();
+		} catch (error) {
+			// 缓存只是首屏预热：读失败不能连带跳过下面的网络刷新，
+			// 否则 IndexedDB 被禁用时私聊列表永远停在旧数据。
+			console.warn("[directMessage] read cached conversations failed", error);
+		}
 		if (seq !== conversationsRequestSeq) return;
 		if (cached.length > 0) {
 			useDirectMessageStore.setState({

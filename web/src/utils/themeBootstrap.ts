@@ -29,13 +29,14 @@ export const THEME_STORAGE = {
 export function themeBootstrapScript(): string {
 	const key = THEME_STORAGE;
 	return [
-		"(function(){try{",
-		`var s=localStorage.getItem(${JSON.stringify(key.isDark)});`,
-		`var d=s===null?window.matchMedia("(prefers-color-scheme: dark)").matches:s==="true";`,
-		`var t=localStorage.getItem(d?${JSON.stringify(key.dark)}:${JSON.stringify(key.light)})`,
-		`||(d?${JSON.stringify(key.defaultDark)}:${JSON.stringify(key.defaultLight)});`,
+		"(function(){",
+		// 存储读取分两段：任何一段失败都只影响该段结果，主题与 dark 类仍会应用，
+		// 不能像旧版那样一个空 catch 把整个首屏主题引导吞掉（深色用户会闪白）。
+		`function prefersDark(){try{return window.matchMedia("(prefers-color-scheme: dark)").matches}catch(e){console.error("[theme] matchMedia failed",e);return false}}`,
+		`var d;try{var s=localStorage.getItem(${JSON.stringify(key.isDark)});d=s===null?prefersDark():s==="true";}catch(e){console.error("[theme] read dark preference failed",e);d=prefersDark();}`,
+		`var t;try{t=localStorage.getItem(d?${JSON.stringify(key.dark)}:${JSON.stringify(key.light)})||(d?${JSON.stringify(key.defaultDark)}:${JSON.stringify(key.defaultLight)});}catch(e){console.error("[theme] read theme name failed",e);t=d?${JSON.stringify(key.defaultDark)}:${JSON.stringify(key.defaultLight)};}`,
 		`document.documentElement.setAttribute("data-theme",t);`,
 		`document.documentElement.classList.toggle("dark",d);`,
-		"}catch(e){}})();",
+		"})();",
 	].join("");
 }

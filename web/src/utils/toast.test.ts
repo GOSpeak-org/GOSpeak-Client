@@ -11,7 +11,7 @@ vi.mock("@gospeak/components", () => ({ toast: toastMock }));
 
 import { resetToastDedup, toastActionError, toastErrorOnce } from "./toast";
 
-/** 模拟 axios 错误：拦截器处理过 4xx/5xx/网络错误，都会带 isAxiosError。 */
+/** 模拟 axios 错误。是否已提示只看 `__toastShown` 标记，不看错误来源。 */
 const axiosError = (
 	status: number | undefined,
 	data?: { code?: number; msg?: string },
@@ -22,19 +22,19 @@ describe("toastActionError", () => {
 		vi.clearAllMocks();
 	});
 
-	it("returns the backend message without toasting when the interceptor already did", () => {
+	it("toasts an unmarked axios error instead of assuming the interceptor did", () => {
 		expect(toastActionError(axiosError(500, { msg: "服务器错误" }))).toBe(
 			"服务器错误",
 		);
-		expect(toastMock.error).not.toHaveBeenCalled();
+		expect(toastMock.error).toHaveBeenCalledWith("服务器错误");
 	});
 
-	it("does not toast 4xx business errors the interceptor already surfaced", () => {
-		// 4xx 也由拦截器统一提示，调用方再弹一次就是重复 toast
+	it("toasts an unmarked 4xx axios error", () => {
+		// 未标记说明拦截器没有提示过（或标记在重新包装时丢了），不能静默
 		expect(toastActionError(axiosError(404, { msg: "房间不存在" }))).toBe(
 			"房间不存在",
 		);
-		expect(toastMock.error).not.toHaveBeenCalled();
+		expect(toastMock.error).toHaveBeenCalledWith("房间不存在");
 	});
 
 	it("respects the __toastShown mark", () => {
@@ -45,8 +45,18 @@ describe("toastActionError", () => {
 	});
 
 	it("treats a marked axios error without a body message as already toasted", () => {
-		expect(toastActionError(axiosError(500), "删除失败")).toBe("删除失败");
+		const marked = { ...axiosError(500), __toastShown: true };
+		expect(toastActionError(marked, "删除失败")).toBe("删除失败");
 		expect(toastMock.error).not.toHaveBeenCalled();
+	});
+
+	it("toasts an axios-like error that was re-wrapped and lost its mark", () => {
+		// 典型场景：调用方 catch 后 new Error(...)，isAxiosError 还在但标记丢了
+		const wrapped = Object.assign(new Error("网络异常"), {
+			isAxiosError: true,
+		});
+		expect(toastActionError(wrapped, "操作失败")).toBe("网络异常");
+		expect(toastMock.error).toHaveBeenCalledWith("网络异常");
 	});
 
 	it("still toasts when the caller silenced the interceptor", () => {

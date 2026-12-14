@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Skeleton } from "@gospeak/components";
 import { Pencil, Trash2 } from "lucide-react";
 import type { RoomRecord } from "@gospeak/api-client/room";
@@ -69,9 +68,11 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 					<tbody>
 						{status === "loading" &&
 							Array.from({ length: 5 }).map((_, i) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
 								<tr key={`sk-${i}`} className="border-border border-b">
 									{Array.from({ length: 6 }).map((__, c) => (
-										<td key={c} className="px-3 py-2">
+										// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架单元格，无业务主键
+										<td key={`cell-${c}`} className="px-3 py-2">
 											<Skeleton
 												className={
 													c === 0

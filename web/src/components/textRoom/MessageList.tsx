@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Button } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Loader2 } from "lucide-react";
@@ -17,7 +16,8 @@ function MessageSkeletonRows({ rows }: { rows: number }) {
 	return (
 		<>
 			{Array.from({ length: rows }, (_, i) => (
-				<MessageItem key={i} loading coarsePointer={false} />
+				// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+				<MessageItem key={`skeleton-${i}`} loading coarsePointer={false} />
 			))}
 		</>
 	);

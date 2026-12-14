@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiClient } from "@gospeak/api-client";
+import { hasPermission } from "@/access/permissions";
 import { useThemeStore } from "@/stores/themeStore";
+import { denyAccess } from "@/utils/accessDenied";
 import {
 	PLUGIN_IFRAME_SANDBOX,
 	PLUGIN_POST_TARGET_ORIGIN,
@@ -18,6 +20,18 @@ interface PluginPageInfo {
 }
 
 export const Route = createFileRoute("/(app)/plugins/$pluginId/$")({
+	// 登录态由 (app)/route.tsx 统一守卫；这里补插件级入口权限。
+	// 插件页面没有独立的权限码：插件安装、启停与页面挂载全部由平台管理员控制
+	// （服务端 /api/v1/plugin/* 管理路由要求 admin），因此复用管理插件页的
+	// role:manage 作为入口门禁。
+	// TODO(plugin-authz): /api/v1/plugin/pages 与 /api/v1/plugin/browser/* 目前只校验
+	// JWT + BanCheck，没有逐插件鉴权；在服务端补上插件级授权前，这个前端守卫只能
+	// 收敛入口，不能当作安全边界。服务端落地后改为读取插件声明的可见范围。
+	beforeLoad: () => {
+		if (!hasPermission("role:manage")) {
+			denyAccess(t("你没有访问插件页面的权限"));
+		}
+	},
 	component: PluginPageHost,
 	staticData: { title: t("插件页面") },
 });

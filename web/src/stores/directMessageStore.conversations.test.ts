@@ -183,4 +183,24 @@ describe("directMessageStore.loadConversations", () => {
 		]);
 		expect(useDirectMessageStore.getState().loadingList).toBe(false);
 	});
+
+	it("still refreshes from the network when the cache read fails", async () => {
+		const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		mocks.getCachedConversations.mockRejectedValueOnce(
+			new Error("indexeddb blocked"),
+		);
+		mocks.listConversations.mockResolvedValueOnce([conversation("fresh")]);
+
+		await directMessageStore.loadConversations();
+
+		expect(useDirectMessageStore.getState().conversations).toEqual([
+			conversation("fresh"),
+		]);
+		expect(useDirectMessageStore.getState().loadingList).toBe(false);
+		expect(consoleWarn).toHaveBeenCalledWith(
+			"[directMessage] read cached conversations failed",
+			expect.any(Error),
+		);
+		consoleWarn.mockRestore();
+	});
 });

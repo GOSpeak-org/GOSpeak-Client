@@ -68,19 +68,93 @@ export interface Plugin {
 	close(): Promise<void>;
 }
 
-type GrpcClient = Record<
-	string,
-	(
-		request: Record<string, unknown>,
-		callback: (err: Error | null, response: any) => void,
-	) => void
-> & { close(): void };
-type GrpcService = any;
+/**
+ * proto-loader 产出的客户端是运行时动态结构，这里只声明 SDK 实际调用的
+ * 一元方法；响应体由各调用点通过 `unary<T>` 的泛型收窄，回调本身保持
+ * unknown，避免把动态 proto 类型泄进公开 SDK 边界。
+ */
+type GrpcUnaryCall = (
+	request: Record<string, unknown>,
+	callback: (err: Error | null, response: unknown) => void,
+) => void;
+
+interface GrpcClient {
+	Register: GrpcUnaryCall;
+	GetUser: GrpcUnaryCall;
+	ListRooms: GrpcUnaryCall;
+	MuteUser: GrpcUnaryCall;
+	CreateRoom: GrpcUnaryCall;
+	GetConfig: GrpcUnaryCall;
+	KVSave: GrpcUnaryCall;
+	KVLoad: GrpcUnaryCall;
+	ReportError: GrpcUnaryCall;
+	close(): void;
+}
+
+type GrpcUnaryMethod = Exclude<keyof GrpcClient, "close">;
+
+interface RegisterResponse {
+	api_endpoint?: string;
+	confirmed_pages?: string[];
+}
+
+interface GetUserResponse {
+	user_uuid: string;
+	username: string;
+	display_name: string;
+}
+
+interface ListRoomsResponse {
+	rooms?: Array<{ room_uuid: string; name: string }>;
+}
+
+interface MuteUserResponse {
+	ok: boolean;
+}
+
+interface CreateRoomResponse {
+	room_uuid: string;
+}
+
+interface GetConfigResponse {
+	config_json: string;
+}
+
+interface KVLoadResponse {
+	value_json: string;
+	found: boolean;
+}
+
+interface HandleEventRequest {
+	plugin_id: string;
+	event_type: string;
+	payload_json: string;
+	request_id: string;
+}
+
+type HandleEventResponse = Record<string, never>;
+
+interface PluginHookServiceDefinition {
+	service: grpc.ServiceDefinition;
+}
+
+/** plugin.proto 生成的包结构（仅声明 SDK 使用的服务）。 */
+interface PluginPackage {
+	gospeak: {
+		plugin: {
+			v1: {
+				RegistrationService: grpc.ServiceClientConstructor;
+				PluginAPIService: grpc.ServiceClientConstructor;
+				PluginHookService: PluginHookServiceDefinition;
+			};
+		};
+	};
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const protoPath = resolve(here, "../proto/plugin.proto");
 
-function loadProto(): any {
+function loadProto(): PluginPackage {
 	const definition = protoLoader.loadSync(protoPath, {
 		keepCase: true,
 		longs: String,
@@ -88,7 +162,9 @@ function loadProto(): any {
 		defaults: true,
 		oneofs: true,
 	});
-	return grpc.loadPackageDefinition(definition) as any;
+	// loadPackageDefinition 返回通用 GrpcObject，结构由 proto 约定保证；
+	// 这是 SDK 内唯一一处动态加载边界，收窄为 PluginPackage 后再使用。
+	return grpc.loadPackageDefinition(definition) as unknown as PluginPackage;
 }
 
 function readEndpoint(): string {
@@ -110,7 +186,7 @@ function readEndpoint(): string {
 
 function unary<T>(
 	client: GrpcClient,
-	method: string,
+	method: GrpcUnaryMethod,
 	request: Record<string, unknown>,
 ): Promise<T> {
 	return new Promise<T>((resolveUnary, reject) => {
@@ -129,19 +205,22 @@ export async function createPlugin(
 	const registration = new proto.gospeak.plugin.v1.RegistrationService(
 		endpoint,
 		grpc.credentials.createInsecure(),
-	) as GrpcClient;
+	) as unknown as GrpcClient;
 	const apiClient = new proto.gospeak.plugin.v1.PluginAPIService(
 		endpoint,
 		grpc.credentials.createInsecure(),
-	) as GrpcClient;
+	) as unknown as GrpcClient;
 
 	const handlers = new Map<string, EventHandler[]>();
-	const eventService: GrpcService =
+	const eventService: grpc.ServiceDefinition =
 		proto.gospeak.plugin.v1.PluginHookService.service;
 	const hookServer = new grpc.Server();
 	hookServer.addService(eventService, {
-		HandleEvent: (call: any, callback: any) => {
-			const event = call.request.event_type as string;
+		HandleEvent: (
+			call: grpc.ServerUnaryCall<HandleEventRequest, HandleEventResponse>,
+			callback: grpc.sendUnaryData<HandleEventResponse>,
+		) => {
+			const event = call.request.event_type;
 			let payload: unknown = null;
 			try {
 				payload = JSON.parse(call.request.payload_json || "null");
@@ -150,7 +229,7 @@ export async function createPlugin(
 			}
 			options.onEvent(event, payload);
 			for (const handler of handlers.get(event) ?? []) handler(payload);
-			callback(null, {});
+			callback(null, {} as HandleEventResponse);
 		},
 	});
 	const hookPort = await new Promise<number>((resolveBind, rejectBind) => {
@@ -165,7 +244,7 @@ export async function createPlugin(
 	});
 
 	try {
-		await unary(registration, "Register", {
+		await unary<RegisterResponse>(registration, "Register", {
 			plugin_id: options.pluginId,
 			name: options.name,
 			version: options.version,
@@ -189,11 +268,9 @@ export async function createPlugin(
 		hookEndpoint: `127.0.0.1:${hookPort}`,
 		api: {
 			async getUser(userUuid) {
-				const response = await unary<Record<string, string>>(
-					apiClient,
-					"GetUser",
-					{ user_uuid: userUuid },
-				);
+				const response = await unary<GetUserResponse>(apiClient, "GetUser", {
+					user_uuid: userUuid,
+				});
 				return {
 					userUuid: response.user_uuid,
 					username: response.username,
@@ -201,7 +278,7 @@ export async function createPlugin(
 				};
 			},
 			async listRooms(domainUuid) {
-				const response = await unary<{ rooms: Array<Record<string, string>> }>(
+				const response = await unary<ListRoomsResponse>(
 					apiClient,
 					"ListRooms",
 					{
@@ -214,7 +291,7 @@ export async function createPlugin(
 				}));
 			},
 			async muteUser(input) {
-				const response = await unary<{ ok: boolean }>(apiClient, "MuteUser", {
+				const response = await unary<MuteUserResponse>(apiClient, "MuteUser", {
 					user_uuid: input.userUuid,
 					room_uuid: input.roomUuid,
 					reason: input.reason,
@@ -223,7 +300,7 @@ export async function createPlugin(
 				return response.ok;
 			},
 			async createRoom(input) {
-				const response = await unary<{ room_uuid: string }>(
+				const response = await unary<CreateRoomResponse>(
 					apiClient,
 					"CreateRoom",
 					{
@@ -243,7 +320,7 @@ export async function createPlugin(
 		},
 		config: {
 			async get() {
-				const response = await unary<{ config_json: string }>(
+				const response = await unary<GetConfigResponse>(
 					apiClient,
 					"GetConfig",
 					{
@@ -264,14 +341,10 @@ export async function createPlugin(
 				});
 			},
 			async load<T>(key: string) {
-				const response = await unary<{ value_json: string; found: boolean }>(
-					apiClient,
-					"KVLoad",
-					{
-						plugin_id: options.pluginId,
-						key,
-					},
-				);
+				const response = await unary<KVLoadResponse>(apiClient, "KVLoad", {
+					plugin_id: options.pluginId,
+					key,
+				});
 				return response.found
 					? (JSON.parse(response.value_json) as T)
 					: undefined;

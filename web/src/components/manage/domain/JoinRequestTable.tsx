@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Button, Skeleton } from "@gospeak/components";
 import { Search } from "lucide-react";
 import type { JoinRequestListItem } from "@gospeak/api-client/inviteJoin";
@@ -42,7 +41,11 @@ function SkeletonRows({ rows }: { rows: number }) {
 	return (
 		<>
 			{Array.from({ length: rows }, (_, i) => (
-				<tr key={i} className="border-border hover:bg-muted/40 border-b">
+				<tr
+					// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+					key={`skeleton-${i}`}
+					className="border-border hover:bg-muted/40 border-b"
+				>
 					<td className="px-3 py-2">
 						<div className="flex flex-col">
 							<Skeleton className="h-5 w-24" />

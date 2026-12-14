@@ -12,7 +12,7 @@
 # 产物线与命名：
 #   web      gospeak-web-v<ver>-dist.tar.gz                        （web/dist）
 #   desktop  gospeak-desktop-v<ver>-<target>.{dmg,deb,tar.gz,exe}  （5 腿原生矩阵）
-#   mobile   gospeak-mobile-v<ver>-debug.apk                       （Android assembleDebug）
+#   mobile   gospeak-mobile-v<ver>.apk                              （Android assembleRelease，正式签名）
 name: Release
 
 on:
@@ -129,6 +129,11 @@ jobs:
               exit 1
             fi
           done
+
+          # 版本一致性门禁：派生副本（web/desktop/mobile 的 package.json、
+          # Android build.gradle、iOS project.pbxproj）必须与声明版本一致。
+          # 放在 publish() 之前：漂移时不会创建或重指向任何 tag。
+          node scripts/check-version.mjs .
 
           # 版本号带 -rc 也按正式 Release 发布（不标 pre-release），
           # 统一 --latest：每次发布都让本仓 Latest 指向刚发的这端。
@@ -385,7 +390,7 @@ jobs:
           gh release upload "$TAG" artifacts/* --clobber
           gh release view "$TAG" --json assets --jq '.assets[].name'
 
-  # ── 3) Mobile（仅 Android，debug APK）──────────────────────────────────────
+  # ── 3) Mobile（仅 Android，正式 release APK）──────────────────────────────
   # 不用 android-actions/setup-android：runner 自带 SDK，自行接受 licenses 并补齐
   # platform 36 / build-tools / NDK 27.2.12479018（gomobile 才是真正要 NDK 的一步）。
   mobile:
@@ -437,8 +442,22 @@ jobs:
             echo "::error::找不到 sdkmanager"
             exit 1
           fi
-          # yes | sdkmanager 收尾会因 SIGPIPE 非零退出，不代表 licenses 没写入。
-          yes 2>/dev/null | "$sdkmanager_bin" --sdk_root="$sdk" --licenses > /dev/null 2>&1 || true
+          # yes 在 sdkmanager 读够输入后会被 SIGPIPE 终止（141），这是正常收尾；
+          # 但 sdkmanager 自身非零（许可证没接受成功）必须让 job 失败，不能整体吞掉。
+          set +e
+          yes 2>/dev/null | "$sdkmanager_bin" --sdk_root="$sdk" --licenses > /dev/null 2>&1
+          license_statuses=("${PIPESTATUS[@]}")
+          set -e
+          yes_status="${license_statuses[0]:-0}"
+          sdkmanager_status="${license_statuses[1]:-0}"
+          if [ "$sdkmanager_status" -ne 0 ]; then
+            echo "::error::sdkmanager --licenses 失败（exit ${sdkmanager_status}），Android SDK 许可证未接受"
+            exit 1
+          fi
+          if [ "$yes_status" -ne 0 ] && [ "$yes_status" -ne 141 ]; then
+            echo "::error::yes 异常退出（exit ${yes_status}）"
+            exit 1
+          fi
           "$sdkmanager_bin" --sdk_root="$sdk" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;${ANDROID_NDK_VERSION}"
           echo "ANDROID_NDK_HOME=$sdk/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
           ls "$sdk/ndk"
@@ -452,9 +471,28 @@ jobs:
         run: pnpm --filter @gospeak/mobile sync:no-bind
       - name: Bind proxyrules for Android
         run: pnpm --filter @gospeak/mobile bind:rules:android
-      - name: Build Android debug APK
+      - name: Prepare release keystore
+        # ANDROID_KEYSTORE_BASE64 是 keystore 的 base64；解码到 $RUNNER_TEMP（runner 销毁时
+        # 自动清理），路径通过 GITHUB_ENV 传给 Gradle。其余三个 secret 在构建步骤注入。
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::缺少 secret ANDROID_KEYSTORE_BASE64（base64 编码的正式签名 keystore）"
+            exit 1
+          fi
+          keystore_path="$RUNNER_TEMP/gospeak-release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore_path"
+          chmod 600 "$keystore_path"
+          echo "ANDROID_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
+      - name: Build Android release APK
         working-directory: mobile/android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
       - name: Publish APK to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -462,14 +500,14 @@ jobs:
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
           set -euo pipefail
-          apk_dir="mobile/android/app/build/outputs/apk/debug"
+          apk_dir="mobile/android/app/build/outputs/apk/release"
           apk="$(find "$apk_dir" -type f -name '*.apk' -print -quit)"
           if [ -z "${apk:-}" ]; then
             echo "::error::APK 未产出（${apk_dir}）"
             ls -la "$apk_dir" || true
             exit 1
           fi
-          asset="gospeak-mobile-v${VERSION}-debug.apk"
+          asset="gospeak-mobile-v${VERSION}.apk"
           cp "$apk" "$asset"
           ls -lh "$asset"
           gh release upload "$TAG" "$asset" --clobber

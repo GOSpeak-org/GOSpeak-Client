@@ -21,7 +21,7 @@ import Sidebar from "@/layouts/common/sidebar";
 import RoomDetail from "@/components/room/roomDetail";
 import VoiceStatusBar from "@/components/room/VoiceStatusBar";
 import { VoiceSessionProvider } from "@/components/room/VoiceSessionProvider";
-import MemberSidebar from "@/components/room/components/memberSidebar";
+import MemberSidebar from "@/components/memberSidebar/memberSidebar";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import UserBar from "@/components/userBar";
 import SettingModal from "@/components/modal/settingModal/settingModal";
@@ -248,7 +248,7 @@ function MobileLayout(
 											resetKeys={[stageTab]}
 											title="成员列表加载失败"
 										>
-											<MemberSidebar fullWidth />
+											<MemberSidebar mode="room" fullWidth />
 										</ErrorBoundary>
 									</div>
 								)}

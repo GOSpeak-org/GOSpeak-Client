@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Skeleton } from "@gospeak/components";
 import {
 	manageTableHeadClass,
@@ -44,7 +43,8 @@ export function UsersSkeletonTable({
 				</thead>
 				<tbody>
 					{Array.from({ length: rows }, (_, i) => (
-						<tr key={i} className={manageTableRowClass}>
+						// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+						<tr key={`skeleton-${i}`} className={manageTableRowClass}>
 							<td className="px-3 py-2">
 								<Skeleton className="h-4 w-12" />
 							</td>
@@ -102,7 +102,8 @@ export function ActiveMutesSkeletonTable({ rows }: { rows: number }) {
 				</thead>
 				<tbody>
 					{Array.from({ length: rows }, (_, i) => (
-						<tr key={i} className={manageTableRowClass}>
+						// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+						<tr key={`skeleton-${i}`} className={manageTableRowClass}>
 							<td className="px-3 py-2">
 								<Skeleton className="h-5 w-24" />
 							</td>

@@ -60,12 +60,26 @@ node scripts/mobile-bind-proxyrules.mjs --target=all   # 默认 all；另有 and
 - 产物目录 `mobile/build/proxyrules/`，已被根 `.gitignore` 的 `build/` 覆盖，不入库。
 - `gobind`（`-lang=objc` / `-lang=java`）**不需要 Xcode / Android SDK**，是任何机器都能跑的门禁：脚本解析生成的 `Proxyrules.objc.h` 与 `Proxyrules.java`，断言五个导出函数都在，并拒绝任何 `// skipped function ...` 行——gobind 遇到不支持的签名会静默跳过函数且仍 exit 0，只看退出码等于没门禁。
 - `gomobile bind` 缺 Xcode / Android SDK / NDK / JDK 时脚本以 **exit 0** 退出并打印下一步（已知且已文档化的降级）；绑定真的坏了才 exit 1。
-- **本机现状**：`xcode-select -p` 仍指向 CommandLineTools（无 Xcode），且无 Android SDK/NDK/JDK，因此本地只能验证 gobind；AAR/XCFramework 由手动触发的移动端构建产出。
-- **CI 现状**：移动端原生构建由独立 workflow `.github/workflows/build-mobile.yml` 负责（`ubuntu-latest`）。触发方式：`version-bump` 在 `mobile.yaml` 版本变化时通过 `workflow_call` 调用（正式发版，打 `gospeak-mobile-v*` tag 并发布到独立 Release）；`gospeak-mobile-v*` tag push；或手动 dispatch（测试包，仍发到固定 pre-release `gospeak-mobile-test`）。push / PR 不会跑它，也不进 CI Gate。手动 Run workflow 时**只构建 Android**（`assembleDebug`），产物 APK 发布到固定 pre-release `gospeak-mobile-test`（同名覆盖），可用 `gh release download gospeak-mobile-test -p '*.apk'` 拿最新测试包；XCFramework 一并上传。**iOS 构建已暂时禁用**（新 workflow 末尾保留注释形式，解开即恢复）。因此改 `mobile/ios/` 或 `App.xcodeproj` 目前**不会被 CI 拦住**，只能靠本地 `swiftc -typecheck` 与 release 前的人工验证。iOS 原生接入本身不是未验证状态——它在 run 44006296505 实跑通过过一次。
+- **本机现状**：`xcode-select -p` 仍指向 CommandLineTools（无 Xcode），且无 Android SDK/NDK/JDK，因此本地只能验证 gobind；Android AAR 由 release.yml 的 mobile job 产出，iOS XCFramework 目前无 CI，需发布前人工构建。
+- **CI 现状**：移动端 Android 由 `.github/workflows/release.yml` 的 `mobile` job（`ubuntu-latest`）构建，没有独立的移动端 workflow。触发方式：`version-bump.yml` 在 `.github/versions/mobile.yaml` 版本变化时打 `gospeak-mobile-v*` tag，并通过 `workflow_call` 调用 release.yml（正式发布到该 tag 的 Release）；`gospeak-mobile-v*` tag push；或手动 dispatch release.yml（`components=mobile`）。push / PR 只跑 CI 的 lint/typecheck/测试与版本门禁，不构建 Android 原生包。**iOS 当前无 CI**：改 `mobile/ios/` 或 `App.xcodeproj` 不会被 CI 拦住，只能靠本地 `swiftc -typecheck` 与 release 前的人工验证。
+
+### Android 正式签名
+
+正式 APK 由 `assembleRelease` 产出，资产名 `gospeak-mobile-v<version>.apk`，必须使用发布密钥签名；Gradle 读取以下 4 个环境变量，缺任一直接 `GradleException`，**不会回退 debug 签名**：
+
+| 环境变量 | 说明 |
+|----------|------|
+| `ANDROID_KEYSTORE_PATH` | keystore 路径；CI 从 secret `ANDROID_KEYSTORE_BASE64` 解码到 `$RUNNER_TEMP/gospeak-release.keystore` |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 密码 |
+| `ANDROID_KEY_ALIAS` | 密钥别名 |
+| `ANDROID_KEY_PASSWORD` | 密钥密码 |
+
+GitHub Actions 需配置 4 个 secrets：`ANDROID_KEYSTORE_BASE64`（keystore 的 base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。本地构建 `assembleRelease` 时手动导出上表 4 个环境变量；keystore 与明文密钥不得入库。
 
 ## 约束
 
 - 原生插件方法名与 `@gospeak/mobile-capabilities` 的 `pluginMethod()` 必须逐字一致，`scripts/check-mobile-bridge.mjs` 会拦。
+- 版本门禁：`node scripts/check-version.mjs .` 由 `.github/workflows/ci.yml`（PR）与 `release.yml` 的 `meta` job（打 tag 前）调用；`.github/versions/mobile.yaml` 与 `mobile/package.json`、`build.gradle`、`project.pbxproj` 任一处漂移都会失败。
 - 改 `web` 后要重跑对应平台的 `build:mobile:android` / `build:mobile:ios` + `cap sync`，否则真机看到的是旧包。
 - 服务器地址在登录页填：移动端与桌面端一样内置本地反代（Android/iOS 的 `LocalProxyServer`），在 `47900-47919` 内挑选可用端口并持久化，WebView 地址由原生层在启动时注入，始终同源；反代托管前端并转发 `/api/v1`、`/uploads`、`/livekit`、`/ws`、`/wsworker` 到配置的服务器，地址由 `ServerConfig` 插件持久化，切换后原生 reload。
 - 移动产物在 `web/dist-mobile-android` / `web/dist-mobile-ios`（与 `dist` 平级）：Vite 会清空自己的 outDir，放进 `dist/` 里会被一次 web 构建删掉。

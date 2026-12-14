@@ -10,7 +10,7 @@ import { backendMessage, unreachableMessage } from "./errors/apiError";
 import { localizedApiMessage } from "./errors/messages";
 import { notifyApiError } from "./notify";
 
-export interface Result<T = any> {
+export interface Result<T = unknown> {
 	code: number;
 	msg: string;
 	data?: T;
@@ -34,16 +34,16 @@ declare module "axios" {
 /** 拦截器已提示过的错误都会打上这个标记，避免调用方再弹一次（重复 toast）。 */
 type ToastMarked = { __toastShown?: boolean };
 
-const markToasted = (error: unknown) => {
-	if (error && typeof error === "object") {
-		(error as ToastMarked).__toastShown = true;
-	}
-};
-
-/** 拦截器主动闭嘴的请求：显式标记为「未提示」，调用方仍需自己弹。 */
-const markSilent = (error: unknown) => {
-	if (error && typeof error === "object") {
-		(error as ToastMarked).__toastShown = false;
+/**
+ * 统一的提示标记写入口。
+ *
+ * `true` = 拦截器已经提示过（或调用方声明全程静默），下游不应重复弹；
+ * `false` = 调用方用 skipErrorToast 让拦截器闭嘴，下游仍需自己提示。
+ * 两个方向必须走同一函数，避免两处手写属性导致语义分叉。
+ */
+const markToastShown = (target: unknown, shown: boolean) => {
+	if (target && typeof target === "object") {
+		(target as ToastMarked).__toastShown = shown;
 	}
 };
 
@@ -158,13 +158,15 @@ const createInstance = (baseURL?: string) => {
 					notifyApiError(msg);
 				}
 				// silent 请求让下游 helper 也闭嘴；skipErrorToast 留给调用方出文案
-				(res.config as ToastMarked).__toastShown = silent ? true : !skipToast;
+				markToastShown(res.config, silent ? true : !skipToast);
 			}
 			return res;
 		},
 		async (error: AxiosError<Result>) => {
 			// 请求被主动取消，静默忽略
 			if (error.code === "ERR_CANCELED" || error.name === "CanceledError") {
+				// 取消不是失败：显式标记为已处理，避免下游 toast helper 补一条「操作失败」
+				markToastShown(error, true);
 				return Promise.reject(error);
 			}
 			const originalRequest = error.config as AxiosRequestConfig & {
@@ -174,8 +176,8 @@ const createInstance = (baseURL?: string) => {
 			// skipErrorToast：调用方自己展示定制文案，拦截器不弹但保留「未提示」标记。
 			const silent = originalRequest?.silentError === true;
 			const skipToast = silent || originalRequest?.skipErrorToast === true;
-			if (silent) markToasted(error);
-			else if (skipToast) markSilent(error);
+			if (silent) markToastShown(error, true);
+			else if (skipToast) markToastShown(error, false);
 
 			// 被封禁等需要强制登出的错误
 			if (
@@ -183,7 +185,7 @@ const createInstance = (baseURL?: string) => {
 				FORCE_LOGOUT_CODES.has(error.response.data.code)
 			) {
 				// 跳登录页本身就是提示，标记为已提示避免调用方再弹一条
-				markToasted(error);
+				markToastShown(error, true);
 				redirectToLogin(true);
 				return Promise.reject(error);
 			}
@@ -195,7 +197,7 @@ const createInstance = (baseURL?: string) => {
 			) {
 				if (!skipToast) {
 					notifyApiError(error.response.data?.msg || "你已被禁言");
-					markToasted(error);
+					markToastShown(error, true);
 				}
 				return Promise.reject(error);
 			}
@@ -206,7 +208,7 @@ const createInstance = (baseURL?: string) => {
 			if (unreachable) {
 				if (!skipToast) {
 					notifyApiError(unreachable);
-					markToasted(error);
+					markToastShown(error, true);
 				}
 				return Promise.reject(error);
 			}
@@ -227,7 +229,7 @@ const createInstance = (baseURL?: string) => {
 						if (code === RATE_LIMITED_CODE) {
 							if (!skipToast) {
 								notifyApiError(RATE_LIMITED_MESSAGE);
-								markToasted(error);
+								markToastShown(error, true);
 							}
 							return Promise.reject(error);
 						}
@@ -242,7 +244,7 @@ const createInstance = (baseURL?: string) => {
 										? "登录状态刷新失败，请稍后重试"
 										: "网络连接失败，请检查网络",
 								);
-								markToasted(error);
+								markToastShown(error, true);
 							}
 							return Promise.reject(error);
 						}
@@ -269,7 +271,7 @@ const createInstance = (baseURL?: string) => {
 				return Promise.reject(error);
 			}
 			notifyApiError(message);
-			markToasted(error);
+			markToastShown(error, true);
 
 			return Promise.reject(error);
 		},
@@ -283,58 +285,55 @@ export class APIClient {
 		this.axiosInstance = createInstance(baseUrl);
 	}
 
-	get<T = any, U = any>(config: AxiosRequestConfig<U>): Promise<T> {
+	get<T = unknown, U = unknown>(config: AxiosRequestConfig<U>): Promise<T> {
 		return this.request({ ...config, method: "GET" });
 	}
 
-	post<T = any, U = any>(config: AxiosRequestConfig<U>): Promise<T> {
+	post<T = unknown, U = unknown>(config: AxiosRequestConfig<U>): Promise<T> {
 		return this.request({ ...config, method: "POST" });
 	}
 
-	put<T = any, U = any>(config: AxiosRequestConfig<U>): Promise<T> {
+	put<T = unknown, U = unknown>(config: AxiosRequestConfig<U>): Promise<T> {
 		return this.request({ ...config, method: "PUT" });
 	}
 
-	delete<T = any, U = any>(config: AxiosRequestConfig<U>): Promise<T> {
+	delete<T = unknown, U = unknown>(config: AxiosRequestConfig<U>): Promise<T> {
 		return this.request({ ...config, method: "DELETE" });
 	}
 
-	request<T = any, U = any>(config: AxiosRequestConfig<U>): Promise<T> {
-		return new Promise((resolve, reject) => {
-			this.axiosInstance
-				.request<any, AxiosResponse<Result<T>>>(config)
-				.then((res: AxiosResponse<Result<T>>) => {
-					const body: unknown = res.data;
-					// 只有「对象 + 数值 code」才是后端统一 Result。反代/网关返回 200 + HTML/纯文本时
-					// body 是字符串，code 为 undefined，不能当成业务失败，否则会抛一个空 msg 的错误。
-					const result =
-						body !== null && typeof body === "object"
-							? (body as { code?: unknown; msg?: unknown; data?: unknown })
-							: null;
-					if (result && typeof result.code === "number") {
-						if (result.code !== 0) {
-							const message =
-								typeof result.msg === "string" && result.msg.trim() !== ""
-									? result.msg
-									: `请求失败（错误码 ${result.code}）`;
-							// 拦截器已经弹过提示（或调用方声明跳过），把标记带给调用方
-							const err = new Error(message) as Error & ToastMarked;
-							err.__toastShown =
-								(res.config as ToastMarked)?.__toastShown === true;
-							reject(err);
-							return;
-						}
-						resolve(result.data as T);
-						return;
+	request<T = unknown, U = unknown>(config: AxiosRequestConfig<U>): Promise<T> {
+		// 直接返回 axios 的 promise：原先再包一层 new Promise 只会复制 settled 状态，
+		// 没有任何行为增益，还多一条可能压掉原始栈的 catch 路径。
+		return this.axiosInstance
+			.request<unknown, AxiosResponse<Result<T>>>(config)
+			.then((res) => {
+				const body: unknown = res.data;
+				// 只有「对象 + 数值 code」才是后端统一 Result。反代/网关返回 200 + HTML/纯文本时
+				// body 是字符串，code 为 undefined，不能当成业务失败，否则会抛一个空 msg 的错误。
+				const result =
+					body !== null && typeof body === "object"
+						? (body as { code?: unknown; msg?: unknown; data?: unknown })
+						: null;
+				if (result && typeof result.code === "number") {
+					if (result.code !== 0) {
+						const message =
+							typeof result.msg === "string" && result.msg.trim() !== ""
+								? result.msg
+								: `请求失败（错误码 ${result.code}）`;
+						// 拦截器已经弹过提示（或调用方声明跳过），把标记带给调用方
+						const err = new Error(message) as Error & ToastMarked;
+						markToastShown(
+							err,
+							(res.config as ToastMarked)?.__toastShown === true,
+						);
+						throw err;
 					}
-					// 非统一 Result（网关 HTML/纯文本、裸数组等）：原样交给调用方，
-					// 不判为业务失败，也不产生空 msg 的 toast。
-					resolve(body as T);
-				})
-				.catch((e: Error | AxiosError) => {
-					reject(e);
-				});
-		});
+					return result.data as T;
+				}
+				// 非统一 Result（网关 HTML/纯文本、裸数组等）：原样交给调用方，
+				// 不判为业务失败，也不产生空 msg 的 toast。
+				return body as T;
+			});
 	}
 }
 

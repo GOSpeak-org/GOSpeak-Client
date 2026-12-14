@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import ChatWindow from "@/components/chat/chatWindow";
-import MemberSidebar from "@/components/chat/memberSidebar";
+import MemberSidebar from "@/components/memberSidebar/memberSidebar";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { directMessageStore } from "@/stores/directMessageStore";
 import { t } from "@gospeak/i18n";
@@ -31,6 +31,7 @@ export function ChatPage() {
 		<div className="flex h-full w-full flex-row">
 			<ChatWindow />
 			<MemberSidebar
+				mode="chat"
 				onStartChat={(identity, displayName, avatar) => {
 					void directMessageStore.startConversation(
 						identity,

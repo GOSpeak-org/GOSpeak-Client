@@ -38,6 +38,7 @@ import {
 	onVoiceSessionRebuild,
 } from "@/socket/lifecycle";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
+import { useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { loadSfuClient } from "@/utils/sfuClient";
 import { getVoiceProviderAdapter } from "../session/providers";
@@ -86,6 +87,9 @@ const audioHandlerDeps: AudioHandlerDeps = {
 
 export function useVoiceSession() {
 	const selectedRoom = useSocketStore((s) => s.selectedRoomInfo);
+	// 域切换不会改变 selectedRoom 的引用（切域只写 domainStore），必须直接订阅
+	// 当前域，否则跨域语音会话不会清理。
+	const currentDomainUUID = useDomainStore((s) => s.currentDomainUUID);
 	const [session, setSession] = useState<Session | null>(null);
 
 	// refs 保存可变编排状态（与 Solid 版闭包变量一一对应）
@@ -194,21 +198,29 @@ export function useVoiceSession() {
 	}, []);
 
 	const teardownSession = useCallback(
-		async (sess: Session) => {
+		async (sess: Session | null) => {
 			clearReconnectingToast();
-			setSession((cur) =>
-				cur === sess ? { ...cur, status: "leaving", error: null } : cur,
-			);
-			if (sess.client) {
-				await teardownClient(sess.client);
-			} else if (activeJoinClientRef.current) {
-				await teardownClient(activeJoinClientRef.current);
+			if (sess) {
+				setSession((cur) =>
+					// signal 是每次 join 的唯一标识；对象身份会因下面的 leaving 状态
+					// 更新而变化，不能用 cur === sess 判断，否则最终永远清不掉 session。
+					cur?.signal === sess.signal
+						? { ...cur, status: "leaving", error: null }
+						: cur,
+				);
 			}
-			await socketStore
-				.leaveRoom(sess.roomName, sess.domain_uuid)
-				.catch(() => {});
-			setSession((cur) => (cur === sess ? null : cur));
+			const client = sess?.client ?? activeJoinClientRef.current;
+			if (client) {
+				await teardownClient(client);
+			}
+			if (sess) {
+				await socketStore
+					.leaveRoom(sess.roomName, sess.domain_uuid)
+					.catch(() => {});
+			}
+			setSession((cur) => (sess && cur?.signal === sess.signal ? null : cur));
 			socketStore.clearCurrentRoom();
+			socketStore.setCurrentSFUProvider(undefined);
 		},
 		[teardownClient],
 	);
@@ -228,17 +240,16 @@ export function useVoiceSession() {
 
 	// 域切换时清理跨域会话（对应 Solid effect 2）
 	useEffect(() => {
-		const domain = socketStore.currentDomainUUID();
+		const domain = currentDomainUUID ?? undefined;
 		const sess = sessionRef.current;
-		if (sess?.domain_uuid && sess.domain_uuid !== (domain || undefined)) {
-			void socketStore
-				.leaveRoom(sess.roomName, sess.domain_uuid)
-				.catch(() => {});
+		if (sess?.domain_uuid && sess.domain_uuid !== domain) {
+			// 真正拆掉媒体会话，而不是只退业务房；teardownSession 幂等，重复调用安全。
+			void teardownSession(sess);
 		}
 		if (selectedRoom && (selectedRoom.domain_uuid || "") !== (domain || "")) {
 			socketStore.clearSelectedRoom();
 		}
-	}, [selectedRoom]);
+	}, [currentDomainUUID, selectedRoom, teardownSession]);
 
 	// token 到达 → 发起 join（对应 Solid effect on(tokenQuery.data)）
 	// 依赖数组已完整覆盖 tokenQuery.data / abortCurrentJoin / teardownClient / teardownSession，
@@ -608,18 +619,11 @@ export function useVoiceSession() {
 
 	const handleManualLeave = useCallback(async () => {
 		abortCurrentJoin();
-		const sess = sessionRef.current;
-		if (sess) await teardownSession(sess);
-		else {
-			if (activeJoinClientRef.current) {
-				await teardownClient(activeJoinClientRef.current);
-			}
-		}
-		// 兜底：teardownSession 失败时 currentRoom 仍可能残留
-		socketStore.clearCurrentRoom();
-		socketStore.setCurrentSFUProvider(undefined);
+		// teardownSession 已覆盖「session 为空但 join 中途 client 仍在」的分支，
+		// 并统一清理 currentRoom / SFU provider，这里不再叠第二层兜底。
+		await teardownSession(sessionRef.current);
 		socketStore.clearSelectedRoom();
-	}, [abortCurrentJoin, teardownClient, teardownSession]);
+	}, [abortCurrentJoin, teardownSession]);
 
 	// 被踢时复用手动离开逻辑：abort 进行中 join + teardown 媒体 + 清状态
 	useEffect(() => {

@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { Button, Skeleton } from "@gospeak/components";
 import { useEffect, useState } from "react";
 import {
@@ -80,7 +79,8 @@ export default function InviteRedemptionsPanel({
 				{loading
 					? Array.from({ length: 4 }, (_, i) => (
 							<li
-								key={i}
+								// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+								key={`skeleton-${i}`}
 								className="border-border border-b py-2 text-xs last:border-0"
 							>
 								<div className="flex items-center justify-between">

@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
 import { getAsyncViewStatus, isBusy } from "@/utils/asyncViewState";
 import {
 	Skeleton,
@@ -148,6 +147,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 					<tbody>
 						{status === "loading" &&
 							Array.from({ length: 5 }).map((_, i) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
 								<tr key={`sk-${i}`} className="border-border border-b">
 									<td className="px-3 py-2">
 										<div className="flex flex-col">

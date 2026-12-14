@@ -269,9 +269,9 @@ test("check-version.mjs runs as a CLI gate", () => {
 	}
 });
 
-test("check-version.mjs is readable as the workflow invokes it", () => {
-	// build-mobile.yml 直接 `node scripts/check-version.mjs . "$tag" mobile`：
-	// 文件必须存在，否则正式发版会在 MODULE_NOT_FOUND 处中断。
+test("check-version.mjs is readable as CI invokes it", () => {
+	// client CI 与 release meta job 直接跑 `node scripts/check-version.mjs .`：
+	// 文件必须存在且带 node shebang，否则发版会在 MODULE_NOT_FOUND 处中断。
 	const source = readFileSync(script, "utf8");
 	assert.match(source, /^#!\/usr\/bin\/env node/);
 	assert.match(source, /export function checkVersions/);

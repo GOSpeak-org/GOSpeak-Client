@@ -4,7 +4,7 @@ import {
 	type AudioRouteKind,
 	type AudioRouteOption,
 } from "@gospeak/mobile-capabilities";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * 移动端音频路由选择器的状态源。
@@ -16,10 +16,13 @@ export function useMobileAudioRoute() {
 	const route = useMemo(() => createAudioRoute(), []);
 	const [options, setOptions] = useState<AudioRouteOption[]>([]);
 	const [current, setCurrent] = useState<AudioRouteKind>("speaker");
+	// 组件是否仍挂载：原生调用跨桥可能晚于卸载返回，写 state 前必须检查
+	const aliveRef = useRef(true);
 
 	useEffect(() => {
 		if (!inMobile()) return;
 		let alive = true;
+		aliveRef.current = true;
 		void route.list().then((list) => {
 			if (alive) setOptions(list);
 		});
@@ -33,6 +36,7 @@ export function useMobileAudioRoute() {
 		});
 		return () => {
 			alive = false;
+			aliveRef.current = false;
 			stopListening();
 		};
 	}, [route]);
@@ -40,6 +44,7 @@ export function useMobileAudioRoute() {
 	const select = async (kind: AudioRouteKind) => {
 		await route.set(kind);
 		await route.refresh();
+		if (!aliveRef.current) return;
 		setCurrent(route.current());
 	};
 
