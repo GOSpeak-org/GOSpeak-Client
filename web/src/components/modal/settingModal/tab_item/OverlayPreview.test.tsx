@@ -14,6 +14,13 @@ describe("OverlayPreview", () => {
 		expect(screen.getAllByTestId("overlay-muted-icon")).toHaveLength(1);
 	});
 
+	it("渲染 GOSPEAK 字标、房间名与人数（对齐原生 HUD 头部）", () => {
+		render(<OverlayPreview enabled opacity={1} scale={0} />);
+		expect(screen.getByText("GOSPEAK")).toBeTruthy();
+		expect(screen.getByText("开黑小队")).toBeTruthy();
+		expect(screen.getAllByText("3 人").length).toBeGreaterThan(0);
+	});
+
 	it("enabled=false 时显示已关闭并灰掉预览", () => {
 		render(<OverlayPreview enabled={false} opacity={1} scale={0} />);
 		expect(screen.getByText(/覆盖层已关闭/)).toBeTruthy();

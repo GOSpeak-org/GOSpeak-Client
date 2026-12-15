@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"strings"
 	"sync"
 	"testing"
 
@@ -33,11 +35,8 @@ func newHUD(t *testing.T, snap OverlaySnapshot, speaking []string) *hudState {
 		avatarOf: func(string) *ui.Bitmap { return nil },
 		locked:   true,
 	}
-	sp := make(map[string]bool, len(speaking))
-	for _, id := range speaking {
-		sp[id] = true
-	}
-	s.setState(snap.Members, sp)
+	snap.SpeakingIdentities = speaking
+	s.setState(snap)
 	return s
 }
 
@@ -48,6 +47,39 @@ func TestHUDShowsMemberNames(t *testing.T) {
 		if !tt.HasText(want) {
 			t.Errorf("HUD does not show %q; Texts() = %v", want, tt.Texts())
 		}
+	}
+}
+
+func TestHUDHeaderShowsRoomAndCount(t *testing.T) {
+	snap := testSnapshot("阿伟", "小林", "Kate")
+	snap.RoomName = "开黑小队"
+	s := newHUD(t, snap, nil)
+	tt := ui.NewTester(hudView(s), hudWidth, hudHeight(3))
+	for _, want := range []string{"GOSPEAK", "开黑小队", "3 人"} {
+		if !tt.HasText(want) {
+			t.Errorf("HUD header does not show %q; Texts() = %v", want, tt.Texts())
+		}
+	}
+}
+
+func TestHUDHeaderFallsBackWithoutRoomName(t *testing.T) {
+	snap := testSnapshot("阿伟")
+	snap.RoomName = ""
+	s := newHUD(t, snap, nil)
+	tt := ui.NewTester(hudView(s), hudWidth, hudHeight(1))
+	if !tt.HasText("语音房间") {
+		t.Errorf("HUD header does not fall back to 语音房间; Texts() = %v", tt.Texts())
+	}
+}
+
+func TestHUDStateCarriesRoomAndConnection(t *testing.T) {
+	snap := testSnapshot("阿伟")
+	snap.RoomName = "开黑小队"
+	snap.Connected = false
+	s := newHUD(t, snap, nil)
+	got := s.snapshot()
+	if got.roomName != "开黑小队" || got.connected {
+		t.Fatalf("snapshot room/connected = %q/%v, want 开黑小队/false", got.roomName, got.connected)
 	}
 }
 
@@ -83,21 +115,21 @@ func TestHUDSpeakingComesFirst(t *testing.T) {
 func TestHUDCapsRowsWithOverflow(t *testing.T) {
 	names := make([]string, 15)
 	for i := range names {
-		names[i] = string(rune('A' + i))
+		names[i] = fmt.Sprintf("成员%02d", i+1)
 	}
 	s := newHUD(t, testSnapshot(names...), nil)
 	tt := ui.NewTester(hudView(s), hudWidth, hudHeight(15))
-	if !tt.HasText("+4") {
-		t.Errorf("HUD does not show +4 for 15 members; Texts() = %v", tt.Texts())
+	if !tt.HasText("另有 4 人") {
+		t.Errorf("HUD does not show the overflow row for 15 members; Texts() = %v", tt.Texts())
 	}
-	if tt.HasText("O") {
-		t.Errorf("HUD shows the 15th member instead of +N; Texts() = %v", tt.Texts())
+	if tt.HasText("成员15") {
+		t.Errorf("HUD shows the 15th member instead of the overflow row; Texts() = %v", tt.Texts())
 	}
 }
 
 func TestHUDHeight(t *testing.T) {
 	cases := []struct{ n, want int }{
-		{0, 8}, {1, 30}, {3, 74}, {12, 272}, {15, 272},
+		{0, 50}, {1, 78}, {3, 134}, {12, 386}, {15, 386},
 	}
 	for _, c := range cases {
 		if got := hudHeight(c.n); got != c.want {
@@ -115,6 +147,19 @@ func TestHUDThemeShadows(t *testing.T) {
 	tt.SetDark(false)
 	if !tt.HasText("阿伟") {
 		t.Fatal("light frame does not show the member")
+	}
+}
+
+func TestHUDLongNameStaysInRow(t *testing.T) {
+	long := strings.Repeat("长", 30)
+	s := newHUD(t, testSnapshot(long, "阿伟"), nil)
+	tt := ui.NewTester(hudView(s), hudWidth, hudHeight(2))
+	r, ok := tt.Find(long)
+	if !ok {
+		t.Fatal("HUD does not show the long name")
+	}
+	if r.X+r.W > hudWidth {
+		t.Fatalf("long name runs past the HUD edge: x=%v w=%v, hudWidth=%d", r.X, r.W, hudWidth)
 	}
 }
 
@@ -145,8 +190,11 @@ func TestHUDSetStateIsConcurrentSafe(t *testing.T) {
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			sp := map[string]bool{"阿伟": true}
-			s.setState(testSnapshot("阿伟", "小林").Members, sp)
+			s.setState(OverlaySnapshot{
+				Members:            testSnapshot("阿伟", "小林").Members,
+				SpeakingIdentities: []string{"阿伟"},
+				Connected:          true,
+			})
 		}()
 		go func() {
 			defer wg.Done()

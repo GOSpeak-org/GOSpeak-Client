@@ -45,7 +45,7 @@ GOSpeak 桌面端的**本体**：一个用 [MyGo](https://github.com/egoist/mygo
 | `proxyserver.go` | 本地回环反向代理：托管内嵌前端（gzip 边车 / 强缓存 / ETag）+ 转发 `/api` `/livekit` `/ws` 到配置的服务器 |
 | `server_config.go` | 后端地址持久化（`server-config.json`，**权威**）；切换时清 Cookie/会话缓存并重载窗口。页面侧 `localStorage` 只是同步镜像，见 `packages/desktop` 的「服务器地址：双持久化」 |
 | `overlay.go` | 游戏覆盖层窗口：Panel 窗口、原生 HUD、全局快捷键、显示策略、成员状态接力 |
-| `overlay_view.go` | 覆盖层 HUD 的原生视图（mygo `ui` 绘制，跟随系统主题） |
+| `overlay_view.go` | 覆盖层 HUD 的原生视图（mygo `ui` 绘制，跟随应用主题） |
 | `overlay_avatar.go` | 覆盖层头像的异步加载与缓存 |
 | `overlay_policy.go` | 覆盖层显示策略的纯函数求值 |
 | `overlay_scale.go` | 覆盖层按显示器分辨率的自适应缩放 |
@@ -205,6 +205,11 @@ cd app/desktop && go build -o /tmp/gospeak . \
 覆盖层是一个 mygo **Panel 窗口**（`Panel: true`）：浮在所有应用之上、跟随 Space 切换、
 能盖住别人的全屏应用、不进 Alt+Tab / Mission Control、不抢键盘焦点。HUD 由 mygo 的
 `ui` 包在 GPU 上原生绘制（`WindowOptions.Content`），不加载第二个 WebView。
+
+HUD 是无底板的纯文字层（`overlay_view.go`），排版参考 NVIDIA App 的统计浮窗：最上方是
+字距加宽的 `GOSPEAK` 小标与人数，下一行是连接点 + 房间名，再往下每名成员一行
+（左侧发言条、头像、名字，右侧对齐的麦克风状态图标；发言者排前、加粗、头像带
+success 环）。尺寸以 240 DIP 为基准，设置页的「HUD 大小」可在 80%–200% 间手动覆盖。
 
 显示策略三选（设置页 → 桌面端）：
 

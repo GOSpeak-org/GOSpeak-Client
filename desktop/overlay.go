@@ -263,11 +263,7 @@ func (Overlay) PushState(snapshot OverlaySnapshot) {
 	overlayCfg.snap = snapshot
 	overlayCfg.mu.Unlock()
 
-	speaking := make(map[string]bool, len(snapshot.SpeakingIdentities))
-	for _, id := range snapshot.SpeakingIdentities {
-		speaking[id] = true
-	}
-	overlayHUD.setState(snapshot.Members, speaking)
+	overlayHUD.setState(snapshot)
 
 	if w := overlayWindow(); w != nil {
 		width, height := hudWindowSize(len(snapshot.Members))
