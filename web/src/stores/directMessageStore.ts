@@ -77,6 +77,14 @@ export const useDirectMessageStore = create<DirectMessageState>(() => ({
 	handlePrivateNew,
 }));
 
+/** 全部私聊会话的未读合计（导航角标用）。 */
+export function selectTotalUnread(state: DirectMessageState): number {
+	return state.conversations.reduce(
+		(sum, conv) => sum + (conv.unread_count || 0),
+		0,
+	);
+}
+
 // 显式标注返回类型：store 的 actions 与 getState 互相引用，
 // 不标注会让 TS 在循环推导中退化成 any。
 const getState = (): DirectMessageState => useDirectMessageStore.getState();

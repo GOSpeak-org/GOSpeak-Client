@@ -1405,5 +1405,19 @@
 	"会话": "Conversations",
 	"聊天视图切换": "Switch chat view",
 	"去成员列表发起私聊": "Choose a member to start a chat",
-	"返回会话列表": "Back to conversations"
+	"返回会话列表": "Back to conversations",
+	"私信": "Direct Messages",
+	"搜索会话": "Search conversations",
+	"搜索会话…": "Search conversations…",
+	"{{p0}} 个会话": "{{p0}} conversations",
+	"没有匹配的会话": "No matching conversations",
+	"页面不存在": "Page not found",
+	"验证码发送失败，请稍后重试": "Failed to send code, please try again later",
+	"禁用邀请码": "Disable invite code",
+	"确认禁用邀请码「{{p0}}」？": "Disable invite code “{{p0}}”?",
+	"已分享出去的链接会立即失效，且禁用后无法在界面上重新启用。": "Shared links will stop working immediately, and it cannot be re-enabled in the UI.",
+	"确认禁用": "Disable",
+	"由环境变量提供": "Provided by environment variables",
+	"未运行": "Not running",
+	"当前域还没有文字频道": "No text channels in this domain yet"
 }

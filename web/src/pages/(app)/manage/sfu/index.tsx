@@ -271,6 +271,7 @@ function SFUPage() {
 							activeProvider={activeProvider}
 							selectedProvider={selectedProvider}
 							providers={providersResponse?.providers ?? []}
+							effective={effectiveConfig}
 							disabled={saving}
 							onSelect={(provider) => {
 								// 仅切换查看目标；各 provider 草稿独立保存。

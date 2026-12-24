@@ -8,12 +8,14 @@ const spies = vi.hoisted(() => ({
 
 vi.mock("@tanstack/react-query", () => ({
 	useQuery: spies.useQuery,
+	useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 vi.mock("@tanstack/react-router", async () => {
 	const React = await import("react");
 	return {
 		lazyRouteComponent: () => () => null,
 		createFileRoute: () => () => ({}),
+		useNavigate: () => vi.fn(),
 		Link: ({ children }: { children: React.ReactNode }) =>
 			React.createElement("a", { href: "#" }, children),
 	};

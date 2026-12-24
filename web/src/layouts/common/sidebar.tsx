@@ -34,6 +34,11 @@ import {
 } from "@/stores/domainLayoutStore";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { hasManageAccess } from "@/access/permissions";
+import { t } from "@gospeak/i18n";
+import {
+	selectTotalUnread,
+	useDirectMessageStore,
+} from "@/stores/directMessageStore";
 
 interface SidebarProps {
 	onOpenSettings?: () => void;
@@ -112,6 +117,7 @@ export default function Sidebar({
 }: SidebarProps) {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
+	const dmUnread = useDirectMessageStore(selectTotalUnread);
 	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
 	const myDomainDetails = useDomainStore((s) => s.myDomainDetails);
 	const domainListLoading = useDomainStore((s) => s.loading);
@@ -297,22 +303,23 @@ export default function Sidebar({
 				className={`flex flex-col items-center gap-2 px-2 ${__GOSPEAK_DESKTOP__ ? "pt-2" : ""}`}
 			>
 				<OptionSquare
-					label="首页"
+					label={t("首页")}
 					active={homeActive}
 					onClick={() => navigate({ to: "/discover" })}
 				>
 					<Home {...iconProps} />
 				</OptionSquare>
 				<OptionSquare
-					label="聊天"
+					label={t("聊天")}
 					active={chatActive}
+					badge={dmUnread}
 					onClick={() => navigate({ to: "/chat" })}
 				>
 					<MessageSquare {...iconProps} />
 				</OptionSquare>
 				{hasManageAccess() && (
 					<OptionSquare
-						label="管理"
+						label={t("管理")}
 						active={manageActive}
 						onClick={() =>
 							navigate({
@@ -324,7 +331,7 @@ export default function Sidebar({
 					</OptionSquare>
 				)}
 				<OptionSquare
-					label="设置"
+					label={t("设置")}
 					active={settingsActive}
 					onClick={() => onOpenSettings?.()}
 				>
@@ -356,7 +363,7 @@ export default function Sidebar({
 							strategy={verticalListSortingStrategy}
 						>
 							{isLoading ? (
-								<LoadingRegion label="正在加载域">
+								<LoadingRegion label={t("正在加载域")}>
 									<DomainRailSkeleton
 										count={Math.max(1, myDomainUUIDs.length)}
 									/>
@@ -459,7 +466,7 @@ export default function Sidebar({
 										);
 									})}
 									<OptionSquare
-										label="新建分组"
+										label={t("新建分组")}
 										onClick={() => domainLayoutStore.addGroup("新分组", "lime")}
 									>
 										<Plus {...iconProps} />

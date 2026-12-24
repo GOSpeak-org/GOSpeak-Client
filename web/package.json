@@ -21,7 +21,7 @@
     "format": "biome format --write",
     "lint": "biome lint",
     "check": "biome check",
-    "i18n:check": "x18n check",
+    "i18n:check": "x18n check && node scripts/check-i18n-values.mjs",
     "i18n:ui": "x18n ui"
   },
   "dependencies": {

@@ -8,10 +8,10 @@ import {
 	toast,
 } from "@gospeak/components";
 import { useState } from "react";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { resetPassword } from "@gospeak/api-client/auth";
 import PasswordInput from "@/components/common/passwordInput";
 import { sendEmailCode } from "@gospeak/api-client/email";
-import { toastActionError } from "@/utils/toast";
 import { t } from "@gospeak/i18n";
 
 export interface ForgotPasswordModalProps {
@@ -28,16 +28,22 @@ export default function ForgotPasswordModal({
 	const [newPassword, setNewPassword] = useState("");
 	const [step, setStep] = useState<"email" | "code">("email");
 	const [codeSending, setCodeSending] = useState(false);
+	const [error, setError] = useState("");
 
 	async function handleSendCode(e: React.FormEvent) {
 		e.preventDefault();
+		setError("");
 		setCodeSending(true);
 		try {
-			await sendEmailCode({ email: email.trim(), scene: "reset_password" });
+			await sendEmailCode(
+				{ email: email.trim(), scene: "reset_password" },
+				{ skipErrorToast: true },
+			);
 			setStep("code");
 			toast.success(t("验证码已发送"));
-		} catch (error) {
-			toastActionError(error, t("验证码发送失败"));
+		} catch (err) {
+			// 后端未配置邮箱验证时会返回英文 503，这里走统一词表转中文并在弹窗内展示
+			setError(localizedApiMessage(err, t("验证码发送失败，请稍后重试")));
 		} finally {
 			setCodeSending(false);
 		}
@@ -45,13 +51,14 @@ export default function ForgotPasswordModal({
 
 	async function handleReset(e: React.FormEvent) {
 		e.preventDefault();
+		setError("");
 		const pwd = newPassword;
 		try {
-			await resetPassword(email, code, pwd);
+			await resetPassword(email, code, pwd, { skipErrorToast: true });
 			onClose();
 			toast.success(t("密码已重置，请登录"));
-		} catch (error) {
-			toastActionError(error, t("密码重置失败"));
+		} catch (err) {
+			setError(localizedApiMessage(err, t("密码重置失败")));
 		}
 	}
 
@@ -75,6 +82,11 @@ export default function ForgotPasswordModal({
 								onChange={(e) => setEmail(e.target.value)}
 							/>
 						</label>
+						{error && (
+							<p role="alert" className="text-destructive mb-3 text-xs">
+								{error}
+							</p>
+						)}
 						<Button type="submit" className="w-full" disabled={codeSending}>
 							{codeSending ? t("发送中...") : t("发送验证码")}
 						</Button>
@@ -103,6 +115,11 @@ export default function ForgotPasswordModal({
 								onChange={(e) => setNewPassword(e.target.value)}
 							/>
 						</label>
+						{error && (
+							<p role="alert" className="text-destructive mb-3 text-xs">
+								{error}
+							</p>
+						)}
 						<Button type="submit" className="w-full">
 							{t("重置密码")}
 						</Button>

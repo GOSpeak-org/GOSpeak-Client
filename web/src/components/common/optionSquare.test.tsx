@@ -50,4 +50,35 @@ describe("OptionSquare", () => {
 		});
 		expect(onDoubleClick).toHaveBeenCalledTimes(1);
 	});
+
+	it("按钮用超椭圆连续曲率圆角，半径取 --radius-3xl", () => {
+		render(
+			<OptionSquare label="测试域">
+				<span>测</span>
+			</OptionSquare>,
+		);
+		// jsdom 的 CSSOM 不认 corner-shape（会折叠成 corner: 简写），这里只断言半径；
+		// 超椭圆曲线本身由无头浏览器实测确认（computed corner-shape = superellipse(2)）。
+		const button = screen.getByRole("button", { name: "测试域" });
+		expect(button.style.borderRadius).toBe("var(--radius-3xl)");
+	});
+
+	it("选中态走边缘高亮呼吸光晕，未选中不带动效", () => {
+		const { rerender } = render(
+			<OptionSquare label="测试域">
+				<span>测</span>
+			</OptionSquare>,
+		);
+		const button = screen.getByRole("button", { name: "测试域" });
+		expect(button.style.animation).toBe("");
+		expect(button.getAttribute("aria-current")).toBeNull();
+
+		rerender(
+			<OptionSquare label="测试域" active>
+				<span>测</span>
+			</OptionSquare>,
+		);
+		expect(button.style.animation).toContain("sidebar-tile-breathe");
+		expect(button.getAttribute("aria-current")).toBe("true");
+	});
 });

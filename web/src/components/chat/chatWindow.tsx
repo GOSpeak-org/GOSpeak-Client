@@ -5,17 +5,18 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import ChatEmptyState from "@/components/chat/chatEmptyState";
 import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
+import { useMemberRoster } from "@/hooks/useMemberRoster";
 import {
 	directMessageStore,
 	type PrivateMessageView,
 	useDirectMessageStore,
 } from "@/stores/directMessageStore";
-import { dayKey, formatDateLabel, formatMessageTime } from "@/utils/chatTime";
+import { dayKey, formatClock, formatDateLabel } from "@/utils/chatTime";
 import { t } from "@gospeak/i18n";
 
 type Row =
 	| { kind: "date"; key: string; label: string }
-	| { kind: "msg"; key: string; msg: PrivateMessageView };
+	| { kind: "msg"; key: string; msg: PrivateMessageView; compact: boolean };
 
 const EMPTY_MESSAGES: PrivateMessageView[] = [];
 
@@ -28,8 +29,16 @@ function ChatDateRow({
 	loading?: boolean;
 }) {
 	return (
-		<div className="text-faint-foreground flex items-center gap-1.5 px-4 pt-4 pb-1 text-xs font-medium select-none">
-			{loading ? <Skeleton className="h-4 w-28" /> : <span>{label}</span>}
+		<div className="flex items-center gap-3 px-4 pt-4 pb-1 select-none">
+			<span className="bg-border h-px flex-1" />
+			{loading ? (
+				<Skeleton className="h-4 w-28" />
+			) : (
+				<span className="text-faint-foreground text-xs font-semibold">
+					{label}
+				</span>
+			)}
+			<span className="bg-border h-px flex-1" />
 		</div>
 	);
 }
@@ -38,89 +47,91 @@ function ChatMessageRow({
 	msg,
 	loading,
 	convID,
+	compact = false,
 }: {
 	msg?: PrivateMessageView;
 	loading?: boolean;
 	convID: string;
+	compact?: boolean;
 }) {
 	const isFailed = !loading && msg?._status === "failed";
+	const displayName = msg?.author_name || msg?.author_id || "?";
 	return (
 		<div
 			className={
 				loading
-					? "flex gap-3 px-4 py-1"
-					: isFailed
-						? "bg-destructive/5 flex gap-3 px-4 py-1"
-						: "hover:bg-muted flex gap-3 px-4 py-1"
+					? "relative py-1 pr-4 pl-[72px]"
+					: `group relative rounded-md py-1 pr-4 pl-[72px] leading-[1.375rem] hover:bg-muted/60 ${
+							compact ? "pt-0.5" : ""
+						} ${isFailed ? "bg-destructive/5" : ""}`
 			}
 		>
 			{loading ? (
-				<Skeleton className="mt-0.5 size-9 shrink-0 rounded-full" />
+				<Skeleton className="absolute top-1 left-4 size-10 rounded-full" />
 			) : (
+				!compact &&
 				msg && (
 					<Avatar
 						src={msg.author_avatar}
-						name={msg.author_name || msg.author_id}
-						alt={msg.author_name || msg.author_id}
-						className="mt-0.5 size-9 shrink-0"
-						textClass="text-xs"
+						name={displayName}
+						alt={displayName}
+						className="absolute top-1 left-4 size-10"
+						textClass="text-sm"
 					/>
 				)
 			)}
-			<div className="min-w-0 flex-1">
+			{!compact && (
 				<div className="flex items-baseline gap-2">
 					{loading ? (
-						<Skeleton className="h-5 w-24" />
+						<Skeleton className="h-[22px] w-24" />
 					) : (
 						<span className="text-foreground truncate text-sm font-semibold">
-							{msg?.author_name || msg?.author_id || "?"}
+							{displayName}
 						</span>
 					)}
-					{loading ? (
-						<Skeleton className="h-4 w-10" />
-					) : (
-						msg && (
-							<span className="text-muted-foreground shrink-0 text-2xs">
-								{formatMessageTime(msg.created_at)}
-							</span>
-						)
-					)}
 				</div>
-				<div className="text-foreground text-sm break-words">
-					{loading ? (
-						<Skeleton className="h-5 w-3/4" />
-					) : msg?.deleted ? (
-						t("[消息已删除]")
-					) : (
-						msg?.content
-					)}
-				</div>
-				{isFailed && msg && (
-					<div
-						role="alert"
-						className="text-destructive mt-1 flex items-center gap-3 text-xs"
-					>
-						<span>
-							{t("发送失败：")}
-							{msg._error || t("请稍后重试")}
-						</span>
-						<button
-							type="button"
-							className="underline underline-offset-2"
-							onClick={() => directMessageStore.retryDirect(convID, msg.uuid)}
-						>
-							{t("重试")}
-						</button>
-						<button
-							type="button"
-							className="text-muted-foreground underline underline-offset-2"
-							onClick={() => directMessageStore.dismissFailed(convID, msg.uuid)}
-						>
-							{t("删除")}
-						</button>
+			)}
+			<div className="pr-12">
+				{loading ? (
+					<Skeleton className="mt-1 h-[22px] w-3/4" />
+				) : msg?.deleted ? (
+					<span className="text-muted-foreground">{t("[消息已删除]")}</span>
+				) : (
+					<div className="text-foreground text-sm break-words">
+						{msg?.content}
 					</div>
 				)}
 			</div>
+			{!loading && msg && (
+				<span className="text-faint-foreground pointer-events-none absolute right-2 bottom-1 text-2xs tabular-nums select-none">
+					{formatClock(msg.created_at)}
+				</span>
+			)}
+			{isFailed && msg && (
+				<div
+					role="alert"
+					className="text-destructive mt-1 flex items-center gap-3 text-xs"
+				>
+					<span>
+						{t("发送失败：")}
+						{msg._error || t("请稍后重试")}
+					</span>
+					<button
+						type="button"
+						className="underline underline-offset-2"
+						onClick={() => directMessageStore.retryDirect(convID, msg.uuid)}
+					>
+						{t("重试")}
+					</button>
+					<button
+						type="button"
+						className="text-muted-foreground underline underline-offset-2"
+						onClick={() => directMessageStore.dismissFailed(convID, msg.uuid)}
+					>
+						{t("删除")}
+					</button>
+				</div>
+			)}
 		</div>
 	);
 }
@@ -137,20 +148,38 @@ function ChatMessagesSkeleton({ rows }: { rows: number }) {
 	);
 }
 
+/** 同一作者连续消息合并为续行（与文字房一致：不限时间窗口；换天另起一块）。 */
+function canGroup(
+	prev: PrivateMessageView | null,
+	msg: PrivateMessageView,
+): boolean {
+	if (!prev || prev.deleted || msg.deleted) return false;
+	return prev.author_id === msg.author_id;
+}
+
 function buildRows(list: PrivateMessageView[]): Row[] {
 	const rows: Row[] = [];
 	let lastKey = "";
+	let prev: PrivateMessageView | null = null;
 	for (const msg of list) {
 		const key = dayKey(msg.created_at);
 		if (key && key !== lastKey) {
 			lastKey = key;
+			// 日期分隔另起一块：新一天的第一条重新显示头像与名字
+			prev = null;
 			rows.push({
 				kind: "date",
 				key: `date-${key}`,
 				label: formatDateLabel(msg.created_at),
 			});
 		}
-		rows.push({ kind: "msg", key: msg.uuid, msg });
+		rows.push({
+			kind: "msg",
+			key: msg.uuid,
+			msg,
+			compact: canGroup(prev, msg),
+		});
+		prev = msg;
 	}
 	return rows;
 }
@@ -171,6 +200,12 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 		activeConversation?.other_display_name ||
 		activeConversation?.other_identity ||
 		t("选择一个会话");
+
+	// 在线态与成员栏同源：只用花名册里的 online 分组，不在 roster 里就不显示。
+	const roster = useMemberRoster();
+	const peerOnline =
+		!!activeConversation &&
+		roster.online.some((m) => m.identity === activeConversation.other_identity);
 
 	const rows = useMemo(() => buildRows(messages), [messages]);
 
@@ -239,8 +274,7 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 	if (!active) {
 		return (
 			<div className="flex h-full min-w-0 flex-1 flex-col">
-				{/* 与域页 ChannelHeader 同构：h-12 + 裸图标，非图标方块 */}
-				<header className="border-border relative z-10 flex h-12 shrink-0 items-center gap-2 border-b px-3">
+				<header className="border-border relative z-10 flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
 					<MessageSquareText
 						size={20}
 						className="text-muted-foreground shrink-0"
@@ -254,31 +288,43 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 		);
 	}
 
-	const iconBtn =
-		"ds-icon-btn size-8 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50";
-
 	return (
 		<div className="flex h-full min-w-0 flex-1 flex-col">
-			{/* 面板标题栏：图标 + 对方名称（移动端单栏时左侧带返回按钮） */}
-			<header className="border-border relative z-10 flex h-12 shrink-0 items-center gap-2 border-b px-3">
-				{onBack ? (
+			{/* 面板标题栏：对方头像 + 名称 + 在线态（移动端单栏时左侧带返回按钮） */}
+			<header className="border-border relative z-10 flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+				{onBack && (
 					<button
 						type="button"
-						className="ds-icon-btn text-muted-foreground hover:text-foreground -ml-1 size-9 shrink-0"
+						className="ds-icon-btn text-muted-foreground hover:text-foreground -ml-2 size-9 shrink-0"
 						onClick={onBack}
 						aria-label={t("返回会话列表")}
 					>
 						<ArrowLeft size={20} />
 					</button>
-				) : (
-					<MessageSquareText
-						size={20}
-						className="text-muted-foreground shrink-0"
-					/>
 				)}
-				<span className="text-foreground truncate text-sm font-semibold">
-					{peerName}
+				<span className="relative shrink-0">
+					<Avatar
+						src={activeConversation?.other_avatar}
+						name={peerName}
+						alt={peerName}
+						className="size-8"
+						textClass="text-xs"
+					/>
+					{peerOnline && (
+						<span
+							aria-hidden="true"
+							className="bg-success border-card absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2"
+						/>
+					)}
 				</span>
+				<div className="min-w-0 flex-1">
+					<div className="text-foreground truncate text-sm font-semibold">
+						{peerName}
+					</div>
+					{peerOnline && (
+						<div className="text-muted-foreground text-2xs">{t("在线")}</div>
+					)}
+				</div>
 			</header>
 
 			<div
@@ -321,7 +367,11 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 											{row.kind === "date" ? (
 												<ChatDateRow label={row.label} />
 											) : (
-												<ChatMessageRow msg={row.msg} convID={active} />
+												<ChatMessageRow
+													msg={row.msg}
+													convID={active}
+													compact={row.compact}
+												/>
 											)}
 										</div>
 									</div>
@@ -333,8 +383,8 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 			</div>
 
 			{active && (
-				<div className="border-border bg-card shrink-0 border-t px-4 pt-2 pb-3">
-					<div className="flex items-end gap-2">
+				<div className="shrink-0 px-3.5 pt-1 pb-3.5">
+					<div className="bg-muted focus-within:ring-border flex items-end gap-1 rounded-md px-2 py-1.5 ring-1 ring-transparent transition-shadow">
 						<textarea
 							ref={textareaRef}
 							value={content}
@@ -344,15 +394,16 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 							className="text-foreground placeholder:text-faint-foreground max-h-24 min-h-[36px] w-full flex-1 resize-none bg-transparent py-2 text-sm leading-5 outline-none"
 							rows={1}
 						/>
-						<div className="flex shrink-0 items-center gap-0.5 pb-1">
+						<div className="flex shrink-0 items-center gap-0.5 pb-0.5">
 							<button
 								type="button"
-								className={iconBtn}
+								className="bg-primary text-primary-foreground hover:opacity-90 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity disabled:cursor-default disabled:opacity-50"
 								title={t("发送")}
+								aria-label={t("发送")}
 								disabled={!content.trim()}
 								onClick={handleSend}
 							>
-								<CornerDownLeft size={20} />
+								<CornerDownLeft size={16} />
 							</button>
 						</div>
 					</div>

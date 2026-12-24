@@ -76,9 +76,10 @@ describe("ChatWindow private messages", () => {
 
 		render(<ChatWindow />);
 
-		const avatar = screen.getByRole("img", { name: "Bob" });
-		expect(avatar.tagName).toBe("IMG");
-		expect(avatar.getAttribute("src")).toBe("/uploads/bob.png");
+		// 标题栏也有对方头像（频道首字母回落），这里要确认消息行渲染了真实头像图片
+		const avatars = screen.getAllByRole("img", { name: "Bob" });
+		const image = avatars.find((el) => el.tagName === "IMG");
+		expect(image?.getAttribute("src")).toBe("/uploads/bob.png");
 	});
 
 	it("切换加载时滚动容器保持挂载，并使用聊天专用骨架", () => {
@@ -112,5 +113,64 @@ describe("ChatWindow private messages", () => {
 
 		expect(mocks.scrollToIndex).toHaveBeenCalledTimes(1);
 		expect(mocks.scrollToIndex).toHaveBeenCalledWith(1, { align: "end" });
+	});
+
+	it("同作者连续消息合并为续行，换天重新显示名字", () => {
+		const day1 = new Date(2026, 0, 2, 9, 5).toISOString();
+		const day2 = new Date(2026, 0, 3, 9, 5).toISOString();
+		mocks.messages = [
+			{
+				uuid: "msg-1",
+				author_id: "bob",
+				author_name: "Bob",
+				content: "第一条",
+				deleted: false,
+				created_at: day1,
+				conversation_id: "conv-1",
+			},
+			{
+				uuid: "msg-2",
+				author_id: "bob",
+				author_name: "Bob",
+				content: "续行",
+				deleted: false,
+				created_at: day1,
+				conversation_id: "conv-1",
+			},
+			{
+				uuid: "msg-3",
+				author_id: "bob",
+				author_name: "Bob",
+				content: "次日",
+				deleted: false,
+				created_at: day2,
+				conversation_id: "conv-1",
+			},
+		];
+
+		render(<ChatWindow />);
+
+		expect(screen.getByText("续行")).toBeTruthy();
+		// 标题栏 1 次 + 第一天的首条 1 次 + 跨天后首条 1 次（续行不重复名字）
+		expect(screen.getAllByText("Bob").length).toBe(3);
+	});
+
+	it("每条消息（含续行）右下角显示 HH:mm", () => {
+		const at = new Date(2026, 0, 2, 9, 5).toISOString();
+		const base = {
+			author_id: "bob",
+			author_name: "Bob",
+			deleted: false,
+			created_at: at,
+			conversation_id: "conv-1",
+		};
+		mocks.messages = [
+			{ ...base, uuid: "msg-1", content: "第一条" },
+			{ ...base, uuid: "msg-2", content: "续行" },
+		];
+
+		render(<ChatWindow />);
+
+		expect(screen.getAllByText("09:05").length).toBe(2);
 	});
 });

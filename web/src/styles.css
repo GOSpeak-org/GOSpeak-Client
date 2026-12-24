@@ -40,5 +40,19 @@
  * - 触屏相关规则在 assets/styles/platform.css，同样按 (hover: hover) 分级。
  */
 
+/*
+ * 侧栏选中按钮的呼吸：描边浓度缓变，厚度与外扩范围始终是 2px，不做扩张光晕。
+ * 只动 box-shadow 的透明度（不触发重排），减少动效偏好由 platform.css 的全局兜底统一关掉。
+ */
+@keyframes sidebar-tile-breathe {
+	0%,
+	100% {
+		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 70%, transparent);
+	}
+	50% {
+		box-shadow: 0 0 0 2px var(--ring);
+	}
+}
+
 /* 音量/滑块统一由 @gospeak/components 的 Radix Slider 渲染，
    不再保留原生 range 的全局补丁样式（曾让横向滑块被误当竖向处理）。 */

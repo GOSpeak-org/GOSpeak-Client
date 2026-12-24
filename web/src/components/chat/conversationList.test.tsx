@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ConversationDTO } from "@gospeak/api-client/conversation";
 
@@ -31,6 +31,54 @@ import ConversationList from "./conversationList";
 afterEach(() => {
 	cleanup();
 	mocks.conversations = [];
+});
+
+describe("ConversationList 会话搜索", () => {
+	const conversations = [
+		{
+			conversation_id: "conv-1",
+			other_identity: "alice",
+			other_display_name: "Alice",
+			other_avatar: "",
+			last_content: "明天联调的时间",
+			last_sender_identity: "alice",
+			last_message_at: 0,
+			unread_count: 0,
+		},
+		{
+			conversation_id: "conv-2",
+			other_identity: "bob",
+			other_display_name: "Bob",
+			other_avatar: "",
+			last_content: "收到，明天见",
+			last_sender_identity: "bob",
+			last_message_at: 0,
+			unread_count: 0,
+		},
+	];
+
+	it("按名字或最近消息过滤会话，并可清除搜索", () => {
+		mocks.conversations = conversations;
+		render(<ConversationList />);
+
+		const input = screen.getByLabelText("搜索会话");
+		fireEvent.change(input, { target: { value: "联调" } });
+		expect(screen.queryByText("Bob")).toBeNull();
+		expect(screen.getByText("Alice")).toBeTruthy();
+
+		fireEvent.change(input, { target: { value: "不存在" } });
+		expect(screen.getByText("没有匹配的会话")).toBeTruthy();
+
+		fireEvent.click(screen.getByRole("button", { name: "清除搜索" }));
+		expect(screen.getByText("Bob")).toBeTruthy();
+		expect(screen.getByText("Alice")).toBeTruthy();
+	});
+
+	it("标题栏显示会话总数", () => {
+		mocks.conversations = conversations;
+		render(<ConversationList />);
+		expect(screen.getByText("2 个会话")).toBeTruthy();
+	});
 });
 
 describe("ConversationList", () => {

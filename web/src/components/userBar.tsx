@@ -18,11 +18,14 @@ interface UserBarPropsType {
 	className?: string;
 	/** 打开设置弹窗回调 */
 	onOpenSettings?: () => void;
+	/** 嵌在聊天页的 bg-card 卡片里：内层改用 bg-muted，不再叠一层边框 */
+	embedded?: boolean;
 }
 
 export default function UserBar({
 	className,
 	onOpenSettings,
+	embedded,
 }: UserBarPropsType) {
 	const user = useUserStore((s) => s.user);
 	const displayName = user?.display_name || user?.name || "?";
@@ -69,11 +72,17 @@ export default function UserBar({
 	return (
 		<div
 			className={clsx(
-				"flex items-center justify-between px-2 pb-1.5 select-none",
+				"flex items-center justify-between px-2 select-none",
+				embedded ? "pb-2" : "pb-1.5",
 				className,
 			)}
 		>
-			<div className="border-border bg-card relative flex w-full items-center justify-between rounded-lg border p-2">
+			<div
+				className={clsx(
+					"relative flex w-full items-center justify-between rounded-lg p-2",
+					embedded ? "bg-muted" : "border-border bg-card border",
+				)}
+			>
 				{/* 用户信息按钮 + 弹出卡片 */}
 				<div className="relative">
 					<button

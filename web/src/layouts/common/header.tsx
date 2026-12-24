@@ -5,6 +5,7 @@ import {
 	TooltipTrigger,
 } from "@gospeak/components";
 import { Moon, Sun } from "lucide-react";
+import { t } from "@gospeak/i18n";
 import { useEffect } from "react";
 import LanguageSwitcher from "@/components/common/languageSwitcher";
 import NotificationButton from "@/components/common/notificationButton";
@@ -22,7 +23,7 @@ export default function Header() {
 	}, []);
 
 	return (
-		<div className="bg-muted surface-glass text-foreground flex select-none items-center justify-between gap-2 overflow-hidden px-2 py-0.5 text-xs">
+		<div className="bg-muted surface-glass text-foreground grid select-none grid-cols-[1fr_auto_1fr] items-center gap-2 overflow-hidden px-2 py-0.5 text-xs">
 			{/* 窄屏隐藏字标文案，只留图标，把宽度让给标题 */}
 			<div className="flex shrink-0 items-center gap-1.5">
 				<img
@@ -34,11 +35,12 @@ export default function Header() {
 					GO<span className="text-primary">Speak</span>
 				</span>
 			</div>
-			{/* 标题是唯一可收缩项：过长省略而不是把右侧状态/按钮挤到换行重叠 */}
-			<div className="flex min-w-0 flex-1 items-center justify-center">
-				<span className="truncate text-xs font-medium">{title}</span>
-			</div>
-			<div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
+			{/* 左右两条 1fr 轨道等宽：中间标题永远在整条 Header 的几何中心（不再随左右宽度差偏左）；
+			    标题过长只在自己的轨道里省略，不会把两侧按钮挤到换行 */}
+			<span className="min-w-0 truncate text-center text-xs font-medium">
+				{title}
+			</span>
+			<div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1.5">
 				<ConnectionIndicator />
 				<NotificationButton />
 				<LanguageSwitcher />
@@ -49,10 +51,10 @@ export default function Header() {
 								type="button"
 								className="hover:bg-muted flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors"
 								onClick={() => toggleDark()}
-								aria-label={isDark ? "切换到浅色" : "切换到深色"}
+								aria-label={isDark ? t("切换到浅色") : t("切换到深色")}
 							>
 								<span className="text-muted-foreground hidden text-xs sm:inline">
-									{isDark ? "深色" : "浅色"}
+									{isDark ? t("深色") : t("浅色")}
 								</span>
 								{isDark ? (
 									<Moon className="size-4" />
@@ -62,7 +64,7 @@ export default function Header() {
 							</button>
 						</TooltipTrigger>
 						<TooltipContent side="bottom">
-							{isDark ? "切换到浅色" : "切换到深色"}
+							{isDark ? t("切换到浅色") : t("切换到深色")}
 						</TooltipContent>
 					</Tooltip>
 				</TooltipProvider>

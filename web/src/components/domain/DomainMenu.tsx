@@ -131,14 +131,17 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent className="max-w-md">
-					<DialogTitle className="text-lg font-bold">
-						{domain?.name ?? t("域")}
-					</DialogTitle>
-					{domain?.description && (
-						<p className="text-muted-foreground -mt-2 text-sm leading-6">
-							{domain.description}
+					<DialogTitle className="text-lg font-bold">{t("域设置")}</DialogTitle>
+					<div className="-mt-1 flex min-w-0 flex-col gap-0.5">
+						<p className="truncate text-sm font-medium">
+							{domain?.name ?? t("域")}
 						</p>
-					)}
+						{domain?.description && (
+							<p className="text-muted-foreground text-xs leading-5">
+								{domain.description}
+							</p>
+						)}
+					</div>
 
 					{inviteCode && (
 						<div className="border-border flex items-center gap-2 rounded-sm border px-3 py-2">

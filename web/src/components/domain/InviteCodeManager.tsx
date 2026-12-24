@@ -14,6 +14,7 @@ import {
 } from "@gospeak/api-client/invite";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import DomainIcon from "@/components/domain/DomainIcon";
+import ConfirmModal from "@/components/common/ConfirmModal";
 import InviteCodeCreateModal from "@/components/domain/InviteCodeCreateModal";
 import InviteCodeTable from "@/components/domain/InviteCodeTable";
 import InviteRedemptionsPanel from "@/components/domain/InviteRedemptionsPanel";
@@ -39,6 +40,8 @@ export default function InviteCodeManager() {
 	const [shareInvite, setShareInvite] = useState<DomainInvite | null>(null);
 	const [redemptionsInvite, setRedemptionsInvite] =
 		useState<DomainInvite | null>(null);
+	const [disableTarget, setDisableTarget] = useState<DomainInvite | null>(null);
+	const [disabling, setDisabling] = useState(false);
 
 	useEffect(() => {
 		void domainStore.loadMyDomains().catch(() => {});
@@ -131,12 +134,16 @@ export default function InviteCodeManager() {
 			!hasDomainPermission(activeDomain, "domain:invite:manage")
 		)
 			return;
+		setDisabling(true);
 		try {
 			await disableInvite(activeDomain, inviteID);
 			toast.success(t("邀请码已禁用"));
+			setDisableTarget(null);
 			await refreshInvites();
 		} catch (error) {
 			toastActionError(error, t("禁用邀请码失败"));
+		} finally {
+			setDisabling(false);
 		}
 	}
 
@@ -197,7 +204,12 @@ export default function InviteCodeManager() {
 						<InviteCodeTable
 							invites={invites}
 							loading={loadingInvites}
-							onDisable={(id) => void handleDisable(id)}
+							onDisable={(id) => {
+								// 禁用不可恢复（界面没有重新启用入口）：先弹确认再执行
+								const target = invites.find((invite) => invite.id === id);
+								if (target) setDisableTarget(target);
+								else void handleDisable(id);
+							}}
 							onShowRedemptions={(invite) => setRedemptionsInvite(invite)}
 							onCopyLink={(invite) => void handleCopyLink(invite)}
 							onShare={(invite) => setShareInvite(invite)}
@@ -226,6 +238,26 @@ export default function InviteCodeManager() {
 					onClose={() => setShareInvite(null)}
 				/>
 			)}
+
+			<ConfirmModal
+				open={!!disableTarget}
+				title={t("禁用邀请码")}
+				message={
+					<span>
+						{t("确认禁用邀请码「{{p0}}」？", {
+							p0: disableTarget?.label || disableTarget?.code || "",
+						})}
+						{t("已分享出去的链接会立即失效，且禁用后无法在界面上重新启用。")}
+					</span>
+				}
+				confirmText={t("确认禁用")}
+				confirmVariant="destructive"
+				loading={disabling}
+				onClose={() => setDisableTarget(null)}
+				onConfirm={async () => {
+					if (disableTarget) await handleDisable(disableTarget.id);
+				}}
+			/>
 		</div>
 	);
 }

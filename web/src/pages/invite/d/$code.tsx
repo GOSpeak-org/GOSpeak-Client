@@ -21,6 +21,7 @@ import { JoinRequestStatusCard } from "@/components/invite/JoinRequestStatusCard
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { localizedApiMessage } from "@gospeak/api-client";
+import { storeRedirect } from "@/utils/redirect";
 import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/invite/d/$code")({
@@ -55,6 +56,24 @@ export function InviteLandingPage() {
 	const user = useUserStore((s) => s.user);
 	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
 	const joined = !!preview && myDomainUUIDs.includes(preview.domain.uuid);
+	// 落地页在 (app) 布局之外，没人替它拉「我的域」：已登录用户直达时
+	// myDomainUUIDs 还是空的，要先补拉一次才能正确判定「已加入 / 进入域」。
+	const [domainsChecking, setDomainsChecking] = useState(!!user);
+
+	useEffect(() => {
+		if (!user) return;
+		let cancelled = false;
+		setDomainsChecking(true);
+		void domainStore
+			.loadMyDomains()
+			.catch(() => {})
+			.finally(() => {
+				if (!cancelled) setDomainsChecking(false);
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [user]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -335,6 +354,7 @@ export function InviteLandingPage() {
 								/>
 								<Link
 									to="/login"
+									onClick={() => storeRedirect(`/invite/d/${code}`)}
 									className="text-muted-foreground hover:text-foreground text-center text-sm"
 								>
 									{t("已有账号？登录")}
@@ -347,10 +367,10 @@ export function InviteLandingPage() {
 								{error && <p className="text-destructive text-sm">{error}</p>}
 								<Button
 									className="flex-1"
-									disabled={submitting}
+									disabled={submitting || domainsChecking}
 									onClick={() => void handleJoin()}
 								>
-									{submitting ? (
+									{submitting || domainsChecking ? (
 										<Loader2 className="size-4 animate-spin" />
 									) : joined ? (
 										t("进入域")

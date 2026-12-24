@@ -9,6 +9,31 @@ import {
 } from "react";
 import { t } from "@gospeak/i18n";
 
+/**
+ * 按钮的连续曲率圆角（squircle，iOS 图标档）。
+ *
+ * border-radius 画的是圆弧，直边与圆弧交界处曲率突变（G1 不连续）；
+ * corner-shape 让曲率从 0 连续增长，四角过渡不再生硬。
+ * CSS 的 superellipse(K) 是 x^(2K) + y^(2K) = 1：K=1 为圆弧，K=2 即关键字 squircle（取它对齐 iOS）。
+ * 半径取 --radius-3xl（24px）：按钮是 48px 方块，大半径才能显出圆润，且跟随主题圆角 token。
+ * corner-shape 目前只有 Chromium 与 Safari 27.3+ 支持，其余浏览器自动退回普通圆角。
+ * 写成内联 style 是因为需要覆盖同元素上的 rounded-xl，由 tailwind-merge 合并。
+ */
+const SQUIRCLE_RADIUS = {
+	borderRadius: "var(--radius-3xl)",
+	cornerShape: "superellipse(2)",
+} as const;
+
+/**
+ * 选中态的边缘高亮 + 呼吸。
+ *
+ * 用 box-shadow 而不是 border：边框会撑开盒模型（48px 变 51px）导致按钮错位，
+ * 阴影不参与布局，且轮廓会跟着 corner-shape 的曲线走。
+ * 只做厚度 2px 的实心描边、不做向外扩张的光晕；呼吸是描边浓度的缓变，不改变外扩范围。
+ * prefers-reduced-motion 时走 platform.css 的全局兜底。
+ */
+const ACTIVE_HIGHLIGHT = "sidebar-tile-breathe 2.6s ease-in-out infinite";
+
 interface OptionSquareProps {
 	className?: string;
 	children: ReactNode;
@@ -101,17 +126,24 @@ export default function OptionSquare({
 				onBlur={hideTooltip}
 				aria-current={active ? "true" : undefined}
 				aria-label={label}
+				style={
+					active
+						? { ...SQUIRCLE_RADIUS, animation: ACTIVE_HIGHLIGHT }
+						: SQUIRCLE_RADIUS
+				}
 				className={clsx(
 					className,
 					"bg-accent text-accent-foreground relative flex size-12 cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl p-0",
 					// 位移 / 明度 / 阴影同一条曲线，按下 75ms 收紧、松开 150ms 回弹
 					"transition-[transform,filter,background-color,box-shadow,opacity] duration-150 ease-out",
-					"hover:brightness-95",
+					// 悬停：轻微压暗 + 一圈淡描边，预告可点
+					"hover:brightness-95 hover:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_30%,transparent)]",
 					// 按下反馈：轻微缩小 + 适度压暗，够看出来又不发黑
 					"active:scale-[0.96] active:brightness-90 active:duration-75",
+					// 选中：2px 实心描边（阴影不占布局，故选它而非 border），浓度由呼吸动效驱动
+					active && "shadow-[0_0_0_2px_var(--ring)]",
 					"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-					"motion-reduce:transition-none motion-reduce:active:scale-100",
-					active ? "shadow-sm" : "",
+					"motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:animate-none",
 				)}
 			>
 				{children}
@@ -120,12 +152,6 @@ export default function OptionSquare({
 						<Badge count={badge} />
 					</span>
 				) : null}
-				{active && (
-					<span
-						aria-hidden="true"
-						className="bg-primary pointer-events-none absolute bottom-0.5 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full"
-					/>
-				)}
 			</button>
 			{label && tooltip && (
 				<div

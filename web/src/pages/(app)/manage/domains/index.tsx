@@ -1,15 +1,18 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: 骨架占位行数量固定，无业务主键
-import { Skeleton } from "@gospeak/components";
-import { useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Button, Skeleton } from "@gospeak/components";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { getDomain, myDomains } from "@gospeak/api-client/domain";
+import { useState } from "react";
 import AsyncState from "@/components/common/AsyncState";
+import CreateDomainModal from "@/components/domain/CreateDomainModal";
 import {
 	ManageHeader,
 	ManagePage,
 	ManageSection,
 	ManageSkeletonRegion,
 } from "@/components/manage/ManageShell";
+import { useHasPermission } from "@/access/permissions";
 import { t } from "@gospeak/i18n";
 
 /** 骨架行与真实域管理行同构：两行文字 + 管理按钮。 */
@@ -38,6 +41,11 @@ export const Route = createFileRoute("/(app)/manage/domains/")({
 });
 
 function RouteComponent() {
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+	// 新建域入口按服务端下发的 domain:create 权限显隐（与发现域页同一口径）。
+	const canCreateDomain = useHasPermission("domain:create");
+	const [createOpen, setCreateOpen] = useState(false);
 	const {
 		data: uuids,
 		isLoading: uuidsLoading,
@@ -76,7 +84,17 @@ function RouteComponent() {
 
 	return (
 		<ManagePage>
-			<ManageHeader title={t("域管理")} description={t("管理我加入的语音域")} />
+			<ManageHeader
+				title={t("域管理")}
+				description={t("管理我加入的语音域")}
+				actions={
+					canCreateDomain ? (
+						<Button size="sm" onClick={() => setCreateOpen(true)}>
+							{t("新建域")}
+						</Button>
+					) : undefined
+				}
+			/>
 			<ManageSection title={t("我的域")} padded={false}>
 				<AsyncState
 					loading={uuidsLoading || domainsLoading}
@@ -126,6 +144,21 @@ function RouteComponent() {
 					)}
 				</AsyncState>
 			</ManageSection>
+			{canCreateDomain && (
+				<CreateDomainModal
+					open={createOpen}
+					onClose={() => setCreateOpen(false)}
+					onCreated={(domain) => {
+						void queryClient.invalidateQueries({
+							queryKey: ["manage-domains-uuids"],
+						});
+						navigate({
+							to: "/domain/$domainUUID",
+							params: { domainUUID: domain.uuid },
+						});
+					}}
+				/>
+			)}
 		</ManagePage>
 	);
 }

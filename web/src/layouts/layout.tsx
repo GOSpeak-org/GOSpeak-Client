@@ -1,3 +1,4 @@
+import { Badge } from "@gospeak/components";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
 	ArrowLeft,
@@ -24,7 +25,7 @@ import RoomDetail from "@/components/room/roomDetail";
 import VoiceStatusBar from "@/components/room/VoiceStatusBar";
 import { VoiceSessionProvider } from "@/components/room/VoiceSessionProvider";
 import MemberSidebar from "@/components/memberSidebar/memberSidebar";
-import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
+import MobileTextStage from "@/components/textRoom/MobileTextStage";
 import UserBar from "@/components/userBar";
 import SettingModal from "@/components/modal/settingModal/settingModal";
 import NotificationModal from "@/components/modal/notificationModal";
@@ -32,6 +33,11 @@ import DeviceChangeNotice from "@/components/room/deviceChangeNotice";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
 import { useDomainStore } from "@/stores/domainStore";
+import {
+	directMessageStore,
+	selectTotalUnread,
+	useDirectMessageStore,
+} from "@/stores/directMessageStore";
 import { useSocketStore } from "@/stores/socketStore";
 import {
 	notificationStore,
@@ -39,23 +45,24 @@ import {
 } from "@/stores/notificationStore";
 import { useOverlayRelay } from "@/hooks/useOverlayRelay";
 import { useTrayPanel } from "@/hooks/useTrayPanel";
+import ChatDesktopLayout from "@/layouts/common/chatDesktopLayout";
 import DynamicRender from "@/layouts/common/dynamicRender";
 import ManageNav from "@/components/manage/manageNav";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
 import { hasManageAccess } from "@/access/permissions";
+import {
+	MAX_SPLIT_WIDTH,
+	MIN_SPLIT_WIDTH,
+	clampSplitWidth,
+} from "@/layouts/common/splitLayout";
 
 type MobileStageTab = "voice" | "text" | "members";
-
-const MIN_SPLIT_WIDTH = 333;
-const MAX_SPLIT_WIDTH = 525;
-
-const clampSplitWidth = (w: number) =>
-	Math.max(MIN_SPLIT_WIDTH, Math.min(MAX_SPLIT_WIDTH, w));
 
 // 注意：子组件一律定义在模块层。若定义在 Layout 函数体内，每次渲染都会生成
 // 新组件身份导致整棵子树重挂，与 store 更新互激形成无限循环。
 interface LayoutState {
 	isDomain: boolean;
+	isChat: boolean;
 	isManage: boolean;
 	isHome: boolean;
 	isSettings: boolean;
@@ -77,6 +84,7 @@ function MobileBottomNav({
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const chatActive = pathname.startsWith("/chat");
+	const chatUnread = useDirectMessageStore(selectTotalUnread);
 	const tabClass = (active: boolean) =>
 		`flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-2xs transition-colors ${active ? "text-primary" : "text-faint-foreground"}`;
 	return (
@@ -96,7 +104,14 @@ function MobileBottomNav({
 				aria-current={chatActive ? "page" : undefined}
 				onClick={() => navigate({ to: "/chat" })}
 			>
-				<MessageSquare size={20} />
+				<span className="relative">
+					<MessageSquare size={20} />
+					{chatUnread > 0 && (
+						<span className="absolute -top-1.5 -right-2.5">
+							<Badge count={chatUnread} />
+						</span>
+					)}
+				</span>
 				<span>{t("聊天")}</span>
 			</button>
 			<button
@@ -267,7 +282,7 @@ function MobileLayout(
 											resetKeys={[textRoomName, stageTab]}
 											title="文字频道加载失败"
 										>
-											<TextRoomPanel />
+											<MobileTextStage />
 										</ErrorBoundary>
 									</div>
 								)}
@@ -341,12 +356,27 @@ function ManageNavMobile() {
 function DesktopLayout(state: LayoutState) {
 	const {
 		isDomain,
+		isChat,
 		onOpenSettings,
 		settingsOpen,
 		splitDragRef,
 		splitWidth,
 		children,
 	} = state;
+
+	// 聊天页用独立卡片壳层；其他页面继续走原来的左栏 + 主区布局。
+	if (isChat) {
+		return (
+			<ChatDesktopLayout
+				onOpenSettings={onOpenSettings}
+				settingsOpen={settingsOpen}
+				splitDragRef={splitDragRef}
+				splitWidth={splitWidth}
+			>
+				{children}
+			</ChatDesktopLayout>
+		);
+	}
 
 	return (
 		<div className="flex h-full flex-1 overflow-hidden">
@@ -419,7 +449,13 @@ export default function Layout({ children }: { children: ReactNode }) {
 	// 键盘弹出时把聚焦输入框拉进可视区（iOS 原生内缩之外的安全网）。
 	useMobileKeyboard();
 
+	// 私聊未读角标要在任意页面都准确：进入应用外壳就预拉一次会话列表（失败静默）。
+	useEffect(() => {
+		void directMessageStore.loadConversations();
+	}, []);
+
 	const isDomain = location.pathname.startsWith("/domain");
+	const isChat = location.pathname.startsWith("/chat");
 	const isManage = location.pathname.startsWith("/manage");
 	const isHome =
 		location.pathname === "/" ||
@@ -499,6 +535,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
 	// 中栏可拖拽调宽（替代 cui-solid Split）
 	// 依赖 isMobile：桌面/移动切换会挂载/卸载分隔条，需要重新绑定
+	// biome-ignore lint/correctness/useExhaustiveDependencies: isChat 为有意触发器——聊天页与其他页的分隔条是不同 DOM 节点，路由切换后需重新绑定拖拽
 	useEffect(() => {
 		if (isMobile) return;
 		const handle = splitDragRef.current;
@@ -581,7 +618,8 @@ export default function Layout({ children }: { children: ReactNode }) {
 			handle.removeEventListener("keydown", onKeyDown);
 			stopDrag();
 		};
-	}, [isMobile]);
+		// isChat 让聊天页 / 其他页切换时在新挂载的分隔条上重新绑定拖拽
+	}, [isMobile, isChat]);
 
 	const leaveMobileStage = () => {
 		// 只收起舞台，不清房间状态：语音连接保持，左下状态条仍可回到通话
@@ -591,6 +629,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
 	const state: LayoutState = {
 		isDomain,
+		isChat,
 		isManage,
 		isHome,
 		isSettings,

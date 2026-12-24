@@ -51,10 +51,16 @@ function NotFound() {
 	return (
 		<div className="bg-background text-foreground flex min-h-[calc(100dvh-var(--mygo-titlebar-height,0px))] flex-col items-center justify-center gap-4">
 			<span className="text-primary text-xl font-semibold">GOSpeak</span>
+			<h1 className="text-foreground text-lg font-semibold">
+				{t("页面不存在")}
+			</h1>
 			<p className="text-muted-foreground text-sm">
 				{t("notFound.description")}
 			</p>
-			<a href="/" className="text-primary text-sm underline underline-offset-4">
+			<a
+				href="/"
+				className="text-primary focus-visible:ring-ring rounded-sm px-2 py-1 text-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+			>
 				{t("notFound.backHome")}
 			</a>
 		</div>

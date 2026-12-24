@@ -1,6 +1,6 @@
 import { Check, Radio } from "lucide-react";
 import type { SFUProvider } from "@gospeak/sfu-client/types";
-import type { SFUConfig } from "@gospeak/api-client/sfu";
+import type { EffectiveSFUConfig, SFUConfig } from "@gospeak/api-client/sfu";
 import { isProviderConfigured, PROVIDER_OPTIONS } from "./constants";
 import { t } from "@gospeak/i18n";
 
@@ -8,6 +8,8 @@ export interface ProviderCardGridProps {
 	activeProvider: SFUProvider;
 	selectedProvider?: SFUProvider;
 	providers: Array<Partial<SFUConfig> & { provider: SFUProvider }>;
+	/** 服务端实际生效配置（可能来自环境变量）：用于区分「DB 未配置」与「未运行」。 */
+	effective?: EffectiveSFUConfig;
 	disabled?: boolean;
 	onSelect: (provider: SFUProvider) => void;
 }
@@ -20,6 +22,7 @@ export default function ProviderCardGrid({
 	activeProvider,
 	selectedProvider,
 	providers,
+	effective,
 	disabled,
 	onSelect,
 }: ProviderCardGridProps) {
@@ -32,6 +35,18 @@ export default function ProviderCardGrid({
 				const configured = cfg
 					? isProviderConfigured(option.value, cfg)
 					: false;
+				// 实际生效配置由环境变量提供时，DB 里还是「未配置」但服务已在运行：
+				// 用 effective 判断是否真的在跑，避免同一张卡同时出现「未配置 + 运行中」。
+				const effectiveForProvider =
+					effective?.provider === option.value ? effective : undefined;
+				const envProvided =
+					!configured &&
+					!!effectiveForProvider &&
+					!!(
+						effectiveForProvider.livekit_host ||
+						effectiveForProvider.browser_server_url
+					);
+				const available = configured || envProvided;
 				const Icon = PROVIDER_ICONS[option.value];
 				return (
 					<button
@@ -72,9 +87,15 @@ export default function ProviderCardGrid({
 									</div>
 									<div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
 										<span
-											className={`inline-block size-1.5 rounded-full ${configured ? "bg-foreground/55" : "bg-foreground/25"}`}
+											className={`inline-block size-1.5 rounded-full ${available ? "bg-foreground/55" : "bg-foreground/25"}`}
 										/>
-										<span>{configured ? t("已配置") : t("未配置")}</span>
+										<span>
+											{configured
+												? t("已配置")
+												: envProvided
+													? t("由环境变量提供")
+													: t("未配置")}
+										</span>
 									</div>
 								</div>
 							</div>
@@ -90,7 +111,11 @@ export default function ProviderCardGrid({
 
 						<div className="flex min-h-4 items-center justify-between gap-2">
 							<span className="text-faint-foreground text-2xs">
-								{isActive ? t("运行中") : t("点击选择")}
+								{isActive
+									? available
+										? t("运行中")
+										: t("未运行")
+									: t("点击选择")}
 							</span>
 						</div>
 					</button>

@@ -180,6 +180,7 @@ export default function PlatformRolePanel({
 							/>
 							<button
 								type="button"
+								aria-label={t("创建角色")}
 								className={btnXs}
 								disabled={creating}
 								onClick={() => void handleCreate()}

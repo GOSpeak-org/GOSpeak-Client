@@ -221,14 +221,21 @@ export default function MemberSidebar(props: MemberSidebarProps) {
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: 面板禁用原生右键菜单，仅阻止默认行为
 		<div
-			className={`relative flex h-full flex-col overflow-hidden shrink-0 ${
+			className={`relative flex h-full shrink-0 flex-col overflow-hidden ${
 				fullWidth
 					? "w-full border-0"
-					: `border-border w-52 border-l${chatMode ? " ml-auto" : ""}`
+					: chatMode
+						? // 聊天页：成员栏是独立卡片（与聊天主区之间留 10px 间距）
+							"border-border bg-card w-52 rounded-xl border shadow-sm"
+						: "border-border w-52 border-l"
 			}`}
 			onContextMenu={chatMode ? undefined : (event) => event.preventDefault()}
 		>
-			<div className="border-border text-muted-foreground flex h-10 items-center border-b px-3 text-xs font-bold">
+			<div
+				className={`border-border text-muted-foreground flex items-center border-b px-3 text-xs font-bold ${
+					chatMode ? "h-14" : "h-10"
+				}`}
+			>
 				{t("成员 (")}
 				{roster.total})
 			</div>

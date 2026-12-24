@@ -30,6 +30,19 @@ export function isSameOriginRedirect(
 }
 
 /**
+ * 记住登录后要回跳的站内地址（登录成功时由 takeStoredRedirect 读取并清除）。
+ * 用于非路由守卫主动送用户去登录页的场景（例如邀请落地页的「已有账号？登录」）。
+ */
+export function storeRedirect(path: string): void {
+	if (!isSameOriginRedirect(path)) return;
+	try {
+		sessionStorage.setItem(REDIRECT_STORAGE_KEY, path);
+	} catch {
+		// 隐私模式等场景 sessionStorage 不可写：跳过回跳，不影响去登录页
+	}
+}
+
+/**
  * 取出登录/注册成功后要跳回的目标：读取后立即清除（保持既有行为，
  * 避免同一次跳转被重放），不合法一律回退 "/"。
  */

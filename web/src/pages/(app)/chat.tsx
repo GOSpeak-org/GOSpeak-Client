@@ -48,8 +48,10 @@ export function ChatPage() {
 	}
 
 	return (
-		<div className="flex h-full w-full flex-row">
-			<ChatWindow />
+		<div className="flex h-full min-h-0 w-full flex-row gap-2.5">
+			<div className="border-border bg-card flex h-full min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border shadow-sm">
+				<ChatWindow />
+			</div>
 			<MemberSidebar mode="chat" onStartChat={onStartChat} />
 		</div>
 	);

@@ -63,6 +63,10 @@ const SERVER_MESSAGE_ZH: Record<string, string> = {
 	"nickname is too long": "昵称过长",
 	"email and email_code are required":
 		"该服务器已开启邮箱验证，请填写邮箱与验证码",
+	"email verification is not configured":
+		"服务器尚未配置邮箱验证，暂时无法通过邮箱重置密码，请联系管理员",
+	"invalid verification code": "验证码无效或已过期",
+	"verification code is invalid or expired": "验证码无效或已过期",
 	"password must be at least 8 characters": "密码至少 8 位",
 	"domain_uuid and user_uuid are required": "缺少必要的参数",
 };

@@ -88,10 +88,12 @@ export async function resetPassword(
 	email: string,
 	code: string,
 	newPassword: string,
+	opts?: { skipErrorToast?: boolean },
 ): Promise<void> {
 	await apiClient.post({
 		url: "/api/v1/auth/reset_password",
 		data: { email, code, new_password: newPassword },
+		skipErrorToast: opts?.skipErrorToast,
 	});
 }
 
