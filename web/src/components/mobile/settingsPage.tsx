@@ -1,6 +1,12 @@
 import { Button } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, LogOut, Palette, UserRound } from "lucide-react";
+import {
+	ArrowLeft,
+	ChevronDown,
+	LogOut,
+	Palette,
+	UserRound,
+} from "lucide-react";
 import { useState } from "react";
 import { inMobile } from "@gospeak/mobile-capabilities";
 import ServerUrlField from "@/components/common/serverUrlField";
@@ -39,7 +45,7 @@ export default function SettingsPage() {
 
 	return (
 		<div className="flex h-full flex-col overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-			<header className="border-border bg-card sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b px-2">
+			<header className="border-border bg-card sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-2">
 				<button
 					type="button"
 					aria-label={t("返回")}
@@ -52,7 +58,7 @@ export default function SettingsPage() {
 			</header>
 
 			<div className="flex flex-col gap-3 p-3">
-				<section className="bg-card border-border rounded-lg border p-4">
+				<section className="bg-card border-border rounded-xl border shadow-sm p-4">
 					<h2 className="mb-3 text-sm font-semibold">{t("服务器")}</h2>
 					<ServerUrlField
 						mobile={mobile}
@@ -65,7 +71,7 @@ export default function SettingsPage() {
 					</p>
 				</section>
 
-				<section className="bg-card border-border rounded-lg border p-4">
+				<section className="bg-card border-border rounded-xl border shadow-sm p-4">
 					<h2 className="mb-3 text-sm font-semibold">{t("外观")}</h2>
 					<div className="text-muted-foreground flex items-center gap-2 text-sm">
 						<Palette size={16} />
@@ -76,25 +82,33 @@ export default function SettingsPage() {
 					</div>
 				</section>
 
-				<details className="bg-card border-border rounded-lg border">
-					<summary className="cursor-pointer px-4 py-3 text-sm font-semibold select-none">
-						{t("音频设备")}
+				<details className="bg-card border-border rounded-xl border shadow-sm">
+					<summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold select-none [&::-webkit-details-marker]:hidden">
+						<span>{t("音频设备")}</span>
+						<ChevronDown
+							size={16}
+							className="text-muted-foreground shrink-0 transition-transform group-open:rotate-180"
+						/>
 					</summary>
 					<div className="border-border border-t p-4">
 						<AudioPanel />
 					</div>
 				</details>
 
-				<details className="bg-card border-border rounded-lg border">
-					<summary className="cursor-pointer px-4 py-3 text-sm font-semibold select-none">
-						{t("语音行为")}
+				<details className="bg-card border-border rounded-xl border shadow-sm">
+					<summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold select-none [&::-webkit-details-marker]:hidden">
+						<span>{t("语音行为")}</span>
+						<ChevronDown
+							size={16}
+							className="text-muted-foreground shrink-0 transition-transform group-open:rotate-180"
+						/>
 					</summary>
 					<div className="border-border border-t p-4">
 						<VoicePanel />
 					</div>
 				</details>
 
-				<section className="bg-card border-border rounded-lg border p-4">
+				<section className="bg-card border-border rounded-xl border shadow-sm p-4">
 					<h2 className="mb-3 text-sm font-semibold">{t("账号")}</h2>
 					<div className="flex items-center gap-3">
 						<UserRound className="text-muted-foreground" size={32} />

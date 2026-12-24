@@ -1,4 +1,5 @@
 import { createPush } from "@gospeak/mobile-capabilities";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AboutContent } from "@/components/modal/settingModal/tab_item/about";
 import { t } from "@gospeak/i18n";
@@ -81,9 +82,13 @@ function AutoStartGuide() {
 
 export default function AppSettingsSection() {
 	return (
-		<details className="bg-card border-border rounded-lg border">
-			<summary className="cursor-pointer px-4 py-3 text-sm font-semibold select-none">
-				{t("应用设置")}
+		<details className="bg-card border-border group rounded-xl border shadow-sm">
+			<summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold select-none [&::-webkit-details-marker]:hidden">
+				<span>{t("应用设置")}</span>
+				<ChevronDown
+					size={16}
+					className="text-muted-foreground shrink-0 transition-transform group-open:rotate-180"
+				/>
 			</summary>
 			<div className="border-border border-t p-4">
 				<AboutContent />

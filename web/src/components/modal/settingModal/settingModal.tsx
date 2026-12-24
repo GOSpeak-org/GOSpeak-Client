@@ -4,7 +4,16 @@ import {
 	DialogContent,
 	DialogTitle,
 } from "@gospeak/components";
-import { Info, Link2, Mic, Monitor, Palette, Volume2, X } from "lucide-react";
+import {
+	Info,
+	Link2,
+	Mic,
+	Monitor,
+	Palette,
+	Settings as SettingsIcon,
+	Volume2,
+	X,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import { TABS } from "./tab_item";
@@ -60,13 +69,16 @@ export default function SettingModal({
 				showClose={false}
 				className="surface-glass flex h-[100dvh] w-full max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 @container sm:h-[min(90dvh,820px)] sm:w-[calc(100vw-8rem)] sm:max-w-7xl sm:rounded-2xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
 			>
-				<div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
+				<div className="border-border flex h-14 shrink-0 items-center gap-2 border-b px-4">
+					<span className="bg-muted text-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
+						<SettingsIcon size={16} />
+					</span>
 					<DialogTitle className="text-base font-semibold">
 						{t("设置")}
 					</DialogTitle>
 					<Button
 						variant="ghost"
-						className="size-9 shrink-0 rounded-full p-0"
+						className="hover:bg-selected ml-auto size-9 shrink-0 rounded-md p-0"
 						onClick={onClose}
 						aria-label={t("关闭设置")}
 					>
@@ -81,10 +93,22 @@ export default function SettingModal({
 								<button
 									key={tab.id}
 									type="button"
-									className={`hover:bg-muted flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 transition-colors @3xl:h-11 @3xl:justify-start @3xl:gap-2 ${activeTab === index ? "bg-card shadow-sm" : ""}`}
+									aria-current={activeTab === index ? "page" : undefined}
+									className={`relative flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 transition-colors @3xl:h-11 @3xl:justify-start @3xl:gap-2 ${activeTab === index ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:bg-selected hover:text-foreground"}`}
 									onClick={() => setActiveTab(index)}
 								>
-									<Icon className="opacity-80" size={16} />
+									{activeTab === index && (
+										<span
+											aria-hidden="true"
+											className="bg-primary absolute top-1/2 left-0.5 hidden h-4 w-0.5 -translate-y-1/2 rounded-full @3xl:block"
+										/>
+									)}
+									<Icon
+										className={
+											activeTab === index ? "text-primary" : "opacity-80"
+										}
+										size={16}
+									/>
 									<span className="text-xs whitespace-nowrap @3xl:text-sm">
 										{tab.label}
 									</span>
@@ -92,7 +116,7 @@ export default function SettingModal({
 							);
 						})}
 					</aside>
-					<div className="bg-card @container min-w-0 flex-1 overflow-auto">
+					<div className="bg-muted @container min-w-0 flex-1 overflow-auto">
 						{(() => {
 							const Active = TABS[activeTab]?.component;
 							return Active ? <Active key={TABS[activeTab]?.id} /> : null;
