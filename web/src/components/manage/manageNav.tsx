@@ -7,7 +7,6 @@ import {
 	LogIn,
 	Mail,
 	Megaphone,
-	Package,
 	ShieldCheck,
 	ServerCog,
 	Users,
@@ -26,8 +25,7 @@ type ManagePath =
 	| "email"
 	| "monitor"
 	| "oauth"
-	| "announcements"
-	| "plugins";
+	| "announcements";
 
 type ManageTab = {
 	path: ManagePath;
@@ -108,13 +106,6 @@ export const MANAGE_TABS: ManageTab[] = [
 		label: t("公告"),
 		icon: Megaphone,
 		permissions: ["announcement:manage", "domain:manage"],
-	},
-	{
-		path: "plugins",
-		to: "/manage/plugins",
-		label: t("插件"),
-		icon: Package,
-		permissions: ["role:manage"],
 	},
 	{
 		path: "monitor",

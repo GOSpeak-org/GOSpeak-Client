@@ -1,5 +1,0 @@
-plugin_id: com.gospeak.message-logger
-name: 消息日志插件
-version: 1.0.0
-runtime: node
-command: ["node", "index.js"]

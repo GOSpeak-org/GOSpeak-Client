@@ -37,7 +37,6 @@ const AnnouncementsPage = pageOf(
 const StoragePage = pageOf(() => import("@/pages/(app)/manage/storage"));
 const EmailPage = pageOf(() => import("@/pages/(app)/manage/email"));
 const SFUPage = pageOf(() => import("@/pages/(app)/manage/sfu"));
-const PluginsPage = pageOf(() => import("@/pages/(app)/manage/plugins"));
 
 /** key 是精确 pathname（KeepAliveOutlet 的约束）。 */
 export const MANAGE_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
@@ -52,5 +51,4 @@ export const MANAGE_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
 	"/manage/storage": <StoragePage />,
 	"/manage/email": <EmailPage />,
 	"/manage/sfu": <SFUPage />,
-	"/manage/plugins": <PluginsPage />,
 };

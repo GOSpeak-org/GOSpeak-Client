@@ -1,5 +1,0 @@
-plugin_id: com.gospeak.welcome
-name: 欢迎插件
-version: 1.0.0
-runtime: node
-command: ["node", "index.js"]
