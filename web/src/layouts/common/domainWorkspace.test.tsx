@@ -8,6 +8,10 @@ import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
 import DomainWorkspace from "./domainWorkspace";
 
+const viewport = vi.hoisted(() => ({ wide: false }));
+vi.mock("@/hooks/useWideViewport", () => ({
+	useWideViewport: () => viewport.wide,
+}));
 vi.mock("@/components/room/roomDetail", () => ({
 	default: () => <div data-testid="voice-stage" />,
 }));
@@ -30,10 +34,12 @@ const room: RoomInfo = {
 };
 
 beforeEach(() => {
+	viewport.wide = false;
 	useDomainStore.setState({ currentDomainUUID: null });
 	useWorkspaceUiStore.setState({
 		chatOpen: true,
 		membersOpen: false,
+		membersDrawerOpen: false,
 		chatFullscreen: false,
 	});
 	useTextRoomStore.setState({ textRoom: null, textRoomName: null });
@@ -128,5 +134,53 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		expect(document.querySelectorAll("header")).toHaveLength(1);
 		expect(screen.getByText("3 / 8 人")).toBeTruthy();
 		expect(screen.getByTestId("voice-stage")).toBeTruthy();
+	});
+});
+
+describe("DomainWorkspace / 成员栏断点（R4-1）", () => {
+	it("紧凑模式（768–1023px）：持久化 membersOpen=true 不自动弹抽屉，顶栏成员按钮开关抽屉", () => {
+		viewport.wide = false;
+		useWorkspaceUiStore.setState({
+			membersOpen: true,
+			membersDrawerOpen: false,
+		});
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "general",
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		// 常驻成员栏不渲染；抽屉默认收起
+		expect(screen.queryByTestId("member-sidebar")).toBeNull();
+		const toggle = screen.getByRole("button", { name: "显示成员列表" });
+		expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+		fireEvent.click(toggle);
+		expect(useWorkspaceUiStore.getState().membersDrawerOpen).toBe(true);
+		expect(screen.getByRole("dialog", { name: "成员" })).toBeTruthy();
+		expect(screen.getByTestId("member-sidebar")).toBeTruthy();
+	});
+
+	it("宽屏（≥1024px）：按持久化偏好渲染常驻成员栏，不渲染抽屉", () => {
+		viewport.wide = true;
+		useWorkspaceUiStore.setState({
+			membersOpen: true,
+			membersDrawerOpen: false,
+		});
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "general",
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		expect(screen.getByTestId("member-sidebar")).toBeTruthy();
+		expect(screen.queryByRole("dialog", { name: "成员" })).toBeNull();
+		const toggle = screen.getByRole("button", { name: "显示成员列表" });
+		expect(toggle.getAttribute("aria-expanded")).toBe("true");
+		fireEvent.click(toggle);
+		expect(useWorkspaceUiStore.getState().membersOpen).toBe(false);
+		expect(screen.queryByTestId("member-sidebar")).toBeNull();
 	});
 });

@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import VoiceStatusBar from "@/components/room/VoiceStatusBar";
 import UserBar from "@/components/userBar";
 import DynamicRender from "./dynamicRender";
@@ -39,7 +39,7 @@ export default function CardDesktopLayout({
 }: CardDesktopLayoutProps) {
 	return (
 		<div className="flex h-full min-h-0 flex-1 overflow-hidden">
-			<div className="bg-muted flex h-full min-h-0 flex-1 px-2.5 pt-1 pb-2.5">
+			<div className="bg-muted flex h-full min-h-0 min-w-0 flex-1 px-2.5 pt-1 pb-2.5">
 				<div className="border-border bg-card mr-2.5 h-full shrink-0 overflow-hidden rounded-xl border shadow-sm">
 					<Sidebar
 						onOpenSettings={onOpenSettings}
@@ -47,8 +47,9 @@ export default function CardDesktopLayout({
 					/>
 				</div>
 				<div
-					className="border-border bg-card flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-xl border shadow-sm"
-					style={{ width: splitWidth }}
+					// 宽屏按用户拖拽宽度；紧凑桌面（<1024px）收窄到 240–32vw，给主区让出空间（R3-5）
+					className="border-border bg-card flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-xl border shadow-sm w-[var(--split-width)] max-lg:mr-2.5 max-lg:w-[clamp(240px,32vw,var(--split-width))]"
+					style={{ "--split-width": splitWidth } as CSSProperties}
 				>
 					<div className="min-h-0 flex-1">
 						<DynamicRender />
@@ -65,7 +66,7 @@ export default function CardDesktopLayout({
 					aria-valuemax={MAX_SPLIT_WIDTH}
 					aria-label="拖动调整列表宽度"
 					tabIndex={0}
-					className="group flex w-2.5 shrink-0 cursor-col-resize touch-none items-stretch justify-center focus-visible:outline-none"
+					className="group hidden w-2.5 shrink-0 cursor-col-resize touch-none items-stretch justify-center focus-visible:outline-none lg:flex"
 					title="拖动调整列表宽度（←/→ 微调，Shift 加速）"
 				>
 					<span className="group-hover:bg-primary group-focus-visible:bg-primary w-0.5 rounded-full transition-colors" />

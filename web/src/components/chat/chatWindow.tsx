@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import ChatEmptyState from "@/components/chat/chatEmptyState";
 import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
+import MembersToggleButton from "@/components/memberSidebar/membersToggleButton";
 import { useMemberRoster } from "@/hooks/useMemberRoster";
 import {
 	directMessageStore,
@@ -184,7 +185,15 @@ function buildRows(list: PrivateMessageView[]): Row[] {
 	return rows;
 }
 
-export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
+export default function ChatWindow({
+	onBack,
+	membersOpen,
+	onToggleMembers,
+}: {
+	onBack?: () => void;
+	membersOpen?: boolean;
+	onToggleMembers?: () => void;
+} = {}) {
 	const active = useDirectMessageStore((s) => s.activeConversationID);
 	const conversations = useDirectMessageStore((s) => s.conversations);
 	const messages = useDirectMessageStore((s) =>
@@ -282,6 +291,14 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 					<span className="text-foreground truncate text-sm font-semibold">
 						{t("选择一个会话")}
 					</span>
+					{onToggleMembers && (
+						<div className="ml-auto flex items-center">
+							<MembersToggleButton
+								open={!!membersOpen}
+								onToggle={onToggleMembers}
+							/>
+						</div>
+					)}
 				</header>
 				<ChatEmptyState />
 			</div>
@@ -325,6 +342,12 @@ export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 						<div className="text-muted-foreground text-2xs">{t("在线")}</div>
 					)}
 				</div>
+				{onToggleMembers && (
+					<MembersToggleButton
+						open={!!membersOpen}
+						onToggle={onToggleMembers}
+					/>
+				)}
 			</header>
 
 			<div

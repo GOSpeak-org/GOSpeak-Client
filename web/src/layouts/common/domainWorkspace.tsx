@@ -1,12 +1,14 @@
 import { Headphones } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
+import MembersDrawer from "@/components/memberSidebar/membersDrawer";
 import MemberSidebar from "@/components/memberSidebar/memberSidebar";
 import { visibleRoomsForDomain } from "@/components/room/roomListUtils";
 import RoomDetail from "@/components/room/roomDetail";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import ChannelHeader from "@/layouts/common/channelHeader";
 import { useTextRoomStore } from "@/stores/textRoomStore";
+import { useMembersPanel } from "@/hooks/useMembersPanel";
 import { t } from "@gospeak/i18n";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
@@ -42,7 +44,11 @@ export default function DomainWorkspace({
 	const chatOpen = useWorkspaceUiStore((s) => s.chatOpen);
 	const chatHeight = useWorkspaceUiStore((s) => s.chatHeight);
 	const setChatHeight = useWorkspaceUiStore((s) => s.setChatHeight);
-	const membersOpen = useWorkspaceUiStore((s) => s.membersOpen);
+	const {
+		isOverlay: membersOverlay,
+		open: membersOpen,
+		setOpen: setMembersOpen,
+	} = useMembersPanel();
 	const chatFullscreen = useWorkspaceUiStore((s) => s.chatFullscreen);
 
 	const selectedRoom = useSocketStore((s) => s.selectedRoomInfo);
@@ -192,7 +198,7 @@ export default function DomainWorkspace({
 
 	return (
 		<div
-			className="flex h-full min-h-0 w-full flex-1 gap-2.5"
+			className="flex h-full min-h-0 w-full min-w-0 flex-1 gap-2.5"
 			style={{ display: isDomain ? undefined : "none" }}
 		>
 			{/* 主工作区：独立卡片（与聊天页同一套卡片外壳） */}
@@ -277,10 +283,19 @@ export default function DomainWorkspace({
 				</div>
 			</div>
 
-			{/* 成员列表：原组件、原位置、原宽度，从顶部开始 */}
-			{membersOpen && !mobileHideMembers && (
+			{/* 成员列表：宽屏（≥1024px）常驻侧栏；768–1023px 紧凑模式改右侧抽屉（R4-1 / R3-5） */}
+			{!membersOverlay && membersOpen && !mobileHideMembers && (
 				<ErrorBoundary name="member-sidebar" title={t("成员列表加载失败")}>
 					<MemberSidebar mode="room" />
+				</ErrorBoundary>
+			)}
+			{membersOverlay && !mobileHideMembers && (
+				<ErrorBoundary name="member-drawer" title={t("成员列表加载失败")}>
+					<MembersDrawer
+						open={membersOpen}
+						onOpenChange={setMembersOpen}
+						mode="room"
+					/>
 				</ErrorBoundary>
 			)}
 		</div>

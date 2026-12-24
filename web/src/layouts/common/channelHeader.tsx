@@ -3,12 +3,13 @@ import {
 	Headphones,
 	MessageSquare,
 	Settings,
-	Users,
 	Volume2,
 	X,
 } from "lucide-react";
 import NotificationButton from "@/components/common/notificationButton";
+import MembersToggleButton from "@/components/memberSidebar/membersToggleButton";
 import ChannelSearch from "@/components/textRoom/channelSearch";
+import { useMembersPanel } from "@/hooks/useMembersPanel";
 import { iconButtonClass } from "@/layouts/common/iconButtonClass";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { t } from "@gospeak/i18n";
@@ -36,9 +37,8 @@ export default function ChannelHeader({
 	onOpenSettings,
 }: ChannelHeaderProps) {
 	const chatOpen = useWorkspaceUiStore((s) => s.chatOpen);
-	const membersOpen = useWorkspaceUiStore((s) => s.membersOpen);
+	const { open: membersOpen, toggle: toggleMembers } = useMembersPanel();
 	const toggleChat = useWorkspaceUiStore((s) => s.toggleChat);
-	const toggleMembers = useWorkspaceUiStore((s) => s.toggleMembers);
 	const textRoom = useTextRoomStore((s) => s.textRoom);
 	const textRoomName = useTextRoomStore((s) => s.textRoomName);
 	const threadParent = useTextRoomUiStore((s) => s.threadParent);
@@ -87,17 +87,7 @@ export default function ChannelHeader({
 						<MessageSquare size={16} />
 					</button>
 				)}
-				<button
-					type="button"
-					className={iconButtonClass}
-					data-active={membersOpen}
-					onClick={toggleMembers}
-					title={t("显示成员列表")}
-					aria-label={t("显示成员列表")}
-					aria-pressed={membersOpen}
-				>
-					<Users size={16} />
-				</button>
+				<MembersToggleButton open={membersOpen} onToggle={toggleMembers} />
 				<NotificationButton />
 				{onOpenSettings && (
 					<button

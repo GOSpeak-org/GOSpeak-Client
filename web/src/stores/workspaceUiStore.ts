@@ -64,8 +64,10 @@ interface WorkspaceUiState {
 	chatOpen: boolean;
 	/** 文字聊天区高度（px），拖动分隔条时更新 */
 	chatHeight: number;
-	/** 成员侧栏是否可见 */
+	/** 桌面宽屏（≥1024px）成员侧栏是否可见（持久化偏好） */
 	membersOpen: boolean;
+	/** 紧凑模式（768–1023px）成员抽屉是否打开；不持久化 */
+	membersDrawerOpen: boolean;
 	/** 文字聊天区是否全屏（铺满整个主工作区，暂时让出语音舞台） */
 	chatFullscreen: boolean;
 	/**
@@ -83,6 +85,9 @@ interface WorkspaceUiState {
 	setChatHeight: (height: number) => void;
 	toggleChatFullscreen: () => void;
 	toggleMembers: () => void;
+	setMembersDrawerOpen: (open: boolean) => void;
+	toggleMembersDrawer: () => void;
+	closeMembersDrawer: () => void;
 }
 
 export const useWorkspaceUiStore = create<WorkspaceUiState>((set) => ({
@@ -91,6 +96,8 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>((set) => ({
 	chatOpen: false,
 	chatHeight: loadChatHeight(),
 	membersOpen: loadMembersOpen(),
+	// 抽屉默认关闭且不持久化：避免窄屏一进页面就被遮罩盖住主区
+	membersDrawerOpen: false,
 	chatFullscreen: false,
 	voiceFocusNonce: 0,
 	showVoice: () => set({ stage: "voice" }),
@@ -121,4 +128,9 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>((set) => ({
 			}
 			return { membersOpen };
 		}),
+	setMembersDrawerOpen: (open) => set({ membersDrawerOpen: open }),
+	toggleMembersDrawer: () =>
+		set((s) => ({ membersDrawerOpen: !s.membersDrawerOpen })),
+	closeMembersDrawer: () =>
+		set((s) => (s.membersDrawerOpen ? { membersDrawerOpen: false } : s)),
 }));

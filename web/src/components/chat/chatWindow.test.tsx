@@ -174,3 +174,34 @@ describe("ChatWindow private messages", () => {
 		expect(screen.getAllByText("09:05").length).toBe(2);
 	});
 });
+
+describe("ChatWindow members toggle", () => {
+	it("传入 onToggleMembers 时在会话顶栏渲染成员开关并回调", () => {
+		const onToggleMembers = vi.fn();
+		render(
+			<ChatWindow membersOpen={false} onToggleMembers={onToggleMembers} />,
+		);
+
+		const toggle = screen.getByRole("button", { name: "显示成员列表" });
+		expect(toggle.getAttribute("aria-expanded")).toBe("false");
+		toggle.click();
+		expect(onToggleMembers).toHaveBeenCalledTimes(1);
+	});
+
+	it("空态顶栏也渲染成员开关；未传时不渲染（移动端不受影响）", () => {
+		const onToggleMembers = vi.fn();
+		mocks.activeConversationID = null;
+		const { unmount } = render(
+			<ChatWindow membersOpen onToggleMembers={onToggleMembers} />,
+		);
+		expect(
+			screen
+				.getByRole("button", { name: "显示成员列表" })
+				.getAttribute("aria-expanded"),
+		).toBe("true");
+		unmount();
+
+		render(<ChatWindow />);
+		expect(screen.queryByRole("button", { name: "显示成员列表" })).toBeNull();
+	});
+});
