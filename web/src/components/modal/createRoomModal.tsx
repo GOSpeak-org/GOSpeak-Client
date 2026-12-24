@@ -145,29 +145,32 @@ export default function CreateRoomModal({
 			});
 			await onCreated?.(payload);
 
-			connect();
-			socketStore.selectRoom({
-				id: room.id,
-				uuid: room.uuid,
-				name: room.name,
-				domain_uuid: payload.domainUUID,
-				has_password: !!payload.password,
-				description: room.description,
-				limit: room.limit,
-				audio_only: room.audio_only,
-				allow_audience: room.allow_audience,
-				type: room.type,
-				members: [],
-				count: 0,
-				created_at: Date.now(),
-			});
 			socketStore.listRooms();
 			toast.success(t("已创建房间: {{p0}}", { p0: payload.name }));
 			onClose();
 
-			if (payload.joinAfterCreate) {
-				navigate({ to: "/domain/$domainUUID", params: { domainUUID: duuid } });
+			// 开关「创建后进入域页」决定后续动作：
+			// 开 = 只创建并留在域页（不拉信令、不选房，语音服务异常也不影响创建结果）；
+			// 关 = 直接进房（选中新房间并跳转，由房间页发起加入）。
+			if (!payload.joinAfterCreate) {
+				connect();
+				socketStore.selectRoom({
+					id: room.id,
+					uuid: room.uuid,
+					name: room.name,
+					domain_uuid: payload.domainUUID,
+					has_password: !!payload.password,
+					description: room.description,
+					limit: room.limit,
+					audio_only: room.audio_only,
+					allow_audience: room.allow_audience,
+					type: room.type,
+					members: [],
+					count: 0,
+					created_at: Date.now(),
+				});
 			}
+			navigate({ to: "/domain/$domainUUID", params: { domainUUID: duuid } });
 		} catch (error) {
 			console.error("[Room] create failed:", error);
 			toastActionError(error, t("创建房间失败"));

@@ -2,6 +2,8 @@
 
 GOSpeak 插件 JS SDK。插件作者只需调用 `createPlugin()`，无需接触 gRPC、proto、端口或凭据文件。
 
+SDK 面向由宿主直接执行的插件进程：插件在 `metadata.yaml` 声明 `runtime` 与 `command`（`command[0]` 必须等于 `runtime`），宿主按统一默认路径 `/opt/gospeak/runtimes/node/bin/node`（或部署层 `runtimes.yaml` 覆盖）解析解释器并注入 `GOSPEAK_PLUGIN_CREDENTIAL`；插件不自带解释器，也不依赖宿主 PATH。
+
 ## 用法
 
 ```js

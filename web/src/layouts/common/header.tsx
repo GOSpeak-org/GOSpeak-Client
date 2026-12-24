@@ -22,19 +22,23 @@ export default function Header() {
 	}, []);
 
 	return (
-		<div className="bg-muted surface-glass text-foreground flex select-none items-center justify-between overflow-hidden px-2 py-0.5 text-xs">
-			<div className="flex flex-1 items-center gap-1.5">
+		<div className="bg-muted surface-glass text-foreground flex select-none items-center justify-between gap-2 overflow-hidden px-2 py-0.5 text-xs">
+			{/* 窄屏隐藏字标文案，只留图标，把宽度让给标题 */}
+			<div className="flex shrink-0 items-center gap-1.5">
 				<img
 					src="/favicon-256.png"
 					alt="GOSpeak"
 					className="border-foreground/10 size-4 rounded-sm border"
 				/>
-				<span className="text-xs font-bold tracking-tight">
+				<span className="hidden text-xs font-bold tracking-tight sm:inline">
 					GO<span className="text-primary">Speak</span>
 				</span>
 			</div>
-			<div className="flex items-center justify-center">{title}</div>
-			<div className="flex flex-1 items-center justify-end gap-1.5">
+			{/* 标题是唯一可收缩项：过长省略而不是把右侧状态/按钮挤到换行重叠 */}
+			<div className="flex min-w-0 flex-1 items-center justify-center">
+				<span className="truncate text-xs font-medium">{title}</span>
+			</div>
+			<div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
 				<ConnectionIndicator />
 				<NotificationButton />
 				<LanguageSwitcher />
@@ -47,7 +51,7 @@ export default function Header() {
 								onClick={() => toggleDark()}
 								aria-label={isDark ? "切换到浅色" : "切换到深色"}
 							>
-								<span className="text-muted-foreground text-xs">
+								<span className="text-muted-foreground hidden text-xs sm:inline">
 									{isDark ? "深色" : "浅色"}
 								</span>
 								{isDark ? (

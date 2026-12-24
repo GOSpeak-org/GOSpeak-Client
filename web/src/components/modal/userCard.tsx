@@ -6,6 +6,7 @@ import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { useUserStore } from "@/stores/userStore";
 import { toastActionError } from "@/utils/toast";
+import { roleLabel } from "@/utils/roleLabel";
 import { t } from "@gospeak/i18n";
 
 interface UserCardProps {
@@ -117,7 +118,7 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 						</div>
 					)}
 					<div className="text-faint-foreground text-xs">
-						{user?.role ?? ""}
+						{roleLabel(user?.role)}
 					</div>
 				</div>
 			</div>

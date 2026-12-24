@@ -275,3 +275,52 @@ describe("MessageList 虚拟列表 key", () => {
 		expect(harness.setStateSpy).not.toHaveBeenCalled();
 	});
 });
+
+describe("MessageList 连续同作者消息合并", () => {
+	it("同一作者连续消息（不论间隔多久）共享一条头像与名字", () => {
+		chatState.messages = [
+			message("g-1", "第一句", "2026-01-02T09:00:00.000Z"),
+			message("g-2", "第二句", "2026-01-02T09:01:00.000Z"),
+			message("g-3", "半小时后再说", "2026-01-02T09:30:00.000Z"),
+		];
+		render(<MessageList />);
+
+		expect(screen.getByText("第一句")).toBeTruthy();
+		expect(screen.getByText("第二句")).toBeTruthy();
+		expect(screen.getByText("半小时后再说")).toBeTruthy();
+		expect(screen.getAllByText("Alice")).toHaveLength(1);
+		expect(screen.getAllByRole("img", { name: "Alice" })).toHaveLength(1);
+	});
+
+	it("换了作者就重新显示头像与名字", () => {
+		chatState.messages = [
+			message("g-1", "Alice 说", "2026-01-02T09:00:00.000Z"),
+			{
+				...message("g-2", "Bob 说", "2026-01-02T09:01:00.000Z"),
+				author_id: "bob",
+				author_uuid: "u-bob",
+				author_name: "Bob",
+			},
+			{
+				...message("g-3", "Bob 又说", "2026-01-02T09:02:00.000Z"),
+				author_id: "bob",
+				author_uuid: "u-bob",
+				author_name: "Bob",
+			},
+		];
+		render(<MessageList />);
+
+		expect(screen.getAllByText("Alice")).toHaveLength(1);
+		expect(screen.getAllByText("Bob")).toHaveLength(1);
+	});
+
+	it("跨天：日期分隔后的第一条重新显示头像与名字", () => {
+		chatState.messages = [
+			message("g-1", "前一天最后一句", "2026-01-02T09:00:00.000Z"),
+			message("g-2", "后一天第一句", "2026-01-04T09:00:00.000Z"),
+		];
+		render(<MessageList />);
+
+		expect(screen.getAllByText("Alice")).toHaveLength(2);
+	});
+});

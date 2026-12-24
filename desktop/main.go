@@ -74,7 +74,7 @@ func main() {
 	registerDeepLink()
 	startupMark("deep link registered")
 
-	// 精简菜单栏：macOS 只留必需的 App / Edit，Windows / Linux 移除整个菜单栏。
+	// 精简菜单栏：macOS 只留 App 菜单（Cmd+Q），Windows / Linux 移除整个菜单栏。
 	configureAppMenu()
 
 	mygo.App.WhenReady(func() {

@@ -11,7 +11,7 @@ import ConfirmModal from "@/components/common/ConfirmModal";
 import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
 import { useUserStore } from "@/stores/userStore";
 import type { MessageDTO } from "@/types/message";
-import { formatMessageTime } from "@/utils/chatTime";
+import { formatClock } from "@/utils/chatTime";
 import MarkdownText from "./MarkdownText";
 import ReactionBar from "./ReactionBar";
 import { t } from "@gospeak/i18n";
@@ -20,6 +20,8 @@ interface MessageItemProps {
 	msg?: MessageDTO;
 	loading?: boolean;
 	coarsePointer: boolean;
+	/** 连续同作者消息的续行：不重复头像与名字，hover 时在左侧露出时间 */
+	compact?: boolean;
 	/** 由 MessageList 按 visibleMessages 一次性预建；回复引用 O(1) 命中。 */
 	messageByUuid?: Map<string, MessageDTO>;
 	onReply?: (uuid: string) => void;
@@ -31,6 +33,7 @@ function MessageItem({
 	msg,
 	loading,
 	coarsePointer,
+	compact = false,
 	messageByUuid,
 	onReply,
 	onOpenThread,
@@ -72,7 +75,7 @@ function MessageItem({
 		? messageByUuid?.get(msg.reply_to)
 		: undefined;
 
-	const time = formatMessageTime(msg.created_at);
+	const clock = formatClock(msg.created_at);
 
 	if (msg.deleted) {
 		return (
@@ -87,9 +90,9 @@ function MessageItem({
 
 	return (
 		<div
-			className={`hover:bg-muted group relative py-1 pr-4 pl-[72px] leading-[1.375rem] ${
-				isFailed ? "bg-destructive/5" : ""
-			}`}
+			className={`group relative rounded-md py-1 pr-4 pl-[72px] leading-[1.375rem] hover:bg-muted/60 ${
+				compact ? "pt-0.5" : ""
+			} ${isFailed ? "bg-destructive/5" : ""}`}
 		>
 			{replyMessage && (
 				<button
@@ -107,36 +110,47 @@ function MessageItem({
 				</button>
 			)}
 
-			<Avatar
-				src={avatarUrl || undefined}
-				name={displayName}
-				alt={displayName}
-				className="absolute top-1 left-4 size-10"
-				textClass="text-sm"
-			/>
+			{!compact && (
+				<>
+					<Avatar
+						src={avatarUrl || undefined}
+						name={displayName}
+						alt={displayName}
+						className="absolute top-1 left-4 size-10"
+						textClass="text-sm"
+					/>
 
-			<div className="flex items-baseline gap-2">
-				<span className="text-foreground hover:underline cursor-pointer text-sm font-semibold">
-					{displayName}
-				</span>
-				<span className="text-muted-foreground text-2xs">{time}</span>
-				{isPending && (
-					<span className="text-muted-foreground text-2xs">{t("发送中…")}</span>
-				)}
-				{msg.edited_at && (
-					<span className="text-muted-foreground text-2xs italic">
-						{t("(已编辑)")}
-					</span>
-				)}
-			</div>
+					<div className="flex items-baseline gap-2">
+						<span className="text-foreground hover:underline cursor-pointer text-sm font-semibold">
+							{displayName}
+						</span>
+						{isPending && (
+							<span className="text-muted-foreground text-2xs">
+								{t("发送中…")}
+							</span>
+						)}
+						{msg.edited_at && (
+							<span className="text-muted-foreground text-2xs italic">
+								{t("(已编辑)")}
+							</span>
+						)}
+					</div>
+				</>
+			)}
 
-			<div>
+			{/* 正文右侧留出时间位，避免长行文字压到右下角的小字 */}
+			<div className="pr-12">
 				<MarkdownText
 					text={msg.content}
 					className={`ds-markdown ${isPending ? "ds-markdown-pending" : ""}`}
 					selfName={user?.name}
 				/>
 			</div>
+
+			{/* Telegram 式：每条消息右下角附时分小字（跨天的日期由上方日期分隔条给出） */}
+			<span className="text-faint-foreground pointer-events-none absolute right-2 bottom-1 text-2xs tabular-nums select-none">
+				{clock}
+			</span>
 
 			{isFailed && (
 				<div className="text-destructive flex items-center gap-2 pt-0.5 text-xs">
@@ -171,7 +185,7 @@ function MessageItem({
 			)}
 
 			<div
-				className={`bg-card border-border absolute top-1 right-4 z-10 flex items-center gap-0.5 rounded-sm border p-0.5 shadow-md transition-opacity ${
+				className={`bg-popover border-border absolute top-1 right-4 z-10 flex items-center gap-0.5 rounded-md border p-0.5 transition-opacity ${
 					coarsePointer
 						? actionsOpen
 							? "pointer-events-auto opacity-100"

@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
+import { useSocketStore } from "@/stores/socketStore";
 import { useThemeStore } from "@/stores/themeStore";
 import AppTitleBar from "./appTitleBar";
 
@@ -8,6 +9,7 @@ describe("AppTitleBar", () => {
 	beforeEach(() => {
 		cleanup();
 		useThemeStore.setState({ isDark: false });
+		useSocketStore.setState({ connected: false, socketState: "new" });
 	});
 
 	it("渲染字标与标题", () => {
@@ -45,15 +47,21 @@ describe("AppTitleBar", () => {
 		).toBeTruthy();
 	});
 
-	const connection = () => screen.queryByRole("button", { name: /^服务器/ });
+	const connection = () => screen.queryByRole("button", { name: /^实时连接/ });
 
 	it("未登录时不渲染连接指示", () => {
 		render(<AppTitleBar title="登录" />);
 		expect(connection()).toBeNull();
 	});
 
-	it("已登录时渲染连接指示", () => {
+	it("已登录且信令已连接时渲染连接指示", () => {
+		useSocketStore.setState({ connected: true, socketState: "open" });
 		render(<AppTitleBar title="聊天" showConnection />);
 		expect(connection()).not.toBeNull();
+	});
+
+	it("已登录但信令尚未开始连接时不渲染指示（避免误导性告警）", () => {
+		render(<AppTitleBar title="聊天" showConnection />);
+		expect(connection()).toBeNull();
 	});
 });

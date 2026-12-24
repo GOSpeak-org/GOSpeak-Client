@@ -23,7 +23,10 @@ import { hasDomainPermission } from "@/access/domainPermissions";
 import { domainInviteUrl } from "@/utils/domainInvite";
 import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { toastActionError } from "@/utils/toast";
+import { createClipboard } from "@gospeak/desktop";
 import { t } from "@gospeak/i18n";
+
+const clipboard = createClipboard();
 
 export default function InviteCodeManager() {
 	const isActive = useKeepAliveActive();
@@ -97,7 +100,7 @@ export default function InviteCodeManager() {
 		)
 			return;
 		try {
-			await createInvite({
+			const created = await createInvite({
 				domain_uuid: activeDomain,
 				label: params.label,
 				expires_in_hours: params.expiresInHours,
@@ -105,8 +108,20 @@ export default function InviteCodeManager() {
 			});
 			toast.success(t("邀请码已创建"));
 			await refreshInvites();
+			// 创建成功后立刻打开发分享弹窗：完整链接 + 一键复制，不用再去表格里找。
+			if (created) setShareInvite(created);
 		} catch (error) {
 			toastActionError(error, t("创建邀请码失败"));
+		}
+	}
+
+	async function handleCopyLink(invite: DomainInvite) {
+		const url = domainInviteUrl(invite.code, publicBase);
+		try {
+			await clipboard.writeText(url);
+			toast.success(t("邀请链接已复制"));
+		} catch {
+			toast.error(t("复制失败，请手动复制邀请链接"));
 		}
 	}
 
@@ -184,7 +199,8 @@ export default function InviteCodeManager() {
 							loading={loadingInvites}
 							onDisable={(id) => void handleDisable(id)}
 							onShowRedemptions={(invite) => setRedemptionsInvite(invite)}
-							onCopy={(invite) => setShareInvite(invite)}
+							onCopyLink={(invite) => void handleCopyLink(invite)}
+							onShare={(invite) => setShareInvite(invite)}
 						/>
 					</div>
 					{redemptionsInvite && (

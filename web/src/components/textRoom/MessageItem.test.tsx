@@ -162,3 +162,25 @@ describe("MessageItem 失败消息删除写入口", () => {
 		expect(setStateSpy).not.toHaveBeenCalled();
 	});
 });
+
+describe("MessageItem 时间小字", () => {
+	it("每条消息右下角显示 HH:mm，续行同样有", () => {
+		const created = new Date(2026, 0, 2, 9, 5).toISOString();
+		const { rerender } = render(
+			<MessageItem
+				msg={{ ...msg, created_at: created }}
+				coarsePointer={false}
+			/>,
+		);
+		expect(screen.getByText("09:05")).toBeTruthy();
+
+		rerender(
+			<MessageItem
+				msg={{ ...msg, created_at: created }}
+				compact
+				coarsePointer={false}
+			/>,
+		);
+		expect(screen.getByText("09:05")).toBeTruthy();
+	});
+});

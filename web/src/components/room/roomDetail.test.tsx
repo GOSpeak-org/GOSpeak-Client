@@ -323,28 +323,31 @@ describe("RoomDetail / 加入状态渲染在面板内", () => {
 });
 
 describe("RoomDetail / 成员卡片音量控件", () => {
-	it("静音时音量行仍然可见，滑块禁用", () => {
+	it("静音时音量面板仍可展开，滑块禁用", () => {
 		joinWithMembers();
 		mocks.voice.otherMemberState = {
 			bob: { outputVolume: 60, isMute: true },
 		};
 		render(<RoomDetail />);
 
-		expect(screen.getByText("60%")).toBeTruthy();
+		// 常驻只剩喇叭 + 百分比，滑块收进面板
 		expect(screen.getByRole("button", { name: "取消静音" })).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "调整 Bob 的音量" }));
+
 		const slider = screen.getByRole("slider");
 		expect(slider.getAttribute("aria-valuenow")).toBe("60");
 		expect(slider.getAttribute("data-disabled")).toBe("");
 	});
 
-	it("点击百分比把音量恢复到 100", () => {
+	it("面板里点击百分比把音量恢复到 100", () => {
 		joinWithMembers();
 		mocks.voice.otherMemberState = {
 			bob: { outputVolume: 60, isMute: false },
 		};
 		render(<RoomDetail />);
 
-		fireEvent.click(screen.getByRole("button", { name: /60%/ }));
+		fireEvent.click(screen.getByRole("button", { name: "调整 Bob 的音量" }));
+		fireEvent.click(screen.getByRole("button", { name: /点击恢复到 100%/ }));
 
 		expect(mocks.setMemberOutputVolume).toHaveBeenCalledWith("bob", 100);
 	});
@@ -735,6 +738,44 @@ describe("RoomDetail / 共享观看与切换", () => {
 			expect(screen.getByText("Alice 正在共享屏幕")).toBeTruthy();
 		});
 		expect(aliceButton.getAttribute("aria-pressed")).toBe("true");
+	});
+
+	it("缩略成员列隐藏共享角标，改由名字栏的「共享中」提示，切换仍走底部切换条", async () => {
+		joinWithShares(
+			[screenTrack("bob"), screenTrack("alice")],
+			[screenPublication("bob"), screenPublication("alice")],
+		);
+		mocks.socket.rooms = [
+			{
+				name: "测试",
+				domain_uuid: null,
+				members: [
+					bob,
+					{ ...bob, identity: "alice", name: "alice", display_name: "Alice" },
+				],
+			},
+		];
+		render(<RoomDetail />);
+		fireEvent.click(
+			screen.getByRole("button", { name: "观看 Bob 的屏幕共享" }),
+		);
+		await waitFor(() => {
+			expect(screen.getByText("Bob 正在共享屏幕")).toBeTruthy();
+		});
+
+		// 缩略卡里的方形角标会与右下音量 chip 相撞：不再渲染
+		expect(
+			screen.queryByRole("button", { name: "观看 Alice 的屏幕共享" }),
+		).toBeNull();
+		expect(
+			screen.queryByRole("button", { name: "观看 Bob 的屏幕共享" }),
+		).toBeNull();
+		// 两位共享者的名字栏都带「共享中」小字
+		expect(screen.getAllByText("共享中")).toHaveLength(2);
+		// 切换共享的入口仍在：舞台底部切换条
+		expect(
+			screen.getByRole("button", { name: "切换到 Alice 的共享" }),
+		).toBeTruthy();
 	});
 
 	it("切换条点击先订阅再切换，订阅完成前保持原共享画面", async () => {

@@ -132,7 +132,7 @@ describe("移动端设置页", () => {
 		expect(screen.getByText("设置", { selector: "h1" })).toBeTruthy();
 		expect(screen.getByText("服务器地址输入框")).toBeTruthy();
 		expect(screen.getByText("阿明")).toBeTruthy();
-		expect(screen.getByText("admin")).toBeTruthy();
+		expect(screen.getByText("管理员")).toBeTruthy();
 	});
 
 	it("退出登录清会话并回到登录页", async () => {

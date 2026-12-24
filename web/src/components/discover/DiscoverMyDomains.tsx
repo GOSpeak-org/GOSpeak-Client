@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Skeleton } from "@gospeak/components";
-import { Headphones } from "lucide-react";
+import { Button, Skeleton } from "@gospeak/components";
+import { Headphones, Plus } from "lucide-react";
 import { type Domain, getDomain } from "@gospeak/api-client/domain";
 import AsyncState from "@/components/common/AsyncState";
 import DomainIcon from "@/components/domain/DomainIcon";
@@ -30,7 +30,13 @@ function DomainCardSkeletonRows({ cards }: { cards: number }) {
 	);
 }
 
-function DiscoverMyDomains() {
+interface DiscoverMyDomainsProps {
+	/** 当前用户是否有 domain:create 权限：有权限才在空态给「新建域」入口 */
+	canCreate?: boolean;
+	onCreate?: () => void;
+}
+
+function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 	const navigate = useNavigate();
 	const myUUIDs = useDomainStore((s) => s.myDomainUUIDs);
 	const loading = useDomainStore((s) => s.loading);
@@ -76,15 +82,25 @@ function DiscoverMyDomains() {
 				skeleton={<DomainCardSkeletonRows cards={2} />}
 				empty={!loading && !domainsLoading && myUUIDs.length === 0}
 				emptyText={
-					<span className="flex flex-col items-center gap-1 text-center">
+					<span className="flex flex-col items-center gap-2 text-center">
 						<span className="text-muted-foreground text-sm font-medium">
 							{t("还没有加入任何域")}
 						</span>
-						<span>
-							{t(
-								"域是独立的语音空间：在上方粘贴邀请码加入朋友的域，或点右上角「新建域」创建自己的空间。",
-							)}
+						<span className="text-faint-foreground max-w-md text-xs leading-relaxed">
+							{canCreate
+								? t(
+										"在上方粘贴邀请码加入朋友的域，或点击「新建域」创建自己的语音空间。",
+									)
+								: t(
+										"在上方粘贴邀请码加入朋友的域；需要创建自己的域时，请联系管理员授予创建域权限。",
+									)}
 						</span>
+						{canCreate && (
+							<Button size="sm" onClick={onCreate}>
+								<Plus size={14} />
+								{t("新建域")}
+							</Button>
+						)}
 					</span>
 				}
 			>

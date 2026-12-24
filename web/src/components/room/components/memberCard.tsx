@@ -3,7 +3,6 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-	Slider,
 	toast,
 } from "@gospeak/components";
 import { clsx } from "clsx";
@@ -15,61 +14,22 @@ import {
 	Volume2,
 	VolumeX,
 } from "lucide-react";
-import { memo, useEffect, useState } from "react";
+import { memo, useState } from "react";
 import { createMute } from "@gospeak/api-client/mute";
 import { fetchUserInfo } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import ConfirmModal from "@/components/common/ConfirmModal";
-import { setMutedByIdentity, setVolumeByIdentity } from "@gospeak/voice";
+import MemberVolumePopover from "./memberVolumePopover";
+import { useMemberAudioState } from "../hooks/useMemberAudioState";
 import { useSpeakingStore } from "@/stores/speakingStore";
 import { type MemberInfo, socketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
-import {
-	useVoiceChatActions,
-	useVoiceChatStore,
-} from "@/stores/voiceChatStore";
 import { hasPermission } from "@/access/permissions";
 import { toastActionError } from "@/utils/toast";
 import { t } from "@gospeak/i18n";
 
 /** 禁言时长：接口要秒数、确认框要分钟，两处都从这一份派生。 */
 const BAN_MUTE_MINUTES = 60;
-
-/**
- * 成员音量/静音状态。store 与音频引擎各存一份，所有写入都在这里同时落两处 ——
- * 之前两条入口各抄一遍 setMemberMute + setMutedByIdentity，漏写就等于静音不生效。
- *
- * selector 只返回原始值：若写成 `otherMemberState[id] ?? { ... }`，
- * 每次渲染都会产生新对象，useSyncExternalStore 判定快照变化 →
- * 无限重渲染（React: Maximum update depth exceeded）。
- */
-function useMemberAudioState(identity: string) {
-	const volume = useVoiceChatStore(
-		(s) => s.otherMemberState[identity]?.outputVolume ?? 100,
-	);
-	const isMuted = useVoiceChatStore(
-		(s) => s.otherMemberState[identity]?.isMute ?? false,
-	);
-	const { setMemberOutputVolume, setMemberMute } = useVoiceChatActions();
-
-	useEffect(() => {
-		setVolumeByIdentity(identity, volume / 100);
-		setMutedByIdentity(identity, isMuted);
-	}, [identity, volume, isMuted]);
-
-	return {
-		volume,
-		isMuted,
-		setMuted: (muted: boolean) => {
-			setMemberMute(identity, muted);
-			setMutedByIdentity(identity, muted);
-		},
-		setVolume: (value: number) => {
-			setMemberOutputVolume(identity, value);
-			setVolumeByIdentity(identity, value / 100);
-		},
-	};
-}
 
 interface MemberCardProps {
 	member: MemberInfo;
@@ -79,6 +39,8 @@ interface MemberCardProps {
 	sharing: boolean;
 	onWatchShare: (identity: string) => void;
 	pending: boolean;
+	/** 缩略档：共享屏幕时右侧成员列用，只缩尺寸，交互位置不变。 */
+	compact?: boolean;
 }
 
 const MemberCard = memo(function MemberCard({
@@ -89,6 +51,7 @@ const MemberCard = memo(function MemberCard({
 	sharing,
 	onWatchShare,
 	pending,
+	compact = false,
 }: MemberCardProps) {
 	const user = useUserStore((s) => s.user);
 	const isMe = member.identity === user?.name;
@@ -99,9 +62,8 @@ const MemberCard = memo(function MemberCard({
 			member.identity
 		: member.display_name || member.name || member.identity;
 
-	const { volume, isMuted, setMuted, setVolume } = useMemberAudioState(
-		member.identity,
-	);
+	// 音量写入由 MemberVolumePopover 内部同源 hook 负责，这里只取展示用的读数与静音开关
+	const { volume, isMuted, setMuted } = useMemberAudioState(member.identity);
 	const isSpeaking = useSpeakingStore((s) =>
 		s.speakingIdentities.includes(member.identity),
 	);
@@ -135,23 +97,31 @@ const MemberCard = memo(function MemberCard({
 		<>
 			<div
 				className={clsx(
-					"bg-muted relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-lg transition-shadow",
-					isSpeaking && "ring-2 ring-success",
+					"bg-muted relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-lg",
 				)}
 			>
+				{isSpeaking && (
+					<span
+						aria-hidden="true"
+						className="border-success pointer-events-none absolute inset-0 rounded-lg border-2"
+					/>
+				)}
+
 				<Avatar
 					src={member.avatar}
 					name={displayName}
 					alt={member.name}
-					className="size-20"
-					textClass="text-xl"
+					className={compact ? "size-8" : "size-12"}
+					textClass={compact ? "text-xs" : "text-base"}
 				/>
 
-				{sharing && (
+				{/* 缩略档（共享右侧成员列）里卡片很窄，这个方形角标会与右下音量 chip 打架：
+				    改由名字栏左侧的「共享中」小字提示，切换共享走舞台底部的切换条。 */}
+				{sharing && !compact && (
 					<button
 						type="button"
 						disabled={pending}
-						className="bg-primary text-primary-foreground absolute right-2 bottom-9 flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
+						className="bg-primary text-primary-foreground absolute bottom-9 left-1.5 flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
 						aria-label={t("观看 {{displayName}} 的屏幕共享", {
 							displayName: displayName,
 						})}
@@ -162,9 +132,22 @@ const MemberCard = memo(function MemberCard({
 					</button>
 				)}
 
-				<div className="bg-sunken absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 py-1.5">
-					<span className="text-foreground truncate text-sm font-medium">
-						{displayName}
+				<div className="bg-popover absolute inset-x-1.5 bottom-1.5 flex items-center justify-between gap-2 rounded-sm px-2 py-1">
+					<span className="flex min-w-0 items-center gap-1">
+						<span
+							className={
+								compact
+									? "text-foreground truncate text-2xs font-semibold"
+									: "text-foreground truncate text-xs font-semibold"
+							}
+						>
+							{displayName}
+						</span>
+						{compact && sharing && (
+							<span className="text-primary shrink-0 text-2xs font-semibold">
+								{t("共享中")}
+							</span>
+						)}
 					</span>
 					{isMuted && (
 						<span className="text-destructive shrink-0 text-2xs">
@@ -174,52 +157,14 @@ const MemberCard = memo(function MemberCard({
 				</div>
 
 				{!isMe && (
-					<DropdownMenu
-						open={menuOpen}
-						onOpenChange={(open: boolean) =>
-							open ? onToggleMenu(member.identity) : onCloseMenu()
-						}
+					/* 成员操作收在右下同一组（名字栏上方）：喇叭＝一键静音、百分比＝音量面板、
+					   更多操作＝静音/禁言/踢出。更多操作不再单独飘在右上角。 */
+					<div
+						className={clsx(
+							"bg-popover absolute right-1.5 bottom-9 z-10 flex items-center gap-0.5 rounded-sm",
+							compact ? "px-1 py-0.5" : "px-1.5 py-0.5",
+						)}
 					>
-						<DropdownMenuTrigger asChild>
-							<button
-								type="button"
-								className="bg-sunken text-foreground hover:bg-muted flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors"
-								aria-label={t("更多操作：{{displayName}}", {
-									displayName: displayName,
-								})}
-							>
-								<Ellipsis size={16} />
-							</button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							<DropdownMenuItem onClick={() => setMuted(!isMuted)}>
-								{isMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
-								<span>{isMuted ? t("取消静音") : t("静音")}</span>
-							</DropdownMenuItem>
-							{hasPermission("mute:manage") && (
-								<DropdownMenuItem
-									variant="destructive"
-									onClick={() => setConfirmBanMute(true)}
-								>
-									<Gavel size={14} />
-									<span>{t("禁言")}</span>
-								</DropdownMenuItem>
-							)}
-							{hasPermission("signal:kick") && (
-								<DropdownMenuItem
-									variant="destructive"
-									onClick={() => setConfirmKick(true)}
-								>
-									<LogOut size={14} />
-									<span>{t("踢出房间")}</span>
-								</DropdownMenuItem>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
-
-				{!isMe && (
-					<div className="bg-sunken absolute top-2 left-2 flex w-40 items-center gap-1.5 rounded-sm px-2 py-1">
 						<button
 							type="button"
 							className={clsx(
@@ -233,28 +178,65 @@ const MemberCard = memo(function MemberCard({
 						>
 							{isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
 						</button>
-						<Slider
-							value={[volume]}
-							max={100}
-							step={1}
-							disabled={isMuted}
-							className="w-full"
-							aria-label={t("{{displayName}} 音量", {
-								displayName: displayName,
-							})}
-							onValueChange={(value) => setVolume(value[0] ?? 0)}
+						<MemberVolumePopover
+							identity={member.identity}
+							displayName={displayName}
+							align="end"
+							trigger={
+								<button
+									type="button"
+									className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer px-0.5 text-2xs tabular-nums transition-colors"
+									aria-label={t("调整 {{displayName}} 的音量", {
+										displayName: displayName,
+									})}
+								>
+									{volume}%
+								</button>
+							}
 						/>
-						<button
-							type="button"
-							className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer text-2xs tabular-nums transition-colors"
-							onClick={() => setVolume(100)}
-							aria-label={t("{{displayName}} 音量 {{volume}}%，点击恢复 100%", {
-								displayName: displayName,
-								volume: volume,
-							})}
+						<span className="bg-border mx-0.5 h-3 w-px shrink-0" />
+						<DropdownMenu
+							open={menuOpen}
+							onOpenChange={(open: boolean) =>
+								open ? onToggleMenu(member.identity) : onCloseMenu()
+							}
 						>
-							{volume}%
-						</button>
+							<DropdownMenuTrigger asChild>
+								<button
+									type="button"
+									className="text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center justify-center transition-colors"
+									aria-label={t("更多操作：{{displayName}}", {
+										displayName: displayName,
+									})}
+								>
+									<Ellipsis size={14} />
+								</button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end">
+								<DropdownMenuItem onClick={() => setMuted(!isMuted)}>
+									{isMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
+									<span>{isMuted ? t("取消静音") : t("静音")}</span>
+								</DropdownMenuItem>
+								{hasPermission("mute:manage") && (
+									<DropdownMenuItem
+										variant="destructive"
+										onClick={() => setConfirmBanMute(true)}
+									>
+										<Gavel size={14} />
+										<span>{t("禁言")}</span>
+									</DropdownMenuItem>
+								)}
+								{hasPermission("signal:kick") && (
+									<DropdownMenuItem
+										variant="destructive"
+										onClick={() => setConfirmKick(true)}
+									>
+										<LogOut size={14} />
+										<span>{t("踢出房间")}</span>
+									</DropdownMenuItem>
+								)}
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 				)}
 			</div>

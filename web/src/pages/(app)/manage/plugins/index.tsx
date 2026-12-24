@@ -37,64 +37,29 @@ interface PluginItem {
 	route_path: string;
 }
 
-interface RuntimeVersion {
-	kind: string;
-	version: string;
-	active: boolean;
-}
-
-interface InstallResult {
-	installed?: boolean;
-	unsupported?: boolean;
-}
-
-interface UseResult {
-	ok?: boolean;
-	unsupported?: boolean;
-}
-
-type RuntimeKind = "node" | "python";
-
 const pluginList = () =>
 	apiClient.get<{ items: PluginItem[] }>({ url: "/api/v1/plugin/list" });
-const runtimeList = (kind: RuntimeKind) =>
-	apiClient.get<{ items: RuntimeVersion[] }>({
-		url: "/api/v1/plugin/runtime/list",
-		params: { kind },
-	});
 
 function PluginsPage() {
 	const queryClient = useQueryClient();
-	const [tab, setTab] = useState<RuntimeKind>("node");
 	const [source, setSource] = useState("");
 	const [ref, setRef] = useState("");
 	const [installing, setInstalling] = useState(false);
-	const [version, setVersion] = useState("");
-	const [mirror, setMirror] = useState("");
-	const [runtimeBusy, setRuntimeBusy] = useState(false);
 
 	const { data, isLoading, error } = useQuery({
 		queryKey: ["manage-plugins"],
 		queryFn: pluginList,
 	});
-	const { data: runtimes, isLoading: runtimesLoading } = useQuery({
-		queryKey: ["manage-plugin-runtimes", tab],
-		queryFn: () => runtimeList(tab),
-	});
 
 	const items = data?.items ?? [];
-	const versions = runtimes?.items ?? [];
 
 	const refresh = async () => {
 		await queryClient.invalidateQueries({ queryKey: ["manage-plugins"] });
-		await queryClient.invalidateQueries({
-			queryKey: ["manage-plugin-runtimes"],
-		});
 	};
 
 	const install = async () => {
 		if (!source.trim()) {
-			toast.error(t("请填写插件来源（市场标识或 GitHub 仓库地址）"));
+			toast.error(t("请填写插件来源（Git 仓库地址或 tarball 地址）"));
 			return;
 		}
 		setInstalling(true);
@@ -127,62 +92,18 @@ function PluginsPage() {
 		}
 	};
 
-	const installRuntime = async () => {
-		if (!version.trim()) {
-			toast.error(t("请选择或填写版本号"));
-			return;
-		}
-		setRuntimeBusy(true);
-		try {
-			const result = await apiClient.post<InstallResult>({
-				url: "/api/v1/plugin/runtime/install",
-				data: { kind: tab, version: version.trim(), mirror: mirror.trim() },
-			});
-			if (result?.unsupported) {
-				toast.error(t("该运行时暂未开放"));
-				return;
-			}
-			toast.success(t("运行时版本已安装"));
-			await refresh();
-		} catch (err) {
-			toastActionError(err, t("运行时安装失败"));
-		} finally {
-			setRuntimeBusy(false);
-		}
-	};
-
-	const switchRuntime = async (target: string) => {
-		setRuntimeBusy(true);
-		try {
-			const result = await apiClient.post<UseResult>({
-				url: "/api/v1/plugin/runtime/use",
-				data: { kind: tab, version: target },
-			});
-			if (result?.unsupported) {
-				toast.error(t("该运行时暂未开放"));
-				return;
-			}
-			toast.success(t("已切换运行时版本"));
-			await refresh();
-		} catch (err) {
-			toastActionError(err, t("切换失败"));
-		} finally {
-			setRuntimeBusy(false);
-		}
-	};
-
 	return (
 		<ManagePage>
 			<ManageHeader
 				icon={<PlugZap size={20} />}
 				title={t("插件")}
-				description={t("安装、升级与热重载插件，并管理运行时版本")}
+				description={t("安装、升级与热重载插件")}
 				actions={
 					<button
 						type="button"
 						className="hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
 						onClick={() => void refresh()}
-						disabled={installing || runtimeBusy}
+						disabled={installing}
 						title={t("重新加载")}
 					>
 						<RefreshCcw size={16} />
@@ -195,9 +116,7 @@ function PluginsPage() {
 					<div className="flex flex-wrap items-center gap-2">
 						<Input
 							className="min-w-72 flex-1"
-							placeholder={t(
-								"市场标识或仓库地址，例如 https://github.com/owner/repo",
-							)}
+							placeholder={t("Git 仓库地址或 .tar.gz 地址")}
 							value={source}
 							onChange={(e) => setSource(e.target.value)}
 						/>
@@ -291,82 +210,6 @@ function PluginsPage() {
 							))}
 						</tbody>
 					</table>
-				)}
-			</ManageSection>
-
-			<ManageSection title={t("运行时版本")}>
-				<div className="mb-3 flex items-center gap-1.5">
-					{(["node", "python"] as const).map((kind) => (
-						<button
-							key={kind}
-							type="button"
-							onClick={() => setTab(kind)}
-							className={
-								tab === kind
-									? "bg-primary text-primary-foreground rounded-sm px-3 py-1.5 text-xs"
-									: "bg-muted text-muted-foreground rounded-sm px-3 py-1.5 text-xs"
-							}
-						>
-							{kind === "node" ? "Node.js" : "Python"}
-						</button>
-					))}
-				</div>
-				{tab === "python" ? (
-					<div className="border-border bg-muted/40 text-muted-foreground rounded-lg border px-4 py-6 text-center text-sm">
-						{t("Python 运行时暂未开放（仅预留入口）")}
-					</div>
-				) : (
-					<div className="flex flex-col gap-3">
-						<div className="flex flex-wrap items-center gap-2">
-							<Input
-								className="w-44"
-								placeholder={t("版本号，如 v20.19.0")}
-								value={version}
-								onChange={(e) => setVersion(e.target.value)}
-							/>
-							<Input
-								className="min-w-56 flex-1"
-								placeholder={t("镜像地址（可选）")}
-								value={mirror}
-								onChange={(e) => setMirror(e.target.value)}
-							/>
-							<Button
-								onClick={() => void installRuntime()}
-								disabled={runtimeBusy}
-							>
-								{t("安装版本")}
-							</Button>
-						</div>
-						{runtimesLoading ? (
-							<ManageLoading />
-						) : versions.length === 0 ? (
-							<div className="text-faint-foreground py-4 text-center text-sm">
-								{t("暂无已安装版本，请先下载后再切换")}
-							</div>
-						) : (
-							<div className="border-border rounded-lg border">
-								{versions.map((v) => (
-									<div
-										key={v.version}
-										className="border-border flex items-center justify-between gap-2 border-b px-3 py-2 last:border-b-0"
-									>
-										<span className="text-sm">
-											{v.kind} {v.version}
-											{v.active && <ManageTag>{t("当前使用")}</ManageTag>}
-										</span>
-										<Button
-											variant="ghost"
-											size="xs"
-											disabled={runtimeBusy || v.active}
-											onClick={() => void switchRuntime(v.version)}
-										>
-											{t("切换")}
-										</Button>
-									</div>
-								))}
-							</div>
-						)}
-					</div>
 				)}
 			</ManageSection>
 		</ManagePage>

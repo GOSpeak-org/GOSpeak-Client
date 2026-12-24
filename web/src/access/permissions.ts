@@ -12,6 +12,18 @@ export function hasPermission(code: string): boolean {
 	return useUserStore.getState().user?.permissions?.includes(code) ?? false;
 }
 
+/**
+ * hasPermission 的可订阅版本：用于驱动界面显隐（入口按钮等），
+ * 登录/刷新资料后权限变化会让组件重新渲染。事件回调里仍可用 hasPermission。
+ */
+export function useHasPermission(code: string): boolean {
+	return useUserStore((s) => {
+		const user = s.user;
+		if (!user || user.role === "ban") return false;
+		return user.permissions?.includes(code) ?? false;
+	});
+}
+
 function isBannedUser(): boolean {
 	return useUserStore.getState().user?.role === "ban";
 }

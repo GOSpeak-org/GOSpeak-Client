@@ -9,6 +9,7 @@ import {
 } from "@gospeak/components";
 import { useState } from "react";
 import { type Domain, createDomain } from "@gospeak/api-client/domain";
+import { isForbiddenError } from "@gospeak/api-client";
 import { domainStore } from "@/stores/domainStore";
 import { toastActionError } from "@/utils/toast";
 import { t } from "@gospeak/i18n";
@@ -50,6 +51,10 @@ export default function CreateDomainModal({
 			onCreated?.(domain);
 			toast.success(t("域「{{p0}}」已创建", { p0: domain.name }));
 		} catch (e: any) {
+			if (isForbiddenError(e)) {
+				setError(t("没有创建域权限，请联系管理员"));
+				return;
+			}
 			const message = toastActionError(e, t("创建域失败"));
 			setError(message);
 		} finally {

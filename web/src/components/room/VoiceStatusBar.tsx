@@ -4,33 +4,23 @@ import {
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-	toast,
 } from "@gospeak/components";
 import {
 	normalizeScreenShareQuality,
 	SCREEN_SHARE_QUALITY_ORDER,
 	SCREEN_SHARE_QUALITY_PRESETS,
 } from "@gospeak/sfu-client";
-import {
-	checkScreenRecording,
-	guideScreenRecording,
-	inDesktop,
-} from "@gospeak/desktop";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
-import { MonitorUp, PhoneOff, Signal } from "lucide-react";
+import { PhoneOff, Signal } from "lucide-react";
 import { useEffect } from "react";
-import {
-	preflightBlockMessage,
-	shareFailureMessage,
-} from "./screenSharePermission";
 import { useDomainStore } from "@/stores/domainStore";
-import { useScreenShareStore } from "@/stores/screenShareStore";
 import ScreenShareSettingsStore, {
 	useScreenShareSettingsStore,
 } from "@/stores/screenShareSettingsStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
+import ScreenShareButton from "./ScreenShareButton";
 import { useVoiceSessionContext } from "./VoiceSessionProvider";
 import { t } from "@gospeak/i18n";
 
@@ -65,11 +55,20 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 		sfuClient,
 	} = useVoiceSessionContext();
 	const requestVoiceView = useWorkspaceUiStore((s) => s.requestVoiceView);
-	const localSharing = useScreenShareStore((s) => s.localSharing);
+	const chatFullscreen = useWorkspaceUiStore((s) => s.chatFullscreen);
 	const canShareScreen = !!sfuClient?.setScreenShareEnabled;
 	const quality = useScreenShareSettingsStore((s) => s.quality);
 	const location = useLocation();
 	const navigate = useNavigate();
+	/**
+	 * 已连接且停留在域房间页时，房间级动作由舞台悬浮胶囊承担，状态条此时只显示状态，
+	 * 避免同一动作在屏幕上出现两个按钮。
+	 *
+	 * 文字聊天全屏时语音舞台整体让位（胶囊跟着消失），那段时间仍由状态条接管，
+	 * 否则会连一个断开 / 共享入口都没有。
+	 */
+	const stageControlsVisible =
+		isJoined && location.pathname.startsWith("/domain") && !chatFullscreen;
 
 	useEffect(() => {
 		if (!sfuClient?.setScreenShareQuality) return;
@@ -171,56 +170,22 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 							))}
 						</SelectContent>
 					</Select>
-					<button
-						type="button"
-						className={clsx(
-							"flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors",
-							localSharing
-								? "bg-selected text-primary"
-								: "text-muted-foreground hover:bg-muted hover:text-foreground",
-						)}
-						onClick={() => {
-							const setScreenShareEnabled = sfuClient?.setScreenShareEnabled;
-							if (!setScreenShareEnabled) return;
-							const enable = !localSharing;
-							void (async () => {
-								// 桌面 WebView 的 getDisplayMedia 没有系统选择器：必须先由宿主
-								// 检查/引导 macOS 屏幕录制权限，否则会被静默拒绝。
-								if (enable && inDesktop()) {
-									let status = await checkScreenRecording();
-									if (status === "denied" || status === "unknown") {
-										status = await guideScreenRecording();
-									}
-									const blocked = preflightBlockMessage(status);
-									if (blocked) {
-										toast.error(blocked);
-										return;
-									}
-								}
-								try {
-									await setScreenShareEnabled.call(sfuClient, enable);
-								} catch (error) {
-									const message = shareFailureMessage(error, inDesktop());
-									if (message) toast.error(message);
-								}
-							})();
-						}}
-						title={localSharing ? t("停止共享屏幕") : t("共享屏幕")}
-						aria-label={localSharing ? t("停止共享屏幕") : t("共享屏幕")}
-					>
-						<MonitorUp size={16} />
-					</button>
+					{!stageControlsVisible && (
+						<ScreenShareButton className="text-muted-foreground hover:bg-muted hover:text-foreground data-[active=true]:bg-selected data-[active=true]:text-primary flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors" />
+					)}
 				</>
 			)}
-			<button
-				type="button"
-				className="text-muted-foreground hover:bg-muted hover:text-destructive flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
-				onClick={() => void handleManualLeave()}
-				title={t("断开连接")}
-				aria-label={t("断开连接")}
-			>
-				<PhoneOff size={16} />
-			</button>
+			{!stageControlsVisible && (
+				<button
+					type="button"
+					className="text-muted-foreground hover:bg-muted hover:text-destructive flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
+					onClick={() => void handleManualLeave()}
+					title={t("断开连接")}
+					aria-label={t("断开连接")}
+				>
+					<PhoneOff size={16} />
+				</button>
+			)}
 		</div>
 	);
 }

@@ -33,17 +33,30 @@ interface MessageListProps {
 
 type Row =
 	| { kind: "date"; key: string; label: string }
-	| { kind: "msg"; key: string; msg: MessageDTO };
+	| { kind: "msg"; key: string; msg: MessageDTO; compact: boolean };
+
+function sameAuthor(a: MessageDTO, b: MessageDTO): boolean {
+	return (a.author_uuid || a.author_id) === (b.author_uuid || b.author_id);
+}
+
+/** 续行判定：同一作者连续发送即可合并，不限时间间隔（非删除消息）。 */
+function canGroup(prev: MessageDTO | null, msg: MessageDTO): boolean {
+	if (!prev || prev.deleted || msg.deleted) return false;
+	return sameAuthor(prev, msg);
+}
 
 /** 在消息序列前按天插入日期分隔条；搜索结果不插。 */
 function buildRows(list: MessageDTO[], withDates: boolean): Row[] {
 	const rows: Row[] = [];
 	let lastKey = "";
+	let prev: MessageDTO | null = null;
 	for (const msg of list) {
 		if (withDates) {
 			const key = dayKey(msg.created_at);
 			if (key && key !== lastKey) {
 				lastKey = key;
+				// 日期分隔另起一块：新一天的第一条重新显示头像与名字
+				prev = null;
 				rows.push({
 					kind: "date",
 					key: `date-${key}`,
@@ -51,7 +64,13 @@ function buildRows(list: MessageDTO[], withDates: boolean): Row[] {
 				});
 			}
 		}
-		rows.push({ kind: "msg", key: msg.uuid, msg });
+		rows.push({
+			kind: "msg",
+			key: msg.uuid,
+			msg,
+			compact: canGroup(prev, msg),
+		});
+		prev = msg;
 	}
 	return rows;
 }
@@ -241,12 +260,17 @@ export default function MessageList({
 								>
 									<div ref={virtualizer.measureElement} data-index={item.index}>
 										{row.kind === "date" ? (
-											<div className="text-faint-foreground flex items-center gap-1.5 px-4 pt-4 pb-1 text-xs font-medium select-none">
-												<span>{row.label}</span>
+											<div className="flex items-center gap-3 px-4 pt-4 pb-1 select-none">
+												<span className="bg-border h-px flex-1" />
+												<span className="text-faint-foreground text-xs font-semibold">
+													{row.label}
+												</span>
+												<span className="bg-border h-px flex-1" />
 											</div>
 										) : (
 											<MessageItem
 												msg={row.msg}
+												compact={row.compact}
 												coarsePointer={coarsePointer}
 												messageByUuid={messageByUuid}
 												onReply={onReply}

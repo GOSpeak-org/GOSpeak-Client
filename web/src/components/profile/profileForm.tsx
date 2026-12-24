@@ -6,6 +6,7 @@ import { useUpload } from "@/hooks/useUpload";
 import { useUserStore } from "@/stores/userStore";
 import { localizedApiMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
+import { roleLabel } from "@/utils/roleLabel";
 import AvatarCropperModal from "./AvatarCropperModal";
 import PresetAvatars from "./presetAvatars";
 import { t } from "@gospeak/i18n";
@@ -227,7 +228,7 @@ export default function ProfileForm({
 						<div className="truncate text-base font-semibold">{avatarName}</div>
 						<div className="text-faint-foreground text-xs">@{user?.name}</div>
 						<div className="bg-muted text-foreground mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs">
-							{user?.role || "user"}
+							{roleLabel(user?.role)}
 						</div>
 					</div>
 				)}
@@ -291,7 +292,7 @@ export default function ProfileForm({
 						<input
 							type="text"
 							className={inputClass}
-							value={user?.role || ""}
+							value={roleLabel(user?.role)}
 							disabled
 						/>
 					</label>
@@ -308,7 +309,7 @@ export default function ProfileForm({
 				{mode === "view" ? (
 					<button
 						type="button"
-						className={`border-border hover:bg-muted ${btnBase} ${isCompact ? "" : "w-full"}`}
+						className={`border border-border bg-card hover:bg-muted ${btnBase} ${isCompact ? "" : "w-full"}`}
 						onClick={enterEdit}
 					>
 						{t("编辑资料")}
@@ -317,7 +318,7 @@ export default function ProfileForm({
 					<>
 						<button
 							type="button"
-							className={`hover:bg-muted ${btnBase} ${isCompact ? "" : "flex-1"}`}
+							className={`border border-border hover:bg-muted ${btnBase} ${isCompact ? "" : "flex-1"}`}
 							onClick={cancelEdit}
 							disabled={saving}
 						>
@@ -325,7 +326,7 @@ export default function ProfileForm({
 						</button>
 						<button
 							type="button"
-							className={`border-border hover:bg-muted ${btnBase} ${isCompact ? "" : "flex-1"}`}
+							className={`bg-primary text-primary-foreground border border-primary hover:bg-primary/90 ${btnBase} ${isCompact ? "" : "flex-1"}`}
 							onClick={() => void handleSave()}
 							disabled={saving || uploading}
 						>

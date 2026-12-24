@@ -5,19 +5,42 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import AsyncState from "@/components/common/AsyncState";
 import MemberCard from "@/components/room/components/memberCard";
 import PasswordModal from "@/components/room/components/passwordModal";
-import ScreenShareStrip from "@/components/room/components/screenShareStrip";
-import { useScreenShareSelection } from "@/components/room/hooks/useScreenShareSelection";
+import ScreenShareStage from "@/components/room/ScreenShareStage";
+import StageControlBar from "@/components/room/StageControlBar";
+import {
+	type ShareEntry,
+	useScreenShareSelection,
+} from "@/components/room/hooks/useScreenShareSelection";
 import { useVoiceSessionContext } from "@/components/room/VoiceSessionProvider";
 import {
 	type MemberInfo,
 	socketStore,
 	useSocketStore,
 } from "@/stores/socketStore";
-import { useUserStore } from "@/stores/userStore";
+import { type UserInfo, useUserStore } from "@/stores/userStore";
 import { t } from "@gospeak/i18n";
 
 /** 空成员列表保持同一引用，让 sortedMembers 的 useMemo 真正生效。 */
 const NO_MEMBERS: MemberInfo[] = [];
+
+/** 共享者的显示信息：本人优先本机资料，远端回落到成员快照。 */
+function sharerInfo(
+	entry: ShareEntry,
+	members: MemberInfo[],
+	me: UserInfo | null,
+) {
+	if (entry.isLocal) {
+		return {
+			displayName: me?.display_name || me?.name || t("我"),
+			avatar: me?.avatar,
+		};
+	}
+	const member = members.find((item) => item.identity === entry.identity);
+	return {
+		displayName: member?.display_name || member?.name || entry.identity,
+		avatar: member?.avatar,
+	};
+}
 
 /** Discord 语音频道视图：参与者卡片网格 + 屏幕共享观看条 */
 export default function RoomDetail() {
@@ -79,8 +102,22 @@ export default function RoomDetail() {
 		response: { data: { msg: error ?? "" } },
 	});
 
+	const memberCard = (member: MemberInfo, compact = false) => (
+		<MemberCard
+			key={member.identity}
+			member={member}
+			compact={compact}
+			menuOpen={openMemberMenu === member.identity}
+			onToggleMenu={toggleMemberMenu}
+			onCloseMenu={closeMemberMenu}
+			sharing={sharingIdentities.has(member.identity)}
+			onWatchShare={handleWatchShare}
+			pending={pendingIdentity === member.identity}
+		/>
+	);
+
 	return (
-		<div className="flex h-full w-full min-w-0 flex-col select-none">
+		<div className="relative flex h-full w-full min-w-0 flex-col select-none">
 			{!selectedRoom ? (
 				<div className="text-faint-foreground flex h-full flex-col items-center justify-center gap-2 text-xs">
 					<Volume2 size={32} strokeWidth={1.5} />
@@ -99,19 +136,41 @@ export default function RoomDetail() {
 					onReenterPassword={() => setReenterPassword(true)}
 				/>
 			) : activeEntry ? (
-				<ScreenShareStrip
-					entry={activeEntry}
-					entries={shareEntries}
+				<ScreenShareStage
+					active={{
+						key: activeEntry.key,
+						isLocal: activeEntry.isLocal,
+						track: activeEntry.track,
+						displayName: sharerInfo(activeEntry, roomMembers, me).displayName,
+					}}
+					targets={shareEntries.map((item) => ({
+						key: item.key,
+						identity: item.identity,
+						...sharerInfo(item, roomMembers, me),
+					}))}
 					pendingIdentity={pendingIdentity}
-					members={roomMembers}
-					me={me}
 					onSwitch={switchToShare}
 					onExit={exitShareView}
+					rail={
+						<aside className="flex w-52 shrink-0 flex-col gap-1.5">
+							<div className="text-muted-foreground text-2xs font-bold">
+								{t("成员 · {{p0}}", { p0: roomMembers.length })}
+							</div>
+							<div className="ds-scroll flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
+								{sortedMembers.map((member) => memberCard(member, true))}
+							</div>
+						</aside>
+					}
 				/>
 			) : (
-				<div className="ds-scroll min-h-0 flex-1 overflow-y-auto p-4">
+				<div className="ds-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-20">
+					{/* 铺排沿用旧版：auto-fit 自适应列宽、卡片 16:9、内容整体居中。
+					    与旧版只有两点差异，都是必需的：
+					    - m-auto 取代 place-content-center：内容超出舞台时自动边距归零，从顶部开始滚动；
+					      旧写法的居中会把上方卡片顶出可视区，且滚不到。
+					    - pb-20 给底部悬浮胶囊留出位置，最后一行不会被压住。 */}
 					<div
-						className="box-border grid h-full min-h-[180px] w-full place-content-center gap-4"
+						className="box-border m-auto grid w-full gap-4"
 						style={{
 							gridTemplateColumns:
 								"repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
@@ -119,18 +178,7 @@ export default function RoomDetail() {
 						ref={containerRef}
 					>
 						{roomMembers.length > 0 ? (
-							sortedMembers.map((member) => (
-								<MemberCard
-									key={member.identity}
-									member={member}
-									menuOpen={openMemberMenu === member.identity}
-									onToggleMenu={toggleMemberMenu}
-									onCloseMenu={closeMemberMenu}
-									sharing={sharingIdentities.has(member.identity)}
-									onWatchShare={handleWatchShare}
-									pending={pendingIdentity === member.identity}
-								/>
-							))
+							sortedMembers.map((member) => memberCard(member))
 						) : (
 							<div className="text-faint-foreground col-span-full flex h-32 items-center justify-center text-xs">
 								{t("已连接，等待成员加入")}
@@ -140,8 +188,22 @@ export default function RoomDetail() {
 				</div>
 			)}
 
-			{/* 断开统一在左下语音状态条；麦克风/扬声器在左下用户栏，
-			    文字聊天在频道标题栏，主区内不再重复放置控制按钮 */}
+			{/* 房间级控制：悬浮胶囊（共享 / 成员 / 断开）。麦克风与输出设备仍在左下
+			    UserBar，文字聊天在频道标题栏，主区内不重复放置同一动作。 */}
+			{isJoined && (
+				<StageControlBar
+					side={activeEntry ? "right" : "center"}
+					volumeTarget={
+						activeEntry && !activeEntry.isLocal
+							? {
+									identity: activeEntry.identity,
+									displayName: sharerInfo(activeEntry, roomMembers, me)
+										.displayName,
+								}
+							: undefined
+					}
+				/>
+			)}
 
 			{reenterPassword && selectedRoom && (
 				<PasswordModal

@@ -121,3 +121,15 @@ describe("MessageInput 线程回复", () => {
 		expect(state.replyTo).toBeNull();
 	});
 });
+
+describe("MessageInput 表情面板", () => {
+	it("点击表情按钮展开面板，选一个表情插入输入框", () => {
+		render(<MessageInput />);
+
+		fireEvent.click(screen.getByRole("button", { name: "表情" }));
+		fireEvent.click(screen.getByRole("button", { name: "😀" }));
+
+		const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+		expect(textarea.value).toBe("😀");
+	});
+});

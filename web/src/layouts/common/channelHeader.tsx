@@ -2,12 +2,16 @@ import {
 	Hash,
 	Headphones,
 	MessageSquare,
+	Settings,
 	Users,
 	Volume2,
 	X,
 } from "lucide-react";
+import NotificationButton from "@/components/common/notificationButton";
+import ChannelSearch from "@/components/textRoom/channelSearch";
 import { iconButtonClass } from "@/layouts/common/iconButtonClass";
 import { useTextRoomStore } from "@/stores/textRoomStore";
+import { t } from "@gospeak/i18n";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
 
@@ -15,13 +19,21 @@ interface ChannelHeaderProps {
 	kind: "voice" | "text" | "empty";
 	name: string;
 	description?: string;
+	/** 打开全局设置；不传则不渲染设置入口（如测试或非桌面宿主） */
+	onOpenSettings?: () => void;
 }
 
-/** Discord 的 48px 频道标题栏：横跨主舞台与右侧侧栏 */
+/**
+ * Discord 的 48px 频道标题栏：横跨主舞台与右侧侧栏。
+ *
+ * 主工作区只有这一条标题栏——聊天区不再自带标题，收起/展开与成员开关都收在这里，
+ * 避免同一屏出现两条内容相同的标题栏。
+ */
 export default function ChannelHeader({
 	kind,
 	name,
 	description,
+	onOpenSettings,
 }: ChannelHeaderProps) {
 	const chatOpen = useWorkspaceUiStore((s) => s.chatOpen);
 	const membersOpen = useWorkspaceUiStore((s) => s.membersOpen);
@@ -35,7 +47,7 @@ export default function ChannelHeader({
 	const Icon = kind === "voice" ? Volume2 : kind === "text" ? Hash : Headphones;
 
 	return (
-		<header className="border-border relative z-10 flex h-10 shrink-0 items-center gap-2 border-b px-3">
+		<header className="border-border relative z-10 flex h-12 shrink-0 items-center gap-2.5 border-b px-3">
 			<Icon size={20} className="text-muted-foreground shrink-0" />
 			<span className="text-foreground truncate text-sm font-semibold">
 				{name}
@@ -50,14 +62,15 @@ export default function ChannelHeader({
 			)}
 
 			<div className="ml-auto flex shrink-0 items-center gap-1">
+				{textRoom && <ChannelSearch />}
 				{threadParent && (
 					<button
 						type="button"
 						className="bg-selected text-foreground mr-1 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs"
 						onClick={exitThread}
-						title="退出线程视图"
+						title={t("退出线程视图")}
 					>
-						线程视图 <X size={12} />
+						{t("线程视图")} <X size={12} />
 					</button>
 				)}
 
@@ -67,8 +80,8 @@ export default function ChannelHeader({
 						className={iconButtonClass}
 						data-active={chatOpen}
 						onClick={toggleChat}
-						title="显示/隐藏文字聊天"
-						aria-label="显示/隐藏文字聊天"
+						title={t("显示/隐藏文字聊天")}
+						aria-label={t("显示/隐藏文字聊天")}
 						aria-pressed={chatOpen}
 					>
 						<MessageSquare size={16} />
@@ -79,12 +92,24 @@ export default function ChannelHeader({
 					className={iconButtonClass}
 					data-active={membersOpen}
 					onClick={toggleMembers}
-					title="显示成员列表"
-					aria-label="显示成员列表"
+					title={t("显示成员列表")}
+					aria-label={t("显示成员列表")}
 					aria-pressed={membersOpen}
 				>
 					<Users size={16} />
 				</button>
+				<NotificationButton />
+				{onOpenSettings && (
+					<button
+						type="button"
+						className={iconButtonClass}
+						onClick={onOpenSettings}
+						title={t("设置")}
+						aria-label={t("设置")}
+					>
+						<Settings size={16} />
+					</button>
+				)}
 			</div>
 			{/* 供无障碍与后续扩展：标题栏当前频道标识 */}
 			<span className="sr-only">{textRoomName ?? name}</span>

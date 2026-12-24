@@ -1,9 +1,11 @@
 import { toastActionError } from "@/utils/toast";
+import { Popover, PopoverContent, PopoverTrigger } from "@gospeak/components";
 import {
-	CornerDownLeft,
-	CornerDownRight,
 	CirclePlus,
+	CornerDownRight,
 	Maximize2,
+	Send,
+	Smile,
 	X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +22,9 @@ interface UploadingFile {
 	name: string;
 }
 
+/** 表情面板的固定集合：纯插入文本，不发服务端请求。 */
+const EMOJIS = ["😀", "😂", "😍", "😎", "😭", "👍", "🔥", "🎉", "❤️", "👀"];
+
 export default function MessageInput() {
 	const [content, setContent] = useState("");
 	const [mentions, setMentions] = useState<string[]>([]);
@@ -27,6 +32,7 @@ export default function MessageInput() {
 	const [mentionQuery, setMentionQuery] = useState("");
 	const [mentionIndex, setMentionIndex] = useState(0);
 	const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
+	const [emojiOpen, setEmojiOpen] = useState(false);
 	const { upload, uploading, progress } = useUpload("chat");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const mentionRef = useRef<HTMLDivElement>(null);
@@ -134,6 +140,19 @@ export default function MessageInput() {
 			el.focus();
 			const pos = prefix.length + name.length + 2;
 			el.setSelectionRange(pos, pos);
+		});
+	}
+
+	function insertEmoji(emoji: string) {
+		const el = textareaRef.current;
+		const start = el?.selectionStart ?? content.length;
+		const end = el?.selectionEnd ?? content.length;
+		setContent(`${content.slice(0, start)}${emoji}${content.slice(end)}`);
+		setEmojiOpen(false);
+		requestAnimationFrame(() => {
+			el?.focus();
+			const pos = start + emoji.length;
+			el?.setSelectionRange(pos, pos);
 		});
 	}
 
@@ -298,7 +317,22 @@ export default function MessageInput() {
 				</div>
 			)}
 
-			<div className="flex items-end gap-2">
+			<div className="bg-muted focus-within:ring-border flex items-end gap-1 rounded-md px-2 py-1.5 ring-1 ring-transparent transition-shadow">
+				<button
+					type="button"
+					className={iconBtn}
+					title={t("上传附件")}
+					aria-label={t("上传附件")}
+					disabled={uploading}
+					onClick={() => fileInputRef.current?.click()}
+				>
+					{uploading ? (
+						<span className="border-border border-t-foreground size-4 animate-spin rounded-full border-2" />
+					) : (
+						<CirclePlus size={20} />
+					)}
+				</button>
+
 				<textarea
 					ref={textareaRef}
 					value={content}
@@ -317,31 +351,34 @@ export default function MessageInput() {
 					}
 				/>
 
-				<div className="flex shrink-0 items-center gap-0.5 pb-1">
-					<button
-						type="button"
-						className={iconBtn}
-						title={t("发送")}
-						aria-label={t("发送")}
-						disabled={!content.trim() || uploading}
-						onClick={handleSend}
-					>
-						<CornerDownLeft size={20} />
-					</button>
-					<button
-						type="button"
-						className={iconBtn}
-						title={t("上传附件")}
-						aria-label={t("上传附件")}
-						disabled={uploading}
-						onClick={() => fileInputRef.current?.click()}
-					>
-						{uploading ? (
-							<span className="border-border border-t-foreground size-4 animate-spin rounded-full border-2" />
-						) : (
-							<CirclePlus size={20} />
-						)}
-					</button>
+				<div className="flex shrink-0 items-center gap-0.5 pb-0.5">
+					<Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
+						<PopoverTrigger asChild>
+							<button
+								type="button"
+								className={iconBtn}
+								title={t("表情")}
+								aria-label={t("表情")}
+							>
+								<Smile size={20} />
+							</button>
+						</PopoverTrigger>
+						<PopoverContent align="end" className="w-auto p-2">
+							<div className="grid grid-cols-5 gap-1">
+								{EMOJIS.map((emoji) => (
+									<button
+										key={emoji}
+										type="button"
+										className="hover:bg-muted flex size-8 cursor-pointer items-center justify-center rounded-sm text-lg"
+										aria-label={emoji}
+										onClick={() => insertEmoji(emoji)}
+									>
+										{emoji}
+									</button>
+								))}
+							</div>
+						</PopoverContent>
+					</Popover>
 					<button
 						type="button"
 						className={iconBtn}
@@ -352,6 +389,16 @@ export default function MessageInput() {
 						onClick={toggleChatFullscreen}
 					>
 						<Maximize2 size={20} />
+					</button>
+					<button
+						type="button"
+						className="bg-primary text-primary-foreground hover:opacity-90 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity disabled:cursor-default disabled:opacity-50"
+						title={t("发送")}
+						aria-label={t("发送")}
+						disabled={!content.trim() || uploading}
+						onClick={handleSend}
+					>
+						<Send size={16} />
 					</button>
 				</div>
 			</div>

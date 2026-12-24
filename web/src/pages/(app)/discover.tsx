@@ -1,8 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogTitle } from "@gospeak/components";
+import {
+	Button,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+} from "@gospeak/components";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Loader2, Plus, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useHasPermission } from "@/access/permissions";
 import { type Domain, listPublicDomains } from "@gospeak/api-client/domain";
 import {
 	getJoinRequest,
@@ -55,6 +61,8 @@ export function DiscoverPage() {
 	const [joining, setJoining] = useState(false);
 
 	const [createOpen, setCreateOpen] = useState(false);
+	// 新建域入口按服务端下发的 domain:create 权限显隐；无权限时不渲染入口和弹窗。
+	const canCreateDomain = useHasPermission("domain:create");
 
 	const {
 		data: publicDomains,
@@ -291,8 +299,19 @@ export function DiscoverPage() {
 						title={t("我的域")}
 						description={t("快捷进入已加入的语音域")}
 						padded={false}
+						actions={
+							canCreateDomain ? (
+								<Button size="sm" onClick={() => setCreateOpen(true)}>
+									<Plus size={14} />
+									{t("新建域")}
+								</Button>
+							) : undefined
+						}
 					>
-						<DiscoverMyDomains />
+						<DiscoverMyDomains
+							canCreate={canCreateDomain}
+							onCreate={() => setCreateOpen(true)}
+						/>
 					</ManageSection>
 
 					<ManageSection
@@ -318,16 +337,18 @@ export function DiscoverPage() {
 				/>
 			)}
 
-			<CreateDomainModal
-				open={createOpen}
-				onClose={() => setCreateOpen(false)}
-				onCreated={(domain) =>
-					navigate({
-						to: "/domain/$domainUUID",
-						params: { domainUUID: domain.uuid },
-					})
-				}
-			/>
+			{canCreateDomain && (
+				<CreateDomainModal
+					open={createOpen}
+					onClose={() => setCreateOpen(false)}
+					onCreated={(domain) =>
+						navigate({
+							to: "/domain/$domainUUID",
+							params: { domainUUID: domain.uuid },
+						})
+					}
+				/>
+			)}
 		</div>
 	);
 }

@@ -54,6 +54,13 @@ export function formatMessageTime(
 	});
 }
 
+/** 消息条右下角的小字时间：只给 HH:mm（跨天由日期分隔条说明）。 */
+export function formatClock(value: string | number | null | undefined): string {
+	const date = toDate(value);
+	if (!date) return "";
+	return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 /** 用于分组的稳定键：YYYY-MM-DD（本地时区） */
 export function dayKey(value: string | number | null | undefined): string {
 	const date = toDate(value);

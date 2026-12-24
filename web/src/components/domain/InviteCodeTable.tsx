@@ -1,5 +1,5 @@
 import { Button, Skeleton } from "@gospeak/components";
-import { Ban, Copy, History } from "lucide-react";
+import { Ban, Copy, History, Share2 } from "lucide-react";
 import { type DomainInvite, inviteStatus } from "@gospeak/api-client/invite";
 import { t } from "@gospeak/i18n";
 
@@ -61,13 +61,17 @@ export default function InviteCodeTable({
 	loading,
 	onDisable,
 	onShowRedemptions,
-	onCopy,
+	onCopyLink,
+	onShare,
 }: {
 	invites: DomainInvite[];
 	loading?: boolean;
 	onDisable: (inviteID: number) => void;
 	onShowRedemptions: (invite: DomainInvite) => void;
-	onCopy?: (invite: DomainInvite) => void;
+	/** 直接把完整邀请链接写入剪贴板（一键复制） */
+	onCopyLink?: (invite: DomainInvite) => void;
+	/** 打开分享弹窗（二维码 / 完整链接 / 深链） */
+	onShare?: (invite: DomainInvite) => void;
 }) {
 	if (!loading && invites.length === 0) {
 		return <p className="text-faint-foreground text-sm">{t("还没有邀请码")}</p>;
@@ -103,21 +107,33 @@ export default function InviteCodeTable({
 								>
 									<td className="py-2">{invite.label || "—"}</td>
 									<td className="py-2">
-										<code className="text-xs">{`${invite.code.slice(0, 8)}…${invite.code.slice(-4)}`}</code>
+										<code className="text-xs break-all">{invite.code}</code>
 									</td>
 									<td className="py-2 text-xs">{expiryText(invite)}</td>
 									<td className="py-2 text-xs">{usageText(invite)}</td>
 									<td className="py-2 text-xs">{STATUS_LABEL[status]}</td>
 									<td className="py-2 text-right">
 										<div className="inline-flex gap-1">
-											{onCopy && (
+											{onCopyLink && (
 												<Button
 													variant="ghost"
 													size="sm"
-													aria-label={t("复制邀请码")}
-													onClick={() => onCopy(invite)}
+													aria-label={t("复制邀请链接")}
+													title={t("复制邀请链接")}
+													onClick={() => onCopyLink(invite)}
 												>
 													<Copy size={14} />
+												</Button>
+											)}
+											{onShare && (
+												<Button
+													variant="ghost"
+													size="sm"
+													aria-label={t("分享邀请")}
+													title={t("分享邀请")}
+													onClick={() => onShare(invite)}
+												>
+													<Share2 size={14} />
 												</Button>
 											)}
 											<Button

@@ -4,10 +4,12 @@ import {
 	Headphones,
 	Home,
 	MessageSquare,
+	Settings,
 	ShieldCheck,
 	Users,
 } from "lucide-react";
 import { inMobile } from "@gospeak/mobile-capabilities";
+import { t } from "@gospeak/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
@@ -65,22 +67,41 @@ interface LayoutState {
 	children: ReactNode;
 }
 
-function MobileBottomNav({ isDomain, isManage, isHome }: LayoutState) {
+function MobileBottomNav({
+	isDomain,
+	isManage,
+	isHome,
+	isSettings,
+	onOpenSettings,
+}: LayoutState) {
 	const navigate = useNavigate();
+	const { pathname } = useLocation();
+	const chatActive = pathname.startsWith("/chat");
+	const tabClass = (active: boolean) =>
+		`flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-2xs transition-colors ${active ? "text-primary" : "text-faint-foreground"}`;
 	return (
 		<nav className="border-border bg-card relative z-20 flex shrink-0 border-t pb-[env(safe-area-inset-bottom)]">
 			<button
 				type="button"
-				className={`flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-2xs transition-colors ${isHome ? "text-primary" : "text-faint-foreground"}`}
+				className={tabClass(isHome)}
 				aria-current={isHome ? "page" : undefined}
 				onClick={() => navigate({ to: "/discover" })}
 			>
 				<Home size={20} />
-				<span>首页</span>
+				<span>{t("首页")}</span>
 			</button>
 			<button
 				type="button"
-				className={`flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-2xs transition-colors ${isDomain ? "text-primary" : "text-faint-foreground"}`}
+				className={tabClass(chatActive)}
+				aria-current={chatActive ? "page" : undefined}
+				onClick={() => navigate({ to: "/chat" })}
+			>
+				<MessageSquare size={20} />
+				<span>{t("聊天")}</span>
+			</button>
+			<button
+				type="button"
+				className={tabClass(isDomain)}
 				aria-current={isDomain ? "page" : undefined}
 				onClick={() => {
 					const uuid = useDomainStore.getState().currentDomainUUID;
@@ -93,12 +114,12 @@ function MobileBottomNav({ isDomain, isManage, isHome }: LayoutState) {
 				}}
 			>
 				<Headphones size={20} />
-				<span>域</span>
+				<span>{t("域")}</span>
 			</button>
 			{hasManageAccess() && (
 				<button
 					type="button"
-					className={`flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-2xs transition-colors ${isManage ? "text-primary" : "text-faint-foreground"}`}
+					className={tabClass(isManage)}
 					aria-current={isManage ? "page" : undefined}
 					onClick={() =>
 						navigate({
@@ -107,9 +128,18 @@ function MobileBottomNav({ isDomain, isManage, isHome }: LayoutState) {
 					}
 				>
 					<ShieldCheck size={20} />
-					<span>管理</span>
+					<span>{t("管理")}</span>
 				</button>
 			)}
+			<button
+				type="button"
+				className={tabClass(isSettings)}
+				aria-current={isSettings ? "page" : undefined}
+				onClick={onOpenSettings}
+			>
+				<Settings size={20} />
+				<span>{t("设置")}</span>
+			</button>
 		</nav>
 	);
 }
@@ -362,7 +392,10 @@ function DesktopLayout(state: LayoutState) {
 						className="bg-muted surface-glass h-full w-full flex-1"
 						style={{ display: isDomain ? undefined : "none" }}
 					>
-						<DomainWorkspace isDomain={isDomain} />
+						<DomainWorkspace
+							isDomain={isDomain}
+							onOpenSettings={onOpenSettings}
+						/>
 					</div>
 				</Main>
 			</div>

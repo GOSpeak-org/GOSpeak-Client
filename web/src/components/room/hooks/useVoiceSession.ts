@@ -21,6 +21,7 @@ import type { SFUClient } from "@gospeak/sfu-client/types";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "@gospeak/components";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { localizedApiMessage } from "@gospeak/api-client";
 import { getJoinToken, resolveSFUProvider } from "@gospeak/api-client/sfu";
 import {
 	type AudioHandlerDeps,
@@ -582,14 +583,16 @@ export function useVoiceSession() {
 			response?: { data?: { msg?: string } };
 			message?: string;
 		} | null;
-		const msg = tokenError?.response?.data?.msg || tokenError?.message || "";
-		if (msg.includes("room is full")) {
+		const rawMsg = tokenError?.response?.data?.msg || tokenError?.message || "";
+		if (rawMsg.includes("room is full")) {
 			toast.error(t("房间已满，无法加入"));
 			socketStore.clearSelectedRoom();
 			return;
 		}
-		if (msg) {
-			toast.error(t("加入房间失败：{{msg}}", { msg: msg }));
+		if (rawMsg) {
+			// 后端错误码（如 sfu error）先翻成用户能看懂的文案，不把开发者术语直接弹给用户。
+			const msg = localizedApiMessage(tokenQuery.error, "") || rawMsg;
+			toast.error(t("加入房间失败：{{msg}}", { msg }));
 			setSession((s) =>
 				s
 					? { ...s, status: "failed", error: msg }

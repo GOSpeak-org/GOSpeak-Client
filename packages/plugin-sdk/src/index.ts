@@ -206,11 +206,6 @@ export async function createPlugin(
 		endpoint,
 		grpc.credentials.createInsecure(),
 	) as unknown as GrpcClient;
-	const apiClient = new proto.gospeak.plugin.v1.PluginAPIService(
-		endpoint,
-		grpc.credentials.createInsecure(),
-	) as unknown as GrpcClient;
-
 	const handlers = new Map<string, EventHandler[]>();
 	const eventService: grpc.ServiceDefinition =
 		proto.gospeak.plugin.v1.PluginHookService.service;
@@ -243,8 +238,9 @@ export async function createPlugin(
 		);
 	});
 
+	let apiClient: GrpcClient;
 	try {
-		await unary<RegisterResponse>(registration, "Register", {
+		const resp = await unary<RegisterResponse>(registration, "Register", {
 			plugin_id: options.pluginId,
 			name: options.name,
 			version: options.version,
@@ -256,6 +252,13 @@ export async function createPlugin(
 				entry_url: page.entryUrl,
 			})),
 		});
+		if (!resp.api_endpoint) {
+			throw new Error("host Register response is missing api_endpoint");
+		}
+		apiClient = new proto.gospeak.plugin.v1.PluginAPIService(
+			resp.api_endpoint,
+			grpc.credentials.createInsecure(),
+		) as unknown as GrpcClient;
 	} catch (err) {
 		await new Promise<void>((resolveClose) =>
 			hookServer.tryShutdown(() => resolveClose()),

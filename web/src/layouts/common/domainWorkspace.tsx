@@ -1,13 +1,4 @@
-import {
-	Hash,
-	Headphones,
-	Lock,
-	MessageSquareText,
-	Mic,
-	// Search, 搜索入口暂停用
-	Users,
-	X,
-} from "lucide-react";
+import { Headphones } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import MemberSidebar from "@/components/memberSidebar/memberSidebar";
@@ -15,9 +6,8 @@ import { visibleRoomsForDomain } from "@/components/room/roomListUtils";
 import RoomDetail from "@/components/room/roomDetail";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import ChannelHeader from "@/layouts/common/channelHeader";
-import { iconButtonClass } from "@/layouts/common/iconButtonClass";
-import type { RoomInfo } from "@gospeak/realtime/types";
-import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
+import { useTextRoomStore } from "@/stores/textRoomStore";
+import { t } from "@gospeak/i18n";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import {
@@ -29,6 +19,8 @@ import {
 interface DomainWorkspaceProps {
 	isDomain: boolean;
 	mobileHideMembers?: boolean;
+	/** 打开全局设置（标题栏设置入口）；由布局注入 */
+	onOpenSettings?: () => void;
 }
 
 /**
@@ -45,19 +37,29 @@ interface DomainWorkspaceProps {
 export default function DomainWorkspace({
 	isDomain,
 	mobileHideMembers = false,
+	onOpenSettings,
 }: DomainWorkspaceProps) {
 	const chatOpen = useWorkspaceUiStore((s) => s.chatOpen);
 	const chatHeight = useWorkspaceUiStore((s) => s.chatHeight);
 	const setChatHeight = useWorkspaceUiStore((s) => s.setChatHeight);
 	const membersOpen = useWorkspaceUiStore((s) => s.membersOpen);
-	const setChatOpen = useWorkspaceUiStore((s) => s.setChatOpen);
 	const chatFullscreen = useWorkspaceUiStore((s) => s.chatFullscreen);
-	const toggleMembers = useWorkspaceUiStore((s) => s.toggleMembers);
 
 	const selectedRoom = useSocketStore((s) => s.selectedRoomInfo);
 	const currentRoom = useSocketStore((s) => s.currentRoom);
 	const textRoom = useTextRoomStore((s) => s.textRoom);
 	const textRoomName = useTextRoomStore((s) => s.textRoomName);
+	// 顶栏副信息：语音频道显示「当前 / 上限 人」。只取字符串，成员事件换掉 rooms 数组时
+	// 引用变了但值不变，不会把整块工作区带着重渲染。
+	const roomMembersLabel = useSocketStore((s) => {
+		const name = selectedRoom?.name ?? currentRoom;
+		if (!name) return "";
+		const domainUUID = socketStore.currentDomainUUID();
+		const room = s.rooms.find(
+			(r) => r.name === name && (r.domain_uuid || "") === (domainUUID || ""),
+		);
+		return room ? `${room.count} / ${room.limit}` : "";
+	});
 
 	// 文字频道搜索：入口已停用，保留选择器便于后续恢复
 	// const query = useTextRoomUiStore((s) => s.query);
@@ -71,9 +73,25 @@ export default function DomainWorkspace({
 		useTextRoomUiStore.getState().resetForRoom();
 	}, [textRoom]);
 
-	const voiceActive = !!selectedRoom || !!currentRoom;
+	// 语音舞台只在语音房点亮：进文字频道同样走 room:join，currentRoom 会被设成该频道名，
+	// 只按名字判断会把文字频道误认成语音房——顶栏冒出「0 / 0 人」、舞台弹出语音空态。
+	const activeRoomType = useSocketStore((s) => {
+		const name = selectedRoom?.name ?? s.currentRoom;
+		if (!name) return null;
+		if (selectedRoom?.type) return selectedRoom.type;
+		const domainUUID = socketStore.currentDomainUUID();
+		return (
+			s.rooms.find(
+				(r) => r.name === name && (r.domain_uuid || "") === (domainUUID || ""),
+			)?.type ?? null
+		);
+	});
+	const voiceActive =
+		activeRoomType !== "text" && (!!selectedRoom || !!currentRoom);
 	// 聊天区非常驻：必须已进入文字频道，且用户没有手动收起
 	const showChatPanel = chatOpen && !!textRoom && !mobileHideMembers;
+	// 没有语音舞台时（纯文字频道），聊天占满主区，上方不再留一块语音空态
+	const chatFills = showChatPanel && (chatFullscreen || !voiceActive);
 
 	const stackRef = useRef<HTMLDivElement>(null);
 	const splitRef = useRef<HTMLDivElement>(null);
@@ -161,10 +179,17 @@ export default function DomainWorkspace({
 			? ("text" as const)
 			: ("empty" as const);
 	const headerName = voiceActive
-		? (selectedRoom?.name ?? currentRoom ?? "房间")
+		? (selectedRoom?.name ?? currentRoom ?? t("房间"))
 		: textRoom
-			? (textRoomName ?? "文字频道")
-			: "选择一个房间";
+			? (textRoomName ?? t("文字频道"))
+			: t("选择一个房间");
+	const headerMeta = voiceActive
+		? roomMembersLabel
+			? t("{{p0}} 人", { p0: roomMembersLabel })
+			: undefined
+		: textRoom
+			? `# ${textRoomName ?? t("文字频道")}`
+			: undefined;
 
 	return (
 		<div
@@ -173,30 +198,25 @@ export default function DomainWorkspace({
 		>
 			{/* 主工作区：card token 表面 */}
 			<div className="text-foreground flex min-w-0 flex-1 flex-col">
-				{/* 纯文字频道（无语音舞台选中）：头部由聊天面板自身承担，避免重复 */}
-				{!(textRoom && !selectedRoom) && (
-					<ChannelHeader
-						kind={headerKind}
-						name={headerName}
-						description={
-							textRoom ? `# ${textRoomName ?? "文字频道"}` : undefined
-						}
-					/>
-				)}
+				{/* 主工作区唯一标题栏：语音舞台与文字聊天共用，频道元信息（人数 / 标签）也在这里 */}
+				<ChannelHeader
+					kind={headerKind}
+					name={headerName}
+					description={headerMeta}
+					onOpenSettings={onOpenSettings}
+				/>
 
 				<div ref={stackRef} className="flex min-h-0 flex-1 flex-col">
 					{/* 语音区：占上方，切换频道只换这里；文字全屏时让位 */}
 					<div
 						className="relative flex min-h-0 flex-1 flex-col"
-						style={
-							chatFullscreen && showChatPanel ? { display: "none" } : undefined
-						}
+						style={chatFills ? { display: "none" } : undefined}
 					>
 						{voiceActive ? (
 							<ErrorBoundary
 								name="voice-stage"
 								resetKeys={[selectedRoom?.name ?? currentRoom]}
-								title="语音舞台加载失败"
+								title={t("语音舞台加载失败")}
 							>
 								<RoomDetail />
 							</ErrorBoundary>
@@ -214,8 +234,8 @@ export default function DomainWorkspace({
 								aria-orientation="horizontal"
 								aria-valuenow={Math.round(chatHeight)}
 								aria-valuemin={MIN_CHAT_HEIGHT}
-								aria-label="拖动调整文字聊天高度"
-								title="拖动调整文字聊天高度（↑/↓ 微调，Shift 加速）"
+								aria-label={t("拖动调整文字聊天高度")}
+								title={t("拖动调整文字聊天高度（↑/↓ 微调，Shift 加速）")}
 								tabIndex={0}
 								onKeyDown={(e) => {
 									const step = e.shiftKey ? 60 : 20;
@@ -234,49 +254,20 @@ export default function DomainWorkspace({
 									chatHeightRef.current = next;
 									setChatHeight(next);
 								}}
-								className={`group relative h-2 shrink-0 cursor-row-resize select-none focus-visible:outline-none ${chatFullscreen ? "hidden" : ""}`}
+								className={`group relative h-2 shrink-0 cursor-row-resize select-none focus-visible:outline-none ${chatFills ? "hidden" : ""}`}
 							>
 								<div className="bg-border group-hover:bg-primary pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 transition-colors" />
 							</div>
 							<section
-								className={`flex flex-col overflow-hidden ${chatFullscreen ? "min-h-0 flex-1" : "shrink-0"}`}
-								style={chatFullscreen ? undefined : { height: chatHeight }}
-								aria-label="文字聊天"
+								className={`flex flex-col overflow-hidden ${chatFills ? "min-h-0 flex-1" : "shrink-0"}`}
+								style={chatFills ? undefined : { height: chatHeight }}
+								aria-label={t("文字聊天")}
 							>
-								<div className="border-border flex h-12 shrink-0 items-center gap-2 border-b px-3">
-									<span className="text-foreground flex size-7 shrink-0 items-center justify-center">
-										<MessageSquareText size={16} />
-									</span>
-									<span className="text-foreground truncate text-sm font-semibold">
-										{textRoomName ?? "文字聊天"}
-									</span>
-									<div className="ml-auto flex shrink-0 items-center gap-1">
-										<button
-											type="button"
-											className={iconButtonClass}
-											data-active={membersOpen}
-											onClick={toggleMembers}
-											title="显示成员列表"
-											aria-label="显示成员列表"
-										>
-											<Users size={16} />
-										</button>
-										<button
-											type="button"
-											className={iconButtonClass}
-											onClick={() => setChatOpen(false)}
-											title="收起文字聊天"
-											aria-label="收起文字聊天"
-										>
-											<X size={16} />
-										</button>
-									</div>
-								</div>
 								<div className="min-h-0 flex-1 overflow-hidden">
 									<ErrorBoundary
 										name="chat-panel"
 										resetKeys={[textRoom]}
-										title="聊天加载失败"
+										title={t("聊天加载失败")}
 									>
 										<TextRoomPanel />
 									</ErrorBoundary>
@@ -289,7 +280,7 @@ export default function DomainWorkspace({
 
 			{/* 成员列表：原组件、原位置、原宽度，从顶部开始 */}
 			{membersOpen && !mobileHideMembers && (
-				<ErrorBoundary name="member-sidebar" title="成员列表加载失败">
+				<ErrorBoundary name="member-sidebar" title={t("成员列表加载失败")}>
 					<MemberSidebar mode="room" />
 				</ErrorBoundary>
 			)}
@@ -297,83 +288,12 @@ export default function DomainWorkspace({
 	);
 }
 
-function useChannelList(kind: "voice" | "text"): RoomInfo[] {
-	const rooms = useSocketStore((s) => s.rooms);
-	const domainUUID = socketStore.currentDomainUUID();
-	return visibleRoomsForDomain(rooms, domainUUID).filter((room) =>
-		kind === "text" ? room.type === "text" : room.type !== "text",
-	);
-}
-
-/**
- * 空态里的频道直达列表：避免大片留白，同时省掉「去左边双击」这一步。
- * 带密码的房间仍交给左侧列表双击（那边有密码弹窗），这里只做提示。
- */
-function ChannelPicker({
-	kind,
-	list,
-	compact = false,
-}: {
-	kind: "voice" | "text";
-	list: RoomInfo[];
-	compact?: boolean;
-}) {
-	if (list.length === 0) return null;
-
-	const join = (room: RoomInfo) => {
-		if (room.has_password) return;
-		if (room.type === "text") {
-			void textRoomStore.joinTextRoom({
-				uuid: room.uuid,
-				name: room.name,
-				domain_uuid: room.domain_uuid,
-			});
-			return;
-		}
-		socketStore.selectRoom(room);
-	};
-
-	return (
-		<div
-			className={`flex w-full flex-col ${compact ? "gap-1" : "mt-1 max-w-xs gap-1.5"}`}
-		>
-			{list.map((room) => (
-				<button
-					key={`${room.domain_uuid ?? ""}:${room.name}`}
-					type="button"
-					disabled={room.has_password}
-					onClick={() => join(room)}
-					title={
-						room.has_password
-							? "该频道需要密码，请在左侧列表双击进入"
-							: `进入 ${room.name}`
-					}
-					className="bg-muted border-border hover:bg-muted flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-				>
-					{kind === "text" ? (
-						<Hash size={16} className="text-muted-foreground shrink-0" />
-					) : (
-						<Mic size={16} className="text-muted-foreground shrink-0" />
-					)}
-					<span className="text-foreground min-w-0 flex-1 truncate text-sm">
-						{room.name}
-					</span>
-					{room.has_password && (
-						<Lock size={12} className="text-muted-foreground shrink-0" />
-					)}
-					{kind !== "text" && (
-						<span className="text-muted-foreground shrink-0 text-xs">
-							{`${room.count}/${room.limit}`}
-						</span>
-					)}
-				</button>
-			))}
-		</div>
-	);
-}
-
 function VoiceEmptyState() {
-	const noRooms = useChannelList("voice").length === 0;
+	const rooms = useSocketStore((s) => s.rooms);
+	const noRooms = visibleRoomsForDomain(
+		rooms,
+		socketStore.currentDomainUUID(),
+	).every((room) => room.type === "text");
 
 	return (
 		<div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none">
@@ -381,7 +301,7 @@ function VoiceEmptyState() {
 				<Headphones size={32} strokeWidth={1.5} className="text-foreground" />
 			</div>
 			<h2 className="text-foreground text-lg font-bold">
-				{noRooms ? "创建第一个房间" : "选择一个房间"}
+				{noRooms ? t("创建第一个房间") : t("选择一个房间")}
 			</h2>
 		</div>
 	);

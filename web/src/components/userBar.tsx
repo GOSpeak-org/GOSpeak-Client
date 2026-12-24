@@ -5,6 +5,7 @@ import Avatar from "@/components/common/avatar";
 import MicControl from "@/components/chat/micControl";
 import SpeakerControl from "@/components/chat/speakerControl";
 import UserCard from "@/components/modal/userCard";
+import { roleLabel } from "@/utils/roleLabel";
 import { setMasterMuted, setMasterVolume } from "@gospeak/voice";
 import { useSocketStore, socketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
@@ -93,7 +94,7 @@ export default function UserBar({
 						<div className="flex flex-col items-start">
 							<div className="text-sm font-bold">{displayName}</div>
 							<div className="text-faint-foreground text-xs">
-								{user?.role ?? ""}
+								{roleLabel(user?.role)}
 							</div>
 						</div>
 					</button>

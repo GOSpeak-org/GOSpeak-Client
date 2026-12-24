@@ -11,8 +11,9 @@ import {
  * 把 provider 的视频 track 附到一个 <video> 上。
  * 屏幕共享本身不带音频（音频走独立的 audio track），所以默认静音播放。
  *
- * 外层容器按视频实际画面比例收缩（object-contain 不留黑边）；全屏走浏览器
- * 原生 controls。forwardRef 暴露 <video> 本身，供外层按需操作。
+ * 外层容器按视频实际画面比例收缩（object-contain 不留黑边）。这里刻意不渲染
+ * <video controls>：原生控件条会盖住画面底部、与悬浮的退出/切换按钮抢位置，
+ * 且是另一套视觉。控件由 ScreenSharePlayer 自绘。forwardRef 暴露 <video> 本身。
  */
 const ScreenShareView = forwardRef<
 	HTMLVideoElement,
@@ -63,7 +64,6 @@ const ScreenShareView = forwardRef<
 				autoPlay
 				playsInline
 				muted
-				controls
 				className="block h-full w-full object-contain"
 				onClick={onClick}
 			/>

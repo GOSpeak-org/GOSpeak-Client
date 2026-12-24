@@ -57,12 +57,12 @@ describe("ScreenShareView", () => {
 		expect(ref.current?.tagName).toBe("VIDEO");
 	});
 
-	it("使用原生 controls，不渲染自定义全屏按钮", () => {
+	it("不渲染原生 controls，控件交给 ScreenSharePlayer 自绘", () => {
 		const { track } = makeTrack();
 		const { container } = render(<ScreenShareView track={track} />);
 
 		expect(container.querySelector("video")?.hasAttribute("controls")).toBe(
-			true,
+			false,
 		);
 		expect(screen.queryByRole("button")).toBeNull();
 	});

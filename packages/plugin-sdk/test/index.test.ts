@@ -42,7 +42,10 @@ async function startFakeHost() {
 				method: "Register",
 				request: call.request,
 			});
-			callback(null, { api_endpoint: "127.0.0.1:1", confirmed_pages: [] });
+			callback(null, {
+				api_endpoint: `127.0.0.1:${port}`,
+				confirmed_pages: [],
+			});
 		},
 		Heartbeat: record("registration", "Heartbeat"),
 	});

@@ -1,0 +1,131 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RoomInfo } from "@gospeak/realtime/types";
+import { useDomainStore } from "@/stores/domainStore";
+import { useSocketStore } from "@/stores/socketStore";
+import { useTextRoomStore } from "@/stores/textRoomStore";
+import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
+import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
+import DomainWorkspace from "./domainWorkspace";
+
+vi.mock("@/components/room/roomDetail", () => ({
+	default: () => <div data-testid="voice-stage" />,
+}));
+vi.mock("@/components/textRoom/TextRoomPanel", () => ({
+	default: () => <div data-testid="text-panel" />,
+}));
+vi.mock("@/components/memberSidebar/memberSidebar", () => ({
+	default: () => <div data-testid="member-sidebar" />,
+}));
+
+/** 不带 domain_uuid：域 UUID 为空时才能与 store 里的房间对上（与线上「未激活域」一致）。 */
+const room: RoomInfo = {
+	id: 1,
+	uuid: "room-1",
+	name: "大厅",
+	has_password: false,
+	limit: 8,
+	members: [],
+	count: 3,
+};
+
+beforeEach(() => {
+	useDomainStore.setState({ currentDomainUUID: null });
+	useWorkspaceUiStore.setState({
+		chatOpen: true,
+		membersOpen: false,
+		chatFullscreen: false,
+	});
+	useTextRoomStore.setState({ textRoom: null, textRoomName: null });
+	useSocketStore.setState({
+		selectedRoomInfo: null,
+		currentRoom: null,
+		rooms: [],
+	});
+});
+
+afterEach(cleanup);
+
+describe("DomainWorkspace / 主工作区标题栏", () => {
+	it("纯文字频道也只有一条标题栏，名称与标签由它承担", () => {
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "general",
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		// 聊天区曾自带一条同名标题栏：这里断言全屏只剩顶栏这一条
+		expect(document.querySelectorAll("header")).toHaveLength(1);
+		// 顶栏同时承担名称与标签（ChannelHeader 内的 sr-only 副本不算第二条标题栏）
+		const header = document.querySelector("header");
+		expect(header?.textContent).toContain("general");
+		expect(header?.textContent).toContain("# general");
+		expect(screen.getByTestId("text-panel")).toBeTruthy();
+	});
+
+	it("文字频道顶栏带搜索胶囊、通知铃与设置入口（搜索写入 textRoomUiStore）", () => {
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "general",
+		});
+		const onOpenSettings = vi.fn();
+		render(<DomainWorkspace isDomain onOpenSettings={onOpenSettings} />);
+
+		const search = screen.getByRole("textbox", { name: "搜索频道消息" });
+		fireEvent.change(search, { target: { value: "hi" } });
+		expect(useTextRoomUiStore.getState().query).toBe("hi");
+
+		expect(screen.getByRole("button", { name: "通知" })).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "设置" }));
+		expect(onOpenSettings).toHaveBeenCalledTimes(1);
+	});
+
+	it("进入文字频道（currentRoom 被设成该频道名）不会误显语音舞台：顶栏为 # 名称，聊天占满", () => {
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "验收文字房",
+		});
+		useSocketStore.setState({
+			selectedRoomInfo: null,
+			currentRoom: "验收文字房",
+			rooms: [
+				{
+					...room,
+					uuid: "room-text",
+					name: "验收文字房",
+					type: "text",
+					count: 0,
+					limit: 0,
+				},
+			],
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		const header = document.querySelector("header");
+		expect(header?.textContent).toContain("# 验收文字房");
+		expect(header?.textContent).not.toContain("0 / 0 人");
+		// 不再渲染语音舞台 / 语音空态
+		expect(screen.queryByTestId("voice-stage")).toBeNull();
+		expect(screen.getByTestId("text-panel")).toBeTruthy();
+		// 聊天占满主区：拖拽分隔条隐藏（仍在 DOM，但带 hidden 类）
+		expect(document.querySelector('[role="separator"]')?.className).toContain(
+			"hidden",
+		);
+	});
+
+	it("语音频道在顶栏显示房间实时人数与上限", () => {
+		useSocketStore.setState({
+			selectedRoomInfo: room,
+			currentRoom: room.name,
+			rooms: [room],
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		expect(document.querySelectorAll("header")).toHaveLength(1);
+		expect(screen.getByText("3 / 8 人")).toBeTruthy();
+		expect(screen.getByTestId("voice-stage")).toBeTruthy();
+	});
+});

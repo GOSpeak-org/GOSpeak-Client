@@ -13,6 +13,7 @@ import { VoicePanel } from "@/components/modal/settingModal/tab_item/voice";
 import { clearSessionForServerSwitch } from "@/components/mobile/serverSwitch";
 import AppSettingsSection from "@/components/mobile/appSettingsSection";
 import { useUserStore } from "@/stores/userStore";
+import { roleLabel } from "@/utils/roleLabel";
 import { t } from "@gospeak/i18n";
 
 /**
@@ -102,7 +103,7 @@ export default function SettingsPage() {
 								{user?.display_name || user?.name || t("未登录")}
 							</div>
 							<div className="text-muted-foreground text-xs">
-								{user?.role ?? ""}
+								{roleLabel(user?.role)}
 							</div>
 						</div>
 					</div>
