@@ -28,7 +28,7 @@ export default function LanguageSwitcher() {
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
-					className="hover:bg-muted flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-xs transition-colors"
+					className="hover:bg-muted flex min-h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-1.5 py-1 text-xs transition-colors"
 					aria-label={t("language.switch")}
 				>
 					<span className="text-muted-foreground inline-flex w-5 items-center justify-center text-xs">

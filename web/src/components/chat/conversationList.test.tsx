@@ -19,7 +19,15 @@ vi.mock("@/stores/directMessageStore", () => ({
 	},
 }));
 vi.mock("@/components/common/AsyncState", () => ({
-	default: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+	default: ({
+		children,
+		empty,
+		emptyText,
+	}: {
+		children?: React.ReactNode;
+		empty?: boolean;
+		emptyText?: React.ReactNode;
+	}) => <>{empty ? emptyText : children}</>,
 }));
 vi.mock("@gospeak/components", () => ({
 	Badge: ({ count }: { count: number }) => <span>{count}</span>,
@@ -34,6 +42,15 @@ afterEach(() => {
 });
 
 describe("ConversationList 会话搜索", () => {
+	it("空态「去成员列表发起私聊」命中区高度 ≥32px（R5-2）", () => {
+		const onBrowseMembers = vi.fn();
+		render(<ConversationList onBrowseMembers={onBrowseMembers} />);
+		const btn = screen.getByRole("button", { name: "去成员列表发起私聊" });
+		expect(btn.className).toContain("min-h-8");
+		fireEvent.click(btn);
+		expect(onBrowseMembers).toHaveBeenCalled();
+	});
+
 	const conversations = [
 		{
 			conversation_id: "conv-1",

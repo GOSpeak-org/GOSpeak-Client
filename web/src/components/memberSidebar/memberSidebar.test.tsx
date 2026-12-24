@@ -1,6 +1,13 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MemberRoster, RosterMember } from "@/hooks/useMemberRoster";
+import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useSocketStore } from "@/stores/socketStore";
 import MemberSidebar from "./memberSidebar";
 
@@ -64,6 +71,8 @@ const offline: RosterMember = {
 afterEach(() => {
 	cleanup();
 	useSocketStore.setState({ connected: false, currentRoom: null });
+	useDomainStore.setState({ myDomainDetails: [], currentDomainUUID: null });
+	vi.restoreAllMocks();
 });
 
 describe("MemberSidebar / 全量成员分组（房间）", () => {
@@ -120,5 +129,51 @@ describe("MemberSidebar / 聊天选中态", () => {
 		expect(onStartChat).toHaveBeenCalledWith("alice", "Alice", "");
 		expect(row.getAttribute("data-active")).toBe("true");
 		expect(row.className).toContain("bg-muted");
+	});
+});
+
+describe("MemberSidebar / 聊天域口径（R3-7）", () => {
+	const details = [
+		{ uuid: "d1", name: "默认域" },
+		{ uuid: "d2", name: "开黑域" },
+	] as unknown as ReturnType<typeof useDomainStore.getState>["myDomainDetails"];
+
+	it("多域聊天成员栏显示域选择器，切换时更新 currentDomainUUID", () => {
+		useDomainStore.setState({
+			myDomainDetails: details,
+			currentDomainUUID: "d1",
+		});
+		const spy = vi
+			.spyOn(domainStore, "setCurrentDomain")
+			.mockImplementation(() => {});
+		mocks.roster = { online: [online], offline: [], total: 1, loading: false };
+		useSocketStore.setState({ connected: true });
+
+		render(<MemberSidebar mode="chat" onStartChat={vi.fn()} />);
+
+		const select = screen.getByRole("combobox", {
+			name: "选择成员所属域",
+		}) as HTMLSelectElement;
+		expect(select.value).toBe("d1");
+		expect(screen.getByText("域成员 (1)")).toBeTruthy();
+		fireEvent.change(select, { target: { value: "d2" } });
+		expect(spy).toHaveBeenCalledWith("d2");
+	});
+
+	it("单域或房间模式不渲染域选择器", () => {
+		useDomainStore.setState({
+			myDomainDetails: details.slice(0, 1),
+			currentDomainUUID: "d1",
+		});
+		mocks.roster = { online: [online], offline: [], total: 1, loading: false };
+		useSocketStore.setState({ connected: true });
+
+		const { rerender } = render(
+			<MemberSidebar mode="chat" onStartChat={vi.fn()} />,
+		);
+		expect(screen.queryByRole("combobox")).toBeNull();
+		act(() => useDomainStore.setState({ myDomainDetails: details }));
+		rerender(<MemberSidebar mode="room" />);
+		expect(screen.queryByRole("combobox")).toBeNull();
 	});
 });

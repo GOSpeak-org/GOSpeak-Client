@@ -168,7 +168,7 @@ export default function ConversationList({
 								<span>{t("暂无会话")}</span>
 								<button
 									type="button"
-									className="text-primary cursor-pointer text-xs underline underline-offset-2"
+									className="text-primary hover:bg-muted/60 flex min-h-8 cursor-pointer items-center justify-center rounded-sm px-2 text-xs underline underline-offset-2"
 									onClick={onBrowseMembers}
 								>
 									{t("去成员列表发起私聊")}

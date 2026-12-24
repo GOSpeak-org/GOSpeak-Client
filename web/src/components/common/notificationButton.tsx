@@ -22,7 +22,7 @@ export default function NotificationButton() {
 				<TooltipTrigger asChild>
 					<button
 						type="button"
-						className="hover:bg-muted relative flex shrink-0 cursor-pointer items-center justify-center rounded-sm px-1.5 py-1 text-xs transition-colors after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-''"
+						className="hover:bg-muted relative flex min-h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm px-1.5 py-1 text-xs transition-colors after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-''"
 						onClick={() => notificationStore.openModal()}
 						aria-label={t("通知")}
 					>

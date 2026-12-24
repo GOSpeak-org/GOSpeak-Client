@@ -49,7 +49,7 @@ export default function Header() {
 						<TooltipTrigger asChild>
 							<button
 								type="button"
-								className="hover:bg-muted flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors"
+								className="hover:bg-muted flex min-h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors"
 								onClick={() => toggleDark()}
 								aria-label={isDark ? t("切换到浅色") : t("切换到深色")}
 							>

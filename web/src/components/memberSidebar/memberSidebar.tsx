@@ -11,6 +11,7 @@ import {
 	type RosterMember,
 	useMemberRoster,
 } from "@/hooks/useMemberRoster";
+import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";
 
@@ -162,6 +163,11 @@ export default function MemberSidebar(props: MemberSidebarProps) {
 	const connected = useSocketStore((s) => s.connected);
 	const currentRoom = useSocketStore((s) => s.currentRoom);
 	const roster = useMemberRoster();
+	const myDomainDetails = useDomainStore((s) => s.myDomainDetails);
+	const activeDomainUUID = useDomainStore((s) => s.currentDomainUUID);
+	// 与 useMemberRoster 的回退顺序一致：无 last domain 时取第一个已加入域。
+	const domainUUID = activeDomainUUID ?? myDomainDetails[0]?.uuid ?? null;
+	const showDomainPicker = chatMode && myDomainDetails.length > 1;
 
 	// 聊天模式此前只看连接态：冷启动时域尚未解析完、成员请求在途也会先闪一下「暂无成员」。
 	// 现在聊天模式同样尊重 roster.loading，等成员真正回来（或确认失败/为空）再定稿。
@@ -230,8 +236,22 @@ export default function MemberSidebar(props: MemberSidebarProps) {
 			onContextMenu={chatMode ? undefined : (event) => event.preventDefault()}
 		>
 			<div className="border-border text-muted-foreground flex h-14 items-center border-b px-3 text-xs font-bold">
-				{t("成员 (")}
+				{chatMode ? t("域成员 (") : t("成员 (")}
 				{roster.total})
+				{showDomainPicker && (
+					<select
+						aria-label={t("选择成员所属域")}
+						className="border-border bg-card text-foreground ml-auto min-w-0 max-w-[92px] cursor-pointer rounded-sm border px-1 py-1 text-2xs font-medium"
+						value={domainUUID ?? ""}
+						onChange={(e) => domainStore.setCurrentDomain(e.target.value)}
+					>
+						{myDomainDetails.map((d) => (
+							<option key={d.uuid} value={d.uuid}>
+								{d.name}
+							</option>
+						))}
+					</select>
+				)}
 			</div>
 
 			<div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-1 py-1">

@@ -30,4 +30,13 @@ describe("Header / Web 顶栏品牌", () => {
 				Node.DOCUMENT_POSITION_PRECEDING,
 		).toBeTruthy();
 	});
+
+	it("顶栏图标按钮命中区至少 32px", () => {
+		render(<Header />);
+		for (const name of ["通知", "切换语言", "切换到深色"]) {
+			const btn = screen.getByRole("button", { name });
+			expect(btn.className).toContain("min-h-8");
+			expect(btn.className).toContain("min-w-8");
+		}
+	});
 });

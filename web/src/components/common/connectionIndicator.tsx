@@ -47,7 +47,7 @@ export default function ConnectionIndicator() {
 	return (
 		<button
 			type="button"
-			className={`flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors ${
+			className={`flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors ${
 				state === "offline" ? "hover:bg-muted" : "cursor-default"
 			}`}
 			title={

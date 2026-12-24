@@ -133,6 +133,20 @@ describe("移动端设置页", () => {
 		expect(screen.getByText("服务器地址输入框")).toBeTruthy();
 		expect(screen.getByText("阿明")).toBeTruthy();
 		expect(screen.getByText("管理员")).toBeTruthy();
+		// 服务器切换是低频高风险操作，不应排在账号信息之前（R2-7）
+		const account = screen.getByText("阿明");
+		const server = screen.getByText("服务器地址输入框");
+		expect(
+			account.compareDocumentPosition(server) &
+				Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+		// 退出登录是账号卡首要操作，应出现在密码表单之前（R2-7）
+		expect(
+			screen
+				.getByRole("button", { name: "退出登录" })
+				.compareDocumentPosition(screen.getByLabelText("当前密码")) &
+				Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
 	});
 
 	it("退出登录清会话并回到登录页", async () => {

@@ -59,19 +59,6 @@ export default function SettingsPage() {
 
 			<div className="flex flex-col gap-3 p-3">
 				<section className="bg-card border-border rounded-xl border shadow-sm p-4">
-					<h2 className="mb-3 text-sm font-semibold">{t("服务器")}</h2>
-					<ServerUrlField
-						mobile={mobile}
-						onBeforeSwitch={clearSessionForServerSwitch}
-					/>
-					<p className="text-muted-foreground mt-3 text-xs">
-						{t(
-							"切换服务器会清除当前登录会话并重新加载客户端，请使用新服务器的账号重新登录。",
-						)}
-					</p>
-				</section>
-
-				<section className="bg-card border-border rounded-xl border shadow-sm p-4">
 					<h2 className="mb-3 text-sm font-semibold">{t("外观")}</h2>
 					<div className="text-muted-foreground flex items-center gap-2 text-sm">
 						<Palette size={16} />
@@ -120,18 +107,33 @@ export default function SettingsPage() {
 								{roleLabel(user?.role)}
 							</div>
 						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							className="shrink-0"
+							disabled={loggingOut || !user}
+							onClick={() => void doLogout()}
+						>
+							<LogOut size={16} />
+							{loggingOut ? t("退出中…") : t("退出登录")}
+						</Button>
 					</div>
 					<PasswordSection />
 					<OAuthBindingPanel />
-					<Button
-						variant="outline"
-						className="mt-4 w-full"
-						disabled={loggingOut || !user}
-						onClick={() => void doLogout()}
-					>
-						<LogOut size={16} />
-						{loggingOut ? t("退出中…") : t("退出登录")}
-					</Button>
+				</section>
+
+				{/* 服务器切换是低频高风险操作，放在账号卡之后，避免首屏误导（R2-7） */}
+				<section className="bg-card border-border rounded-xl border shadow-sm p-4">
+					<h2 className="mb-3 text-sm font-semibold">{t("服务器")}</h2>
+					<ServerUrlField
+						mobile={mobile}
+						onBeforeSwitch={clearSessionForServerSwitch}
+					/>
+					<p className="text-muted-foreground mt-3 text-xs">
+						{t(
+							"切换服务器会清除当前登录会话并重新加载客户端，请使用新服务器的账号重新登录。",
+						)}
+					</p>
 				</section>
 
 				<AppSettingsSection />
