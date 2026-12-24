@@ -705,3 +705,56 @@ describe("textRoomStore.removeMessage（本地失败消息移除）", () => {
 		]);
 	});
 });
+
+describe("textRoomStore 当前房间新消息的已读游标上报", () => {
+	it("在房内收到他人消息后合并上报最新一条已读游标", async () => {
+		vi.useFakeTimers();
+		try {
+			useTextRoomStore.getState().applyIncoming({
+				...baseDto,
+				uuid: "m-live-1",
+				room_uuid: "room-1",
+				author_uuid: "u-other",
+				created_at: "2026-12-01T00:05:00Z",
+			} as never);
+			useTextRoomStore.getState().applyIncoming({
+				...baseDto,
+				uuid: "m-live-2",
+				room_uuid: "room-1",
+				author_uuid: "u-other",
+				created_at: "2026-12-01T00:06:00Z",
+			} as never);
+			expect(mocks.markRoomReadRemote).not.toHaveBeenCalled();
+
+			await vi.advanceTimersByTimeAsync(500);
+			expect(mocks.markRoomReadRemote).toHaveBeenCalledTimes(1);
+			expect(mocks.markRoomReadRemote).toHaveBeenCalledWith(
+				"room-1",
+				"m-live-2",
+			);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("离开房间时立刻 flush 待上报的已读游标", () => {
+		vi.useFakeTimers();
+		try {
+			useTextRoomStore.getState().applyIncoming({
+				...baseDto,
+				uuid: "m-live-3",
+				room_uuid: "room-1",
+				author_uuid: "u-other",
+			} as never);
+			expect(mocks.markRoomReadRemote).not.toHaveBeenCalled();
+
+			textRoomStore.leaveTextRoom();
+			expect(mocks.markRoomReadRemote).toHaveBeenCalledWith(
+				"room-1",
+				"m-live-3",
+			);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});

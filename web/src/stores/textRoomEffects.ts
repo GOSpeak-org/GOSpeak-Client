@@ -70,6 +70,39 @@ export function applyIncoming(dto: MessageDTO) {
 		return;
 	}
 	applyCreated(dto);
+	// 正停在这个文字房里看消息：除了进房/拉历史时上报游标，新消息到达也要推进服务端已读游标
+	// （按时间窗合并，避免每条消息一个 POST）。否则重连后 syncUnreadCursors 会按旧游标
+	// 把已经看过的消息重新算成未读。
+	if (dto.room_uuid === current && dto.uuid && !dto._status) {
+		scheduleReadReport(current, dto.uuid);
+	}
+}
+
+/** 当前打开的文字房的已读游标上报合并窗口。 */
+const READ_REPORT_DELAY_MS = 500;
+let readReportTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingReadReport: { roomUUID: string; messageUUID: string } | null = null;
+
+function flushReadReport() {
+	if (readReportTimer !== null) {
+		clearTimeout(readReportTimer);
+		readReportTimer = null;
+	}
+	const pending = pendingReadReport;
+	pendingReadReport = null;
+	if (pending) unreadStore.markRead(pending.roomUUID, pending.messageUUID);
+}
+
+function scheduleReadReport(roomUUID: string, messageUUID: string) {
+	// 固定窗口（不重置计时器）：持续刷屏时也保证每 500ms 至多上报一次，且总是最新那条。
+	pendingReadReport = { roomUUID, messageUUID };
+	if (readReportTimer !== null) return;
+	readReportTimer = setTimeout(() => {
+		readReportTimer = null;
+		const pending = pendingReadReport;
+		pendingReadReport = null;
+		if (pending) unreadStore.markRead(pending.roomUUID, pending.messageUUID);
+	}, READ_REPORT_DELAY_MS);
 }
 
 function handleUpdated(dto: MessageDTO) {
@@ -103,6 +136,8 @@ export async function joinTextRoom(room: {
 	password?: string;
 	domain_uuid?: string;
 }) {
+	// 切房前先把上一个房间合并窗口里的已读游标落地，避免切走后丢失。
+	flushReadReport();
 	// 切房（不经过 leaveTextRoom）也必须一次性作废旧 nonce：迟到 ACK / created
 	// 不得再按旧 generation 的 nonce 替换成新房间的一条消息。
 	sendMachine.bumpGeneration();
@@ -180,6 +215,8 @@ export async function joinTextRoom(room: {
 }
 
 export function leaveTextRoom() {
+	// 离开前落地待上报的已读游标（HTTP 上报不依赖房间连接）。
+	flushReadReport();
 	const { textRoomName: roomName, textRoomDomainUUID: roomDomainUUID } =
 		getState();
 	const socket = socketStore.getSocket();

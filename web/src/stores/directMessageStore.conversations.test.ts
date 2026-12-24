@@ -204,3 +204,89 @@ describe("directMessageStore.loadConversations", () => {
 		consoleWarn.mockRestore();
 	});
 });
+
+describe("directMessageStore 私聊到达合并与缓存预热边界", () => {
+	const liveMessage = (convID: string, uuid: string) => ({
+		uuid,
+		author_id: "bob",
+		author_name: "Bob",
+		author_avatar: "",
+		content: `msg ${uuid}`,
+		deleted: false,
+		created_at: "2026-12-24T00:00:00Z",
+		conversation_id: convID,
+		target_identity: "admin",
+	});
+
+	it("内存已有会话列表时，不用旧缓存覆盖（避免未读回跳）", async () => {
+		const pending = deferred<unknown[]>();
+		const local = { ...conversation("c1"), unread_count: 3 };
+		useDirectMessageStore.setState({ conversations: [local] as never });
+		mocks.getCachedConversations.mockResolvedValueOnce([
+			{ ...conversation("c1"), unread_count: 0 },
+		]);
+		mocks.listConversations.mockImplementationOnce(() => pending.promise);
+
+		const load = directMessageStore.loadConversations();
+		await vi.waitFor(() =>
+			expect(mocks.listConversations).toHaveBeenCalledTimes(1),
+		);
+		// 缓存已读完，但内存里的未读 3 不能被旧缓存抹成 0
+		expect(useDirectMessageStore.getState().conversations).toEqual([local]);
+
+		pending.resolve([{ ...conversation("c1"), unread_count: 5 }]);
+		await load;
+		expect(
+			useDirectMessageStore.getState().conversations[0]?.unread_count,
+		).toBe(5);
+	});
+
+	it("短时间多条私聊只触发一次列表刷新与一次已读上报", async () => {
+		vi.useFakeTimers();
+		try {
+			useDirectMessageStore.setState({
+				conversations: [conversation("conv-1")] as never,
+				activeConversationID: "conv-1",
+			});
+			useDirectMessageStore
+				.getState()
+				.handlePrivateNew(liveMessage("conv-1", "m1") as never);
+			useDirectMessageStore
+				.getState()
+				.handlePrivateNew(liveMessage("conv-1", "m2") as never);
+			expect(mocks.listConversations).not.toHaveBeenCalled();
+			expect(mocks.markConversationRead).not.toHaveBeenCalled();
+
+			await vi.advanceTimersByTimeAsync(400);
+			await vi.waitFor(() =>
+				expect(mocks.listConversations).toHaveBeenCalledTimes(1),
+			);
+			expect(mocks.markConversationRead).toHaveBeenCalledTimes(1);
+			expect(mocks.markConversationRead).toHaveBeenCalledWith("conv-1");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("切会话时立刻 flush 合并窗口里的已读上报", async () => {
+		vi.useFakeTimers();
+		try {
+			useDirectMessageStore.setState({
+				conversations: [
+					conversation("conv-1"),
+					conversation("conv-2"),
+				] as never,
+				activeConversationID: "conv-1",
+			});
+			useDirectMessageStore
+				.getState()
+				.handlePrivateNew(liveMessage("conv-1", "m3") as never);
+			expect(mocks.markConversationRead).not.toHaveBeenCalled();
+
+			await useDirectMessageStore.getState().selectConversation("conv-2");
+			expect(mocks.markConversationRead).toHaveBeenCalledWith("conv-1");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});

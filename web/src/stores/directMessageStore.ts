@@ -224,7 +224,7 @@ function appendPrivateMessage(convID: string, dto: PrivateMessageDTO) {
 function acceptPrivateMessage(dto: PrivateMessageDTO) {
 	const convID = resolvePrivateConversationID(dto);
 	if (!convID) {
-		void loadConversations();
+		scheduleConversationsRefresh();
 		return;
 	}
 	appendPrivateMessage(convID, dto);
@@ -234,9 +234,11 @@ function acceptPrivateMessage(dto: PrivateMessageDTO) {
 	// 服务端异步落库此时可能还没写入 conversation_participants，刷新列表会把刚建的
 	// 会话从列表冲掉，mark-read 也会 404 并弹出误导性的「资源不存在」。
 	if (dto.author_id && dto.author_id === me) return;
-	void loadConversations();
+	// 本地 upsert 已经把最后一条消息与未读 +1 写进内存；列表/已读仍向服务端对齐，
+	// 但按时间窗合并，避免活跃会话里每条消息都打一次列表刷新 + 一次已读上报。
+	scheduleConversationsRefresh();
 	if (getState().activeConversationID === convID) {
-		void markRead(convID);
+		scheduleMarkRead(convID);
 	}
 }
 
@@ -249,7 +251,57 @@ function handlePrivateNew(dto: PrivateMessageDTO) {
 // 会覆盖新列表并提前收掉 loading。
 let conversationsRequestSeq = 0;
 
+/** 私聊到达后的列表刷新合并窗口：窗口内的多条消息只触发一次网络刷新 + 一次缓存写入。 */
+const CONVERSATIONS_REFRESH_DELAY_MS = 400;
+let conversationsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+function cancelScheduledConversationsRefresh() {
+	if (conversationsRefreshTimer !== null) {
+		clearTimeout(conversationsRefreshTimer);
+		conversationsRefreshTimer = null;
+	}
+}
+
+function scheduleConversationsRefresh() {
+	if (conversationsRefreshTimer !== null) return;
+	conversationsRefreshTimer = setTimeout(() => {
+		conversationsRefreshTimer = null;
+		void loadConversations();
+	}, CONVERSATIONS_REFRESH_DELAY_MS);
+}
+
+/**
+ * 活跃会话收到消息后的已读上报合并：窗口内只报一次；切会话/关闭会话时立刻 flush，
+ * 避免用户刚看完就离开导致已读丢失。本地未读已由 upsertPrivateConversation 归零，
+ * 这里只负责把已读进度同步给服务端。
+ */
+const MARK_READ_DELAY_MS = 400;
+let pendingMarkReadConvID: string | null = null;
+let markReadTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushPendingMarkRead() {
+	if (markReadTimer !== null) {
+		clearTimeout(markReadTimer);
+		markReadTimer = null;
+	}
+	const convID = pendingMarkReadConvID;
+	pendingMarkReadConvID = null;
+	if (convID) void markRead(convID);
+}
+
+function scheduleMarkRead(convID: string) {
+	pendingMarkReadConvID = convID;
+	if (markReadTimer !== null) clearTimeout(markReadTimer);
+	markReadTimer = setTimeout(() => {
+		markReadTimer = null;
+		const id = pendingMarkReadConvID;
+		pendingMarkReadConvID = null;
+		if (id) void markRead(id);
+	}, MARK_READ_DELAY_MS);
+}
+
 async function loadConversations() {
+	cancelScheduledConversationsRefresh();
 	const seq = ++conversationsRequestSeq;
 	useDirectMessageStore.setState({ loadingList: true });
 	try {
@@ -262,7 +314,9 @@ async function loadConversations() {
 			console.warn("[directMessage] read cached conversations failed", error);
 		}
 		if (seq !== conversationsRequestSeq) return;
-		if (cached.length > 0) {
+		// 缓存只做冷启动首屏预热：内存里已有列表（实时 upsert 的会话/未读更鲜）时，
+		// 不拿旧缓存覆盖，避免收消息瞬间未读角标回跳与无谓的重渲染。
+		if (cached.length > 0 && getState().conversations.length === 0) {
 			useDirectMessageStore.setState({
 				conversations: cached.map((c) => ({
 					conversation_id: c.conversation_id,
@@ -294,10 +348,13 @@ async function loadConversations() {
 
 /** 取消当前会话选中（仅清 activeConversationID，不动会话列表/消息/未读数）。 */
 function closeConversation() {
+	flushPendingMarkRead();
 	useDirectMessageStore.setState({ activeConversationID: null });
 }
 
 async function selectConversation(convID: string) {
+	// 离开当前会话前先把合并窗口里的已读上报落地，避免切走后丢失。
+	flushPendingMarkRead();
 	// 切会话即作废上一会话的在途 nonce：迟到的 ACK / created 不得串进新会话。
 	// （乐观消息本身留在各自会话的 pmMessages 里，不会因为 bump 丢失。）
 	sendMachine.bumpGeneration();
