@@ -22,6 +22,63 @@ function expiryText(invite: DomainInvite): string {
 	return new Date(invite.expires_at).toLocaleString("zh-CN");
 }
 
+function InviteActions({
+	invite,
+	status,
+	onDisable,
+	onShowRedemptions,
+	onCopyLink,
+	onShare,
+}: {
+	invite: DomainInvite;
+	status: ReturnType<typeof inviteStatus>;
+	onDisable: (inviteID: number) => void;
+	onShowRedemptions: (invite: DomainInvite) => void;
+	onCopyLink?: (invite: DomainInvite) => void;
+	onShare?: (invite: DomainInvite) => void;
+}) {
+	return (
+		<div className="inline-flex flex-wrap items-center justify-end gap-1">
+			{onCopyLink && (
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label={t("复制邀请链接")}
+					title={t("复制邀请链接")}
+					onClick={() => onCopyLink(invite)}
+				>
+					<Copy size={14} />
+				</Button>
+			)}
+			{onShare && (
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label={t("分享邀请")}
+					title={t("分享邀请")}
+					onClick={() => onShare(invite)}
+				>
+					<Share2 size={14} />
+				</Button>
+			)}
+			<Button
+				variant="ghost"
+				size="sm"
+				aria-label={t("查看使用记录")}
+				onClick={() => onShowRedemptions(invite)}
+			>
+				<History size={14} />
+			</Button>
+			{status !== "disabled" && (
+				<Button variant="ghost" size="sm" onClick={() => onDisable(invite.id)}>
+					<Ban size={14} />
+					{t("禁用")}
+				</Button>
+			)}
+		</div>
+	);
+}
+
 /** 占位行复用真实邀请码表的 6 列与单元格样式。 */
 function SkeletonRows({ rows }: { rows: number }) {
 	return (
@@ -83,85 +140,106 @@ export default function InviteCodeTable({
 			aria-busy={loading || undefined}
 		>
 			{loading && <span className="sr-only">{t("正在加载邀请码")}</span>}
-			<table className="w-full text-sm" aria-busy={loading}>
-				<thead>
-					<tr className="text-muted-foreground border-border border-b text-left text-xs">
-						<th className="py-2">{t("备注")}</th>
-						<th className="py-2">{t("邀请码")}</th>
-						<th className="py-2">{t("有效期")}</th>
-						<th className="py-2">{t("已用 / 上限")}</th>
-						<th className="py-2">{t("状态")}</th>
-						<th className="py-2 text-right">{t("操作")}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{loading ? (
-						<SkeletonRows rows={4} />
-					) : (
-						invites.map((invite) => {
+			<ul data-slot="invite-cards" className="flex flex-col gap-2 sm:hidden">
+				{loading
+					? Array.from({ length: 4 }, (_, i) => (
+							<li
+								// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位卡片，无业务主键
+								key={`skeleton-card-${i}`}
+								className="border-border rounded-lg border p-3"
+							>
+								<Skeleton className="h-4 w-24" />
+								<Skeleton className="mt-2 h-8 w-full" />
+								<Skeleton className="mt-2 h-4 w-40" />
+							</li>
+						))
+					: invites.map((invite) => {
 							const status = inviteStatus(invite);
 							return (
-								<tr
+								<li
 									key={invite.id}
-									className="border-border border-b last:border-0"
+									className="border-border bg-muted/30 rounded-lg border p-3"
 								>
-									<td className="py-2">{invite.label || "—"}</td>
-									<td className="py-2">
-										<code className="text-xs break-all">{invite.code}</code>
-									</td>
-									<td className="py-2 text-xs">{expiryText(invite)}</td>
-									<td className="py-2 text-xs">{usageText(invite)}</td>
-									<td className="py-2 text-xs">{STATUS_LABEL[status]}</td>
-									<td className="py-2 text-right">
-										<div className="inline-flex gap-1">
-											{onCopyLink && (
-												<Button
-													variant="ghost"
-													size="sm"
-													aria-label={t("复制邀请链接")}
-													title={t("复制邀请链接")}
-													onClick={() => onCopyLink(invite)}
-												>
-													<Copy size={14} />
-												</Button>
-											)}
-											{onShare && (
-												<Button
-													variant="ghost"
-													size="sm"
-													aria-label={t("分享邀请")}
-													title={t("分享邀请")}
-													onClick={() => onShare(invite)}
-												>
-													<Share2 size={14} />
-												</Button>
-											)}
-											<Button
-												variant="ghost"
-												size="sm"
-												aria-label={t("查看使用记录")}
-												onClick={() => onShowRedemptions(invite)}
-											>
-												<History size={14} />
-											</Button>
-											{status !== "disabled" && (
-												<Button
-													variant="ghost"
-													size="sm"
-													onClick={() => onDisable(invite.id)}
-												>
-													<Ban size={14} />
-													{t("禁用")}
-												</Button>
-											)}
+									<div className="flex items-start justify-between gap-2">
+										<div className="text-foreground min-w-0 truncate text-sm font-medium">
+											{invite.label || "—"}
 										</div>
-									</td>
-								</tr>
+										<span className="border-border bg-card text-muted-foreground shrink-0 rounded-full border px-2 py-0.5 text-2xs">
+											{STATUS_LABEL[status]}
+										</span>
+									</div>
+									<code className="border-border bg-card mt-2 block w-full rounded-sm border px-2 py-1.5 font-mono text-xs leading-5 break-all">
+										{invite.code}
+									</code>
+									<div className="text-muted-foreground mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+										<span>
+											{t("有效期")}：{expiryText(invite)}
+										</span>
+										<span>
+											{t("已用 / 上限")}：{usageText(invite)}
+										</span>
+									</div>
+									<div className="mt-2">
+										<InviteActions
+											invite={invite}
+											status={status}
+											onDisable={onDisable}
+											onShowRedemptions={onShowRedemptions}
+											onCopyLink={onCopyLink}
+											onShare={onShare}
+										/>
+									</div>
+								</li>
 							);
-						})
-					)}
-				</tbody>
-			</table>
+						})}
+			</ul>
+			<div data-slot="invite-table" className="hidden sm:block">
+				<table className="w-full text-sm" aria-busy={loading}>
+					<thead>
+						<tr className="text-muted-foreground border-border border-b text-left text-xs">
+							<th className="py-2">{t("备注")}</th>
+							<th className="py-2">{t("邀请码")}</th>
+							<th className="py-2">{t("有效期")}</th>
+							<th className="py-2">{t("已用 / 上限")}</th>
+							<th className="py-2">{t("状态")}</th>
+							<th className="py-2 text-right">{t("操作")}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{loading ? (
+							<SkeletonRows rows={4} />
+						) : (
+							invites.map((invite) => {
+								const status = inviteStatus(invite);
+								return (
+									<tr
+										key={invite.id}
+										className="border-border border-b last:border-0"
+									>
+										<td className="py-2">{invite.label || "—"}</td>
+										<td className="py-2">
+											<code className="text-xs break-all">{invite.code}</code>
+										</td>
+										<td className="py-2 text-xs">{expiryText(invite)}</td>
+										<td className="py-2 text-xs">{usageText(invite)}</td>
+										<td className="py-2 text-xs">{STATUS_LABEL[status]}</td>
+										<td className="py-2 text-right">
+											<InviteActions
+												invite={invite}
+												status={status}
+												onDisable={onDisable}
+												onShowRedemptions={onShowRedemptions}
+												onCopyLink={onCopyLink}
+												onShare={onShare}
+											/>
+										</td>
+									</tr>
+								);
+							})
+						)}
+					</tbody>
+				</table>
+			</div>
 		</div>
 	);
 }

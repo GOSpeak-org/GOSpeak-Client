@@ -13,11 +13,12 @@ import { cn } from "../lib/utils";
  * lg       44px     登录、注册等强场景
  * icon     36×36    图标按钮
  * icon-xs  28×28    密集图标按钮
+ * 移动端（<640px）一律至少 44×44px 触控热区，视觉尺寸由 min-h/min-w 兜底。
  *
  * 圆角固定 rounded-sm（4px），与表单控件同族；不使用胶囊按钮。
  */
 const buttonVariants = cva(
-	"inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+	"inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11",
 	{
 		variants: {
 			variant: {

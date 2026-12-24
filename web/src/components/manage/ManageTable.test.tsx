@@ -13,7 +13,7 @@ const headClass =
 	"border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold tracking-wide";
 const rowClass = "border-border text-foreground hover:bg-muted/40 border-b";
 const pageBtnClass =
-	"hover:bg-muted inline-flex h-7 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
+	"hover:bg-muted inline-flex h-7 max-sm:min-h-11 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 function Head() {
 	return (

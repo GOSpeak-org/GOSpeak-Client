@@ -261,7 +261,7 @@ export function DiscoverPage() {
 					actions={
 						<button
 							type="button"
-							className="text-muted-foreground hover:bg-muted inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors"
+							className="text-muted-foreground hover:bg-muted inline-flex h-7 max-sm:min-h-11 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors"
 							disabled={isLoading}
 							onClick={() => void refetch()}
 						>

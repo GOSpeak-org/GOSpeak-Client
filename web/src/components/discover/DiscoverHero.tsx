@@ -109,7 +109,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 	};
 
 	const chipClass =
-		"border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-xs transition-colors disabled:cursor-default disabled:opacity-60";
+		"border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 inline-flex h-8 max-sm:min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-xs transition-colors disabled:cursor-default disabled:opacity-60";
 
 	return (
 		<section className="bg-primary relative overflow-hidden rounded-panel px-6 py-5 md:px-8">
@@ -133,7 +133,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 				<h1 className="text-primary-foreground text-xl font-bold">
 					{t("找到你的下一个语音房")}
 				</h1>
-				<p className="text-muted-primary-foreground mt-0.5 text-sm">
+				<p className="text-muted-primary-foreground mt-0.5 text-sm text-balance">
 					{t("搜索公开语音域，或粘贴好友的邀请码即刻加入")}
 				</p>
 				<form onSubmit={props.onSubmit} className="mt-3 flex max-w-xl gap-2">
@@ -141,13 +141,13 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 						type="text"
 						value={props.value}
 						onChange={(e) => props.onChange(e.currentTarget.value)}
-						placeholder={t("搜索域名称 / 描述，或粘贴邀请码…")}
+						placeholder={t("搜索公开域或粘贴邀请码…")}
 						aria-label={t("搜索公开域或输入邀请码")}
 						className="border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground placeholder:text-faint-primary-foreground h-9 min-w-0 flex-1 rounded-field border px-3 text-sm outline-none"
 					/>
 					<button
 						type="submit"
-						className="bg-primary-foreground text-primary inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-field px-4 text-sm font-medium transition-opacity hover:opacity-90"
+						className="bg-primary-foreground text-primary inline-flex h-9 max-sm:min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-field px-4 text-sm font-medium transition-opacity hover:opacity-90"
 					>
 						<Search size={16} />
 						{t("搜索")}

@@ -25,7 +25,7 @@ import { t } from "@gospeak/i18n";
 const SYSTEM_ROLES = new Set(["admin", "user", "ban"]);
 
 const btnXs =
-	"bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity disabled:pointer-events-none disabled:opacity-50";
+	"bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 max-sm:min-h-11 max-sm:min-w-11 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity disabled:pointer-events-none disabled:opacity-50";
 
 export default function PlatformRolePanel({
 	canManage,
@@ -170,7 +170,7 @@ export default function PlatformRolePanel({
 						<div className="flex items-center gap-1.5">
 							<input
 								type="text"
-								className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-7 w-28 rounded-sm border px-2 text-xs focus-visible:outline-none focus-visible:ring-2"
+								className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-7 w-28 rounded-sm border px-2 text-xs focus-visible:outline-none focus-visible:ring-2 max-sm:h-11"
 								placeholder={t("新角色名")}
 								value={newRoleName}
 								onChange={(e) => setNewRoleName(e.currentTarget.value)}
@@ -209,7 +209,7 @@ export default function PlatformRolePanel({
 							{canManage && !SYSTEM_ROLES.has(role.name) && (
 								<button
 									type="button"
-									className="text-destructive hover:bg-destructive/10 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
+									className="text-destructive hover:bg-destructive/10 inline-flex size-7 max-sm:size-11 cursor-pointer items-center justify-center rounded-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
 									disabled={deleting}
 									onClick={() => setPendingDeleteRole(role)}
 									aria-label={t("删除角色 {{p0}}", {

@@ -37,7 +37,7 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 				{native ? <input {...shared} /> : <Input {...shared} />}
 				<button
 					type="button"
-					className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm transition-colors"
+					className="text-muted-foreground hover:text-foreground after:absolute after:-inset-2 after:content-'' absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm transition-colors"
 					onClick={() => setVisible((v) => !v)}
 					aria-label={visible ? t("隐藏密码") : t("显示密码")}
 					title={visible ? t("隐藏密码") : t("显示密码")}

@@ -33,42 +33,67 @@ export function UsersSkeletonTable({
 			role="status"
 			aria-live="polite"
 			aria-busy="true"
-			className="overflow-x-auto"
 			aria-label={t("正在加载用户")}
 		>
 			<span className="sr-only">{t("正在加载用户")}</span>
-			<table className="w-full min-w-max text-sm">
-				<thead>
-					<UsersTableHead canManageMute={canManageMute} />
-				</thead>
-				<tbody>
-					{Array.from({ length: rows }, (_, i) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
-						<tr key={`skeleton-${i}`} className={manageTableRowClass}>
-							<td className="px-3 py-2">
-								<Skeleton className="h-4 w-12" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-24" />
-							</td>
-							<td className="px-3 py-2">
-								<Skeleton className="h-5 w-16" />
-							</td>
-							{canManageMute && (
+			<div className="hidden overflow-x-auto sm:block">
+				<table className="w-full min-w-max text-sm">
+					<thead>
+						<UsersTableHead canManageMute={canManageMute} />
+					</thead>
+					<tbody>
+						{Array.from({ length: rows }, (_, i) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位行，无业务主键
+							<tr key={`skeleton-${i}`} className={manageTableRowClass}>
 								<td className="px-3 py-2">
-									<Skeleton className="h-5 w-14" />
+									<Skeleton className="h-4 w-12" />
 								</td>
-							)}
-							<td className="px-3 py-2">
-								<Skeleton className="h-8 w-32" />
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
+								<td className="px-3 py-2">
+									<Skeleton className="h-5 w-24" />
+								</td>
+								<td className="px-3 py-2">
+									<Skeleton className="h-5 w-24" />
+								</td>
+								<td className="px-3 py-2">
+									<Skeleton className="h-5 w-16" />
+								</td>
+								{canManageMute && (
+									<td className="px-3 py-2">
+										<Skeleton className="h-5 w-14" />
+									</td>
+								)}
+								<td className="px-3 py-2">
+									<Skeleton className="h-8 w-32" />
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			<ul
+				data-slot="user-card-skeletons"
+				className="flex flex-col gap-2 p-3 sm:hidden"
+			>
+				{Array.from({ length: rows }, (_, i) => (
+					<li
+						// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位卡片，无业务主键
+						key={`skeleton-card-${i}`}
+						className="border-border rounded-lg border p-3"
+					>
+						<div className="flex items-start justify-between gap-3">
+							<div className="min-w-0 flex-1">
+								<Skeleton className="h-4 w-24" />
+								<Skeleton className="mt-2 h-3 w-32" />
+							</div>
+							<Skeleton className="h-5 w-14" />
+						</div>
+						<div className="mt-3 flex items-center justify-between gap-2">
+							<Skeleton className="h-5 w-14" />
+							<Skeleton className="h-8 w-24" />
+						</div>
+					</li>
+				))}
+			</ul>
 		</div>
 	);
 }

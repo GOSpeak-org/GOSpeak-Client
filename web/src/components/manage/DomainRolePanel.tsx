@@ -91,7 +91,7 @@ export default function DomainRolePanel(props: {
 	const createControls = (
 		<>
 			<Input
-				className="h-7 w-28 px-2 text-xs"
+				className="h-7 w-28 px-2 text-xs max-sm:h-11"
 				placeholder={t("新角色名")}
 				value={newRoleName}
 				onChange={(e) => setNewRoleName(e.currentTarget.value)}
