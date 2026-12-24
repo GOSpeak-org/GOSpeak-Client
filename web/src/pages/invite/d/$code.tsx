@@ -130,7 +130,7 @@ export function InviteLandingPage() {
 	// 而 /invite/join 只回摘要字段，直接塞会缺 id/owner_uuid 等必填项。
 	async function applyResult(result: InviteJoinResult) {
 		if (result.status === "joined") {
-			await domainStore.loadMyDomains().catch(() => {});
+			await domainStore.ensureMyDomainsLoaded().catch(() => {});
 			toast.success(t("已加入「{{p0}}」", { p0: result.domain.name }));
 			enterDomain(result.domain.uuid);
 			return;

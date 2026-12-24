@@ -14,6 +14,7 @@ import {
 	clearBackgroundFailure,
 	reportBackgroundFailure,
 } from "@/utils/backgroundFailure";
+import { useUserStore } from "@/stores/userStore";
 
 interface DomainState {
 	myDomainUUIDs: string[];
@@ -66,6 +67,10 @@ const removedUUIDs = new Set<string>();
 const loadGenerations = new Map<string, number>();
 let myDomainsVersion = 0;
 let myDomainsPending = 0;
+/** 最近一次成功写入域列表的时间与所属用户：供 ensureMyDomainsLoaded 做短窗去重。 */
+let myDomainsLoadedAt = 0;
+let myDomainsLoadedFor = "";
+let myDomainsInflight: Promise<void> | null = null;
 
 const invalidateDomainLoads = (uuid: string) => {
 	loadGenerations.set(uuid, (loadGenerations.get(uuid) ?? 0) + 1);
@@ -88,6 +93,9 @@ export const useDomainStore = create<DomainState>(() => ({
 	loading: false,
 }));
 
+/** ensureMyDomainsLoaded 的复用窗口：页面挂载期间足够覆盖多个组件的重复拉取。 */
+const MY_DOMAINS_FRESH_MS = 5_000;
+
 const loadMyDomains = async () => {
 	const version = ++myDomainsVersion;
 	myDomainsPending += 1;
@@ -96,6 +104,8 @@ const loadMyDomains = async () => {
 		const details = await getMyDomainsDetailed();
 		const uuids = details.map((d) => d.uuid);
 		if (version === myDomainsVersion) {
+			myDomainsLoadedAt = Date.now();
+			myDomainsLoadedFor = useUserStore.getState().user?.uuid ?? "";
 			clearBackgroundFailure("my-domains");
 			// 内容未变化时保留原数组引用：避免下游以数组为依赖的 effect 因引用变化重复触发
 			useDomainStore.setState((prev) => ({
@@ -121,6 +131,26 @@ const loadMyDomains = async () => {
 			useDomainStore.setState({ loading: false });
 		}
 	}
+};
+
+/**
+ * 挂载类调用点的入口：同一时刻只保留一个在途请求（多个组件挂载共享同一个 Promise），
+ * 成功后短窗内直接复用结果，避免 /discover 上侧栏、发现页、邀请码管理等同时各拉一遍。
+ * 写操作（建域/加域/退域）后仍应调用 loadMyDomains() 强制刷新。
+ */
+const ensureMyDomainsLoaded = (): Promise<void> => {
+	if (myDomainsInflight) return myDomainsInflight;
+	const currentUser = useUserStore.getState().user?.uuid ?? "";
+	const fresh =
+		myDomainsLoadedAt > 0 &&
+		Date.now() - myDomainsLoadedAt < MY_DOMAINS_FRESH_MS &&
+		myDomainsLoadedFor === currentUser;
+	if (fresh) return Promise.resolve();
+	const request = loadMyDomains().finally(() => {
+		if (myDomainsInflight === request) myDomainsInflight = null;
+	});
+	myDomainsInflight = request;
+	return request;
 };
 
 const ensureDomainLoaded = async (uuid: string) => {
@@ -345,6 +375,9 @@ export function createDomainStore() {
 	loadGenerations.clear();
 	myDomainsVersion = 0;
 	myDomainsPending = 0;
+	myDomainsLoadedAt = 0;
+	myDomainsLoadedFor = "";
+	myDomainsInflight = null;
 	return domainStore;
 }
 
@@ -354,6 +387,7 @@ export const domainStore = {
 		return useDomainStore.getState();
 	},
 	loadMyDomains,
+	ensureMyDomainsLoaded,
 	ensureDomainLoaded,
 	setCurrentDomain,
 	activateDomain: (uuid: string) => {

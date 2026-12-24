@@ -23,7 +23,7 @@ export const Route = createFileRoute("/(app)/")({
 		);
 
 		// 列表在后台补齐：回到域的老用户不必等它，首次进入的用户被送到发现页。
-		void domainStore.loadMyDomains().catch(() => {});
+		void domainStore.ensureMyDomainsLoaded().catch(() => {});
 
 		if (!target) throw redirect({ to: "/discover" });
 		throw redirect({

@@ -22,7 +22,11 @@ import {
 	remapRecordKey,
 } from "@/utils/chat-merge";
 import { localizedApiMessage } from "@gospeak/api-client";
-import { chatCache, type CachedConversation } from "@/utils/idb-cache";
+import {
+	chatCache,
+	type CachedConversation,
+	type CachedMessage,
+} from "@/utils/idb-cache";
 
 /** 私聊消息视图 DTO：服务端字段 + 本地发送状态。 */
 export type PrivateMessageView = PrivateMessageDTO & {
@@ -229,6 +233,7 @@ function acceptPrivateMessage(dto: PrivateMessageDTO) {
 	}
 	appendPrivateMessage(convID, dto);
 	upsertPrivateConversation(dto);
+	queuePrivateMessageCache(convID, dto);
 	const me = useUserStore.getState().user?.name ?? "";
 	// 自己发出的消息：乐观会话已由 upsertPrivateConversation 落地，未读数本来就是 0。
 	// 服务端异步落库此时可能还没写入 conversation_participants，刷新列表会把刚建的
@@ -244,6 +249,64 @@ function acceptPrivateMessage(dto: PrivateMessageDTO) {
 
 function handlePrivateNew(dto: PrivateMessageDTO) {
 	acceptPrivateMessage(dto);
+}
+
+/**
+ * 实时私聊消息的 IndexedDB 缓存写入（与列表刷新同理按时间窗合并）：
+ * 原先只有 selectConversation 拉历史时才写消息缓存，实时收到的消息只进内存，
+ * 冷启动首屏会缺最近几条。按 500ms 窗口批量 append，窗口内同一会话只开一次事务。
+ */
+const PRIVATE_CACHE_FLUSH_DELAY_MS = 500;
+let privateCacheFlushTimer: ReturnType<typeof setTimeout> | null = null;
+const pendingPrivateCache = new Map<string, CachedMessage[]>();
+
+function toCachedPrivateMessage(
+	convID: string,
+	dto: PrivateMessageDTO,
+): CachedMessage | null {
+	if (!dto.uuid || !dto.created_at) return null;
+	const ts = new Date(dto.created_at).getTime();
+	return {
+		id: dto.uuid,
+		conversation_id: convID,
+		content: dto.content ?? "",
+		sender_identity: dto.author_id ?? "",
+		sender_display: dto.author_name ?? "",
+		sender_role: "",
+		timestamp: Number.isFinite(ts) ? ts : Date.now(),
+		reply_to: dto.reply_to || "",
+		target_identity: dto.target_identity || "",
+	};
+}
+
+function flushPrivateMessageCache() {
+	if (privateCacheFlushTimer !== null) {
+		clearTimeout(privateCacheFlushTimer);
+		privateCacheFlushTimer = null;
+	}
+	for (const [convID, msgs] of pendingPrivateCache) {
+		if (msgs.length === 0) continue;
+		void chatCache.appendMessages(convID, msgs).catch((error: unknown) => {
+			console.warn("[directMessage] append cached private messages failed", {
+				convID,
+				error,
+			});
+		});
+	}
+	pendingPrivateCache.clear();
+}
+
+function queuePrivateMessageCache(convID: string, dto: PrivateMessageDTO) {
+	const cached = toCachedPrivateMessage(convID, dto);
+	if (!cached) return;
+	const list = pendingPrivateCache.get(convID) ?? [];
+	list.push(cached);
+	pendingPrivateCache.set(convID, list);
+	if (privateCacheFlushTimer !== null) return;
+	privateCacheFlushTimer = setTimeout(
+		flushPrivateMessageCache,
+		PRIVATE_CACHE_FLUSH_DELAY_MS,
+	);
 }
 
 // 会话列表的请求序号：私聊消息到达会触发多次 loadConversations，
@@ -349,12 +412,15 @@ async function loadConversations() {
 /** 取消当前会话选中（仅清 activeConversationID，不动会话列表/消息/未读数）。 */
 function closeConversation() {
 	flushPendingMarkRead();
+	flushPrivateMessageCache();
 	useDirectMessageStore.setState({ activeConversationID: null });
 }
 
 async function selectConversation(convID: string) {
-	// 离开当前会话前先把合并窗口里的已读上报落地，避免切走后丢失。
+	// 离开当前会话前先把合并窗口里的已读上报落地，避免切走后丢失；
+	// 同时把待写消息缓存落地，下面读缓存时能直接看到最新消息。
 	flushPendingMarkRead();
+	flushPrivateMessageCache();
 	// 切会话即作废上一会话的在途 nonce：迟到的 ACK / created 不得串进新会话。
 	// （乐观消息本身留在各自会话的 pmMessages 里，不会因为 bump 丢失。）
 	sendMachine.bumpGeneration();

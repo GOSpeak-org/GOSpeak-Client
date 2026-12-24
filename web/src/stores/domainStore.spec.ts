@@ -313,6 +313,48 @@ describe("domainStore", () => {
 		expect(store.state.loading).toBe(false);
 	});
 
+	it("ensureMyDomainsLoaded 并发调用共享同一个在途请求", async () => {
+		const pending = deferred<DomainDetail[]>();
+		getMyDomainsDetailedMock.mockReturnValueOnce(pending.promise);
+		const store = createDomainStore();
+
+		const first = store.ensureMyDomainsLoaded();
+		const second = store.ensureMyDomainsLoaded();
+		expect(getMyDomainsDetailedMock).toHaveBeenCalledTimes(1);
+
+		pending.resolve([makeDetail({ uuid: "g-1" })]);
+		await Promise.all([first, second]);
+		expect(store.state.myDomainUUIDs).toEqual(["g-1"]);
+		expect(store.state.loading).toBe(false);
+	});
+
+	it("ensureMyDomainsLoaded 短窗内复用结果，loadMyDomains 仍强制刷新", async () => {
+		getMyDomainsDetailedMock.mockResolvedValue([makeDetail({ uuid: "g-1" })]);
+		const store = createDomainStore();
+
+		await store.ensureMyDomainsLoaded();
+		await store.ensureMyDomainsLoaded();
+		expect(getMyDomainsDetailedMock).toHaveBeenCalledTimes(1);
+
+		await store.loadMyDomains();
+		expect(getMyDomainsDetailedMock).toHaveBeenCalledTimes(2);
+	});
+
+	it("ensureMyDomainsLoaded 失败不缓存，下一次会重新请求", async () => {
+		getMyDomainsDetailedMock
+			.mockRejectedValueOnce(new Error("network"))
+			.mockResolvedValueOnce([makeDetail({ uuid: "g-1" })]);
+		const store = createDomainStore();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+		await expect(store.ensureMyDomainsLoaded()).rejects.toThrow("network");
+		await store.ensureMyDomainsLoaded();
+
+		expect(getMyDomainsDetailedMock).toHaveBeenCalledTimes(2);
+		expect(store.state.myDomainUUIDs).toEqual(["g-1"]);
+		errorSpy.mockRestore();
+	});
+
 	it("resets global loading when loadMyDomains fails", async () => {
 		getMyDomainsDetailedMock.mockRejectedValue(new Error("network"));
 		const store = createDomainStore();

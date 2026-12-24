@@ -55,7 +55,7 @@ export function useMemberRoster(): MemberRoster {
 		if (useDomainStore.getState().currentDomainUUID) return;
 		if (useDomainStore.getState().myDomainUUIDs.length > 0) return;
 		if (useDomainStore.getState().loading) return;
-		void domainStore.loadMyDomains().catch(() => {});
+		void domainStore.ensureMyDomainsLoaded().catch(() => {});
 	}, []);
 
 	useEffect(() => {

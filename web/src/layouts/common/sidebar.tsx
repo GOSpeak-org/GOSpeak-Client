@@ -134,7 +134,7 @@ export default function Sidebar({
 	const [domainsReady, setDomainsReady] = useState(false);
 	useEffect(() => {
 		void domainStore
-			.loadMyDomains()
+			.ensureMyDomainsLoaded()
 			.catch(() => {})
 			.finally(() => setDomainsReady(true));
 	}, []);

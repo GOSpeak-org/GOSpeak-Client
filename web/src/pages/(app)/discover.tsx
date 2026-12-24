@@ -232,7 +232,7 @@ export function DiscoverPage() {
 		void (async () => {
 			try {
 				// 先等已加入域列表就绪，否则 isJoined 会读到旧数据而误弹已加入域的确认框
-				await domainStore.loadMyDomains();
+				await domainStore.ensureMyDomainsLoaded();
 				const text = await clipboard.readText();
 				const code = extractDomainInviteCode(text);
 				if (!code) return;

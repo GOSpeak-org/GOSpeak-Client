@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
 	getConversationMessages: vi.fn(async () => ({ messages: [] })),
 	getCachedConversations: vi.fn(async () => [] as unknown[]),
 	setCachedConversations: vi.fn(async () => undefined),
+	appendCachedMessages: vi.fn(async () => undefined),
 	toastError: vi.fn(),
 }));
 
@@ -22,7 +23,7 @@ vi.mock("@/utils/idb-cache", () => ({
 		getConversations: mocks.getCachedConversations,
 		setConversations: mocks.setCachedConversations,
 		getMessages: vi.fn(async () => []),
-		appendMessages: vi.fn(async () => undefined),
+		appendMessages: mocks.appendCachedMessages,
 		renameConversation: vi.fn(async () => undefined),
 	},
 }));
@@ -257,12 +258,39 @@ describe("directMessageStore 私聊到达合并与缓存预热边界", () => {
 			expect(mocks.listConversations).not.toHaveBeenCalled();
 			expect(mocks.markConversationRead).not.toHaveBeenCalled();
 
-			await vi.advanceTimersByTimeAsync(400);
+			// 500ms 覆盖列表刷新(400ms)与消息缓存写入(500ms)两个合并窗口，避免遗留挂起定时器
+			await vi.advanceTimersByTimeAsync(500);
 			await vi.waitFor(() =>
 				expect(mocks.listConversations).toHaveBeenCalledTimes(1),
 			);
 			expect(mocks.markConversationRead).toHaveBeenCalledTimes(1);
 			expect(mocks.markConversationRead).toHaveBeenCalledWith("conv-1");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("实时收到的私聊合并写入消息缓存（窗口内同一会话一次事务）", async () => {
+		vi.useFakeTimers();
+		try {
+			useDirectMessageStore.setState({
+				conversations: [conversation("conv-1")] as never,
+				activeConversationID: null,
+			});
+			useDirectMessageStore
+				.getState()
+				.handlePrivateNew(liveMessage("conv-1", "m-cache-1") as never);
+			useDirectMessageStore
+				.getState()
+				.handlePrivateNew(liveMessage("conv-1", "m-cache-2") as never);
+			expect(mocks.appendCachedMessages).not.toHaveBeenCalled();
+
+			await vi.advanceTimersByTimeAsync(500);
+			expect(mocks.appendCachedMessages).toHaveBeenCalledTimes(1);
+			const [convID, cached] = mocks.appendCachedMessages.mock
+				.calls[0] as unknown as [string, Array<{ id: string }>];
+			expect(convID).toBe("conv-1");
+			expect(cached.map((m) => m.id)).toEqual(["m-cache-1", "m-cache-2"]);
 		} finally {
 			vi.useRealTimers();
 		}

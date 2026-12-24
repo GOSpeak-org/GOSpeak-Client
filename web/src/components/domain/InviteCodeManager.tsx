@@ -1,11 +1,7 @@
 import { Button, toast } from "@gospeak/components";
-import { useQuery } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-	type DomainDetail,
-	getMyDomainsDetailed,
-} from "@gospeak/api-client/domain";
+import type { DomainDetail } from "@gospeak/api-client/domain";
 import {
 	createInvite,
 	type DomainInvite,
@@ -32,7 +28,6 @@ const clipboard = createClipboard();
 export default function InviteCodeManager() {
 	const isActive = useKeepAliveActive();
 	const publicBase = usePublicBaseUrl();
-	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
 	const [activeDomain, setActiveDomain] = useState<string | undefined>();
 	const [invites, setInvites] = useState<DomainInvite[]>([]);
 	const [loadingInvites, setLoadingInvites] = useState(false);
@@ -44,14 +39,14 @@ export default function InviteCodeManager() {
 	const [disabling, setDisabling] = useState(false);
 
 	useEffect(() => {
-		void domainStore.loadMyDomains().catch(() => {});
+		void domainStore.ensureMyDomainsLoaded().catch(() => {});
 	}, []);
 
-	const { data: allDomains, isLoading: domainsLoading } = useQuery({
-		queryKey: ["my-domains-detailed-invite", myDomainUUIDs.join(",")],
-		queryFn: getMyDomainsDetailed,
-		enabled: isActive,
-	});
+	// 直接复用 domainStore 里的我的域详情：原先这里用 useQuery 再拉一次
+	// getMyDomainsDetailed，和挂载时的 ensureMyDomainsLoaded 叠加成重复请求。
+	const allDomains = useDomainStore((s) => s.myDomainDetails);
+	const domainsLoading =
+		useDomainStore((s) => s.loading) && allDomains.length === 0;
 	// 邀请码写操作要求 domain:invite:manage（见后端 invite_handler）。
 	// 只把用户真正能管理的域列入选择器，避免展示必然 403 的操作。
 	const domains = (allDomains ?? []).filter((d) =>

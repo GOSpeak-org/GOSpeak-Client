@@ -16,7 +16,7 @@ export default function DiscoverSideDomains() {
 	const loading = useDomainStore((s) => s.loading);
 
 	useEffect(() => {
-		void domainStore.loadMyDomains().catch(() => {});
+		void domainStore.ensureMyDomainsLoaded().catch(() => {});
 	}, []);
 
 	return (
