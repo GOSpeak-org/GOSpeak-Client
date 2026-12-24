@@ -64,6 +64,7 @@ const mocks = vi.hoisted(() => ({
 		localSharing: false,
 		localTrack: null as unknown,
 	},
+	speakingIdentities: [] as string[],
 	watchScreenShare: vi.fn(() => Promise.resolve()),
 	stopWatchingScreenShare: vi.fn(),
 }));
@@ -160,7 +161,7 @@ vi.mock("@gospeak/voice", () => ({
 }));
 vi.mock("@/stores/speakingStore", () => ({
 	useSpeakingStore: (selector: (s: unknown) => unknown) =>
-		selector({ speakingIdentities: [] }),
+		selector({ speakingIdentities: mocks.speakingIdentities }),
 }));
 vi.mock("@/stores/screenShareStore", () => ({
 	useScreenShareStore: (selector: (s: unknown) => unknown) =>
@@ -234,6 +235,7 @@ beforeEach(() => {
 	mocks.share.remotePublications = [];
 	mocks.share.localSharing = false;
 	mocks.share.localTrack = null;
+	mocks.speakingIdentities = [];
 });
 
 afterEach(() => {
@@ -362,6 +364,16 @@ describe("RoomDetail / 成员卡片音量控件", () => {
 		fireEvent.click(screen.getByRole("button", { name: "静音" }));
 
 		expect(mocks.setMemberMute).toHaveBeenCalledWith("bob", true);
+	});
+
+	it("正在发言的成员头像带发言 ring（视觉升级后的发言态）", () => {
+		joinWithMembers();
+		mocks.speakingIdentities = ["bob"];
+		render(<RoomDetail />);
+
+		const avatar = screen.getByRole("img", { name: "Bob" });
+		expect(avatar.className).toContain("ring-4");
+		expect(avatar.className).toContain("ring-success");
 	});
 });
 

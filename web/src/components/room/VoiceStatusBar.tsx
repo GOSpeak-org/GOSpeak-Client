@@ -25,20 +25,19 @@ import { useVoiceSessionContext } from "./VoiceSessionProvider";
 import { t } from "@gospeak/i18n";
 
 const TONE = {
-	success: { dot: "bg-success", text: "text-success" },
-	warning: { dot: "bg-warning", text: "text-warning" },
-	error: { dot: "bg-destructive", text: "text-destructive" },
-	muted: { dot: "bg-muted-foreground", text: "text-faint-foreground" },
+	success: { text: "text-success" },
+	warning: { text: "text-warning" },
+	error: { text: "text-destructive" },
+	muted: { text: "text-faint-foreground" },
 };
 
 /**
  * 常驻语音连接条（Discord 左下角的 Voice Connected）。
  *
- * 只负责「显示状态 + 点击回到语音频道」：
- * - 麦克风 / 扬声器统一由左下用户栏控制
- * - 断开统一由语音视图底部的红色按钮负责
- * - 文字聊天统一由频道标题栏切换
- * 这样同一个操作不会在页面上出现两套按钮。
+ * 负责「显示状态 + 点击回到语音频道 + 共享 / 断开」：
+ * - 麦克风 / 扬声器仍由左下用户栏控制
+ * - 共享 / 断开在这条状态条里始终有入口（域房间舞台底部胶囊是额外的快捷入口）
+ * - 文字聊天开关由频道标题栏负责
  */
 export default function VoiceStatusBar({ className }: { className?: string }) {
 	const selectedRoom = useSocketStore((s) => s.selectedRoomInfo);
@@ -55,21 +54,10 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 		sfuClient,
 	} = useVoiceSessionContext();
 	const requestVoiceView = useWorkspaceUiStore((s) => s.requestVoiceView);
-	const chatFullscreen = useWorkspaceUiStore((s) => s.chatFullscreen);
 	const canShareScreen = !!sfuClient?.setScreenShareEnabled;
 	const quality = useScreenShareSettingsStore((s) => s.quality);
 	const location = useLocation();
 	const navigate = useNavigate();
-	/**
-	 * 已连接且停留在域房间页时，房间级动作由舞台悬浮胶囊承担，状态条此时只显示状态，
-	 * 避免同一动作在屏幕上出现两个按钮。
-	 *
-	 * 文字聊天全屏时语音舞台整体让位（胶囊跟着消失），那段时间仍由状态条接管，
-	 * 否则会连一个断开 / 共享入口都没有。
-	 */
-	const stageControlsVisible =
-		isJoined && location.pathname.startsWith("/domain") && !chatFullscreen;
-
 	useEffect(() => {
 		if (!sfuClient?.setScreenShareQuality) return;
 		void sfuClient.setScreenShareQuality(quality).catch((error: unknown) => {
@@ -121,71 +109,66 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 	const tone = TONE[state.tone as keyof typeof TONE];
 
 	return (
-		<div
-			className={clsx(
-				"border-border flex shrink-0 items-center gap-1 border-t px-2 py-1.5 select-none",
-				className,
-			)}
-		>
-			<Signal size={16} className={clsx("ml-1 shrink-0", tone.text)} />
-			<button
-				type="button"
-				className="hover:bg-muted flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-1 py-0.5 text-left transition-colors"
-				onClick={openVoiceRoom}
-				title={t("返回语音房间")}
-			>
-				<span className={clsx("size-2 shrink-0 rounded-full", tone.dot)} />
-				<span className="flex min-w-0 flex-col">
-					<span className={clsx("text-xs font-semibold", tone.text)}>
-						{state.label}
+		<div className={clsx("shrink-0 px-2 pt-2 pb-1.5 select-none", className)}>
+			{/* 语音连接块：独立圆角底板 + 主色状态图标块，不再是一条贴在上方列表的 border-t 裸行 */}
+			<div className="bg-muted border-border flex items-center gap-1 rounded-lg border px-2 py-1.5">
+				<button
+					type="button"
+					className="hover:bg-selected flex min-w-0 flex-1 cursor-pointer flex-col rounded-md px-1 py-0.5 text-left transition-colors"
+					onClick={openVoiceRoom}
+					title={t("返回语音房间")}
+				>
+					<span className="flex min-w-0 items-center gap-1">
+						<Signal size={14} className={clsx("shrink-0", tone.text)} />
+						<span
+							className={clsx("text-xs leading-4 font-semibold", tone.text)}
+						>
+							{state.label}
+						</span>
 					</span>
-					<span className="text-muted-foreground truncate text-2xs">
+					<span className="text-muted-foreground truncate text-2xs leading-4">
 						{roomName}
 						{domainName ? ` / ${domainName}` : ""}
 					</span>
-				</span>
-			</button>
-			{canShareScreen && (
-				<>
-					<Select
-						value={quality}
-						onValueChange={(value) =>
-							ScreenShareSettingsStore.setQuality(
-								normalizeScreenShareQuality(value),
-							)
-						}
-					>
-						<SelectTrigger
-							className="h-7 w-auto shrink-0 px-2 text-xs"
-							title={t("共享画质")}
-							aria-label={t("共享画质")}
+				</button>
+				{canShareScreen && (
+					<>
+						<Select
+							value={quality}
+							onValueChange={(value) =>
+								ScreenShareSettingsStore.setQuality(
+									normalizeScreenShareQuality(value),
+								)
+							}
 						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							{SCREEN_SHARE_QUALITY_ORDER.map((item) => (
-								<SelectItem key={item} value={item}>
-									{SCREEN_SHARE_QUALITY_PRESETS[item].label}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-					{!stageControlsVisible && (
-						<ScreenShareButton className="text-muted-foreground hover:bg-muted hover:text-foreground data-[active=true]:bg-selected data-[active=true]:text-primary flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors" />
-					)}
-				</>
-			)}
-			{!stageControlsVisible && (
+							<SelectTrigger
+								className="border-border bg-popover hover:bg-selected h-7 w-auto shrink-0 rounded-md px-2 text-2xs"
+								title={t("共享画质")}
+								aria-label={t("共享画质")}
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								{SCREEN_SHARE_QUALITY_ORDER.map((item) => (
+									<SelectItem key={item} value={item}>
+										{SCREEN_SHARE_QUALITY_PRESETS[item].label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						<ScreenShareButton className="text-muted-foreground hover:bg-selected hover:text-foreground data-[active=true]:bg-selected data-[active=true]:text-primary flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors" />
+					</>
+				)}
 				<button
 					type="button"
-					className="text-muted-foreground hover:bg-muted hover:text-destructive flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
+					className="text-muted-foreground hover:bg-selected hover:text-destructive flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
 					onClick={() => void handleManualLeave()}
 					title={t("断开连接")}
 					aria-label={t("断开连接")}
 				>
 					<PhoneOff size={16} />
 				</button>
-			)}
+			</div>
 		</div>
 	);
 }

@@ -6,6 +6,16 @@ import { useVoiceSessionContext } from "./VoiceSessionProvider";
 import { t } from "@gospeak/i18n";
 
 /**
+ * 胶囊容器的连续曲率圆角（squircle，K=2，与侧栏按钮同档）。
+ *
+ * 尺寸仍由 rounded-full 决定（9999px 按高度收紧成半圆），这里只把端头曲线从圆弧换成超椭圆：
+ * border-radius 画的圆弧在直边交界处曲率突变，corner-shape 让曲率从 0 连续增长，端头过渡更饱满。
+ * corner-shape 目前只有 Chromium 与 Safari 27.3+ 支持，其余浏览器自动退回普通圆角。
+ * 写成内联 style 是为了和同元素的 rounded-full 并存（tailwind-merge 不处理样式对象）。
+ */
+const PILL_SQUIRCLE = { cornerShape: "superellipse(2)" } as const;
+
+/**
  * 语音舞台底部的悬浮控制胶囊：房间级动作（共享 / 断开）。
  *
  * 不含「成员」：成员列表开关归顶栏 ChannelHeader，同一屏只留一个入口。
@@ -35,6 +45,7 @@ export default function StageControlBar({
 
 	return (
 		<div
+			style={PILL_SQUIRCLE}
 			className={cn(
 				"bg-popover border-border absolute bottom-4 z-10 flex items-center gap-1 rounded-full border p-1.5",
 				side === "center" ? "left-1/2 -translate-x-1/2" : "right-3",

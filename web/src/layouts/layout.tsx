@@ -45,7 +45,7 @@ import {
 } from "@/stores/notificationStore";
 import { useOverlayRelay } from "@/hooks/useOverlayRelay";
 import { useTrayPanel } from "@/hooks/useTrayPanel";
-import ChatDesktopLayout from "@/layouts/common/chatDesktopLayout";
+import CardDesktopLayout from "@/layouts/common/cardDesktopLayout";
 import DynamicRender from "@/layouts/common/dynamicRender";
 import ManageNav from "@/components/manage/manageNav";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
@@ -364,17 +364,33 @@ function DesktopLayout(state: LayoutState) {
 		children,
 	} = state;
 
-	// 聊天页用独立卡片壳层；其他页面继续走原来的左栏 + 主区布局。
-	if (isChat) {
+	// 聊天页 / 域工作区用卡片壳层；其他页面继续走原来的左栏 + 主区布局。
+	if (isChat || isDomain) {
 		return (
-			<ChatDesktopLayout
+			<CardDesktopLayout
 				onOpenSettings={onOpenSettings}
 				settingsOpen={settingsOpen}
 				splitDragRef={splitDragRef}
 				splitWidth={splitWidth}
 			>
-				{children}
-			</ChatDesktopLayout>
+				{/* children（keep-alive 页面）与域工作区都保持挂载，用 display 切换：
+				    切走 /chat 后会话草稿与滚动不丢；回到域时语音舞台状态也保留。 */}
+				<div
+					className="h-full w-full"
+					style={{ display: isDomain ? "none" : undefined }}
+				>
+					{children}
+				</div>
+				<div
+					className="h-full w-full"
+					style={{ display: isDomain ? undefined : "none" }}
+				>
+					<DomainWorkspace
+						isDomain={isDomain}
+						onOpenSettings={onOpenSettings}
+					/>
+				</div>
+			</CardDesktopLayout>
 		);
 	}
 
@@ -410,22 +426,10 @@ function DesktopLayout(state: LayoutState) {
 					className="bg-border hover:bg-primary focus-visible:bg-primary w-1 shrink-0 cursor-col-resize touch-none transition-colors focus-visible:outline-none"
 					title="拖动调整列表宽度（←/→ 微调，Shift 加速）"
 				/>
-				{/* next：主内容 + 域工作区 */}
+				{/* next：其余页面（聊天 / 域工作区已走上面的卡片壳层） */}
 				<Main>
-					<div
-						className="border-border bg-muted surface-glass h-full w-full flex-1 border-t"
-						style={{ display: isDomain ? "none" : undefined }}
-					>
+					<div className="border-border bg-muted surface-glass h-full w-full flex-1 border-t">
 						{children}
-					</div>
-					<div
-						className="bg-muted surface-glass h-full w-full flex-1"
-						style={{ display: isDomain ? undefined : "none" }}
-					>
-						<DomainWorkspace
-							isDomain={isDomain}
-							onOpenSettings={onOpenSettings}
-						/>
 					</div>
 				</Main>
 			</div>

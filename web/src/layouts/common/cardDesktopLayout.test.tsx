@@ -13,22 +13,22 @@ vi.mock("@/components/userBar", () => ({
 	default: () => <div data-testid="user-bar" />,
 }));
 
-import ChatDesktopLayout from "./chatDesktopLayout";
+import CardDesktopLayout from "./cardDesktopLayout";
 
 afterEach(cleanup);
 
-describe("ChatDesktopLayout", () => {
+describe("CardDesktopLayout", () => {
 	it("四张卡片各在其位，分隔条保留可调宽的 ARIA 语义", () => {
 		const splitDragRef = createRef<HTMLDivElement>();
 		render(
-			<ChatDesktopLayout
+			<CardDesktopLayout
 				onOpenSettings={() => {}}
 				settingsOpen={false}
 				splitDragRef={splitDragRef}
 				splitWidth="333px"
 			>
 				<div data-testid="chat-main" />
-			</ChatDesktopLayout>,
+			</CardDesktopLayout>,
 		);
 
 		expect(screen.getByTestId("sidebar")).toBeTruthy();

@@ -193,11 +193,11 @@ export default function DomainWorkspace({
 
 	return (
 		<div
-			className="border-border flex h-full w-full flex-1 border-t"
+			className="flex h-full min-h-0 w-full flex-1 gap-2.5"
 			style={{ display: isDomain ? undefined : "none" }}
 		>
-			{/* 主工作区：card token 表面 */}
-			<div className="text-foreground flex min-w-0 flex-1 flex-col">
+			{/* 主工作区：独立卡片（与聊天页同一套卡片外壳） */}
+			<div className="border-border bg-card text-foreground flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-sm">
 				{/* 主工作区唯一标题栏：语音舞台与文字聊天共用，频道元信息（人数 / 标签）也在这里 */}
 				<ChannelHeader
 					kind={headerKind}

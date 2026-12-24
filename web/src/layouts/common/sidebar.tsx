@@ -299,9 +299,9 @@ export default function Sidebar({
 
 	return (
 		<div className="flex h-full min-h-0 w-16 flex-col select-none">
-			<div
-				className={`flex flex-col items-center gap-2 px-2 ${__GOSPEAK_DESKTOP__ ? "pt-2" : ""}`}
-			>
+			{/* 顶部图标组在卡片壳里也要留 8px 内边距：原先只有桌面构建有 pt-2，
+			   Web 构建下第一个按钮会直接贴住卡片上边框 */}
+			<div className="flex flex-col items-center gap-2 px-2 pt-2">
 				<OptionSquare
 					label={t("首页")}
 					active={homeActive}

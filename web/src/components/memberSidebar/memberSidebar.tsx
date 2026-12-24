@@ -222,20 +222,14 @@ export default function MemberSidebar(props: MemberSidebarProps) {
 		// biome-ignore lint/a11y/noStaticElementInteractions: 面板禁用原生右键菜单，仅阻止默认行为
 		<div
 			className={`relative flex h-full shrink-0 flex-col overflow-hidden ${
+				// 桌面成员栏是独立卡片（聊天页与域工作区共用同一套卡片外壳）
 				fullWidth
 					? "w-full border-0"
-					: chatMode
-						? // 聊天页：成员栏是独立卡片（与聊天主区之间留 10px 间距）
-							"border-border bg-card w-52 rounded-xl border shadow-sm"
-						: "border-border w-52 border-l"
+					: "border-border bg-card w-52 rounded-xl border shadow-sm"
 			}`}
 			onContextMenu={chatMode ? undefined : (event) => event.preventDefault()}
 		>
-			<div
-				className={`border-border text-muted-foreground flex items-center border-b px-3 text-xs font-bold ${
-					chatMode ? "h-14" : "h-10"
-				}`}
-			>
+			<div className="border-border text-muted-foreground flex h-14 items-center border-b px-3 text-xs font-bold">
 				{t("成员 (")}
 				{roster.total})
 			</div>

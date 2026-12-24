@@ -54,4 +54,13 @@ describe("StageControlBar / 悬浮控制胶囊", () => {
 		fireEvent.click(screen.getByRole("button", { name: "断开连接" }));
 		expect(handleManualLeave).toHaveBeenCalledTimes(1);
 	});
+
+	it("胶囊容器用超椭圆连续曲率端头（K=2），仍保留 rounded-full 尺寸", () => {
+		const { container } = render(<StageControlBar />);
+
+		const pill = container.firstElementChild as HTMLElement;
+		// jsdom 的 CSSOM 不认 corner-shape，会折叠成 corner: 简写；断言原始 style 属性即可
+		expect(pill.getAttribute("style")).toContain("superellipse(2)");
+		expect(pill.className).toContain("rounded-full");
+	});
 });

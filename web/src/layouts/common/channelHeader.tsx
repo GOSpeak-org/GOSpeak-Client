@@ -24,7 +24,7 @@ interface ChannelHeaderProps {
 }
 
 /**
- * Discord 的 48px 频道标题栏：横跨主舞台与右侧侧栏。
+ * Discord 的 56px 频道标题栏：横跨主舞台与右侧侧栏（与聊天页顶栏同高）。
  *
  * 主工作区只有这一条标题栏——聊天区不再自带标题，收起/展开与成员开关都收在这里，
  * 避免同一屏出现两条内容相同的标题栏。
@@ -47,7 +47,7 @@ export default function ChannelHeader({
 	const Icon = kind === "voice" ? Volume2 : kind === "text" ? Hash : Headphones;
 
 	return (
-		<header className="border-border relative z-10 flex h-12 shrink-0 items-center gap-2.5 border-b px-3">
+		<header className="border-border relative z-10 flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
 			<Icon size={20} className="text-muted-foreground shrink-0" />
 			<span className="text-foreground truncate text-sm font-semibold">
 				{name}

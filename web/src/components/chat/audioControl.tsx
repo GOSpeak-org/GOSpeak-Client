@@ -72,7 +72,7 @@ export default function AudioControl({
 				if (!disabled) onCheck(pressed);
 			}}
 			className={clsx(
-				"size-10 rounded-sm",
+				"hover:bg-selected size-10 rounded-lg",
 				isMute && "text-destructive bg-destructive/10 hover:bg-destructive/15",
 				disabled && "cursor-not-allowed opacity-40 hover:bg-transparent",
 			)}

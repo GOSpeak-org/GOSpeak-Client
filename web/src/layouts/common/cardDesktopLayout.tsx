@@ -6,7 +6,7 @@ import Main from "./main";
 import Sidebar from "./sidebar";
 import { MAX_SPLIT_WIDTH, MIN_SPLIT_WIDTH } from "./splitLayout";
 
-interface ChatDesktopLayoutProps {
+interface CardDesktopLayoutProps {
 	children: ReactNode;
 	onOpenSettings: () => void;
 	settingsOpen: boolean;
@@ -15,9 +15,9 @@ interface ChatDesktopLayoutProps {
 }
 
 /**
- * 聊天页桌面外壳的卡片式布局（按已确认原型）。
+ * 聊天页与域工作区共用的桌面卡片外壳（按已确认原型）。
  *
- * 四张卡：图标轨 / 会话列表（含语音状态条与用户条）/ 聊天主区 / 成员栏。
+ * 四张卡：图标轨 / 列表（会话或房间，含语音状态条与用户条）/ 主区 / 成员栏。
  * 页面底色是 bg-muted，卡片是 bg-card，间距 10px。
  *
  * 兼容自定义外观：
@@ -30,13 +30,13 @@ interface ChatDesktopLayoutProps {
  * 卡片之间的 10px 间隙本身就是拖拽调宽的热区（hover/focus 才显示分隔线，
  * 默认看起来就是纯间距），沿用原来的 splitWidth 状态与键盘操作。
  */
-export default function ChatDesktopLayout({
+export default function CardDesktopLayout({
 	children,
 	onOpenSettings,
 	settingsOpen,
 	splitDragRef,
 	splitWidth,
-}: ChatDesktopLayoutProps) {
+}: CardDesktopLayoutProps) {
 	return (
 		<div className="flex h-full min-h-0 flex-1 overflow-hidden">
 			<div className="bg-muted flex h-full min-h-0 flex-1 px-2.5 pt-1 pb-2.5">

@@ -97,13 +97,21 @@ const MemberCard = memo(function MemberCard({
 		<>
 			<div
 				className={clsx(
-					"bg-muted relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-lg",
+					"group relative flex aspect-video w-full min-w-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted transition-colors",
+					!compact && "shadow-sm",
+					!compact && !isSpeaking && "hover:border-foreground/20",
+					isSpeaking && "border-success",
 				)}
 			>
-				{isSpeaking && (
+				{/* 舞台柔光：中心一层极淡的主色光晕，给卡片一点层次（拿不到背景图时也不发灰） */}
+				{!compact && (
 					<span
 						aria-hidden="true"
-						className="border-success pointer-events-none absolute inset-0 rounded-lg border-2"
+						className="pointer-events-none absolute inset-0"
+						style={{
+							backgroundImage:
+								"radial-gradient(120% 95% at 50% 36%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 68%)",
+						}}
 					/>
 				)}
 
@@ -111,8 +119,12 @@ const MemberCard = memo(function MemberCard({
 					src={member.avatar}
 					name={displayName}
 					alt={member.name}
-					className={compact ? "size-8" : "size-12"}
-					textClass={compact ? "text-xs" : "text-base"}
+					className={clsx(
+						"relative z-10 transition-shadow",
+						compact ? "size-8" : "size-16",
+						isSpeaking && "ring-4 ring-success",
+					)}
+					textClass={compact ? "text-xs" : "text-xl"}
 				/>
 
 				{/* 缩略档（共享右侧成员列）里卡片很窄，这个方形角标会与右下音量 chip 打架：
@@ -121,7 +133,7 @@ const MemberCard = memo(function MemberCard({
 					<button
 						type="button"
 						disabled={pending}
-						className="bg-primary text-primary-foreground absolute bottom-9 left-1.5 flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
+						className="bg-primary text-primary-foreground absolute top-2 left-2 z-10 flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-2xs transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-80"
 						aria-label={t("观看 {{displayName}} 的屏幕共享", {
 							displayName: displayName,
 						})}
@@ -132,113 +144,124 @@ const MemberCard = memo(function MemberCard({
 					</button>
 				)}
 
-				<div className="bg-popover absolute inset-x-1.5 bottom-1.5 flex items-center justify-between gap-2 rounded-sm px-2 py-1">
-					<span className="flex min-w-0 items-center gap-1">
+				{/* 底部信息行：名字 / 状态在左，音量 + 更多操作在右 */}
+				<div
+					className={clsx(
+						"absolute inset-x-0 bottom-0 z-10 flex items-center gap-2",
+						compact ? "px-1.5 pb-1" : "px-3 pb-2.5",
+					)}
+				>
+					<span className="flex min-w-0 flex-1 items-center gap-1.5">
 						<span
-							className={
-								compact
-									? "text-foreground truncate text-2xs font-semibold"
-									: "text-foreground truncate text-xs font-semibold"
-							}
+							className={clsx(
+								"text-foreground truncate font-semibold",
+								compact ? "text-2xs" : "text-sm",
+							)}
 						>
 							{displayName}
 						</span>
+						{isMe && !compact && (
+							<span className="text-muted-foreground shrink-0 text-2xs">
+								{t("你")}
+							</span>
+						)}
 						{compact && sharing && (
 							<span className="text-primary shrink-0 text-2xs font-semibold">
 								{t("共享中")}
 							</span>
 						)}
+						{isMuted && (
+							<span className="text-destructive flex shrink-0 items-center gap-1 text-2xs">
+								<VolumeX size={12} />
+								<span>{t("已静音")}</span>
+							</span>
+						)}
 					</span>
-					{isMuted && (
-						<span className="text-destructive shrink-0 text-2xs">
-							{t("已静音")}
-						</span>
+
+					{!isMe && (
+						/* 成员操作收在右下同一组：喇叭＝一键静音、百分比＝音量面板、
+						   ⋯＝静音/禁言/踢出。 */
+						<div
+							className={clsx(
+								"bg-popover border-border flex shrink-0 items-center gap-0.5 rounded-md border shadow-sm",
+								compact ? "px-1 py-0.5" : "px-1.5 py-1",
+							)}
+						>
+							<button
+								type="button"
+								className={clsx(
+									"flex shrink-0 cursor-pointer items-center transition-colors",
+									isMuted
+										? "text-destructive hover:text-destructive"
+										: "text-muted-foreground hover:text-foreground",
+								)}
+								onClick={() => setMuted(!isMuted)}
+								aria-label={isMuted ? t("取消静音") : t("静音")}
+							>
+								{isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+							</button>
+							<MemberVolumePopover
+								identity={member.identity}
+								displayName={displayName}
+								align="end"
+								trigger={
+									<button
+										type="button"
+										className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer px-0.5 text-2xs tabular-nums transition-colors"
+										aria-label={t("调整 {{displayName}} 的音量", {
+											displayName: displayName,
+										})}
+									>
+										{volume}%
+									</button>
+								}
+							/>
+							<span className="bg-border mx-0.5 h-3 w-px shrink-0" />
+							<DropdownMenu
+								open={menuOpen}
+								onOpenChange={(open: boolean) =>
+									open ? onToggleMenu(member.identity) : onCloseMenu()
+								}
+							>
+								<DropdownMenuTrigger asChild>
+									<button
+										type="button"
+										className="text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center justify-center transition-colors"
+										aria-label={t("更多操作：{{displayName}}", {
+											displayName: displayName,
+										})}
+									>
+										<Ellipsis size={14} />
+									</button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end">
+									<DropdownMenuItem onClick={() => setMuted(!isMuted)}>
+										{isMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
+										<span>{isMuted ? t("取消静音") : t("静音")}</span>
+									</DropdownMenuItem>
+									{hasPermission("mute:manage") && (
+										<DropdownMenuItem
+											variant="destructive"
+											onClick={() => setConfirmBanMute(true)}
+										>
+											<Gavel size={14} />
+											<span>{t("禁言")}</span>
+										</DropdownMenuItem>
+									)}
+									{hasPermission("signal:kick") && (
+										<DropdownMenuItem
+											variant="destructive"
+											onClick={() => setConfirmKick(true)}
+										>
+											<LogOut size={14} />
+											<span>{t("踢出房间")}</span>
+										</DropdownMenuItem>
+									)}
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</div>
 					)}
 				</div>
-
-				{!isMe && (
-					/* 成员操作收在右下同一组（名字栏上方）：喇叭＝一键静音、百分比＝音量面板、
-					   更多操作＝静音/禁言/踢出。更多操作不再单独飘在右上角。 */
-					<div
-						className={clsx(
-							"bg-popover absolute right-1.5 bottom-9 z-10 flex items-center gap-0.5 rounded-sm",
-							compact ? "px-1 py-0.5" : "px-1.5 py-0.5",
-						)}
-					>
-						<button
-							type="button"
-							className={clsx(
-								"flex shrink-0 cursor-pointer items-center transition-colors",
-								isMuted
-									? "text-destructive hover:text-destructive"
-									: "text-muted-foreground hover:text-foreground",
-							)}
-							onClick={() => setMuted(!isMuted)}
-							aria-label={isMuted ? t("取消静音") : t("静音")}
-						>
-							{isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-						</button>
-						<MemberVolumePopover
-							identity={member.identity}
-							displayName={displayName}
-							align="end"
-							trigger={
-								<button
-									type="button"
-									className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer px-0.5 text-2xs tabular-nums transition-colors"
-									aria-label={t("调整 {{displayName}} 的音量", {
-										displayName: displayName,
-									})}
-								>
-									{volume}%
-								</button>
-							}
-						/>
-						<span className="bg-border mx-0.5 h-3 w-px shrink-0" />
-						<DropdownMenu
-							open={menuOpen}
-							onOpenChange={(open: boolean) =>
-								open ? onToggleMenu(member.identity) : onCloseMenu()
-							}
-						>
-							<DropdownMenuTrigger asChild>
-								<button
-									type="button"
-									className="text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center justify-center transition-colors"
-									aria-label={t("更多操作：{{displayName}}", {
-										displayName: displayName,
-									})}
-								>
-									<Ellipsis size={14} />
-								</button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuItem onClick={() => setMuted(!isMuted)}>
-									{isMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
-									<span>{isMuted ? t("取消静音") : t("静音")}</span>
-								</DropdownMenuItem>
-								{hasPermission("mute:manage") && (
-									<DropdownMenuItem
-										variant="destructive"
-										onClick={() => setConfirmBanMute(true)}
-									>
-										<Gavel size={14} />
-										<span>{t("禁言")}</span>
-									</DropdownMenuItem>
-								)}
-								{hasPermission("signal:kick") && (
-									<DropdownMenuItem
-										variant="destructive"
-										onClick={() => setConfirmKick(true)}
-									>
-										<LogOut size={14} />
-										<span>{t("踢出房间")}</span>
-									</DropdownMenuItem>
-								)}
-							</DropdownMenuContent>
-						</DropdownMenu>
-					</div>
-				)}
 			</div>
 
 			<ConfirmModal
