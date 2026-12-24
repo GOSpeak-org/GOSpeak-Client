@@ -94,8 +94,18 @@ export async function loadMore() {
 			// Buffer cap: if length > 1000 and hasMore, drop oldest 200 to stay at ~800
 			const capped =
 				merged.length > 1000 && result.has_more ? merged.slice(200) : merged;
+			// 历史消息被截断时同步淘汰越界消息的反应，避免 reactions 键无界累积。
+			let reactions = prev.reactions;
+			if (capped !== merged) {
+				const liveUUIDs = new Set(capped.map((m) => m.uuid));
+				reactions = {};
+				for (const [uuid, value] of Object.entries(prev.reactions)) {
+					if (liveUUIDs.has(uuid)) reactions[uuid] = value;
+				}
+			}
 			return {
 				messages: capped,
+				reactions,
 				hasMore: result.has_more,
 				nextBefore: result.has_more ? result.next_before : null,
 				textRoomError: "",

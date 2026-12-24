@@ -80,6 +80,10 @@ function applyResolvedMemberState(identity: string) {
 
 function onTrackSubscribed({ identity, track }: RemoteTrackInfo) {
 	if (tracks.get(identity) === track) return;
+	// 重订阅/重连会为同一 identity 产出新 RemoteAudioTrack；必须先摘旧轨，
+	// 否则旧 <audio> 元素与 WebAudio 节点残留，造成重复发声与 DOM/节点泄漏。
+	const previous = tracks.get(identity);
+	if (previous) detachTrack(previous);
 	tracks.set(identity, track);
 	applyResolvedMemberState(identity);
 

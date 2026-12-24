@@ -8,7 +8,7 @@ import {
 	Smile,
 	X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTypingReporter } from "@/hooks/useTypingReporter";
 import { useUpload } from "@/hooks/useUpload";
 import { textRoomStore, useTextRoomStore } from "@/stores/textRoomStore";
@@ -57,17 +57,21 @@ export default function MessageInput() {
 		return room?.members ?? [];
 	})();
 
-	const mentionCandidates = () => {
-		const q = mentionQuery.toLowerCase();
-		return members
-			.map((m) => m.identity || m.name)
-			.filter((name, index, arr) => name && arr.indexOf(name) === index)
-			.filter((name) => !q || name.toLowerCase().includes(q))
-			.slice(0, 8);
-	};
-
 	const replyTarget = threadParent || replyTo;
-	const mentionOptions = mentionCandidates();
+	const mentionOptions = useMemo(() => {
+		const q = mentionQuery.toLowerCase();
+		const seen = new Set<string>();
+		const options: string[] = [];
+		for (const member of members) {
+			const name = member.identity || member.name;
+			if (!name || seen.has(name)) continue;
+			seen.add(name);
+			if (q && !name.toLowerCase().includes(q)) continue;
+			options.push(name);
+			if (options.length === 8) break;
+		}
+		return options;
+	}, [members, mentionQuery]);
 
 	useEffect(() => {
 		if (!mentionOpen) return;
@@ -185,7 +189,7 @@ export default function MessageInput() {
 			setMentionOpen(false);
 			return;
 		}
-		const candidates = mentionCandidates();
+		const candidates = mentionOptions;
 		if (mentionOpen && candidates.length > 0) {
 			if (e.key === "ArrowDown") {
 				e.preventDefault();

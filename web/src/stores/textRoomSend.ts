@@ -181,12 +181,8 @@ export function applyCreated(dto: MessageDTO) {
 			// Map 覆盖去重，同一条消息（同 uuid）只会保留一份，不会重复插入。
 			sendMachine.settle(dto.client_nonce);
 			sendMachine.forget(dto.client_nonce);
-			return {
-				messages: prev.messages
-					.filter((m) => m.client_nonce !== dto.client_nonce)
-					.concat(dto)
-					.sort((a, b) => a.created_at.localeCompare(b.created_at)),
-			};
+			// 与普通新消息共用同一套 uuid/client_nonce 去重与排序，避免两套排序分叉。
+			return { messages: mergeMessages(prev.messages, [dto]) };
 		}
 		// Otherwise it's a brand-new message from someone else
 		return { messages: mergeMessages(prev.messages, [dto]) };

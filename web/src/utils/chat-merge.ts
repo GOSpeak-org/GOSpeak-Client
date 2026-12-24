@@ -5,7 +5,7 @@ import type {
 import type { MessageDTO } from "@/types/message";
 
 /**
- * 合并文字房消息列表，按 **uuid 或 client_nonce** 双键去重（R3-3）。
+ * 合并消息列表，按 **uuid 或 client_nonce** 双键去重（R3-3）并按 created_at 升序。
  *
  * 为什么需要双键：发送端先插入一条 uuid=本地 nonce 的乐观消息，服务端落库后
  * 分配的 uuid 与它不同、但 client_nonce 相同。只按 uuid 去重会让同一条消息
@@ -14,12 +14,18 @@ import type { MessageDTO } from "@/types/message";
  *
  * 与 mergePrivateMessages 保持同一套语义，避免两个消息列表行为分叉。
  */
-export function mergeMessages(
-	existing: MessageDTO[],
-	incoming: MessageDTO[],
-): MessageDTO[] {
-	const byUUID = new Map<string, MessageDTO>();
-	const byNonce = new Map<string, MessageDTO>();
+interface MergeableMessage {
+	uuid: string;
+	client_nonce?: string;
+	created_at: string;
+}
+
+function mergeByUuidAndNonce<T extends MergeableMessage>(
+	existing: T[],
+	incoming: T[],
+): T[] {
+	const byUUID = new Map<string, T>();
+	const byNonce = new Map<string, T>();
 
 	for (const m of existing) {
 		byUUID.set(m.uuid, m);
@@ -36,33 +42,25 @@ export function mergeMessages(
 	}
 
 	const result = Array.from(byUUID.values());
-	result.sort((a, b) => a.created_at.localeCompare(b.created_at));
+	// ISO UTC 时间戳可用字典序比较；避免每条消息都走 localeCompare 的本地化排序。
+	result.sort((a, b) =>
+		a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0,
+	);
 	return result;
+}
+
+export function mergeMessages(
+	existing: MessageDTO[],
+	incoming: MessageDTO[],
+): MessageDTO[] {
+	return mergeByUuidAndNonce(existing, incoming);
 }
 
 export function mergePrivateMessages(
 	existing: PrivateMessageDTO[],
 	incoming: PrivateMessageDTO[],
 ): PrivateMessageDTO[] {
-	const byUUID = new Map<string, PrivateMessageDTO>();
-	const byNonce = new Map<string, PrivateMessageDTO>();
-
-	for (const m of existing) {
-		byUUID.set(m.uuid, m);
-		if (m.client_nonce) byNonce.set(m.client_nonce, m);
-	}
-	for (const m of incoming) {
-		byUUID.set(m.uuid, m);
-		if (m.client_nonce) {
-			const pending = byNonce.get(m.client_nonce);
-			if (pending && pending.uuid !== m.uuid) byUUID.delete(pending.uuid);
-			byNonce.set(m.client_nonce, m);
-		}
-	}
-
-	const result = Array.from(byUUID.values());
-	result.sort((a, b) => a.created_at.localeCompare(b.created_at));
-	return result;
+	return mergeByUuidAndNonce(existing, incoming);
 }
 
 export function remapRecordKey<T>(

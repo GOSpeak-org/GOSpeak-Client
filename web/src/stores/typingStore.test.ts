@@ -60,7 +60,27 @@ describe("typingStore 过期语义", () => {
 		applyTypingEvent({ room: "lobby", identity: "alice", typing: true });
 		applyTypingEvent({ room: "lobby", identity: "alice", typing: false });
 
-		expect(useTypingStore.getState().byRoom.lobby).toEqual({});
+		expect(useTypingStore.getState().byRoom.lobby).toBeUndefined();
+	});
+
+	it("apply 时只清理命中房间的过期身份与空房间键", () => {
+		const now = 1_000_000;
+		vi.spyOn(Date, "now").mockReturnValue(now);
+		applyTypingEvent({ room: "lobby", identity: "alice", typing: true });
+		applyTypingEvent({ room: "lobby", identity: "bob", typing: true });
+
+		vi.spyOn(Date, "now").mockReturnValue(now + TYPING_TTL_MS + 1);
+		applyTypingEvent({ room: "lobby", identity: "carol", typing: true });
+
+		expect(useTypingStore.getState().byRoom.lobby).toEqual({
+			carol: now + TYPING_TTL_MS + 1 + TYPING_TTL_MS,
+		});
+	});
+
+	it("clearKey 移除整房 typing 状态", () => {
+		applyTypingEvent({ room: "lobby", identity: "alice", typing: true });
+		useTypingStore.getState().clearKey("lobby");
+		expect(useTypingStore.getState().byRoom).toEqual({});
 	});
 
 	it("按 domain_uuid 隔离房间键，并排除自己", () => {

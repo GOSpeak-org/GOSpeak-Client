@@ -30,20 +30,39 @@ interface TypingState {
 	clearKey: (key: string) => void;
 }
 
+/** 只清理被事件命中的房间：开销随该房输入者数，而不是全部房间总和。 */
+function pruneExpired(
+	entry: Record<string, number>,
+	now: number,
+): Record<string, number> {
+	const live: Record<string, number> = {};
+	for (const [identity, expiresAt] of Object.entries(entry)) {
+		if (expiresAt > now) live[identity] = expiresAt;
+	}
+	return live;
+}
+
 export const useTypingStore = create<TypingState>((set) => ({
 	byRoom: {},
 	apply: (payload) => {
 		const { room, identity } = payload;
 		if (!room || !identity) return;
 		const key = roomTypingKey(room, payload.domain_uuid);
+		const now = Date.now();
 		set((prev) => {
-			const entry = { ...(prev.byRoom[key] ?? {}) };
+			const entry = pruneExpired(prev.byRoom[key] ?? {}, now);
 			if (payload.typing) {
-				entry[identity] = Date.now() + TYPING_TTL_MS;
+				entry[identity] = now + TYPING_TTL_MS;
 			} else {
 				delete entry[identity];
 			}
-			return { byRoom: { ...prev.byRoom, [key]: entry } };
+			const nextByRoom = { ...prev.byRoom };
+			if (Object.keys(entry).length > 0) {
+				nextByRoom[key] = entry;
+			} else {
+				delete nextByRoom[key];
+			}
+			return { byRoom: nextByRoom };
 		});
 	},
 	clearKey: (key) =>

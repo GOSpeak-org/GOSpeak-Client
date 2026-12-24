@@ -4,6 +4,7 @@ import { socketStore } from "@/stores/socketStore";
 import { useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { unreadStore } from "@/stores/unreadStore";
+import { roomTypingKey, useTypingStore } from "@/stores/typingStore";
 import type { MessageDTO } from "@/types/message";
 import { isRoomPasswordError, localizedApiMessage } from "@gospeak/api-client";
 import { loadInitial, replaySinceLastMessage } from "./textRoomHistory";
@@ -144,6 +145,8 @@ export async function joinTextRoom(room: {
 	// 进 await 前记下房间与 generation：外层 join 的失败态 / loading 复位同样
 	// 只能由当前房间的最新一次调用写入。
 	const generation = sendMachine.generation();
+	const previousRoomName = useTextRoomStore.getState().textRoomName;
+	const previousRoomDomainUUID = useTextRoomStore.getState().textRoomDomainUUID;
 	useTextRoomStore.setState({
 		textRoom: room.uuid,
 		textRoomName: room.name,
@@ -155,8 +158,15 @@ export async function joinTextRoom(room: {
 		messages: [],
 		hasMore: false,
 		nextBefore: null,
+		reactions: {},
 		loading: true,
 	});
+	// 切房（不经过 leaveTextRoom）也要清掉上一房间的 typing 键，避免旧 key 残留。
+	if (previousRoomName) {
+		useTypingStore
+			.getState()
+			.clearKey(roomTypingKey(previousRoomName, previousRoomDomainUUID));
+	}
 	unreadStore.markRead(room.uuid);
 	addListeners();
 	try {
@@ -227,6 +237,9 @@ export function leaveTextRoom() {
 		});
 	}
 	removeListeners();
+	if (roomName) {
+		useTypingStore.getState().clearKey(roomTypingKey(roomName, roomDomainUUID));
+	}
 	useTextRoomStore.setState({
 		textRoom: null,
 		textRoomName: null,
@@ -237,6 +250,7 @@ export function leaveTextRoom() {
 		messages: [],
 		hasMore: false,
 		nextBefore: null,
+		reactions: {},
 	});
 	// 离开房间即作废所有在途 nonce：迟到的 ACK / created 不得再写进列表。
 	sendMachine.bumpGeneration();

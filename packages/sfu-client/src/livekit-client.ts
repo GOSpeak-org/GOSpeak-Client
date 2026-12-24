@@ -137,7 +137,9 @@ export class LiveKitSFUClient implements SFUClient {
 				) => {
 					if (participant.isLocal) return;
 					if (publication.kind === Track.Kind.Audio) {
-						void publication.setSubscribed(true);
+						void Promise.resolve(publication.setSubscribed(true)).catch(
+							() => {},
+						);
 						return;
 					}
 					if (publication.kind !== Track.Kind.Video) return;

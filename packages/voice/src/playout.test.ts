@@ -165,6 +165,23 @@ describe("remote track playback", () => {
 
 		expect(document.body.children).toHaveLength(0);
 	});
+
+	it("detaches the previous track when a new track arrives for the same identity", () => {
+		const first = makeTrack({ webAudio: false });
+		const second = makeTrack({ webAudio: false });
+		const client = makeClient(first);
+		mod.setupAudioHandler(client as never, deps);
+
+		const addCb = client.onRemoteAudioTrack.mock.calls[0][0] as (info: {
+			identity: string;
+			track: FakeTrack;
+		}) => void;
+		addCb({ identity: "alice", track: second });
+
+		expect(first.detach).toHaveBeenCalledTimes(1);
+		expect(document.body.children).toHaveLength(1);
+		expect(document.body.children[0]).toBe(second.attach.mock.results[0].value);
+	});
 });
 
 describe("volume and mute semantics", () => {

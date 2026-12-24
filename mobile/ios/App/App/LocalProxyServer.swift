@@ -599,21 +599,27 @@ final class LocalProxyServer {
             case .ready:
                 upstream.send(content: handshake, completion: .contentProcessed({ error in
                     if error != nil {
-                        connection.cancel()
-                        upstream.cancel()
+                        self.closeWebSocketPair(client: connection, upstream: upstream)
                         return
                     }
                     self.pump(from: connection, to: upstream, client: connection, upstream: upstream)
                     self.pump(from: upstream, to: connection, client: connection, upstream: upstream)
                 }))
             case .failed, .cancelled:
-                connection.cancel()
-                upstream.cancel()
+                self.closeWebSocketPair(client: connection, upstream: upstream)
             default:
                 break
             }
         }
         upstream.start(queue: queue)
+    }
+
+    /// 取消一对 WS 连接并移出 connections（removeConnection 幂等，重复通知安全）。
+    private func closeWebSocketPair(client: NWConnection, upstream: NWConnection) {
+        client.cancel()
+        upstream.cancel()
+        removeConnection(client)
+        removeConnection(upstream)
     }
 
     private func websocketHandshake(_ request: HTTPRequest, path: String, query: String, hostHeader: String) -> Data {
@@ -643,14 +649,12 @@ final class LocalProxyServer {
             if let content = content, !content.isEmpty {
                 destination.send(content: content, completion: .contentProcessed({ sendError in
                     if sendError != nil {
-                        client.cancel()
-                        upstream.cancel()
+                        self.closeWebSocketPair(client: client, upstream: upstream)
                     }
                 }))
             }
             if isComplete || error != nil {
-                source.cancel()
-                destination.cancel()
+                self.closeWebSocketPair(client: client, upstream: upstream)
                 return
             }
             self.pump(from: source, to: destination, client: client, upstream: upstream)

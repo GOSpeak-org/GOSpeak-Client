@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { debounce } from "lodash-es";
 
 /**
  * 域工作区的「视图」状态。
@@ -12,6 +13,15 @@ export type WorkspaceStage = "voice" | "text";
 
 const MEMBERS_PREF_KEY = "workspaceMembersOpen";
 const CHAT_HEIGHT_KEY = "workspaceChatHeight";
+
+// 拖拽聊天分栏时高度每帧变化；写入 localStorage 做防抖，避免按指针频率阻塞主线程。
+const persistChatHeight = debounce((height: number) => {
+	try {
+		localStorage.setItem(CHAT_HEIGHT_KEY, String(Math.round(height)));
+	} catch {
+		// 隐私模式下 localStorage 不可用，仅保留内存态
+	}
+}, 200);
 
 /** 聊天区最小高度（px）：保证消息列表 + 输入框可用 */
 export const MIN_CHAT_HEIGHT = 140;
@@ -112,11 +122,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>((set) => ({
 		set((s) => ({ chatFullscreen: !s.chatFullscreen })),
 	setChatHeight: (height) => {
 		set({ chatHeight: height });
-		try {
-			localStorage.setItem(CHAT_HEIGHT_KEY, String(Math.round(height)));
-		} catch {
-			// 隐私模式下 localStorage 不可用，仅保留内存态
-		}
+		persistChatHeight(height);
 	},
 	toggleMembers: () =>
 		set((s) => {

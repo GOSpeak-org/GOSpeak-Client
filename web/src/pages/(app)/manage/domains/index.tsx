@@ -2,7 +2,7 @@
 import { Button, Skeleton } from "@gospeak/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { getDomain, myDomains } from "@gospeak/api-client/domain";
+import { getMyDomainsDetailed } from "@gospeak/api-client/domain";
 import { useState } from "react";
 import AsyncState from "@/components/common/AsyncState";
 import CreateDomainModal from "@/components/domain/CreateDomainModal";
@@ -47,40 +47,14 @@ function RouteComponent() {
 	const canCreateDomain = useHasPermission("domain:create");
 	const [createOpen, setCreateOpen] = useState(false);
 	const {
-		data: uuids,
-		isLoading: uuidsLoading,
-		isError: uuidsError,
-		refetch: refetchUUIDs,
-	} = useQuery({
-		queryKey: ["manage-domains-uuids"],
-		queryFn: myDomains,
-	});
-	const {
 		data: domains,
 		isLoading: domainsLoading,
 		isError: domainsError,
 		refetch: refetchDomains,
 	} = useQuery({
-		queryKey: ["manage-domains-list", uuids?.join(",")],
-		queryFn: async () => {
-			const ids = uuids ?? [];
-			const settled = await Promise.allSettled(ids.map((id) => getDomain(id)));
-			const ok = settled.filter(
-				(
-					r,
-				): r is PromiseFulfilledResult<Awaited<ReturnType<typeof getDomain>>> =>
-					r.status === "fulfilled",
-			);
-			// 部分失败不能静默丢弃：让调用方知道列表不完整
-			return {
-				domains: ok.map((r) => r.value),
-				failed: settled.length - ok.length,
-			};
-		},
-		enabled: !!uuids,
+		queryKey: ["manage-domains-details"],
+		queryFn: getMyDomainsDetailed,
 	});
-
-	const failedCount = domains?.failed ?? 0;
 
 	return (
 		<ManagePage>
@@ -97,30 +71,20 @@ function RouteComponent() {
 			/>
 			<ManageSection title={t("我的域")} padded={false}>
 				<AsyncState
-					loading={uuidsLoading || domainsLoading}
+					loading={domainsLoading}
 					loadingText={t("正在加载你的域…")}
 					skeleton={<DomainRowSkeletonRows rows={4} />}
-					error={
-						uuidsError || domainsError
-							? t("域列表加载失败，请检查网络后重试")
-							: null
-					}
+					error={domainsError ? t("域列表加载失败，请检查网络后重试") : null}
 					onRetry={() => {
-						void refetchUUIDs();
 						void refetchDomains();
 					}}
-					empty={!!domains && domains.domains.length === 0}
+					empty={!!domains && domains.length === 0}
 					emptyText={t("暂无域，去「发现域」创建或加入一个")}
 					compact
 				>
-					{failedCount > 0 && (
-						<div className="border-warning/30 bg-warning/10 text-warning mx-4 mt-3 rounded-sm border px-3 py-2 text-xs">
-							{failedCount} {t("个域的信息加载失败，列表中未显示")}
-						</div>
-					)}
-					{domains && domains.domains.length > 0 && (
+					{domains && domains.length > 0 && (
 						<div className="divide-border divide-y">
-							{domains.domains.map((domain) => (
+							{domains.map((domain) => (
 								<div
 									key={domain.uuid}
 									className="flex items-center justify-between gap-3 px-4 py-3"
@@ -150,7 +114,7 @@ function RouteComponent() {
 					onClose={() => setCreateOpen(false)}
 					onCreated={(domain) => {
 						void queryClient.invalidateQueries({
-							queryKey: ["manage-domains-uuids"],
+							queryKey: ["manage-domains-details"],
 						});
 						navigate({
 							to: "/domain/$domainUUID",

@@ -141,8 +141,11 @@ export default function Sidebar({
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: 成员列表变化时重新拉取个人布局
 	useEffect(() => {
+		// 域列表就绪前 joinedKey 只是空串，此时拉布局会白跑一次 GET 并被
+		// loadGeneration 丢弃；等 ensureMyDomainsLoaded 完成后再触发。
+		if (!domainsReady) return;
 		void domainLayoutStore.load().catch(() => {});
-	}, [joinedKey]);
+	}, [joinedKey, domainsReady]);
 
 	// 域列表与详情同源：loadMyDomains 是唯一入口，这里只做派生订阅。
 	const domains = myDomainDetails;

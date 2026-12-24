@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
 	markRoomReadRemote: vi.fn(async (..._args: unknown[]) => {}),
@@ -34,6 +34,7 @@ const cursor = (
 
 describe("unreadStore", () => {
 	beforeEach(() => {
+		vi.useFakeTimers();
 		vi.clearAllMocks();
 		mocks.markRoomReadRemote.mockResolvedValue(undefined);
 		mocks.listUnreadCursors.mockResolvedValue([]);
@@ -41,10 +42,31 @@ describe("unreadStore", () => {
 		useUnreadStore.setState({ unreadByRoom: {} });
 	});
 
+	afterEach(() => {
+		// 冲掉 lodash debounce 的挂起定时器，否则切换真实定时器后其内部 timerId 仍非空。
+		vi.runOnlyPendingTimers();
+		vi.useRealTimers();
+	});
+
+	it("increment 突发时合并 localStorage 写入", () => {
+		const setItem = vi.spyOn(localStorage, "setItem");
+		for (let i = 0; i < 20; i++) {
+			useUnreadStore.getState().increment("room-1");
+		}
+		expect(setItem).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(200);
+		expect(setItem).toHaveBeenCalledTimes(1);
+		expect(
+			JSON.parse(localStorage.getItem(UNREAD_STORAGE_KEY) as string)["room-1"],
+		).toBe(20);
+		setItem.mockRestore();
+	});
+
 	it("increment 累加并持久化到 localStorage", () => {
 		useUnreadStore.getState().increment("room-1");
 		useUnreadStore.getState().increment("room-1");
 		expect(useUnreadStore.getState().unreadByRoom["room-1"]).toBe(2);
+		vi.advanceTimersByTime(200);
 		const raw = localStorage.getItem(UNREAD_STORAGE_KEY);
 		expect(JSON.parse(raw as string)["room-1"]).toBe(2);
 	});
@@ -53,6 +75,7 @@ describe("unreadStore", () => {
 		useUnreadStore.getState().increment("room-1");
 		useUnreadStore.getState().markRead("room-1");
 		expect(useUnreadStore.getState().unreadByRoom["room-1"]).toBeUndefined();
+		vi.advanceTimersByTime(200);
 		expect(
 			JSON.parse(localStorage.getItem(UNREAD_STORAGE_KEY) as string),
 		).toEqual({});
@@ -62,6 +85,7 @@ describe("unreadStore", () => {
 		useUnreadStore.getState().increment("room-1");
 		useUnreadStore.getState().hydrate({ "room-2": 5 });
 		expect(useUnreadStore.getState().unreadByRoom).toEqual({ "room-2": 5 });
+		vi.advanceTimersByTime(200);
 		expect(
 			JSON.parse(localStorage.getItem(UNREAD_STORAGE_KEY) as string),
 		).toEqual({ "room-2": 5 });
@@ -171,6 +195,7 @@ describe("unreadStore", () => {
 
 			// room-1 被权威 0 清零；room-2 无游标保留本地值。
 			expect(useUnreadStore.getState().unreadByRoom).toEqual({ "room-2": 2 });
+			vi.advanceTimersByTime(200);
 			expect(
 				JSON.parse(localStorage.getItem(UNREAD_STORAGE_KEY) as string),
 			).toEqual({ "room-2": 2 });

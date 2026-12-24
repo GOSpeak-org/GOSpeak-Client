@@ -109,6 +109,49 @@ describe("handleProviderChanged", () => {
 		expect(reload).toHaveBeenCalledTimes(1);
 	});
 
+	it("cancels the previous rejoin fallback timer on a new provider event", async () => {
+		vi.useFakeTimers();
+		const reload = vi.fn();
+		const { createProviderReloadHandler } = await import("./providerReload");
+		const handle = createProviderReloadHandler({
+			showToast: vi.fn(),
+			preloadSfuClient: vi.fn().mockResolvedValue(undefined),
+			canRejoin: () => true,
+			attemptRejoin: vi.fn(),
+			isConnected: () => false,
+			reload: () => reload(),
+			rejoinTimeoutMs: 10000,
+		});
+
+		handle("livekit");
+		await vi.advanceTimersByTimeAsync(9000);
+		handle("livekit");
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(reload).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(reload).toHaveBeenCalledTimes(1);
+	});
+
+	it("replaces a pending reload timer when another provider event arrives", async () => {
+		vi.useFakeTimers();
+		const reload = vi.fn();
+		const { createProviderReloadHandler } = await import("./providerReload");
+		const handle = createProviderReloadHandler({
+			showToast: vi.fn(),
+			preloadSfuClient: vi.fn().mockResolvedValue(undefined),
+			reload: () => reload(),
+			delayMs: 500,
+		});
+
+		handle("livekit");
+		await vi.advanceTimersByTimeAsync(300);
+		handle("livekit");
+		await vi.advanceTimersByTimeAsync(300);
+		expect(reload).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(200);
+		expect(reload).toHaveBeenCalledTimes(1);
+	});
+
 	it("does not preload a provider outside the runtime whitelist", async () => {
 		vi.useFakeTimers();
 		const preloadSfuClient = vi.fn().mockResolvedValue(undefined);

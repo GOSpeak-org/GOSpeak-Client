@@ -21,6 +21,10 @@ export type { WSConnectionState } from "./wsClient/state";
 
 /** ACK 应答超时，抽离前即 10000ms，保持不变。 */
 const ACK_TIMEOUT_MS = 10_000;
+/** 无 ACK 洪峰下限制待确认条目与定时器上限，避免无界内存增长。 */
+const MAX_PENDING_ACKS = 256;
+/** 重连前解析 endpoint 的等待上限，避免刷新请求挂起后永远停在 closed。 */
+const REFRESH_ENDPOINT_TIMEOUT_MS = 5_000;
 
 export interface WSClientOptions {
 	/** 自动重连前重新解析 ws endpoint；鉴权走 HttpOnly cookie。 */
@@ -85,6 +89,7 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 	// 因浏览器离线而没有排程重连：等 online 事件回来时才需要立刻重试
 	let waitingForNetwork = false;
 	let networkListenersAttached = false;
+	let reconnectInFlight = false;
 	const refreshEndpoint = options.refreshEndpoint;
 	const isOnline =
 		options.isOnline ??
@@ -207,8 +212,17 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 
 	async function refreshEndpointSafe(): Promise<WSEndpointInfo | null> {
 		if (!refreshEndpoint) return null;
+		let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
 		try {
-			return await refreshEndpoint();
+			return await Promise.race([
+				refreshEndpoint(),
+				new Promise<never>((_, reject) => {
+					timeoutTimer = setTimeout(
+						() => reject(new Error("refresh ws endpoint timeout")),
+						REFRESH_ENDPOINT_TIMEOUT_MS,
+					);
+				}),
+			]);
 		} catch (err) {
 			shouldReconnect = false;
 			currentUrl = "";
@@ -220,6 +234,8 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 				);
 			}
 			return null;
+		} finally {
+			if (timeoutTimer) clearTimeout(timeoutTimer);
 		}
 	}
 
@@ -264,11 +280,18 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 	}
 
 	async function reconnectWithEndpoint() {
-		if (!shouldReconnect) return;
-		const endpoint = await refreshEndpointSafe();
-		if (!shouldReconnect) return;
-		const nextUrl = endpoint?.url || currentUrl;
-		connect(nextUrl);
+		if (!shouldReconnect || reconnectInFlight) return;
+		reconnectInFlight = true;
+		try {
+			const endpoint = await refreshEndpointSafe();
+			if (!shouldReconnect) return;
+			// online / 退避定时器可能同时到达；仍在解析或已经重新连上时不再 connect。
+			if (state !== "closed") return;
+			const nextUrl = endpoint?.url || currentUrl;
+			connect(nextUrl);
+		} finally {
+			reconnectInFlight = false;
+		}
 	}
 
 	function disconnect() {
@@ -315,6 +338,10 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 				reject(new Error("socket not connected"));
 				return;
 			}
+			if (pendingAcks.size >= MAX_PENDING_ACKS) {
+				reject(new Error("too many pending acks"));
+				return;
+			}
 			const id = String(++msgIdCounter);
 			const timer = setTimeout(() => {
 				if (pendingAcks.has(id)) {
@@ -324,7 +351,13 @@ export function createWSClient(options: WSClientOptions = {}): Omit<
 			}, ACK_TIMEOUT_MS);
 			pendingAcks.set(id, { resolve, reject, timer });
 			const msg: WSMessage = { id, event, data: parseMaybeJson(payload) };
-			ws.send(JSON.stringify(msg));
+			try {
+				ws.send(JSON.stringify(msg));
+			} catch (error) {
+				pendingAcks.delete(id);
+				clearTimeout(timer);
+				reject(error);
+			}
 		});
 	}
 

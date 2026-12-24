@@ -24,6 +24,11 @@ export const useNotificationStore = create<NotificationState>(() => ({
 	modalOpen: false,
 }));
 
+/** 内存中只保留最近的通知条目，避免长会话只增不淘汰。 */
+const MAX_NOTIFICATION_ITEMS = 200;
+/** 全部已读的逐条请求分批并发，避免一次打满浏览器连接池/服务端。 */
+const MARK_ALL_READ_BATCH_SIZE = 5;
+
 /** 重连后必须重新拉一次：WS 不重放断线期间的事件。 */
 async function loadUnreadCount(): Promise<void> {
 	try {
@@ -38,7 +43,10 @@ async function loadList(onlyUnread = false): Promise<void> {
 	useNotificationStore.setState({ loading: true });
 	try {
 		const result = await listAnnouncements(onlyUnread);
-		useNotificationStore.setState({ items: result.items, loading: false });
+		useNotificationStore.setState({
+			items: result.items.slice(0, MAX_NOTIFICATION_ITEMS),
+			loading: false,
+		});
 	} catch {
 		useNotificationStore.setState({ loading: false });
 	}
@@ -48,7 +56,7 @@ function handleIncoming(dto: AnnouncementDTO): void {
 	const state = useNotificationStore.getState();
 	if (state.items.some((item) => item.uuid === dto.uuid)) return;
 	useNotificationStore.setState({
-		items: [dto, ...state.items],
+		items: [dto, ...state.items].slice(0, MAX_NOTIFICATION_ITEMS),
 		unreadCount: state.unreadCount + 1,
 	});
 	toast.info(dto.title);
@@ -94,9 +102,16 @@ async function markAllRead(): Promise<void> {
 		.items.filter((item) => !item.is_read);
 	if (unread.length === 0) return;
 
-	const results = await Promise.allSettled(
-		unread.map((item) => markAnnouncementRead(item.uuid)),
-	);
+	const results: PromiseSettledResult<unknown>[] = [];
+	for (let i = 0; i < unread.length; i += MARK_ALL_READ_BATCH_SIZE) {
+		results.push(
+			...(await Promise.allSettled(
+				unread
+					.slice(i, i + MARK_ALL_READ_BATCH_SIZE)
+					.map((item) => markAnnouncementRead(item.uuid)),
+			)),
+		);
+	}
 	const failed = new Set(
 		unread
 			.filter((_, index) => results[index].status === "rejected")

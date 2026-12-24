@@ -258,7 +258,7 @@ function handlePrivateNew(dto: PrivateMessageDTO) {
  */
 const PRIVATE_CACHE_FLUSH_DELAY_MS = 500;
 let privateCacheFlushTimer: ReturnType<typeof setTimeout> | null = null;
-const pendingPrivateCache = new Map<string, CachedMessage[]>();
+let privateCacheWriteQueue: Record<string, CachedMessage[]> = {};
 
 function toCachedPrivateMessage(
 	convID: string,
@@ -284,7 +284,7 @@ function flushPrivateMessageCache() {
 		clearTimeout(privateCacheFlushTimer);
 		privateCacheFlushTimer = null;
 	}
-	for (const [convID, msgs] of pendingPrivateCache) {
+	for (const [convID, msgs] of Object.entries(privateCacheWriteQueue)) {
 		if (msgs.length === 0) continue;
 		void chatCache.appendMessages(convID, msgs).catch((error: unknown) => {
 			console.warn("[directMessage] append cached private messages failed", {
@@ -293,15 +293,15 @@ function flushPrivateMessageCache() {
 			});
 		});
 	}
-	pendingPrivateCache.clear();
+	privateCacheWriteQueue = {};
 }
 
 function queuePrivateMessageCache(convID: string, dto: PrivateMessageDTO) {
 	const cached = toCachedPrivateMessage(convID, dto);
 	if (!cached) return;
-	const list = pendingPrivateCache.get(convID) ?? [];
+	const list = privateCacheWriteQueue[convID] ?? [];
 	list.push(cached);
-	pendingPrivateCache.set(convID, list);
+	privateCacheWriteQueue[convID] = list;
 	if (privateCacheFlushTimer !== null) return;
 	privateCacheFlushTimer = setTimeout(
 		flushPrivateMessageCache,
@@ -502,6 +502,9 @@ async function selectConversation(convID: string) {
 	}
 }
 
+/** 单个私聊会话在内存中的消息上限；磁盘 chatCache 同样只保留 200 条。 */
+const MAX_PM_MESSAGES_PER_CONVERSATION = 500;
+
 async function loadMoreMessages(convID: string) {
 	const state = getState();
 	if (!state.pmHasMore[convID] || state.loadingMessages[convID]) return;
@@ -513,13 +516,14 @@ async function loadMoreMessages(convID: string) {
 		const result = await getConversationMessages(convID, cursor || undefined);
 		useDirectMessageStore.setState((prev) => {
 			const existing = prev.pmMessages[convID] || [];
-			const map = new Map<string, PrivateMessageDTO>();
-			for (const m of result.messages) map.set(m.uuid, m);
-			for (const m of existing) {
-				if (!map.has(m.uuid)) map.set(m.uuid, m);
-			}
+			const merged = mergePrivateMessages(existing, result.messages);
+			// mergePrivateMessages 按 created_at 升序返回；截断最旧部分，避免长会话无限增长。
+			const limited =
+				merged.length > MAX_PM_MESSAGES_PER_CONVERSATION
+					? merged.slice(-MAX_PM_MESSAGES_PER_CONVERSATION)
+					: merged;
 			return {
-				pmMessages: { ...prev.pmMessages, [convID]: Array.from(map.values()) },
+				pmMessages: { ...prev.pmMessages, [convID]: limited },
 				pmHasMore: { ...prev.pmHasMore, [convID]: !!result.next_cursor },
 				pmNextCursor: {
 					...prev.pmNextCursor,

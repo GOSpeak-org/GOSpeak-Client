@@ -58,6 +58,43 @@ describe("wsClient", () => {
 		client.disconnect();
 	});
 
+	it("caps pending ACKs under an ACK-less flood", async () => {
+		const { createWSClient } = await import("./wsClient");
+		const client = createWSClient();
+		client.connect("ws://example.test/ws");
+		const ws = MockWebSocket.instances[0];
+		ws.readyState = MockWebSocket.OPEN;
+		ws.onopen?.();
+
+		const promises = Array.from({ length: 300 }, () =>
+			client.emitAck("room:create", {}).catch((err: Error) => err.message),
+		);
+		await vi.advanceTimersByTimeAsync(10_000);
+		const settled = await Promise.all(promises);
+		expect(
+			settled.filter((r) => r === "too many pending acks").length,
+		).toBeGreaterThan(0);
+		client.disconnect();
+	});
+
+	it("rejects emitAck without leaking a timer when ws.send throws", async () => {
+		const { createWSClient } = await import("./wsClient");
+		const client = createWSClient();
+		client.connect("ws://example.test/ws");
+		const ws = MockWebSocket.instances[0];
+		ws.readyState = MockWebSocket.OPEN;
+		ws.onopen?.();
+		ws.send = () => {
+			throw new Error("socket closed");
+		};
+
+		await expect(client.emitAck("room:create", {})).rejects.toThrow(
+			"socket closed",
+		);
+		await vi.advanceTimersByTimeAsync(20000);
+		client.disconnect();
+	});
+
 	it("preserves existing query params when connecting", async () => {
 		const { createWSClient } = await import("./wsClient");
 		const client = createWSClient();
@@ -121,6 +158,38 @@ describe("wsClient", () => {
 		expect(MockWebSocket.instances[1].url).toBe("wss://new-worker/ws");
 		expect(client.getCurrentUrl()).not.toContain("old-worker");
 
+		client.disconnect();
+	});
+
+	it("coalesces concurrent online/backoff reconnect attempts", async () => {
+		const { createWSClient } = await import("./wsClient");
+		let online = true;
+		let resolveRefresh: (value: { url?: string }) => void = () => {};
+		const refreshEndpoint = vi.fn(
+			() =>
+				new Promise<{ url?: string }>((resolve) => {
+					resolveRefresh = resolve;
+				}),
+		);
+		const client = createWSClient({ refreshEndpoint, isOnline: () => online });
+
+		client.connect("ws://example.test/ws");
+		MockWebSocket.instances[0].onclose?.({
+			reason: "network lost",
+		} as CloseEvent);
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(refreshEndpoint).toHaveBeenCalledTimes(1);
+
+		// endpoint 仍在解析时网络抖动又触发一次 online 重连：必须复用同一次尝试。
+		online = false;
+		window.dispatchEvent(new Event("offline"));
+		online = true;
+		window.dispatchEvent(new Event("online"));
+		resolveRefresh({});
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(refreshEndpoint).toHaveBeenCalledTimes(1);
+		expect(MockWebSocket.instances).toHaveLength(2);
 		client.disconnect();
 	});
 

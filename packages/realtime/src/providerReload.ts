@@ -40,8 +40,15 @@ export function createProviderReloadHandler(deps: ProviderReloadDeps) {
 	const rejoinTimeoutMs = deps.rejoinTimeoutMs ?? 10000;
 	const reload = deps.reload ?? (() => window.location.reload());
 	const log = deps.log ?? consoleLogger;
+	// 同一个入口内的 reload/rejoin 兜底定时器只有一个：
+	// 新的 provider 事件必须替换旧的兜底，避免旧事件在 rejoin 成功后仍触发 reload。
+	let pendingTimer: number | null = null;
 
 	return (provider?: string) => {
+		if (pendingTimer !== null) {
+			window.clearTimeout(pendingTimer);
+			pendingTimer = null;
+		}
 		const rejoinable = deps.canRejoin?.() ?? false;
 		log("info", "sfu:provider-changed", { provider, rejoinable });
 		deps.showToast(
@@ -63,7 +70,8 @@ export function createProviderReloadHandler(deps: ProviderReloadDeps) {
 			deps.attemptRejoin();
 			if (deps.isConnected) {
 				// 兜底：rejoin 超时仍未恢复连接（如重连持续失败），退回整页刷新
-				window.setTimeout(() => {
+				pendingTimer = window.setTimeout(() => {
+					pendingTimer = null;
 					if (!deps.isConnected?.()) {
 						log("warn", "provider rejoin timeout, falling back to reload", {
 							provider,
@@ -75,7 +83,8 @@ export function createProviderReloadHandler(deps: ProviderReloadDeps) {
 			return;
 		}
 		// rejoin 不可用（不在任何房间 / 未登录 / 会话无法原地重建）：整页刷新兜底
-		window.setTimeout(() => {
+		pendingTimer = window.setTimeout(() => {
+			pendingTimer = null;
 			reload();
 		}, delayMs);
 	};

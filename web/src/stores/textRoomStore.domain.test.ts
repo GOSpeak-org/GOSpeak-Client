@@ -37,6 +37,7 @@ vi.mock("idb-keyval", () => ({
 import { listMessages } from "@gospeak/api-client/message";
 import { EVENTS } from "@gospeak/realtime/events";
 import { textRoomStore, useTextRoomStore } from "./textRoomStore";
+import { roomTypingKey, useTypingStore } from "./typingStore";
 
 describe("textRoomStore domain payloads", () => {
 	afterEach(() => {
@@ -73,6 +74,42 @@ describe("textRoomStore domain payloads", () => {
 			EVENTS.MESSAGE_DELETE,
 			expect.objectContaining({ domain_uuid: "domain-1" }),
 		);
+	});
+
+	it("joinTextRoom 与 leaveTextRoom 清空 reactions，避免跨房残留累积", async () => {
+		useTextRoomStore.setState({
+			reactions: { "old-msg": { "👍": ["u1"] } },
+		});
+		await textRoomStore.joinTextRoom({ uuid: "room-2", name: "text-chat" });
+		expect(useTextRoomStore.getState().reactions).toEqual({});
+
+		useTextRoomStore.setState({
+			reactions: { "msg-2": { "❤️": ["u2"] } },
+		});
+		textRoomStore.leaveTextRoom();
+		expect(useTextRoomStore.getState().reactions).toEqual({});
+	});
+
+	it("切房时清掉上一房间的 typing 状态", async () => {
+		domainState.currentDomain = "domain-1";
+		await textRoomStore.joinTextRoom({
+			uuid: "room-1",
+			name: "text-chat",
+			domain_uuid: "domain-1",
+		});
+		useTypingStore.setState({
+			byRoom: {
+				[roomTypingKey("text-chat", "domain-1")]: { alice: 9999999999999 },
+			},
+		});
+
+		await textRoomStore.joinTextRoom({
+			uuid: "room-2",
+			name: "text-chat-2",
+			domain_uuid: "domain-1",
+		});
+
+		expect(useTypingStore.getState().byRoom).toEqual({});
 	});
 
 	it("falls back to the current domain uuid", async () => {

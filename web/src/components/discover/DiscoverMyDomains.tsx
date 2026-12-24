@@ -44,9 +44,15 @@ function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 	const { data, isLoading: domainsLoading } = useQuery({
 		queryKey: ["my-domains-list", myUUIDs.join(",")],
 		queryFn: async (): Promise<{ domains: Domain[]; failed: number }> => {
+			const state = useDomainStore.getState();
+			const detailByUUID = new Map(
+				state.myDomainDetails.map((domain) => [domain.uuid, domain]),
+			);
 			const results = await Promise.allSettled(
 				myUUIDs.map(async (uuid) => {
-					const cached = useDomainStore.getState().domainCache[uuid];
+					// myDomainDetails 是批量接口 loadMyDomains 已拿到的详情；
+					// 复用它，避免每个 uuid 再发一次 getDomain 的 N+1。
+					const cached = state.domainCache[uuid] ?? detailByUUID.get(uuid);
 					if (cached) return cached;
 					return getDomain(uuid);
 				}),

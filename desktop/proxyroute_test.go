@@ -36,6 +36,43 @@ func (s *stubTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func (s *stubTransport) count() int { return int(atomic.LoadInt32(&s.calls)) }
 
+// contextCapturingTransport 记录上游请求收到的 context，验证响应头返回后
+// 不会被 12s 响应头截止时间取消（否则长 SSE / 慢下载会被截断）。
+type contextCapturingTransport struct {
+	ctx context.Context
+}
+
+func (t *contextCapturingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	t.ctx = req.Context()
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{},
+		Body:       io.NopCloser(strings.NewReader("stream")),
+		Request:    req,
+	}, nil
+}
+
+func TestAttempt_HeaderDeadlineDoesNotCancelResponseBody(t *testing.T) {
+	rt := &contextCapturingTransport{}
+	r := &upstreamRouter{direct: rt}
+	req := newTestRequest(t, http.MethodGet, "http://example.com/api/v1/system/stream", nil)
+
+	resp, err := r.attempt(req, rt)
+	if err != nil {
+		t.Fatalf("attempt: %v", err)
+	}
+	defer resp.Body.Close()
+
+	select {
+	case <-rt.ctx.Done():
+		t.Fatal("upstream context canceled after response headers arrived; long-lived body streams would be cut off")
+	default:
+	}
+	if _, err := io.ReadAll(resp.Body); err != nil {
+		t.Fatalf("read body: %v", err)
+	}
+}
+
 func testProxySettings() proxySettings {
 	return proxySettings{
 		HTTPSEnabled: true,

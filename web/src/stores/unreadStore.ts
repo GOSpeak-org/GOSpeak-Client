@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { debounce } from "lodash-es";
 import {
 	type UnreadCursor,
 	listUnreadCursors,
@@ -22,7 +23,7 @@ interface UnreadState {
 	 * 只会让用户看到「清了又出现」的抖动。
 	 */
 	markRead: (roomUUID: string, lastReadMessageUUID?: string) => void;
-	/** 用服务端游标整体覆盖本地未读（跨端同步），覆盖后立即持久化。 */
+	/** 用服务端游标整体覆盖本地未读（跨端同步），覆盖后经防抖持久化。 */
 	hydrate: (map: Record<string, number>) => void;
 }
 
@@ -57,7 +58,9 @@ function loadUnread(): Record<string, number> {
 	}
 }
 
-function persistUnread(map: Record<string, number>): void {
+const UNREAD_PERSIST_DEBOUNCE_MS = 200;
+
+function writeUnread(map: Record<string, number>): void {
 	try {
 		localStorage.setItem(UNREAD_STORAGE_KEY, JSON.stringify(map));
 	} catch {
@@ -74,7 +77,6 @@ export const useUnreadStore = create<UnreadState>((set) => ({
 				...prev.unreadByRoom,
 				[roomUUID]: (prev.unreadByRoom[roomUUID] ?? 0) + 1,
 			};
-			persistUnread(unreadByRoom);
 			return { unreadByRoom };
 		}),
 	markRead: (roomUUID, lastReadMessageUUID) => {
@@ -83,7 +85,6 @@ export const useUnreadStore = create<UnreadState>((set) => ({
 			if (!prev.unreadByRoom[roomUUID]) return prev;
 			const unreadByRoom = { ...prev.unreadByRoom };
 			delete unreadByRoom[roomUUID];
-			persistUnread(unreadByRoom);
 			return { unreadByRoom };
 		});
 		// 没有具体消息 uuid 就推不动服务端游标（进入房间那一刻历史还没加载），
@@ -97,10 +98,23 @@ export const useUnreadStore = create<UnreadState>((set) => ({
 		// 服务端游标同样可能带脏值（负数 / NaN / 字符串数字），
 		// 与 localStorage 路径共用 sanitizeUnread，保证两条入口的清洗规则一致。
 		const unreadByRoom = sanitizeUnread(map as Record<string, unknown>);
-		persistUnread(unreadByRoom);
 		set({ unreadByRoom });
 	},
 }));
+
+// 与其它持久化 store 一致：单一的 subscribe 出口，经 debounce 合并突发写入。
+const debouncedPersist = debounce((state: UnreadState) => {
+	writeUnread(state.unreadByRoom);
+}, UNREAD_PERSIST_DEBOUNCE_MS);
+
+useUnreadStore.subscribe((state) => {
+	debouncedPersist(state);
+});
+
+// 页面隐藏/卸载前冲刷防抖窗口内的最后一次未读快照。
+if (typeof window !== "undefined") {
+	window.addEventListener("pagehide", () => debouncedPersist.flush());
+}
 
 /**
  * 把服务端游标折算成本地未读快照。

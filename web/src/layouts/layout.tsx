@@ -588,7 +588,14 @@ export default function Layout({ children }: { children: ReactNode }) {
 			const width = `${clampSplitWidth(w)}px`;
 			splitWidthRef.current = width;
 			setSplitWidth(width);
-			localStorage.setItem("splitWidth", width);
+		};
+
+		const persistWidth = () => {
+			try {
+				localStorage.setItem("splitWidth", splitWidthRef.current);
+			} catch {
+				// 隐私模式下 localStorage 不可用，仅保留内存态
+			}
 		};
 
 		const onPointerMove = (ev: PointerEvent) => {
@@ -605,9 +612,13 @@ export default function Layout({ children }: { children: ReactNode }) {
 			const current =
 				Number.parseInt(splitWidthRef.current, 10) || MIN_SPLIT_WIDTH;
 			applyWidth(current + delta);
+			persistWidth();
 		};
 
-		const onPointerUp = () => stopDrag();
+		const onPointerUp = () => {
+			persistWidth();
+			stopDrag();
+		};
 
 		handle.addEventListener("pointerdown", onPointerDown);
 		handle.addEventListener("pointermove", onPointerMove);
