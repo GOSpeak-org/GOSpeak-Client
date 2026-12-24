@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Search, X } from "lucide-react";
+import { Search, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Skeleton } from "@gospeak/components";
 import AsyncState from "@/components/common/AsyncState";
@@ -168,9 +168,10 @@ export default function ConversationList({
 								<span>{t("暂无会话")}</span>
 								<button
 									type="button"
-									className="text-primary hover:bg-muted/60 flex min-h-8 cursor-pointer items-center justify-center rounded-sm px-2 text-xs underline underline-offset-2"
+									className="border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors"
 									onClick={onBrowseMembers}
 								>
+									<Users size={14} className="shrink-0" />
 									{t("去成员列表发起私聊")}
 								</button>
 							</span>

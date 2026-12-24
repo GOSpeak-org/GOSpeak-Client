@@ -47,6 +47,9 @@ describe("ConversationList 会话搜索", () => {
 		render(<ConversationList onBrowseMembers={onBrowseMembers} />);
 		const btn = screen.getByRole("button", { name: "去成员列表发起私聊" });
 		expect(btn.className).toContain("min-h-8");
+		expect(btn.className).toContain("rounded-full");
+		expect(btn.className).not.toContain("underline");
+		expect(btn.querySelector("svg")).toBeTruthy();
 		fireEvent.click(btn);
 		expect(onBrowseMembers).toHaveBeenCalled();
 	});
