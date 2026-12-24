@@ -1,7 +1,10 @@
 import { toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, Search, Shuffle } from "lucide-react";
-import { socketStore } from "@/stores/socketStore";
+import { ArrowUpRight, Loader2, Search, Shuffle } from "lucide-react";
+import { useState } from "react";
+import { connect } from "@/socket/lifecycle";
+import { domainStore, useDomainStore } from "@/stores/domainStore";
+import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";
 
 interface DiscoverHeroProps {
@@ -10,27 +13,83 @@ interface DiscoverHeroProps {
 	onSubmit: (event: React.FormEvent) => void;
 }
 
+const ROOMS_WAIT_TIMEOUT_MS = 4000;
+const POLL_INTERVAL_MS = 100;
+
+function sleep(ms: number) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** 等信令连上（/discover 直开时 socket 可能还没连）；超时返回 false。 */
+function ensureConnected(): Promise<boolean> {
+	if (socketStore.connected()) return Promise.resolve(true);
+	return new Promise((resolve) => {
+		let settled = false;
+		const finish = (ok: boolean) => {
+			if (settled) return;
+			settled = true;
+			window.clearTimeout(timer);
+			off();
+			resolve(ok);
+		};
+		const off = socketStore.onConnected(() => finish(true));
+		const timer = window.setTimeout(() => finish(false), ROOMS_WAIT_TIMEOUT_MS);
+		connect();
+	});
+}
+
+/** 为指定域拉一次房间列表并等结果回填（listRooms 同步把 roomsLoading 置 true）。 */
+async function loadRoomsForDomain(): Promise<void> {
+	if (!(await ensureConnected())) return;
+	socketStore.listRooms();
+	const deadline = Date.now() + ROOMS_WAIT_TIMEOUT_MS;
+	while (useSocketStore.getState().roomsLoading && Date.now() < deadline) {
+		await sleep(POLL_INTERVAL_MS);
+	}
+}
+
+function joinableRooms(domainUUID: string) {
+	return socketStore
+		.rooms()
+		.filter(
+			(room) =>
+				room.count < room.limit && (room.domain_uuid || "") === domainUUID,
+		);
+}
+
 export default function DiscoverHero(props: DiscoverHeroProps) {
 	const navigate = useNavigate();
-	const currentDomainUUID = socketStore.currentDomainUUID();
+	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
+	const lastDomainUUID = useDomainStore((s) => s.currentDomainUUID);
+	const [findingRoom, setFindingRoom] = useState(false);
 
-	const handleJoinRandom = () => {
-		if (!currentDomainUUID) {
-			toast.warning(t("请先选择域"));
-			return;
+	// 新设备本地没有「上次访问的域」时退回第一个已加入的域；一个域都没加入时
+	// 不渲染两个域内快捷入口，避免「前往我的域」/「随机加入房间」必然落到提示。
+	const targetDomainUUID = lastDomainUUID ?? myDomainUUIDs[0] ?? null;
+	const hasDomain = targetDomainUUID !== null;
+
+	const handleJoinRandom = async () => {
+		if (!targetDomainUUID || findingRoom) return;
+		let candidates = joinableRooms(targetDomainUUID);
+		if (candidates.length === 0) {
+			// 直接打开 /discover 时没进过域页：信令可能未连、房间列表没拉过。
+			// 先把这个域记为当前域（listRooms 读它），连上后补拉一次再挑。
+			setFindingRoom(true);
+			try {
+				if (domainStore.state.currentDomainUUID !== targetDomainUUID) {
+					domainStore.setCurrentDomain(targetDomainUUID);
+				}
+				await loadRoomsForDomain();
+				candidates = joinableRooms(targetDomainUUID);
+			} finally {
+				setFindingRoom(false);
+			}
 		}
-		const rooms = socketStore
-			.rooms()
-			.filter(
-				(room) =>
-					room.count < room.limit &&
-					(room.domain_uuid || "") === currentDomainUUID,
-			);
-		if (rooms.length === 0) {
+		if (candidates.length === 0) {
 			toast.warning(t("当前域没有可加入的房间"));
 			return;
 		}
-		const target = [...rooms].sort((a, b) => b.count - a.count)[0];
+		const target = [...candidates].sort((a, b) => b.count - a.count)[0];
 		socketStore.selectRoom(target);
 		if (target.domain_uuid)
 			navigate({
@@ -41,16 +100,16 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 	};
 
 	const handleGoDomain = () => {
-		if (currentDomainUUID)
-			navigate({
-				to: "/domain/$domainUUID",
-				params: { domainUUID: currentDomainUUID },
-			});
-		else toast.warning(t("请先选择域"));
+		if (!targetDomainUUID) return;
+		domainStore.setCurrentDomain(targetDomainUUID);
+		navigate({
+			to: "/domain/$domainUUID",
+			params: { domainUUID: targetDomainUUID },
+		});
 	};
 
 	const chipClass =
-		"border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-xs transition-colors";
+		"border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-xs transition-colors disabled:cursor-default disabled:opacity-60";
 
 	return (
 		<section className="bg-primary relative overflow-hidden rounded-panel px-6 py-5 md:px-8">
@@ -69,10 +128,7 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 				className="bg-primary-foreground/10 pointer-events-none absolute -top-20 -right-16 size-72 rounded-full blur-2xl"
 				aria-hidden="true"
 			/>
-			<div
-				className="bg-primary-foreground/5 pointer-events-none absolute -right-10 bottom-0 size-48 rounded-full blur-xl"
-				aria-hidden="true"
-			/>
+			<div className="bg-primary-foreground/5 pointer-events-none absolute -right-10 bottom-0 size-48 rounded-full blur-xl" />
 			<div className="relative">
 				<h1 className="text-primary-foreground text-xl font-bold">
 					{t("找到你的下一个语音房")}
@@ -97,20 +153,31 @@ export default function DiscoverHero(props: DiscoverHeroProps) {
 						{t("搜索")}
 					</button>
 				</form>
-				<div className="mt-3 flex flex-wrap gap-2">
-					<button
-						type="button"
-						className={chipClass}
-						onClick={handleJoinRandom}
-					>
-						<Shuffle size={16} />
-						{t("随机加入房间")}
-					</button>
-					<button type="button" className={chipClass} onClick={handleGoDomain}>
-						<ArrowUpRight size={16} />
-						{t("前往我的域")}
-					</button>
-				</div>
+				{hasDomain && (
+					<div className="mt-3 flex flex-wrap gap-2">
+						<button
+							type="button"
+							className={chipClass}
+							onClick={() => void handleJoinRandom()}
+							disabled={findingRoom}
+						>
+							{findingRoom ? (
+								<Loader2 size={16} className="animate-spin" />
+							) : (
+								<Shuffle size={16} />
+							)}
+							{t("随机加入房间")}
+						</button>
+						<button
+							type="button"
+							className={chipClass}
+							onClick={handleGoDomain}
+						>
+							<ArrowUpRight size={16} />
+							{t("前往我的域")}
+						</button>
+					</div>
+				)}
 			</div>
 		</section>
 	);

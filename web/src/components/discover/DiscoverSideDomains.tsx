@@ -37,7 +37,7 @@ export default function DiscoverSideDomains() {
 				<div className="text-faint-foreground border-border flex flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-6 text-center">
 					<p className="text-sm font-medium">{t("还没有加入任何域")}</p>
 					<p className="text-xs leading-relaxed">
-						{t("在右侧粘贴邀请码即可加入朋友的域。")}
+						{t("在搜索框粘贴邀请码即可加入朋友的域。")}
 					</p>
 				</div>
 			) : (

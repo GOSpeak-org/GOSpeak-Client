@@ -40,6 +40,8 @@ interface DirectMessageState {
 	loadingMessages: Record<string, boolean>;
 	loadConversations: () => Promise<void>;
 	selectConversation: (convID: string) => Promise<void>;
+	/** 取消当前会话选中（移动端从会话返回列表）；会话列表与消息缓存保留。 */
+	closeConversation: () => void;
 	loadMoreMessages: (convID: string) => Promise<void>;
 	sendDirect: (convID: string, content: string) => void;
 	retryDirect: (convID: string, uuid: string) => void;
@@ -65,6 +67,7 @@ export const useDirectMessageStore = create<DirectMessageState>(() => ({
 	loadingMessages: {},
 	loadConversations,
 	selectConversation,
+	closeConversation,
 	loadMoreMessages,
 	sendDirect,
 	retryDirect,
@@ -279,6 +282,11 @@ async function loadConversations() {
 			useDirectMessageStore.setState({ loadingList: false });
 		}
 	}
+}
+
+/** 取消当前会话选中（仅清 activeConversationID，不动会话列表/消息/未读数）。 */
+function closeConversation() {
+	useDirectMessageStore.setState({ activeConversationID: null });
 }
 
 async function selectConversation(convID: string) {
@@ -582,6 +590,7 @@ setPrivateNewHandler(handlePrivateNew);
 export const directMessageStore = {
 	loadConversations,
 	selectConversation,
+	closeConversation,
 	sendDirect,
 	retryDirect,
 	dismissFailed,

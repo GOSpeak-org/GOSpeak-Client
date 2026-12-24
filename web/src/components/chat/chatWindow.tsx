@@ -1,6 +1,6 @@
 import { Skeleton } from "@gospeak/components";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { CornerDownLeft, MessageSquareText } from "lucide-react";
+import { ArrowLeft, CornerDownLeft, MessageSquareText } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import ChatEmptyState from "@/components/chat/chatEmptyState";
 import Avatar from "@/components/common/avatar";
@@ -155,7 +155,7 @@ function buildRows(list: PrivateMessageView[]): Row[] {
 	return rows;
 }
 
-export default function ChatWindow() {
+export default function ChatWindow({ onBack }: { onBack?: () => void } = {}) {
 	const active = useDirectMessageStore((s) => s.activeConversationID);
 	const conversations = useDirectMessageStore((s) => s.conversations);
 	const messages = useDirectMessageStore((s) =>
@@ -259,12 +259,23 @@ export default function ChatWindow() {
 
 	return (
 		<div className="flex h-full min-w-0 flex-1 flex-col">
-			{/* 面板标题栏：图标 + 对方名称 */}
+			{/* 面板标题栏：图标 + 对方名称（移动端单栏时左侧带返回按钮） */}
 			<header className="border-border relative z-10 flex h-12 shrink-0 items-center gap-2 border-b px-3">
-				<MessageSquareText
-					size={20}
-					className="text-muted-foreground shrink-0"
-				/>
+				{onBack ? (
+					<button
+						type="button"
+						className="ds-icon-btn text-muted-foreground hover:text-foreground -ml-1 size-9 shrink-0"
+						onClick={onBack}
+						aria-label={t("返回会话列表")}
+					>
+						<ArrowLeft size={20} />
+					</button>
+				) : (
+					<MessageSquareText
+						size={20}
+						className="text-muted-foreground shrink-0"
+					/>
+				)}
 				<span className="text-foreground truncate text-sm font-semibold">
 					{peerName}
 				</span>

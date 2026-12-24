@@ -29,7 +29,12 @@ function useCurrentRoomInfo() {
 
 /** 成员列表数据源：域成员全量 + 本域在线状态，无域时退回当前房间在线成员 */
 export function useMemberRoster(): MemberRoster {
-	const domainUUID = useDomainStore((s) => s.currentDomainUUID);
+	const lastDomainUUID = useDomainStore((s) => s.currentDomainUUID);
+	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
+	// 新设备/新浏览器直接打开 /chat（或任何无域上下文页面）时，localStorage 里没有
+	// 「上次访问的域」，只看 currentDomainUUID 会让成员列表恒空。此时退回已加入域的
+	// 第一个：成员列表是域级数据（域成员 + 在线状态），不依赖用户当前停在哪个域。
+	const domainUUID = lastDomainUUID ?? myDomainUUIDs[0] ?? null;
 	const domainMembers = useDomainStore((s) =>
 		domainUUID ? s.memberCache[domainUUID] : undefined,
 	);
@@ -43,6 +48,15 @@ export function useMemberRoster(): MemberRoster {
 	const myName = myUser?.name;
 	const connected = useSocketStore((s) => s.connected);
 	const { liveMembers, onlineIdentities } = useCurrentRoomInfo();
+
+	// 移动端不挂载桌面侧栏（sidebar 的 loadMyDomains 不跑），冷启动进 /chat 时
+	// 需要自己拉一次「我的域」，回退到第一个域才有依据。只在挂载时补一次，失败不重试。
+	useEffect(() => {
+		if (useDomainStore.getState().currentDomainUUID) return;
+		if (useDomainStore.getState().myDomainUUIDs.length > 0) return;
+		if (useDomainStore.getState().loading) return;
+		void domainStore.loadMyDomains().catch(() => {});
+	}, []);
 
 	useEffect(() => {
 		if (!domainUUID) return;

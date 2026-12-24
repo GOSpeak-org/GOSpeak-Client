@@ -84,7 +84,15 @@ function ConversationItem({
 	);
 }
 
-export default function ConversationList() {
+export default function ConversationList({
+	showHeader = true,
+	onBrowseMembers,
+}: {
+	/** 移动端单栏自带「会话/成员」tab，不再重复渲染桌面左栏标题 */
+	showHeader?: boolean;
+	/** 移动端空会话提示里的跳转入口：切到成员列表发起私聊 */
+	onBrowseMembers?: () => void;
+} = {}) {
 	const conversations = useDirectMessageStore((s) => s.conversations);
 	const activeID = useDirectMessageStore((s) => s.activeConversationID);
 	const loadingList = useDirectMessageStore((s) => s.loadingList);
@@ -95,9 +103,11 @@ export default function ConversationList() {
 
 	return (
 		<div className="flex h-full w-full flex-col overflow-hidden select-none">
-			<div className="border-border flex h-10 items-center border-b px-3">
-				<h3 className="text-sm font-bold">{t("聊天")}</h3>
-			</div>
+			{showHeader && (
+				<div className="border-border flex h-10 items-center border-b px-3">
+					<h3 className="text-sm font-bold">{t("聊天")}</h3>
+				</div>
+			)}
 			<div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				<AsyncState
 					loading={loadingList && conversations.length === 0}
@@ -107,7 +117,22 @@ export default function ConversationList() {
 						<ConversationItem key={`skeleton-${i}`} loading />
 					))}
 					empty={conversations.length === 0 && !loadingList}
-					emptyText={t("暂无会话")}
+					emptyText={
+						onBrowseMembers ? (
+							<span className="flex flex-col items-center gap-2">
+								<span>{t("暂无会话")}</span>
+								<button
+									type="button"
+									className="text-primary cursor-pointer text-xs underline underline-offset-2"
+									onClick={onBrowseMembers}
+								>
+									{t("去成员列表发起私聊")}
+								</button>
+							</span>
+						) : (
+							t("暂无会话")
+						)
+					}
 					compact
 				>
 					{conversations.map((conv) => (

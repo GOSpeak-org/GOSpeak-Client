@@ -1388,12 +1388,12 @@
 	"没有创建域权限，请联系管理员": "You don't have permission to create domains. Please contact an administrator.",
 	"邀请链接已复制": "Invite link copied",
 	"复制失败，请手动复制邀请链接": "Copy failed. Please copy the invite link manually.",
-	"在上方粘贴邀请码加入朋友的域，或点击「新建域」创建自己的语音空间。": "Paste an invite code above to join a friend's domain, or click “New Domain” to create your own voice space.",
-	"在上方粘贴邀请码加入朋友的域；需要创建自己的域时，请联系管理员授予创建域权限。": "Paste an invite code above to join a friend's domain. To create your own domain, ask an administrator to grant you the create-domain permission.",
+	"在搜索框粘贴邀请码加入朋友的域，或点击「新建域」创建自己的语音空间。": "Paste an invite code in the search box to join a friend's domain, or click “New Domain” to create your own voice space.",
+	"在搜索框粘贴邀请码加入朋友的域；需要创建自己的域时，请联系管理员授予创建域权限。": "Paste an invite code in the search box to join a friend's domain. To create your own domain, ask an administrator to grant you the create-domain permission.",
 	"新建域": "New Domain",
 	"点击直达已加入的语音域": "Jump straight into the domains you've joined",
 	"{{rooms}} 个房间 · {{members}} 位成员": "{{rooms}} rooms · {{members}} members",
-	"在右侧粘贴邀请码即可加入朋友的域。": "Paste an invite code to join a friend's domain.",
+	"在搜索框粘贴邀请码即可加入朋友的域。": "Paste an invite code in the search box to join a friend's domain.",
 	"首页": "Home",
 	"锁定覆盖层位置": "Lock overlay position",
 	"锁定后位置固定、鼠标穿透给游戏；关闭后可在游戏中拖动覆盖层调整位置": "When locked, the overlay stays fixed and clicks pass through to the game; turn it off to drag the overlay in-game.",
@@ -1401,5 +1401,9 @@
 	"未配置服务器地址，请在下方填写": "No server address configured. Please fill it in below.",
 	"读取服务器地址失败：{{message}}": "Failed to read server address: {{message}}",
 	"读取服务器地址失败，请重试": "Failed to read server address. Please try again.",
-	"重试中…": "Retrying…"
+	"重试中…": "Retrying…",
+	"会话": "Conversations",
+	"聊天视图切换": "Switch chat view",
+	"去成员列表发起私聊": "Choose a member to start a chat",
+	"返回会话列表": "Back to conversations"
 }

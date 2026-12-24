@@ -163,7 +163,9 @@ export default function MemberSidebar(props: MemberSidebarProps) {
 	const currentRoom = useSocketStore((s) => s.currentRoom);
 	const roster = useMemberRoster();
 
-	const loading = chatMode ? !connected : roster.loading;
+	// 聊天模式此前只看连接态：冷启动时域尚未解析完、成员请求在途也会先闪一下「暂无成员」。
+	// 现在聊天模式同样尊重 roster.loading，等成员真正回来（或确认失败/为空）再定稿。
+	const loading = chatMode ? !connected || roster.loading : roster.loading;
 	const hasGroups = roster.online.length > 0 || roster.offline.length > 0;
 	const rows = useMemo(
 		() => buildRosterRows(roster.online, roster.offline),

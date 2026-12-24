@@ -89,10 +89,10 @@ function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 						<span className="text-faint-foreground max-w-md text-xs leading-relaxed">
 							{canCreate
 								? t(
-										"在上方粘贴邀请码加入朋友的域，或点击「新建域」创建自己的语音空间。",
+										"在搜索框粘贴邀请码加入朋友的域，或点击「新建域」创建自己的语音空间。",
 									)
 								: t(
-										"在上方粘贴邀请码加入朋友的域；需要创建自己的域时，请联系管理员授予创建域权限。",
+										"在搜索框粘贴邀请码加入朋友的域；需要创建自己的域时，请联系管理员授予创建域权限。",
 									)}
 						</span>
 						{canCreate && (
