@@ -124,7 +124,9 @@ export default function ConversationList({
 					<h3 className="text-base font-bold">{t("聊天")}</h3>
 					{!loadingList && (
 						<span className="text-faint-foreground text-xs">
-							{t("{{p0}} 个会话", { p0: conversations.length })}
+							{conversations.length === 1
+								? t("1 个会话")
+								: t("{{p0}} 个会话", { p0: conversations.length })}
 						</span>
 					)}
 				</div>

@@ -183,12 +183,11 @@ export default function DomainWorkspace({
 		: textRoom
 			? (textRoomName ?? t("文字频道"))
 			: t("选择一个房间");
-	const headerMeta = voiceActive
-		? roomMembersLabel
+	// 文字频道的顶栏已由 Hash 图标 + 频道名表达，不再重复拼一段 "# 频道名"（R4-2）。
+	// 语音房保留人数元数据；空态不显示副标题。
+	const headerMeta =
+		voiceActive && roomMembersLabel
 			? t("{{p0}} 人", { p0: roomMembersLabel })
-			: undefined
-		: textRoom
-			? `# ${textRoomName ?? t("文字频道")}`
 			: undefined;
 
 	return (

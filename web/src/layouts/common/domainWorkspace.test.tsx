@@ -57,10 +57,10 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 
 		// 聊天区曾自带一条同名标题栏：这里断言全屏只剩顶栏这一条
 		expect(document.querySelectorAll("header")).toHaveLength(1);
-		// 顶栏同时承担名称与标签（ChannelHeader 内的 sr-only 副本不算第二条标题栏）
+		// 顶栏只有一条频道名（Hash 图标已表达文字频道，不再重复拼接 "# 名称"）
 		const header = document.querySelector("header");
 		expect(header?.textContent).toContain("general");
-		expect(header?.textContent).toContain("# general");
+		expect(header?.textContent).not.toContain("# general");
 		expect(screen.getByTestId("text-panel")).toBeTruthy();
 	});
 
@@ -81,7 +81,7 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		expect(onOpenSettings).toHaveBeenCalledTimes(1);
 	});
 
-	it("进入文字频道（currentRoom 被设成该频道名）不会误显语音舞台：顶栏为 # 名称，聊天占满", () => {
+	it("进入文字频道（currentRoom 被设成该频道名）不会误显语音舞台：顶栏为频道名，聊天占满", () => {
 		useTextRoomStore.setState({
 			textRoom: "room-text",
 			textRoomName: "验收文字房",
@@ -104,7 +104,8 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		render(<DomainWorkspace isDomain />);
 
 		const header = document.querySelector("header");
-		expect(header?.textContent).toContain("# 验收文字房");
+		expect(header?.textContent).toContain("验收文字房");
+		expect(header?.textContent).not.toContain("# 验收文字房");
 		expect(header?.textContent).not.toContain("0 / 0 人");
 		// 不再渲染语音舞台 / 语音空态
 		expect(screen.queryByTestId("voice-stage")).toBeNull();

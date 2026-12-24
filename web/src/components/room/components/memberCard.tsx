@@ -184,13 +184,15 @@ const MemberCard = memo(function MemberCard({
 						<div
 							className={clsx(
 								"bg-popover border-border flex shrink-0 items-center gap-0.5 rounded-md border shadow-sm",
-								compact ? "px-1 py-0.5" : "px-1.5 py-1",
+								compact ? "px-1 py-0.5" : "px-1 py-1",
 							)}
 						>
+							{/* 命中区：正常卡 32×32（R4-4），共享缩略档 24×24 以保住窄列宽度 */}
 							<button
 								type="button"
 								className={clsx(
-									"flex shrink-0 cursor-pointer items-center transition-colors",
+									"flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-muted",
+									compact ? "size-6" : "size-8",
 									isMuted
 										? "text-destructive hover:text-destructive"
 										: "text-muted-foreground hover:text-foreground",
@@ -207,7 +209,10 @@ const MemberCard = memo(function MemberCard({
 								trigger={
 									<button
 										type="button"
-										className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer px-0.5 text-2xs tabular-nums transition-colors"
+										className={clsx(
+											"text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center justify-center rounded-md text-2xs tabular-nums transition-colors hover:bg-muted",
+											compact ? "h-6 min-w-6 px-0.5" : "h-8 min-w-8 px-1",
+										)}
 										aria-label={t("调整 {{displayName}} 的音量", {
 											displayName: displayName,
 										})}
@@ -226,7 +231,10 @@ const MemberCard = memo(function MemberCard({
 								<DropdownMenuTrigger asChild>
 									<button
 										type="button"
-										className="text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center justify-center transition-colors"
+										className={clsx(
+											"text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-muted",
+											compact ? "size-6" : "size-8",
+										)}
 										aria-label={t("更多操作：{{displayName}}", {
 											displayName: displayName,
 										})}
