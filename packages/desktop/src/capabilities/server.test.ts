@@ -1,5 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SERVER_BASE_URL_KEY, createServerConfig } from "./server";
+
+vi.mock("@gospeak/platform-core", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform-core")>()),
+	// 本文件同时覆盖浏览器回退与桌面宿主两条路径；桌面构建的
+	// DESKTOP_BUILD=true 会让 inDesktop() 恒为 true，短路掉浏览器分支
+	// （构建期优先级由 build-target-priority.test.ts 单独覆盖）。这里按 Web
+	// 构建的行为运行，由 isMyGo() 运行期探测决定走哪条实现。
+	DESKTOP_BUILD: false,
+}));
 
 /**
  * 双实现的两条路径都要能被测到：

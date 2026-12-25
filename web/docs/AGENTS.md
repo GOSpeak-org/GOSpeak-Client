@@ -15,7 +15,7 @@ GOSpeak 前端客户端：React 19 + TypeScript 的单页应用，提供语音�
 - **Styling**: Tailwind CSS v4 + `@gospeak/components` 主题 token（`packages/components/src/theme.css`）；类名合并用 `cn()`（clsx + tailwind-merge）
 - **UI Library**: workspace 包 `@gospeak/components`（Radix 无头组件：Button / Card / Dialog / Input / Avatar / Toaster）
 - **Icons / Toast**: `lucide-react` / sonner（品牌图标用 `components/oauth/ProviderIcon.tsx`）
-- **Forms**: react-hook-form + zod
+- **Forms**: 自研配置化 `Form`（`components/form`，`FormFieldConfig[]`）+ `zod` schema 校验（`utils/formSchemas.ts`）
 - **Realtime**: 原生 WebSocket + `@gospeak/sfu-client`（当前仅 LiveKit 实现）
 - **Lint/Format**: Biome（tab 缩进、LF、双引号）
 - **Test**: vitest 5 + `@testing-library/react`（jsdom）

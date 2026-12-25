@@ -3,6 +3,7 @@ package dev.gospeak.mobile;
 import android.os.Bundle;
 import android.util.Log;
 
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.CapConfig;
 
@@ -19,13 +20,14 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MediaControlPlugin.class);
         registerPlugin(ServerConfigPlugin.class);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
     }
 
     /**
-     * Release builds carry no server.url in capacitor.config.json. Capacitor 8
+     * Release builds carry no server.url in capacitor.config.json. Capacitor 9
      * then keeps its own WebViewLocalServer and answers /api/* with the SPA
      * fallback (an HTML page), so the loopback reverse proxy is never reached.
-     * Capacitor 8 also never initializes BridgeActivity.config, so the old
+     * Capacitor 9 also never initializes BridgeActivity.config, so the old
      * "reflect into config.serverUrl" hook was a no-op (config was always null).
      *
      * Build the CapConfig explicitly, inject the loopback proxy URL into it, and

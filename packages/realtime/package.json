@@ -21,8 +21,8 @@
 		"@gospeak/sfu-client": "workspace:*"
 	},
 	"devDependencies": {
-		"jsdom": "^31.0.0",
-		"typescript": "^7.0.2",
-		"vitest": "^5.1.1"
+		"jsdom": "^31.3.0",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
 	}
 }

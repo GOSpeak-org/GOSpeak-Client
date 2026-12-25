@@ -8,6 +8,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 const STORAGE_KEY = "gospeak.server.baseUrl";
 
+vi.mock("@gospeak/platform", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@gospeak/platform")>();
+	return {
+		...actual,
+		// 这里只验证 publicBaseUrl 的缓存 / 校正逻辑：用 localStorage 模拟权威值，
+		// 避免桌面构建（DESKTOP_BUILD=true）下 createServerConfig 走真实宿主绑定，
+		// 让同一组用例在 web / desktop / mobile 三个目标下行为一致。
+		createServerConfig: () => ({
+			getBaseUrlSync: () => localStorage.getItem(STORAGE_KEY) ?? "",
+			getBaseUrl: async () => localStorage.getItem(STORAGE_KEY) ?? "",
+			setBaseUrl: async () => {},
+		}),
+	};
+});
+
 async function importModule() {
 	vi.resetModules();
 	return import("./publicBaseUrl");

@@ -67,7 +67,7 @@ Discord 风格语音频道视图：参与者卡片网格 + 底部悬浮控制条
 - 弹窗统一用 `@gospeak/components` 的 `Dialog` / `DialogContent`（Radix 风格，`open` / `onOpenChange` 受控）；确认类复用 `common/ConfirmModal`，不自建遮罩层。
 - 样式用 Tailwind 4 工具类，类名拼接用 `@gospeak/components` 导出的 `cn()`（内部 clsx + tailwind-merge，解决类名冲突）；部分存量组件仍直接用 `clsx`，新代码优先 `cn()`。
 - 图标用 `lucide-react`，toast 用 `@gospeak/components` 的 `toast` / `Toaster`（底层 sonner），不要引第三方图标集或另起一套通知。
-- 表单基于 react-hook-form + zod：RHF 管字段与提交、`zod` schema 管校验（纯函数，见 `utils/formSchemas.ts`、`pages/(app)/manage/sfu/components/validation.ts`），便于单测；控件用 `@gospeak/components` 的 `Input` / `Button`。
+- 表单用自研配置化 `Form`（`components/form`，`FormFieldConfig[]`）+ `zod` schema 校验（纯函数，见 `utils/formSchemas.ts`、`pages/(app)/manage/sfu/components/validation.ts`），便于单测；轻量表单可用本地 state + `fieldError`；控件用 `@gospeak/components` 的 `Input` / `Button`。
 - 全局状态用 zustand：组件内 `useXxxStore((s) => s.xxx)` 订阅，非 React 侧用 `xxxStore` 门面（见 AGENTS-stores.md）；服务端数据用 `@tanstack/react-query` 的 `useQuery`。
 - 错误边界使用约定：高风险局部模块（列表项、面板）用 `<ErrorBoundary name="模块名">` 包裹（默认 `level="component"`，可选 `level="page"`，只兜住子树）；整页兜底用 `PageErrorBoundary`；HOC `withErrorBoundary()` 可把边界包在任意组件外层；路由级错误由 router 的 `defaultErrorComponent` / 根路由 `errorComponent`（均指向 `RouteErrorComponent`）统一处理。组件级边界已接入 `components/common/dynamicRender.tsx`、`layouts/common/domainWorkspace.tsx`、`layouts/layout.tsx`，各包一层。依赖变化（路由参数、房间 id、tab）传 `resetKeys` 自动恢复；`onReset` 用于清 react-query 缓存或重置 store。
 

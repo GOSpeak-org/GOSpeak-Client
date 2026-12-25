@@ -6,6 +6,14 @@ const mock = vi.hoisted(() => ({
 	warn: vi.fn(),
 }));
 
+vi.mock("@gospeak/platform-core", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform-core")>()),
+	// 这些用例分别验证 inDesktop() 回退到运行期探测时的浏览器/宿主分支，
+	// 不能被桌面构建的 DESKTOP_BUILD=true 短路；构建期优先级由
+	// build-target-priority.test.ts 单独覆盖。
+	DESKTOP_BUILD: false,
+}));
+
 vi.mock("../runtime", () => ({
 	isDesktop: () => mock.desktop,
 }));

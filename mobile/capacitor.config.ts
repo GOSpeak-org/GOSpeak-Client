@@ -23,7 +23,6 @@ const config: CapacitorConfig = {
 	// WebView 地址由原生层在启动时注入；dev 仍可直接加载局域网 Vite。
 	server: {
 		url: devUrl,
-		cleartext: true,
 	},
 	ios: {
 		scheme: "gospeak",

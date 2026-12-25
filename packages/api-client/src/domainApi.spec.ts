@@ -21,10 +21,8 @@ import {
 	kickDomainMember,
 	leaveDomain,
 	listDomainRoles,
-	listDomains,
 	listPublicDomains,
 	myDomainPermissions,
-	myDomains,
 	getMyDomainsDetailed,
 	updateDomain,
 	updateDomainMemberRole,
@@ -55,16 +53,6 @@ describe("domainApi", () => {
 			data: { domain_uuid: "g-1" },
 		});
 		expect(result.name).toBe("Test");
-	});
-
-	it("listDomains builds query params", async () => {
-		const data = { domains: [], total: 0 };
-		(apiClient.post as any).mockResolvedValue(data);
-		await listDomains(2, 10);
-		expect(apiClient.post).toHaveBeenCalledWith({
-			url: "/api/v1/domain/list",
-			data: { page: 2, page_size: 10 },
-		});
 	});
 
 	it("listPublicDomains builds query params", async () => {
@@ -106,20 +94,6 @@ describe("domainApi", () => {
 		(apiClient.post as any).mockResolvedValue(details);
 		const result = await getMyDomainsDetailed();
 		expect(result).toEqual(details);
-		expect(apiClient.post).toHaveBeenCalledWith({
-			url: "/api/v1/domain/my-domains",
-			data: {},
-			silentError: true,
-		});
-	});
-
-	it("myDomains returns UUIDs from batch details", async () => {
-		(apiClient.post as any).mockResolvedValue([
-			{ uuid: "g-1", name: "G1", member_count: 1, room_count: 0 },
-			{ uuid: "g-2", name: "G2", member_count: 1, room_count: 1 },
-		]);
-		const uuids = await myDomains();
-		expect(uuids).toEqual(["g-1", "g-2"]);
 		expect(apiClient.post).toHaveBeenCalledWith({
 			url: "/api/v1/domain/my-domains",
 			data: {},

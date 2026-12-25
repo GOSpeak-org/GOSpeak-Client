@@ -114,10 +114,6 @@ export default defineConfig(async ({ mode }) => {
           target: backendOrigin,
           changeOrigin: true,
         },
-        "/plugins": {
-          target: backendOrigin,
-          changeOrigin: true,
-        },
       },
       // 监听 symlinked workspace 包源码以实现 HMR
       watch: {

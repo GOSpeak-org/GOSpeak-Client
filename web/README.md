@@ -15,7 +15,7 @@
 | UI | workspace 包 `@gospeak/components`（Radix 无头组件 + 自有主题 token）|
 | 样式 | Tailwind CSS 4（`@tailwindcss/vite`），主题变量见 `packages/components/src/theme.css` |
 | 图标 / 通知 | `lucide-react` / sonner |
-| 表单 | react-hook-form + zod |
+| 表单 | 自研配置化 `Form`（`components/form`）+ `zod` 校验（`utils/formSchemas.ts`） |
 | 构建 | Vite 8（Rolldown） + `@vitejs/plugin-react` + `@tanstack/router-plugin/vite` + `@tanstack/devtools-vite` |
 | 测试 | vitest 5 + `@testing-library/react` |
 | 规范 | Biome（tab 缩进、LF、双引号） |

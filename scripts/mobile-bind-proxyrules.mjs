@@ -308,8 +308,8 @@ function generateBindings({ root, moduleDir, gobind, lang, pathPrefix }) {
 
 // gomobile 的 -androidapi 默认取 minAndroidAPI = 16，而现代 NDK 的 meta/platforms.json
 // 只覆盖 21..35，不显式指定就会报 "unsupported API version 16" 而 bind 失败。
-// 取 24 与 mobile/android 的 minSdkVersion 一致。
-const ANDROID_API = 24;
+// 取 26 与 mobile/android 的 minSdkVersion 一致。
+const ANDROID_API = 26;
 
 function bindTarget({ root, moduleDir, gomobile, target, pathPrefix }) {
 	const out =

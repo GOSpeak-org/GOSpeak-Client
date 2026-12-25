@@ -23,10 +23,10 @@
 	},
 	"dependencies": {
 		"@gospeak/platform-core": "workspace:*",
-		"mygo-runtime": "0.10.0"
+		"mygo-runtime": "1.0.0-beta.16"
 	},
 	"devDependencies": {
-		"typescript": "^7.0.2",
-		"vitest": "^5.1.1"
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
 	}
 }

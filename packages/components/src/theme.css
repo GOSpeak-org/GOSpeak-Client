@@ -698,12 +698,6 @@ html.bg-custom .surface-glass {
 	background-image: linear-gradient(
 		90deg,
 		transparent 25%,
-		rgb(255 255 255 / 45%) 50%,
-		transparent 75%
-	);
-	background-image: linear-gradient(
-		90deg,
-		transparent 25%,
 		light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 12%)) 50%,
 		transparent 75%
 	);

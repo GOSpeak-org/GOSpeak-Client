@@ -1,6 +1,6 @@
 # mobile — 移动宿主（Capacitor）
 
-Capacitor 8 原生壳。**不自带前端**：加载 `web` 的 mobile 目标产物，按平台分目录（`GOSPEAK_TARGET=mobile` → `web/dist-mobile-android` / `web/dist-mobile-ios`，默认 android）。
+Capacitor 9 原生壳。**不自带前端**：加载 `web` 的 mobile 目标产物，按平台分目录（`GOSPEAK_TARGET=mobile` → `web/dist-mobile-android` / `web/dist-mobile-ios`，默认 android）。
 
 ## 构建链
 
@@ -16,6 +16,7 @@ pnpm --filter @gospeak/mobile run:android   # 同步后跑 Android
 
 ## 原生工程
 
+- iOS 入口是 SwiftUI 的 `App.swift`（`@main`），`CapacitorView.swift` 托管自定义 `GospeakBridgeViewController`（`instanceDescriptor` 注入本地反代端口、`capacitorDidLoad` 注册自定义插件）；`SceneDelegate.swift` 必须留空，否则会抢走 `.onOpenURL` / 通用链接回调。
 - `ios/App/App/Info.plist`：`UIBackgroundModes: audio`、`NSMicrophoneUsageDescription`、`gospeak` URL scheme。**删掉任一项都会导致后台静音或深链失效**。
 - `android/.../AndroidManifest.xml`：`RECORD_AUDIO`、`FOREGROUND_SERVICE_MICROPHONE`、`POST_NOTIFICATIONS` 与 `gospeak` intent-filter。
 - 自定义插件：`AudioSessionPlugin`（会话 + 路由）、`MediaControlPlugin`（锁屏通知）、`ServerConfigPlugin`（服务器地址 + 反代目标），须在 `MainActivity.onCreate` 里 `registerPlugin`；`LocalProxyServer` 必须在 `super.onCreate` 前启动。

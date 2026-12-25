@@ -57,18 +57,6 @@ export async function getDomain(uuid: string): Promise<Domain> {
 	return result;
 }
 
-export async function listDomains(
-	page = 1,
-	pageSize = 20,
-): Promise<DomainPage> {
-	const result = await apiClient.post<DomainPage>({
-		url: "/api/v1/domain/list",
-		data: { page, page_size: pageSize },
-	});
-	if (!result) throw new Error("domain data is missing");
-	return result;
-}
-
 export async function listPublicDomains(
 	page = 1,
 	pageSize = 20,
@@ -88,11 +76,6 @@ export async function listPublicDomains(
 	if (!result) throw new Error("domain data is missing");
 	return result;
 }
-export async function myDomains(): Promise<string[]> {
-	const details = await getMyDomainsDetailed();
-	return details.map((detail) => detail.uuid);
-}
-
 export async function getMyDomainsDetailed(): Promise<DomainDetail[]> {
 	const result = await apiClient.post<DomainDetail[]>({
 		url: "/api/v1/domain/my-domains",

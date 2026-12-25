@@ -1,6 +1,6 @@
 # packages/mobile-capabilities — 移动能力 SDK
 
-`@gospeak/mobile-capabilities`：`@gospeak/web` 与原生宿主（`mobile`，Capacitor 8）之间的 TS 桥接。**每个能力都有原生实现 + Web 安全降级**，同一份组件代码在浏览器与原生壳里都能跑。模式对齐 `packages/desktop`。
+`@gospeak/mobile-capabilities`：`@gospeak/web` 与原生宿主（`mobile`，Capacitor 9）之间的 TS 桥接。**每个能力都有原生实现 + Web 安全降级**，同一份组件代码在浏览器与原生壳里都能跑。模式对齐 `packages/desktop`。
 
 ## 结构
 

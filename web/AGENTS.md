@@ -48,4 +48,3 @@ pnpm test             # vitest run
 - 改 `desktop` 或 `packages/desktop` 后必须跑一次 `build:desktop` 验证。
 - 不要在页面里直接 import provider SDK 或桌面原生能力，走 `@gospeak/sfu-client` / `inDesktop()`。
 - 视觉回归基线在 `visual-baseline/`，改 UI 前先对照。
-- 插件管理页在 `src/pages/(app)/manage/plugins/`，插件页面挂载路由在 `src/pages/(app)/plugins/$pluginId/$.tsx`；服务端约束见 `../../server/server/internal/plugin/AGENTS.md`。

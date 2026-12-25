@@ -11,14 +11,6 @@ function pad(value: number): string {
 	return value < 10 ? `0${value}` : String(value);
 }
 
-function startOfDay(date: Date): number {
-	return new Date(
-		date.getFullYear(),
-		date.getMonth(),
-		date.getDate(),
-	).getTime();
-}
-
 /** 日期分隔条文案：2026年11月10日 */
 export function formatDateLabel(
 	value: string | number | null | undefined,
@@ -29,28 +21,6 @@ export function formatDateLabel(
 		p0: date.getFullYear(),
 		p1: date.getMonth() + 1,
 		p2: date.getDate(),
-	});
-}
-
-/**
- * 消息行时间文案：
- * 今天 -> HH:mm；昨天 -> 昨天 HH:mm；更早 -> M月D日 HH:mm
- */
-export function formatMessageTime(
-	value: string | number | null | undefined,
-): string {
-	const date = toDate(value);
-	if (!date) return "";
-	const clock = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-	const today = startOfDay(new Date());
-	const day = startOfDay(date);
-	if (day === today) return clock;
-	if (today - day === 24 * 60 * 60 * 1000)
-		return t("昨天 {{clock}}", { clock: clock });
-	return t("{{p0}}月{{p1}}日 {{clock}}", {
-		p0: date.getMonth() + 1,
-		p1: date.getDate(),
-		clock: clock,
 	});
 }
 
