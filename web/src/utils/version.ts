@@ -65,5 +65,5 @@ export function truncateNotes(notes: string, max = NOTES_MAX): string {
 	const chars = Array.from(String(notes ?? "").trim());
 	return chars.length <= max
 		? chars.join("")
-		: chars.slice(0, max - 1).join("") + "…";
+		: `${chars.slice(0, max - 1).join("")}…`;
 }

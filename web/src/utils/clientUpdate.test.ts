@@ -16,8 +16,7 @@ function release(
 	return {
 		tag_name,
 		body: "发布说明",
-		html_url:
-			"https://github.com/GOSpeak-org/GOSpeak-Client/releases/tag/" + tag_name,
+		html_url: `https://github.com/GOSpeak-org/GOSpeak-Client/releases/tag/${tag_name}`,
 		draft: false,
 		prerelease: false,
 		...overrides,
