@@ -18,7 +18,7 @@ updates:
       - "dependencies"
       - "frontend"
     commit-message:
-      prefix: "deps"
+      prefix: "chore"
       include: "scope"
     # 小版本/补丁打成一个 PR，major 单独出 PR，避免大版本被塞进批量升级里炸掉
     groups:
@@ -42,7 +42,7 @@ updates:
       - "dependencies"
       - "backend"
     commit-message:
-      prefix: "deps"
+      prefix: "chore"
       include: "scope"
     groups:
       go:
