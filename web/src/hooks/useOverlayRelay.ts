@@ -1,5 +1,9 @@
 import { useEffect } from "react";
-import { inDesktop, createOverlay, type OverlayMember } from "@gospeak/desktop";
+import {
+	inDesktop,
+	createOverlay,
+	type OverlayMember,
+} from "@gospeak/platform";
 import { useSocketStore, selectMembers } from "@/stores/socketStore";
 import { useSpeakingStore } from "@/stores/speakingStore";
 import type { MemberInfo } from "@gospeak/realtime/types";

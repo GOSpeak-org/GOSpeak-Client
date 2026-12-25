@@ -1,5 +1,3 @@
-import type { ErrorInfo } from "react";
-
 /** 错误来源层级。用于日志过滤，也方便后续接 Sentry / 自建日志端点。 */
 export type ErrorScope = "component" | "page" | "route" | "global";
 
@@ -64,7 +62,7 @@ export interface ReportErrorInput {
 	scope: ErrorScope;
 	source?: string;
 	componentStack?: string | null;
-	info?: ErrorInfo | { componentStack?: string | null } | null;
+	info?: { componentStack?: string | null } | null;
 }
 
 /** 统一上报入口：控制台 + 所有已注册通道。返回归一化后的 Error。 */

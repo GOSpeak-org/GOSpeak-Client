@@ -21,7 +21,7 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 vi.mock("@gospeak/api-client/domain", () => ({
-	myDomains: vi.fn(),
+	getMyDomainsDetailed: vi.fn(),
 	getDomain: vi.fn(),
 }));
 
@@ -54,19 +54,12 @@ function renderPage() {
 
 describe("域管理共享骨架外壳", () => {
 	it("加载态使用 ManageSkeletonRegion，且 divide-y 列表骨架 DOM 不变", () => {
-		spies.useQuery
-			.mockReturnValueOnce({
-				data: undefined,
-				isLoading: true,
-				isError: false,
-				refetch: vi.fn(),
-			})
-			.mockReturnValueOnce({
-				data: undefined,
-				isLoading: true,
-				isError: false,
-				refetch: vi.fn(),
-			});
+		spies.useQuery.mockReturnValueOnce({
+			data: undefined,
+			isLoading: true,
+			isError: false,
+			refetch: vi.fn(),
+		});
 		const { container } = renderPage();
 
 		expect(spies.ManageSkeletonRegion).toHaveBeenCalledTimes(1);
@@ -90,22 +83,12 @@ describe("域管理共享骨架外壳", () => {
 	});
 
 	it("非空态仍使用原生 div.divide-y 列表，无骨架外壳调用", () => {
-		spies.useQuery
-			.mockReturnValueOnce({
-				data: ["d1"],
-				isLoading: false,
-				isError: false,
-				refetch: vi.fn(),
-			})
-			.mockReturnValueOnce({
-				data: {
-					domains: [{ uuid: "d1", name: "语音域", description: "描述" }],
-					failed: 0,
-				},
-				isLoading: false,
-				isError: false,
-				refetch: vi.fn(),
-			});
+		spies.useQuery.mockReturnValueOnce({
+			data: [{ uuid: "d1", name: "语音域", description: "描述" }],
+			isLoading: false,
+			isError: false,
+			refetch: vi.fn(),
+		});
 		const { container, getByText } = renderPage();
 
 		expect(spies.ManageSkeletonRegion).not.toHaveBeenCalled();

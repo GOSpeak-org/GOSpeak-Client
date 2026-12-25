@@ -4,8 +4,8 @@ import Network
 final class LocalProxyServer {
     static let shared = LocalProxyServer()
 
-    static let portFirst: UInt16 = 47900
-    static let portLast: UInt16 = 47919
+    static let portFirst: UInt16 = UInt16(ProxyrulesMobileProxyPortFirst())
+    static let portLast: UInt16 = UInt16(ProxyrulesMobileProxyPortLast())
     static let portDefaultsKey = "gospeak.proxyPort"
     static let baseURLDefaultsKey = "gospeak.server.baseUrl"
 
@@ -308,7 +308,7 @@ final class LocalProxyServer {
     // MARK: - Routing
 
     private func route(_ request: HTTPRequest, on connection: NWConnection) {
-        if isProxyPath(request.path) {
+        if ProxyrulesIsProxyPathOrChild(request.path) {
             if isUpgrade(request) {
                 handleWebSocket(request, on: connection)
             } else {
@@ -321,17 +321,6 @@ final class LocalProxyServer {
             return
         }
         serveStatic(request, on: connection)
-    }
-
-    private func isProxyPath(_ path: String) -> Bool {
-        if path.hasPrefix("/api/v1/") || path.hasPrefix("/uploads/") || path.hasPrefix("/livekit/") {
-            return true
-        }
-        return isExactOrChild(path, "/ws") || isExactOrChild(path, "/wsworker")
-    }
-
-    private func isExactOrChild(_ path: String, _ prefix: String) -> Bool {
-        return path == prefix || path.hasPrefix(prefix + "/")
     }
 
     private func isUpgrade(_ request: HTTPRequest) -> Bool {
@@ -561,7 +550,7 @@ final class LocalProxyServer {
         var path = request.path
         var query = request.query
 
-        if isExactOrChild(request.path, "/wsworker") {
+        if ProxyrulesIsWorkerPathOrChild(request.path) {
             guard let rawTarget = LocalProxyServer.queryValue("target", in: request.query),
                   let targetComponents = URLComponents(string: rawTarget),
                   targetComponents.user == nil,

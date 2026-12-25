@@ -1,4 +1,4 @@
-import { connect } from "@/socket/lifecycle";
+import { connect } from "@/hooks/useConnection";
 import { useSocketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";
 

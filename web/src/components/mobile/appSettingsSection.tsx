@@ -1,4 +1,4 @@
-import { createPush } from "@gospeak/mobile-capabilities";
+import { createPush } from "@gospeak/platform";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AboutContent } from "@/components/modal/settingModal/tab_item/about";

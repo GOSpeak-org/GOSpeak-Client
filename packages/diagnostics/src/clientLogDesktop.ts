@@ -34,7 +34,7 @@ export function installDesktopLogSink(): () => void {
 		append(entry) {
 			globals().__gospeakHostLog?.enqueue(entry);
 		},
-		// 宿主的读取与清空走 @gospeak/desktop 的 createClientLog()，
+		// 宿主的读取与清空走 @gospeak/platform 门面重导出的 createClientLog()，
 		// 这里只是写入通道，避免把宿主快照混进页面存储的语义里。
 		async all() {
 			return [];

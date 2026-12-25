@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { createAppTheme, createSystemTray, inDesktop } from "@gospeak/desktop";
-import type { TrayAction, TrayVoiceState } from "@gospeak/desktop";
+import { createAppTheme, createSystemTray, inDesktop } from "@gospeak/platform";
+import type { TrayAction, TrayVoiceState } from "@gospeak/platform";
 import { setMasterMuted, setMasterVolume } from "@gospeak/voice";
 import { useSocketStore } from "@/stores/socketStore";
 import { useThemeStore } from "@/stores/themeStore";

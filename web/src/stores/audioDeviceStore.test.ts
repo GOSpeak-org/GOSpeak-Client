@@ -29,7 +29,8 @@ describe("audioDeviceStore", () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		getMock.mockRejectedValue(new Error("idb unavailable"));
 
-		const { useAudioDeviceStore } = await loadStore();
+		const { useAudioDeviceStore, audioDeviceStoreHydrated } = await loadStore();
+		await audioDeviceStoreHydrated;
 		const state = useAudioDeviceStore.getState();
 
 		expect(state.selectedAudioInput).toBe("");
@@ -53,5 +54,78 @@ describe("audioDeviceStore", () => {
 		expect(state.notificationSounds).toBe(true);
 		expect(state.deviceChangeNotice).toBe(true);
 		expect(errorSpy).toHaveBeenCalled();
+	});
+
+	it("模块求值不被 IndexedDB 读取阻塞，读取完成后回填持久化偏好", async () => {
+		let resolvePersisted!: (value: unknown) => void;
+		getMock.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					resolvePersisted = resolve;
+				}),
+		);
+
+		const { useAudioDeviceStore, audioDeviceStoreHydrated } = await loadStore();
+		// import 已经返回，此时只能读到同步默认值
+		expect(useAudioDeviceStore.getState().audioBitrate).toBe(64000);
+		expect(useAudioDeviceStore.getState().selectedAudioInput).toBe("");
+
+		resolvePersisted({
+			audioBitrate: 128000,
+			selectedAudioInput: "mic-2",
+			stereo: true,
+		});
+		await audioDeviceStoreHydrated;
+
+		const state = useAudioDeviceStore.getState();
+		expect(state.audioBitrate).toBe(128000);
+		expect(state.selectedAudioInput).toBe("mic-2");
+		expect(state.stereo).toBe(true);
+	});
+
+	it("hydration 返回前用户已经改过的字段不被持久化值覆盖", async () => {
+		let resolvePersisted!: (value: unknown) => void;
+		getMock.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					resolvePersisted = resolve;
+				}),
+		);
+
+		const { useAudioDeviceStore, audioDeviceStoreHydrated } = await loadStore();
+		useAudioDeviceStore.getState().setAudioBitrate(96000);
+
+		resolvePersisted({ audioBitrate: 32000, stereo: true });
+		await audioDeviceStoreHydrated;
+
+		const state = useAudioDeviceStore.getState();
+		expect(state.audioBitrate).toBe(96000);
+		expect(state.stereo).toBe(true);
+	});
+
+	it("忽略持久化中的非偏好字段，并把非法枚举/类型回退为默认值", async () => {
+		getMock.mockResolvedValue({
+			audioBitrate: 999999,
+			sampleRate: 123,
+			sampleSize: 64,
+			inputMode: "bogus",
+			stereo: "yes",
+			selectedAudioInput: "mic-2",
+			deviceLoadError: "stale error",
+			audioinputs: [{ deviceId: "stale", label: "stale" }],
+		});
+
+		const { useAudioDeviceStore, audioDeviceStoreHydrated } = await loadStore();
+		await audioDeviceStoreHydrated;
+		const state = useAudioDeviceStore.getState();
+
+		expect(state.audioBitrate).toBe(64000);
+		expect(state.sampleRate).toBe(48000);
+		expect(state.sampleSize).toBe(16);
+		expect(state.inputMode).toBe("voice");
+		expect(state.stereo).toBe(false);
+		expect(state.selectedAudioInput).toBe("mic-2");
+		expect(state.deviceLoadError).toBeNull();
+		expect(state.audioinputs).toEqual([]);
 	});
 });

@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/sortable";
 import clsx from "clsx";
 import { Fragment, useState } from "react";
-import { GripVertical, Hash, Lock, Mic, Plus } from "lucide-react";
+import { GripVertical, Hash, Lock, Mic, Plus, Trash2 } from "lucide-react";
 import type { RoomInfo } from "@gospeak/realtime/types";
 import { t } from "@gospeak/i18n";
 
@@ -38,7 +38,7 @@ function AddGroupRow({ onAdd }: { onAdd: () => void }) {
 			type="button"
 			onClick={onAdd}
 			aria-label={t("新建分组")}
-			className="border-border text-muted-foreground hover:bg-muted hover:text-foreground flex w-full items-center justify-center gap-1 rounded-sm border border-dashed px-2 py-1.5 text-xs font-medium transition-colors"
+			className="border-border text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex w-full items-center justify-center gap-1 rounded-md border border-dashed px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
 		>
 			<Plus size={14} />
 			{t("新建分组")}
@@ -49,9 +49,11 @@ function AddGroupRow({ onAdd }: { onAdd: () => void }) {
 function RoomRowContent({ room }: { room: RoomInfo }) {
 	return (
 		<>
-			<span className="flex min-w-0 flex-1 items-center gap-1">
-				{room.type === "text" ? <Hash size={16} /> : <Mic size={16} />}
-				<span className="min-w-0 flex-1 truncate text-left leading-none">
+			<span className="flex min-w-0 flex-1 items-center gap-2">
+				<span className="bg-muted text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-md">
+					{room.type === "text" ? <Hash size={14} /> : <Mic size={14} />}
+				</span>
+				<span className="min-w-0 flex-1 truncate text-left text-xs leading-none font-semibold">
 					{room.name}
 				</span>
 				{room.has_password && (
@@ -61,8 +63,8 @@ function RoomRowContent({ room }: { room: RoomInfo }) {
 				)}
 			</span>
 			{room.type !== "text" && (
-				<span className="text-muted-foreground shrink-0 text-xs">
-					{room.count}/{room.limit}
+				<span className="text-muted-foreground shrink-0 text-2xs tabular-nums">
+					{room.count} / {room.limit}
 				</span>
 			)}
 		</>
@@ -86,9 +88,13 @@ function BlockRowContent({ block }: { block: EditBlock }) {
 function SortableBlock({
 	block,
 	children,
+	onRename,
+	onDelete,
 }: {
 	block: EditBlock;
 	children: React.ReactNode;
+	onRename: (name: string) => void;
+	onDelete: () => void;
 }) {
 	const {
 		attributes,
@@ -98,6 +104,7 @@ function SortableBlock({
 		transition,
 		isDragging,
 	} = useSortable({ id: `block:${block.uuid}` });
+	const isUngrouped = block.uuid === UNGROUPED;
 	return (
 		<div
 			ref={setNodeRef}
@@ -109,22 +116,43 @@ function SortableBlock({
 			}}
 			className={clsx("flex flex-col", isDragging && "bg-selected")}
 		>
-			<div className="flex items-center gap-1 px-1 py-1">
+			<div className="bg-muted flex items-center gap-1.5 rounded-md px-1.5 py-1">
 				<button
 					type="button"
 					aria-label={t("拖拽排序分组 {{p0}}", { p0: block.name })}
-					className="text-faint-foreground hover:text-foreground cursor-grab"
+					className="text-faint-foreground hover:text-foreground flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm"
 					{...attributes}
 					{...listeners}
 				>
-					<GripVertical size={12} />
+					<GripVertical size={14} />
 				</button>
-				<span className="text-muted-foreground min-w-0 flex-1 truncate text-xs font-semibold">
-					{block.name}
-				</span>
-				<span className="text-faint-foreground text-2xs">
+				{isUngrouped ? (
+					<span className="min-w-0 flex-1 truncate text-xs font-semibold">
+						{block.name}
+					</span>
+				) : (
+					<input
+						type="text"
+						value={block.name}
+						aria-label={t("分组名称")}
+						placeholder={t("分组名称")}
+						onChange={(event) => onRename(event.target.value)}
+						className="text-foreground placeholder:text-faint-foreground focus-visible:ring-ring min-w-0 flex-1 rounded-sm bg-transparent px-1 py-0.5 text-xs font-semibold outline-none focus-visible:ring-2"
+					/>
+				)}
+				<span className="text-faint-foreground shrink-0 text-2xs tabular-nums">
 					{block.rooms.length}
 				</span>
+				{!isUngrouped && (
+					<button
+						type="button"
+						aria-label={`${t("删除分组")} ${block.name}`}
+						onClick={onDelete}
+						className="text-faint-foreground hover:bg-selected hover:text-destructive flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
+					>
+						<Trash2 size={14} />
+					</button>
+				)}
 			</div>
 			{children}
 		</div>
@@ -157,8 +185,9 @@ function SortableRoom({ room }: { room: RoomInfo }) {
 			<div
 				{...attributes}
 				{...listeners}
-				className="hover:bg-muted flex w-full min-w-0 cursor-grab touch-manipulation items-center justify-between gap-1 rounded-sm px-1.5 py-2 text-sm transition-colors active:cursor-grabbing"
+				className="hover:bg-muted flex w-full min-w-0 cursor-grab touch-manipulation items-center justify-between gap-1.5 rounded-md px-1.5 py-1.5 text-xs transition-colors active:cursor-grabbing"
 			>
+				<GripVertical size={12} className="text-faint-foreground shrink-0" />
 				<RoomRowContent room={room} />
 			</div>
 		</div>
@@ -197,6 +226,27 @@ export default function RoomLayoutEditList({
 			rooms: [],
 		};
 		onChange([block, ...blocks]);
+	};
+
+	const renameBlock = (uuid: string, name: string) => {
+		onChange(blocks.map((b) => (b.uuid === uuid ? { ...b, name } : b)));
+	};
+
+	// 删除分组时把组内房间挪到「未分组」，不丢房间
+	const deleteBlock = (uuid: string) => {
+		const target = blocks.find((b) => b.uuid === uuid);
+		if (!target) return;
+		const rest = blocks.filter((b) => b.uuid !== uuid);
+		const ungroupedIndex = rest.findIndex((b) => b.uuid === UNGROUPED);
+		if (ungroupedIndex >= 0) {
+			rest[ungroupedIndex] = {
+				...rest[ungroupedIndex],
+				rooms: [...rest[ungroupedIndex].rooms, ...target.rooms],
+			};
+		} else if (target.rooms.length > 0) {
+			rest.push({ uuid: UNGROUPED, name: t("未分组"), rooms: target.rooms });
+		}
+		onChange(rest);
 	};
 
 	const handleDragStart = ({ active }: DragStartEvent) => {
@@ -279,7 +329,11 @@ export default function RoomLayoutEditList({
 							{block.uuid === UNGROUPED && index > 0 && (
 								<div className="bg-border my-1 h-px w-full shrink-0" />
 							)}
-							<SortableBlock block={block}>
+							<SortableBlock
+								block={block}
+								onRename={(name) => renameBlock(block.uuid, name)}
+								onDelete={() => deleteBlock(block.uuid)}
+							>
 								<SortableContext
 									items={block.rooms.map((r) => `room:${r.uuid}`)}
 									strategy={verticalListSortingStrategy}
@@ -297,11 +351,11 @@ export default function RoomLayoutEditList({
 				</SortableContext>
 				<DragOverlay dropAnimation={null}>
 					{activeDrag?.type === "room" ? (
-						<div className="bg-popover text-popover-foreground border-border flex w-60 items-center justify-between gap-1 rounded-sm border px-1.5 py-2 text-sm shadow-xl">
+						<div className="bg-popover text-popover-foreground border-border flex w-60 items-center justify-between gap-1.5 rounded-md border px-1.5 py-1.5 text-xs shadow-xl">
 							<RoomRowContent room={activeDrag.room} />
 						</div>
 					) : activeDrag?.type === "block" ? (
-						<div className="bg-popover text-muted-foreground border-border flex w-60 items-center gap-1 rounded-sm border px-1 py-1 shadow-xl">
+						<div className="bg-popover text-muted-foreground border-border flex w-60 items-center gap-1.5 rounded-md border px-1.5 py-1 shadow-xl">
 							<BlockRowContent block={activeDrag.block} />
 						</div>
 					) : null}

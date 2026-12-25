@@ -1,4 +1,4 @@
-import { createKeyboard, inMobile } from "@gospeak/mobile-capabilities";
+import { createKeyboard, inMobile } from "@gospeak/platform";
 import { useEffect } from "react";
 
 function isEditable(element: Element | null): element is HTMLElement {

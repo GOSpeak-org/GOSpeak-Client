@@ -9,6 +9,7 @@ import (
 	"strconv"
 
 	"github.com/egoist/mygo"
+	"gospeak/proxyrules"
 )
 
 // The loopback proxy's port must stay stable across launches: the page's
@@ -18,9 +19,9 @@ import (
 //
 // The range sits below 49152, where macOS and Windows start their ephemeral
 // ports, so a fixed port here is unlikely to collide with a transient one.
-const (
-	proxyPortFirst = 47000
-	proxyPortLast  = 47099
+var (
+	proxyPortFirst = proxyrules.DesktopProxyPortFirst()
+	proxyPortLast  = proxyrules.DesktopProxyPortLast()
 )
 
 const proxyPortFileName = "proxy-port.json"

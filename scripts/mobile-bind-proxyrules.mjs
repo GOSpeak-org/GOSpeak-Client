@@ -27,6 +27,14 @@ export const EXPORTED_FUNCTIONS = [
 	"RewriteSetCookie",
 	"IsTrustedWorker",
 	"NormalizedHostPort",
+	"IsProxyPath",
+	"IsProxyPathOrChild",
+	"IsWorkerPath",
+	"IsWorkerPathOrChild",
+	"DesktopProxyPortFirst",
+	"DesktopProxyPortLast",
+	"MobileProxyPortFirst",
+	"MobileProxyPortLast",
 ];
 
 const GOMBILE_INSTALL = [

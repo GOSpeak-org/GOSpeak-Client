@@ -2,7 +2,7 @@ import { toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight, Loader2, Search, Shuffle } from "lucide-react";
 import { useState } from "react";
-import { connect } from "@/socket/lifecycle";
+import { connect } from "@/hooks/useConnection";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";

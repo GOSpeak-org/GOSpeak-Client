@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { enumerateAudioDevices } from "@gospeak/voice";
-import { useAudioDeviceStore } from "./audioDeviceStore";
+import {
+	audioDeviceStoreHydrated,
+	useAudioDeviceStore,
+} from "./audioDeviceStore";
 
 /** 单个设备维度的切换建议：从哪个设备换到哪个设备 */
 export interface DeviceSwap {
@@ -119,6 +122,9 @@ function fallbackId(list: DeviceEntry[]): string {
 }
 
 async function detect() {
+	// 持久化偏好尚未回填时 selectedAudioInput/Output 还是默认空串，提前 diff 会把
+	// 用户保存的设备误判成被移除，先等 hydration 完成。
+	await audioDeviceStoreHydrated;
 	let devices: Awaited<ReturnType<typeof enumerateAudioDevices>>;
 	try {
 		devices = await enumerateAudioDevices();

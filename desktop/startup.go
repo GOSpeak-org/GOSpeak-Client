@@ -81,6 +81,10 @@ func startupProbeFrontend(w *mygo.Window) {
 	})()`
 	go func() {
 		deadline := time.Now().Add(20 * time.Second)
+		// 探针只在 GOSPEAK_STARTUP_DEBUG=1 时启用，但也没必要一直 20ms 轮询：
+		// 命中后的间隔逐步放宽到 100ms，降低 Eval 往返对被测启动耗时的干扰。
+		interval := 20 * time.Millisecond
+		const maxInterval = 100 * time.Millisecond
 		for time.Now().Before(deadline) {
 			if p := w.Page(); p != nil {
 				if v, err := p.Eval(probe); err == nil {
@@ -90,7 +94,13 @@ func startupProbeFrontend(w *mygo.Window) {
 					}
 				}
 			}
-			time.Sleep(20 * time.Millisecond)
+			time.Sleep(interval)
+			if interval < maxInterval {
+				interval *= 2
+				if interval > maxInterval {
+					interval = maxInterval
+				}
+			}
 		}
 		startupMark("frontend mount probe timed out")
 	}()

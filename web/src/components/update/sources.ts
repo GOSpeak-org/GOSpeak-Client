@@ -1,4 +1,4 @@
-import { createUpdater, inDesktop } from "@gospeak/desktop";
+import { MOBILE_BUILD, createUpdater, inDesktop } from "@gospeak/platform";
 import {
 	checkMobileUpdate,
 	checkWebUpdate,
@@ -102,7 +102,7 @@ export const serverUpdateSource: UpdateSource = {
 /** 按当前运行环境选择客户端更新源。 */
 export function clientUpdateSource(): UpdateSource {
 	if (inDesktop()) return desktopSource;
-	if (__GOSPEAK_MOBILE__) return mobileSource;
+	if (MOBILE_BUILD) return mobileSource;
 	return webSource;
 }
 

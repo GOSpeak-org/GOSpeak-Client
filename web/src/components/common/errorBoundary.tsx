@@ -11,7 +11,7 @@ import {
 	ErrorFallback,
 	type ErrorLevel,
 } from "@/components/common/errorFallback";
-import { normalizeError, reportError } from "@/utils/errorReport";
+import { normalizeError, reportError } from "@gospeak/diagnostics";
 
 export interface ErrorFallbackRenderProps {
 	error: Error;

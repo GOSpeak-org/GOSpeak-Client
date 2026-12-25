@@ -1,7 +1,7 @@
 import { Button } from "@gospeak/components";
 import { Copy, House, RefreshCw, RotateCcw, TriangleAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { createClipboard } from "@gospeak/desktop";
+import { createClipboard } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
 
 const IS_DEV = import.meta.env.DEV;

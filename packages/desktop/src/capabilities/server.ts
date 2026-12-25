@@ -5,12 +5,12 @@ import {
 	readMirror,
 	writeMirror,
 	type ServerConfig,
-} from "@gospeak/platform";
+} from "@gospeak/platform-core";
 import { bridge, command } from "../bridge";
-import { isDesktop } from "../runtime";
+import { inDesktop } from "../conditional";
 
-export { SERVER_BASE_URL_KEY } from "@gospeak/platform";
-export type { ServerConfig } from "@gospeak/platform";
+export { SERVER_BASE_URL_KEY } from "@gospeak/platform-core";
+export type { ServerConfig } from "@gospeak/platform-core";
 
 /**
  * Backend base URL the client targets.
@@ -35,7 +35,7 @@ export type { ServerConfig } from "@gospeak/platform";
  * JSON shape (keep in sync with app/desktop/server_config.go):
  *   { baseUrl: string }
  *
- * 归一化、校验与镜像读写由 @gospeak/platform 统一提供；本文件只保留宿主实现。
+ * 归一化、校验与镜像读写由 @gospeak/platform-core 统一提供；本文件只保留宿主实现。
  */
 
 // 命令名与 app/desktop/server_config.go 中 mygo 绑定的方法逐字一致：
@@ -72,7 +72,10 @@ const native: ServerConfig = {
 	},
 };
 
-/** Returns native server-config controls inside the desktop host, storage otherwise. */
+/**
+ * Returns native server-config controls when this is a desktop build or the
+ * page is running inside the desktop host; otherwise localStorage storage.
+ */
 export function createServerConfig(): ServerConfig {
-	return isDesktop() ? native : createWebServerConfig();
+	return inDesktop() ? native : createWebServerConfig();
 }

@@ -27,7 +27,7 @@ import RoomLayoutEditList, {
 import { saveRoomLayout } from "@gospeak/api-client/domain";
 import { hasDomainPermission } from "@/access/domainPermissions";
 import { useDomainStore } from "@/stores/domainStore";
-import { connect } from "@/socket/lifecycle";
+import { connect } from "@/hooks/useConnection";
 import {
 	type RoomInfo,
 	socketStore,
@@ -110,16 +110,12 @@ function RoomListHeader({
 	onOpenCreate,
 	canEdit,
 	editing,
-	saving,
 	onToggleEdit,
-	onSaveLayout,
 }: {
 	onOpenCreate: () => void;
 	canEdit: boolean;
 	editing: boolean;
-	saving: boolean;
 	onToggleEdit: () => void;
-	onSaveLayout: () => void;
 }) {
 	const currentDomainUUID = socketStore.currentDomainUUID();
 	const domainCache = useDomainStore((s) => s.domainCache);
@@ -142,12 +138,7 @@ function RoomListHeader({
 					<RotateCw size={16} />
 				</TooltipIconButton>
 				{canEdit && (
-					<RoomLayoutEditBar
-						editing={editing}
-						saving={saving}
-						onToggle={onToggleEdit}
-						onSave={onSaveLayout}
-					/>
+					<RoomLayoutEditBar editing={editing} onToggle={onToggleEdit} />
 				)}
 				{currentDomain && <DomainMenu domainUUID={currentDomain.uuid} />}
 			</div>
@@ -341,9 +332,7 @@ export default function RoomList() {
 					onOpenCreate={openCreateRoomModal}
 					canEdit={canEditLayout}
 					editing={editingLayout}
-					saving={savingLayout}
 					onToggleEdit={toggleEditLayout}
-					onSaveLayout={() => void saveLayout()}
 				/>
 				<Divider className="my-1" />
 				{/* 外框留白统一给到 viewport（px-2）：滚动条绝对定位在 ScrollArea 的

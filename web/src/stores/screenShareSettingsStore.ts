@@ -1,12 +1,10 @@
-import to from "await-to-js";
-import { get, set } from "idb-keyval";
-import { debounce } from "lodash-es";
 import { create } from "zustand";
 import {
 	DEFAULT_SCREEN_SHARE_QUALITY,
 	normalizeScreenShareQuality,
 	type ScreenShareQuality,
 } from "@gospeak/sfu-client";
+import { createPersistedSlice, idbPersistStorage } from "./persist";
 
 interface PersistedScreenShareSettings {
 	quality?: unknown;
@@ -22,33 +20,27 @@ const initialState: ScreenShareSettingsState = {
 	quality: DEFAULT_SCREEN_SHARE_QUALITY,
 };
 
-const loadPersistedState = async (): Promise<ScreenShareSettingsState> => {
-	const [err, savedState] = await to(
-		get<PersistedScreenShareSettings>(STORAGE_KEY),
-	);
-	if (err) throw err;
-	return { quality: normalizeScreenShareQuality(savedState?.quality) };
-};
-
 export const useScreenShareSettingsStore = create<ScreenShareSettingsState>(
-	() => initialState,
+	() => ({ ...initialState }),
 );
 
-const persisted = await loadPersistedState().catch((error: unknown) => {
-	console.error("Failed to load persisted screen share settings:", error);
-	return initialState;
+const persisted = createPersistedSlice<ScreenShareSettingsState>({
+	storage: idbPersistStorage,
+	key: STORAGE_KEY,
+	initial: initialState,
+	sanitize: (raw) => {
+		if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+			return undefined;
+		}
+		const saved = raw as PersistedScreenShareSettings;
+		return { quality: normalizeScreenShareQuality(saved.quality) };
+	},
+	debounceMs: 200,
 });
-useScreenShareSettingsStore.setState(persisted);
 
-const debouncedPersist = debounce((state: ScreenShareSettingsState) => {
-	set(STORAGE_KEY, { quality: state.quality }).catch((error: unknown) => {
-		console.error("Failed to persist screen share settings:", error);
-	});
-}, 200);
+export const screenShareSettingsHydrated: Promise<void> = persisted.hydrated;
 
-useScreenShareSettingsStore.subscribe((state) => {
-	debouncedPersist(state);
-});
+persisted.subscribePersist(useScreenShareSettingsStore);
 
 const ScreenShareSettingsStore = {
 	get state() {

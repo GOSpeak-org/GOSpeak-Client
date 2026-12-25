@@ -7,7 +7,7 @@ import {
 	SelectValue,
 	toast,
 } from "@gospeak/components";
-import { inMobile, type AudioRouteKind } from "@gospeak/mobile-capabilities";
+import { inMobile, type AudioRouteKind } from "@gospeak/platform";
 import {
 	normalizeScreenShareQuality,
 	SCREEN_SHARE_QUALITY_ORDER,

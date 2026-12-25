@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MuteRecord } from "@gospeak/api-client/mute";
-import { registerErrorReporter } from "@/utils/errorReport";
+import { registerErrorReporter } from "@gospeak/diagnostics";
 
 interface VirtualOptions {
 	count: number;

@@ -138,6 +138,28 @@ export async function getJoinRequest(
 	return data;
 }
 
+export interface MyJoinRequestItem {
+	domain_uuid: string;
+	status: "pending" | "approved" | "rejected";
+}
+
+/**
+ * 批量查询自己在多个域的申请状态（只返回存在申请记录的域）。
+ * 发现页一次拉一页公开域，用单次请求取代逐域 getJoinRequest 的 N+1。
+ */
+export async function getMyJoinRequests(
+	domainUUIDs: string[],
+): Promise<Map<string, MyJoinRequestItem["status"]>> {
+	const data = await apiClient.post<{ items?: MyJoinRequestItem[] }>({
+		url: "/api/v1/invite/my-requests",
+		data: { domain_uuids: domainUUIDs },
+		skipErrorToast: true,
+	});
+	return new Map(
+		(data?.items ?? []).map((item) => [item.domain_uuid, item.status]),
+	);
+}
+
 /** 撤销自己的待审申请。 */
 export async function cancelJoinRequest(domainUUID: string): Promise<void> {
 	await apiClient.post({

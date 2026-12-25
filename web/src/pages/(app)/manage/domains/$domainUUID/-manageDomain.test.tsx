@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomRecord } from "@gospeak/api-client/room";
-import { registerErrorReporter } from "@/utils/errorReport";
+import { registerErrorReporter } from "@gospeak/diagnostics";
 
 const h = vi.hoisted(() => ({
 	canReview: false,

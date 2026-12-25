@@ -19,7 +19,7 @@ export interface HostLogEntry {
 /**
  * 客户端日志的桌面端能力。
  *
- * 页面侧的日志主存储是 IndexedDB（见 `app/web/src/utils/clientLog.ts`）；
+ * 页面侧的日志主存储是 IndexedDB（见 `@gospeak/diagnostics` 的 `clientLog.ts`）；
  * 这里只负责宿主那一份副本：崩溃时 WebView 已经死了，原生崩溃窗口读不到
  * 页面存储，只能读宿主内存里的环形缓冲。
  */

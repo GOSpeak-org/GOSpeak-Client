@@ -22,7 +22,8 @@ const mocks = vi.hoisted(() => ({
 	checkMobileUpdate: vi.fn(),
 }));
 
-vi.mock("@gospeak/desktop", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inDesktop: () => mocks.inDesktop(),
 	createUpdater: () => ({
 		currentVersion: mocks.currentVersion,

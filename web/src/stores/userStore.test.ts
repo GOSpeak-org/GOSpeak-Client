@@ -7,19 +7,23 @@ vi.mock("@gospeak/api-client/auth", () => ({
 	getProfile: (...args: unknown[]) => getProfileMock(...args),
 	logout: vi.fn(),
 }));
-// 本文件单测的是会话续期逻辑，不是平台分支：把 @gospeak/desktop 固定为「有服务器
+// 本文件单测的是会话续期逻辑，不是平台分支：把 inDesktop 固定为「有服务器
 // 地址」的语义，避免测试结果随 GOSPEAK_TARGET 漂移（desktop 构建下 inDesktop()
 // 恒 true，会去读真实服务器地址而全部走进无后端分支）。桌面分支由下方专门用例覆盖。
 const getBaseUrlMock = vi.fn(async () => "http://127.0.0.1:8998");
 let desktopMode = false;
-vi.mock("@gospeak/desktop", () => ({
-	inDesktop: () => desktopMode,
-	createServerConfig: () => ({
-		getBaseUrl: getBaseUrlMock,
-		getBaseUrlSync: () => "http://127.0.0.1:8998",
-		setBaseUrl: vi.fn(),
-	}),
-}));
+vi.mock("@gospeak/platform", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@gospeak/platform")>();
+	return {
+		...actual,
+		inDesktop: () => desktopMode,
+		createServerConfig: () => ({
+			getBaseUrl: getBaseUrlMock,
+			getBaseUrlSync: () => "http://127.0.0.1:8998",
+			setBaseUrl: vi.fn(),
+		}),
+	};
+});
 
 vi.mock("@gospeak/api-client/authTransport", () => ({
 	refreshSession: (...args: unknown[]) => refreshSessionMock(...args),

@@ -12,14 +12,13 @@
 			"web/src/**/*.{ts,tsx,js,json,jsonc,css,scss}",
 			"packages/api-client/**/*.{ts,tsx,json,jsonc}",
 			"packages/components/**/*.{ts,tsx,json,jsonc,css}",
+			"packages/diagnostics/**/*.{ts,tsx,json,jsonc}",
 			"packages/i18n/**/*.{ts,tsx,json,jsonc}",
 			"packages/platform/**/*.{ts,json,jsonc}",
 			"packages/protocol/**/*.{ts,tsx,json,jsonc}",
 			"packages/realtime/**/*.{ts,tsx,json,jsonc}",
 			"packages/voice/**/*.{ts,tsx,json,jsonc}",
 			"packages/sfu-client/**/*.{ts,tsx,json,jsonc,css}",
-			"packages/plugin-sdk/**/*.{ts,tsx,js,mjs,json,jsonc}",
-			"plugins/**/*.{js,json,jsonc}",
 			"packages/desktop/**/*.{ts,tsx,json,jsonc}",
 			"desktop/*.{ts,json,jsonc}",
 			"packages/mobile-capabilities/**/*.{ts,tsx,json,jsonc,css}",
@@ -33,7 +32,6 @@
 			"!packages/components/storybook-baseline",
 			"!packages/components/storybook-static",
 			"!packages/sfu-client/dist",
-			"!plugins/**/dist",
 			"!**/.worktrees"
 		]
 	},

@@ -4,6 +4,9 @@
 	"presets": ["i18next"],
 	"keySeparator": false,
 	"namespace": { "separator": false },
+	"usage": {
+		"include": ["**/*", "../packages/diagnostics/src/**/*"]
+	},
 	"resources": [
 		{ "pattern": "../packages/i18n/src/locales/{locale}.json" }
 	]

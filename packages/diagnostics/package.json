@@ -1,0 +1,40 @@
+{
+	"name": "@gospeak/diagnostics",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"main": "./src/index.ts",
+	"module": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"import": "./src/index.ts"
+		},
+		"./idb": {
+			"types": "./src/idb.ts",
+			"import": "./src/idb.ts"
+		},
+		"./export": {
+			"types": "./src/exportLog.ts",
+			"import": "./src/exportLog.ts"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check",
+		"check": "biome check",
+		"format": "biome format --write",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@gospeak/i18n": "workspace:*",
+		"@gospeak/platform": "workspace:*"
+	},
+	"devDependencies": {
+		"fake-indexeddb": "^6.2.8",
+		"jsdom": "^31.0.0",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.1"
+	}
+}

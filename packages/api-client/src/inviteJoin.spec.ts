@@ -8,6 +8,7 @@ vi.mock("./apiClient", () => ({
 import {
 	cancelJoinRequest,
 	getJoinRequest,
+	getMyJoinRequests,
 	joinByCode,
 	joinByDomain,
 	previewInvite,
@@ -87,6 +88,25 @@ describe("inviteJoin api", () => {
 			url: "/api/v1/invite/cancel-request",
 			data: { domain_uuid: "d1" },
 		});
+	});
+
+	it("getMyJoinRequests batches domain_uuids into a single request and maps statuses", async () => {
+		post.mockResolvedValue({
+			items: [
+				{ domain_uuid: "d1", status: "pending" },
+				{ domain_uuid: "d2", status: "rejected" },
+			],
+		});
+		const statuses = await getMyJoinRequests(["d1", "d2", "d3"]);
+		expect(post).toHaveBeenCalledTimes(1);
+		expect(post).toHaveBeenCalledWith({
+			url: "/api/v1/invite/my-requests",
+			data: { domain_uuids: ["d1", "d2", "d3"] },
+			skipErrorToast: true,
+		});
+		expect(statuses.get("d1")).toBe("pending");
+		expect(statuses.get("d2")).toBe("rejected");
+		expect(statuses.has("d3")).toBe(false);
 	});
 
 	it("setJoinApproval posts to the domain config endpoint", async () => {

@@ -3,7 +3,7 @@ import {
 	requestToPromise,
 	transactionDone,
 	withIndexedDB,
-} from "./idb";
+} from "@gospeak/diagnostics/idb";
 
 const DB_NAME = "gospeak-web";
 const STORE_NAME = "backgrounds";

@@ -1422,5 +1422,9 @@
 	"确认禁用": "Disable",
 	"由环境变量提供": "Provided by environment variables",
 	"未运行": "Not running",
-	"当前域还没有文字频道": "No text channels in this domain yet"
+	"当前域还没有文字频道": "No text channels in this domain yet",
+	"收起上方": "Collapse upper",
+	"展开上方": "Expand upper",
+	"收起下方": "Collapse lower",
+	"展开下方": "Expand lower"
 }

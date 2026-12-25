@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { useHasPermission } from "@/access/permissions";
 import { type Domain, listPublicDomains } from "@gospeak/api-client/domain";
 import {
-	getJoinRequest,
+	getMyJoinRequests,
 	joinByCode,
 	joinByDomain,
 	previewInvite,
@@ -31,7 +31,7 @@ import {
 } from "@/utils/domainInvite";
 import { localizedApiMessage } from "@gospeak/api-client";
 import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
-import { createClipboard } from "@gospeak/desktop";
+import { createClipboard } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
 
 export const Route = createFileRoute("/(app)/discover")({
@@ -204,23 +204,28 @@ export function DiscoverPage() {
 		}
 	}
 
-	// 对当前页的公开域批量查询自己的申请状态，用于卡片三态渲染。
+	// 对当前页的公开域一次批量查询自己的申请状态，用于卡片三态渲染（单请求取代逐域 N+1）。
 	useEffect(() => {
-		if (!publicDomains?.domains.length) return;
+		const domains = publicDomains?.domains ?? [];
+		if (!domains.length) {
+			setPendingDomainUUIDs([]);
+			return;
+		}
 		let cancelled = false;
 		void (async () => {
-			const results = await Promise.all(
-				(publicDomains?.domains ?? []).map(async (domain) => {
-					try {
-						const view = await getJoinRequest(domain.uuid);
-						return view.status === "pending" ? domain.uuid : "";
-					} catch {
-						return "";
-					}
-				}),
-			);
-			if (cancelled) return;
-			setPendingDomainUUIDs(results.filter(Boolean));
+			try {
+				const statuses = await getMyJoinRequests(
+					domains.map((domain) => domain.uuid),
+				);
+				if (cancelled) return;
+				setPendingDomainUUIDs(
+					domains
+						.filter((domain) => statuses.get(domain.uuid) === "pending")
+						.map((domain) => domain.uuid),
+				);
+			} catch {
+				if (!cancelled) setPendingDomainUUIDs([]);
+			}
 		})();
 		return () => {
 			cancelled = true;

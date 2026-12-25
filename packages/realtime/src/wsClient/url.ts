@@ -35,3 +35,16 @@ export function resolveWsUrl(url: string): string {
 	parsed.pathname = path;
 	return parsed.toString();
 }
+
+/**
+ * 把 SFU/信令 worker 节点的地址解析为最终连接地址：
+ * - `sameOrigin` 为 true 时改写为当前 origin 的 `/wsworker?target=…` 同源转发路径；
+ * - 为 false 或非浏览器环境时原样返回。
+ *
+ * 是否走同源转发由调用方按构建目标与宿主形态决定（本包不读构建常量）；
+ * 同源路径由 Go 宿主/移动端本地反代转发到真实 worker。
+ */
+export function resolveWorkerUrl(url: string, sameOrigin: boolean): string {
+	if (!sameOrigin || typeof window === "undefined") return url;
+	return `${wsProtocol()}//${window.location.host}/wsworker?target=${encodeURIComponent(url)}`;
+}

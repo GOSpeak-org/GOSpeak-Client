@@ -9,9 +9,16 @@ import {
 	ShieldCheck,
 	Users,
 } from "lucide-react";
-import { inMobile } from "@gospeak/mobile-capabilities";
+import { DESKTOP_BUILD, inMobile } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+	useEffect,
+	useRef,
+	useState,
+	lazy,
+	Suspense,
+	type ReactNode,
+} from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useMobileBackButton } from "@/hooks/useMobileBackButton";
@@ -25,10 +32,7 @@ import RoomDetail from "@/components/room/roomDetail";
 import VoiceStatusBar from "@/components/room/VoiceStatusBar";
 import { VoiceSessionProvider } from "@/components/room/VoiceSessionProvider";
 import MemberSidebar from "@/components/memberSidebar/memberSidebar";
-import MobileTextStage from "@/components/textRoom/MobileTextStage";
 import UserBar from "@/components/userBar";
-import SettingModal from "@/components/modal/settingModal/settingModal";
-import NotificationModal from "@/components/modal/notificationModal";
 import DeviceChangeNotice from "@/components/room/deviceChangeNotice";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
@@ -55,6 +59,19 @@ import {
 	MIN_SPLIT_WIDTH,
 	clampSplitWidth,
 } from "@/layouts/common/splitLayout";
+
+// 非首屏组件按需加载：设置/通知弹窗只在用户点开后才拉 chunk（首次打开后保持挂载，
+// 保留内部选中态）；移动端文字舞台是 tab 内的二级视图。静态 import 会把这些模块
+// 打进 (app) 路由壳 chunk（进入任意登录页首屏时就要下载），而它们多数场景用不到。
+const SettingModal = lazy(
+	() => import("@/components/modal/settingModal/settingModal"),
+);
+const NotificationModal = lazy(
+	() => import("@/components/modal/notificationModal"),
+);
+const MobileTextStage = lazy(
+	() => import("@/components/textRoom/MobileTextStage"),
+);
 
 type MobileStageTab = "voice" | "text" | "members";
 
@@ -282,7 +299,9 @@ function MobileLayout(
 											resetKeys={[textRoomName, stageTab]}
 											title="文字频道加载失败"
 										>
-											<MobileTextStage />
+											<Suspense fallback={null}>
+												<MobileTextStage />
+											</Suspense>
 										</ErrorBoundary>
 									</div>
 								)}
@@ -484,7 +503,18 @@ export default function Layout({ children }: { children: ReactNode }) {
 			(inMobile() || window.matchMedia("(max-width: 767px)").matches),
 	);
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	// 弹窗首次打开后才挂载（触发 lazy chunk 加载）；之后保持挂载，保留内部选中态，
+	// 关闭时靠 open=false 返回 null，与原先的挂载语义一致。
+	const [settingsMounted, setSettingsMounted] = useState(false);
 	const notificationsOpen = useNotificationStore((s) => s.modalOpen);
+	const [notificationsMounted, setNotificationsMounted] = useState(false);
+
+	useEffect(() => {
+		if (settingsOpen) setSettingsMounted(true);
+	}, [settingsOpen]);
+	useEffect(() => {
+		if (notificationsOpen) setNotificationsMounted(true);
+	}, [notificationsOpen]);
 
 	const selectedRoomInfo = useSocketStore((s) => s.selectedRoomInfo);
 	const currentRoom = useSocketStore((s) => s.currentRoom);
@@ -665,10 +695,8 @@ export default function Layout({ children }: { children: ReactNode }) {
 			<div className="flex h-full min-h-0 flex-1 flex-col">
 				{/* 桌面构建的顶栏由根路由的 DesktopTitleBar 提供，这里只服务 Web 构建；
 				    移动端舞台自带标题栏，列表页用精简顶栏 */}
-				{!__GOSPEAK_DESKTOP__ && !isMobile && <Header />}
-				{!__GOSPEAK_DESKTOP__ && isMobile && !(isDomain && mobileStage) && (
-					<Header />
-				)}
+				{!DESKTOP_BUILD && !isMobile && <Header />}
+				{!DESKTOP_BUILD && isMobile && !(isDomain && mobileStage) && <Header />}
 
 				{isMobile ? (
 					<MobileLayout
@@ -682,14 +710,22 @@ export default function Layout({ children }: { children: ReactNode }) {
 					<DesktopLayout {...state} />
 				)}
 
-				<SettingModal
-					open={settingsOpen}
-					onClose={() => setSettingsOpen(false)}
-				/>
-				<NotificationModal
-					open={notificationsOpen}
-					onClose={() => notificationStore.closeModal()}
-				/>
+				{settingsOpen || settingsMounted ? (
+					<Suspense fallback={null}>
+						<SettingModal
+							open={settingsOpen}
+							onClose={() => setSettingsOpen(false)}
+						/>
+					</Suspense>
+				) : null}
+				{notificationsOpen || notificationsMounted ? (
+					<Suspense fallback={null}>
+						<NotificationModal
+							open={notificationsOpen}
+							onClose={() => notificationStore.closeModal()}
+						/>
+					</Suspense>
+				) : null}
 				{/* 设备增删时全局询问是否切换（单例，与设置弹窗互不干扰） */}
 				<DeviceChangeNotice />
 			</div>

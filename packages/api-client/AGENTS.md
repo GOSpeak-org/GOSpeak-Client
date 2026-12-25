@@ -6,7 +6,7 @@ typed API（一个文件一个领域：`room` `message` `domain` `auth` …）�
 
 ## 依赖方向
 
-- 只依赖 `axios` 与 `@gospeak/protocol`；**不得**引 react / `@gospeak/components` / 平台能力包。
+- 依赖 `axios` 与 `@gospeak/platform` / `@gospeak/protocol` / `@gospeak/realtime` / `@gospeak/sfu-client`；**不得**引 react / `@gospeak/components` / 宿主能力包（`@gospeak/desktop`、`@gospeak/mobile-capabilities`）。
 - 错误提示走端口：宿主调用 `setApiErrorNotifier` 注入（web 在 `main.tsx` 注入 `toastErrorOnce`）。
 - 登录态清理的单一入口是 `clearSessionCache`：apiClient 不能依赖 userStore（userStore → auth → apiClient 会成环）。
 

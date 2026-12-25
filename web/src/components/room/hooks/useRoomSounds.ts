@@ -6,7 +6,7 @@ import {
 	setNotificationSoundEnabled,
 } from "@gospeak/voice";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
-import { onPresence } from "@/socket/lifecycle";
+import { usePresence } from "@/hooks/useConnection";
 import { useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
 
@@ -25,20 +25,17 @@ export function useRoomSounds(phase: VoicePhase, roomName: string | null) {
 		setNotificationSoundEnabled(notificationSounds);
 	}, [notificationSounds]);
 
-	useEffect(() => {
-		const dispose = onPresence((event) => {
-			const current = useSocketStore.getState().selectedRoomInfo?.name;
-			if (event.room !== current) return;
-			// 自己的进入音由媒体生命周期播放，避免重复触发
-			if (event.identity === useUserStore.getState().user?.name) return;
-			if (event.type === "member_joined") {
-				playJoinSound();
-				return;
-			}
-			playLeaveSound();
-		});
-		return dispose;
-	}, []);
+	usePresence((event) => {
+		const current = useSocketStore.getState().selectedRoomInfo?.name;
+		if (event.room !== current) return;
+		// 自己的进入音由媒体生命周期播放，避免重复触发
+		if (event.identity === useUserStore.getState().user?.name) return;
+		if (event.type === "member_joined") {
+			playJoinSound();
+			return;
+		}
+		playLeaveSound();
+	});
 
 	const playedJoinOnMedia = useRef(false);
 	const prevRoom = useRef<string | null>(roomName);

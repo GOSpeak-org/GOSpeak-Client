@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// 移动端版本号同步：把 .github/versions/mobile.yaml 的声明写入原生工程。
+// 移动端版本号同步：把根仓 .github/versions/mobile.yaml 的声明写入原生工程。
 //
-// 单一事实源是 mobile.yaml；package.json / build.gradle / pbxproj / web package.json
-// 都是它的派生副本，由本脚本统一写入，check-version.mjs 负责校验漂移。
+// 版本单一事实源在 monorepo 根仓；package.json / build.gradle / pbxproj /
+// web package.json 都是它的派生副本，由本脚本统一写入，根仓 check-version 负责校验漂移。
 //
-// 用法：node scripts/mobile-version.mjs [rootDir]
+// 用法（在 monorepo 内）：node scripts/mobile-version.mjs [clientRootDir]
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -23,7 +23,11 @@ export function androidVersionCode(version) {
 }
 
 function readDeclared(rootDir) {
-	const raw = readFileSync(`${rootDir}/.github/versions/mobile.yaml`, "utf8");
+	// rootDir 是 client 仓根，根仓真源在它的上一级。
+	const raw = readFileSync(
+		resolve(rootDir, "..", ".github", "versions", "mobile.yaml"),
+		"utf8",
+	);
 	const match = raw.match(/^version:\s*["']?([^\s#"']+)["']?\s*(?:#.*)?$/m);
 	if (!match) throw new Error("mobile.yaml must declare a top-level version");
 	return match[1];
@@ -89,7 +93,7 @@ if (
 ) {
 	// 默认根目录取本脚本所在目录的上一级（仓库根），不要用 process.cwd()：
 	// pnpm --filter 会在包目录（app/mobile）下执行脚本，用 cwd 会去找
-	// app/mobile/.github/versions/mobile.yaml 而报 ENOENT。
+	// 根仓 .github/versions/mobile.yaml（相对 client 仓根是 ../）。
 	const root =
 		process.argv[2] ?? resolve(dirname(fileURLToPath(import.meta.url)), "..");
 	const { version, code } = syncMobileVersion(root);

@@ -1,4 +1,4 @@
-import { createPush, inMobile } from "@gospeak/mobile-capabilities";
+import { createPush, inMobile } from "@gospeak/platform";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { reportPushToken } from "@/utils/pushRegistration";

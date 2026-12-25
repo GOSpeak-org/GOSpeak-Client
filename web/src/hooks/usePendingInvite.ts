@@ -1,3 +1,4 @@
+import { DESKTOP_BUILD } from "@gospeak/platform";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { takePendingInvite } from "@/utils/pendingInvite";
@@ -12,7 +13,7 @@ export function usePendingInvite() {
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		if (!__GOSPEAK_DESKTOP__) return;
+		if (!DESKTOP_BUILD) return;
 		const code = takePendingInvite();
 		if (!code) return;
 		void navigate({ to: "/invite/d/$code", params: { code } });

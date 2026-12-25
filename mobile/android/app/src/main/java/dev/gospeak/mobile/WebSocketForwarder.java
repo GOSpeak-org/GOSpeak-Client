@@ -2,6 +2,7 @@ package dev.gospeak.mobile;
 
 import android.util.Log;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,7 +41,7 @@ final class WebSocketForwarder {
         URI upstream;
         String path;
 
-        boolean worker = request.path.equals("/wsworker") || request.path.startsWith("/wsworker/");
+        boolean worker = proxyrules.Proxyrules.isWorkerPathOrChild(request.path);
         if (worker) {
             if (base == null) {
                 ProxyResponses.sendJsonError(clientOutput, 503, 5001, "server not configured");
@@ -121,7 +122,9 @@ final class WebSocketForwarder {
             remote.setTcpNoDelay(true);
             remote.setSoTimeout(READ_TIMEOUT_MS);
 
-            InputStream remoteInput = remote.getInputStream();
+            // 包一层 BufferedInputStream：握手头按块读取而不是逐字节 read() 系统调用，
+    // wrapper 缓冲里多读到的隧道字节会在后续 tunnelThread 读取时原样吐出。
+            InputStream remoteInput = new BufferedInputStream(remote.getInputStream(), BUFFER_SIZE);
             OutputStream remoteOutput = remote.getOutputStream();
             remoteOutput.write(handshake.toString().getBytes(StandardCharsets.ISO_8859_1));
             remoteOutput.flush();
@@ -182,8 +185,10 @@ final class WebSocketForwarder {
             toRemote.start();
             toClient.start();
             try {
-                toRemote.join(5_000);
-                toClient.join(5_000);
+                // 隧道线程一直跑到任一端关闭（finally 里 closeBoth 互相解锁）；
+                // 原先 join(5_000) 超时后就直接 closeBoth，会把所有 WebSocket 在 ~10 秒后掐断。
+                toRemote.join();
+                toClient.join();
             } catch (InterruptedException error) {
                 Thread.currentThread().interrupt();
             } finally {
@@ -219,23 +224,29 @@ final class WebSocketForwarder {
         return thread;
     }
 
+    private static final int MAX_HANDSHAKE_HEADER_BYTES = 64 * 1024;
+
     private static byte[] readHeaderBlock(InputStream input) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream(2048);
-        int value;
-        int matched = 0;
         byte[] marker = "\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1);
-        while ((value = input.read()) != -1) {
-            buffer.write(value);
-            if (value == marker[matched]) {
-                matched++;
-                if (matched == marker.length) {
-                    break;
+        byte[] chunk = new byte[BUFFER_SIZE];
+        int matched = 0;
+        int read;
+        while ((read = input.read(chunk)) != -1) {
+            for (int i = 0; i < read; i++) {
+                byte value = chunk[i];
+                buffer.write(value);
+                if (value == marker[matched]) {
+                    matched++;
+                    if (matched == marker.length) {
+                        return buffer.toByteArray();
+                    }
+                } else {
+                    matched = value == marker[0] ? 1 : 0;
                 }
-            } else {
-                matched = value == marker[0] ? 1 : 0;
-            }
-            if (buffer.size() > 64 * 1024) {
-                throw new IOException("websocket headers too large");
+                if (buffer.size() > MAX_HANDSHAKE_HEADER_BYTES) {
+                    throw new IOException("websocket headers too large");
+                }
             }
         }
         return buffer.toByteArray();

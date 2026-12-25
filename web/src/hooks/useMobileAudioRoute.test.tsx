@@ -13,7 +13,8 @@ const m = vi.hoisted(() => ({
 	onRouteChange: vi.fn((_handler: (kind: string) => void) => () => {}),
 }));
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => true,
 	createAudioRoute: () => ({
 		list: m.list,

@@ -43,7 +43,7 @@ describe("RoomLayoutEditList", () => {
 			/>,
 		);
 		expect(screen.getByText("大厅")).toBeTruthy();
-		expect(screen.getAllByText("0/0")).toHaveLength(2);
+		expect(screen.getAllByText("0 / 0")).toHaveLength(2);
 	});
 
 	it("adds a new group in its own row right above 未分组", () => {
@@ -64,6 +64,43 @@ describe("RoomLayoutEditList", () => {
 		expect(next[0].uuid).not.toBe("");
 		expect(next[1].uuid).toBe("g-1");
 		expect(next[2].uuid).toBe("__ungrouped__");
+	});
+
+	it("renames a group in place", () => {
+		const onChange = vi.fn();
+		render(
+			<RoomLayoutEditList
+				blocks={blocks()}
+				onChange={onChange}
+				onSave={vi.fn()}
+				saving={false}
+			/>,
+		);
+		const input = screen.getByLabelText("分组名称") as HTMLInputElement;
+		expect(input.value).toBe("周末开黑");
+		fireEvent.change(input, { target: { value: "周五开黑" } });
+		const next = onChange.mock.calls[0][0] as EditBlock[];
+		expect(next[0].name).toBe("周五开黑");
+	});
+
+	it("deleting a group moves its rooms into 未分组", () => {
+		const onChange = vi.fn();
+		render(
+			<RoomLayoutEditList
+				blocks={blocks()}
+				onChange={onChange}
+				onSave={vi.fn()}
+				saving={false}
+			/>,
+		);
+		// 未分组本身不可删除
+		expect(
+			screen.queryByRole("button", { name: "删除分组 未分组" }),
+		).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "删除分组 周末开黑" }));
+		const next = onChange.mock.calls[0][0] as EditBlock[];
+		expect(next.map((b) => b.uuid)).toEqual(["__ungrouped__"]);
+		expect(next[0].rooms.map((r) => r.name)).toEqual(["综合", "大厅"]);
 	});
 
 	it("keeps generated group names unique", () => {

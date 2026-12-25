@@ -3,7 +3,7 @@ import {
 	inMobile,
 	type AudioRouteKind,
 	type AudioRouteOption,
-} from "@gospeak/mobile-capabilities";
+} from "@gospeak/platform";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 /**

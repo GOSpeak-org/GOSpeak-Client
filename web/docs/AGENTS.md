@@ -99,7 +99,7 @@ HTTP / 协议 / 信令传输不在本包内：`packages/api-client`（网络层�
 - 三层边界：组件级 `<ErrorBoundary>`（局部 fallback + 重试 + `resetKeys`）、页面级 `PageErrorBoundary`（`(app)/route.tsx` 以 `resetKeys={[pathname]}` 包住 Layout + Outlet，路由切换自动 `reset()`）、路由级 `RouteErrorComponent`（`main.tsx` 的 `defaultErrorComponent` 与 `__root.tsx` 的 `errorComponent`）
 - loader 抛错时重试需 `router.invalidate()`，由 `main.tsx` 注入 `onRetry`
 - 异步错误不重抛进边界：用户可见反馈走 `@gospeak/api-client` 拦截器（提示实现由 `main.tsx` 通过 `setApiErrorNotifier` 注入 `utils/toast`）与 `utils/backgroundFailure.ts`；`window.error` / `unhandledrejection` 由 `installGlobalErrorHandlers()` 兜底上报
-- 统一上报入口 `src/utils/errorReport.ts`，导出 `normalizeError` / `registerErrorReporter`（可接 Sentry 等外部日志服务）/ `reportError` / `errorSummary` / `installGlobalErrorHandlers`，`ErrorScope = "component" | "page" | "route" | "global"`；生产环境错误详情不暴露堆栈
+- 统一上报入口 `@gospeak/diagnostics`（`packages/diagnostics/src/errorReport.ts`），导出 `normalizeError` / `registerErrorReporter`（可接 Sentry 等外部日志服务）/ `reportError` / `errorSummary` / `installGlobalErrorHandlers`，`ErrorScope = "component" | "page" | "route" | "global"`；生产环境错误详情不暴露堆栈
 
 ### Desktop 条件编译
 

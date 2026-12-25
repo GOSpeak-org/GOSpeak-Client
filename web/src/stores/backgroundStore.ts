@@ -165,12 +165,13 @@ function invalidateActiveBlobReads(): void {
 	activeBlobToken += 1;
 }
 
-async function refreshActiveBlob(): Promise<void> {
+async function refreshActiveBlob(prefetched?: Blob | null): Promise<void> {
 	if (!useBackgroundStore.getState().available) return;
 	activeBlobToken += 1;
 	const token = activeBlobToken;
 	try {
-		const blob = await getBackground();
+		// 调用方刚读到的 blob 可直接复用，避免同一份背景再走一次 IndexedDB 事务。
+		const blob = prefetched === undefined ? await getBackground() : prefetched;
 		if (token !== activeBlobToken) return;
 		setActiveBlob(blob);
 	} catch {
@@ -189,14 +190,19 @@ export const initBackground = async (): Promise<void> => {
 		useBackgroundStore.setState({ available: false });
 		return;
 	}
+	// 一次读取同时决定「有没有背景图」与要应用到 DOM 的 blob（原先 init 读两遍）。
+	// 取号后再读，保证读取期间用户删除/换了背景时旧结果不会把画面贴回来。
+	activeBlobToken += 1;
+	const token = activeBlobToken;
 	try {
 		const image = await getBackground();
+		if (token !== activeBlobToken) return;
 		useBackgroundStore.setState({ hasImage: image !== null });
+		setActiveBlob(image);
 	} catch {
+		if (token !== activeBlobToken) return;
 		useBackgroundStore.setState({ available: false });
-		return;
 	}
-	await refreshActiveBlob();
 };
 
 const setImage = async (file: File): Promise<void> => {

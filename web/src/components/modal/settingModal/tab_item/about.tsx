@@ -1,8 +1,13 @@
 import { Button } from "@gospeak/components";
-import { createBrowser, createClientLog, inDesktop } from "@gospeak/desktop";
+import {
+	MOBILE_BUILD,
+	createBrowser,
+	createClientLog,
+	inDesktop,
+} from "@gospeak/platform";
 import { useEffect, useState } from "react";
-import { currentEntries } from "@/utils/clientLog";
-import { exportLogFile } from "@/utils/exportLog";
+import { currentEntries } from "@gospeak/diagnostics";
+import { exportLogFile } from "@gospeak/diagnostics/export";
 import {
 	clientUpdateSource,
 	serverUpdateSource,
@@ -70,7 +75,7 @@ export function AboutContent() {
 	const runExport = async () => {
 		setState({ status: "working" });
 		try {
-			const file = await exportLogFile();
+			const file = await exportLogFile(__APP_VERSION__);
 			setState({ status: "done", file });
 			setCount(currentEntries().length);
 		} catch (e) {
@@ -106,7 +111,7 @@ export function AboutContent() {
 						<span className="font-medium">
 							{desktop
 								? t("桌面端")
-								: __GOSPEAK_MOBILE__
+								: MOBILE_BUILD
 									? __GOSPEAK_IOS__
 										? "iOS"
 										: "Android"

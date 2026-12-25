@@ -3,7 +3,8 @@ import { expect, test, vi } from "vitest";
 import { reportPushToken } from "@/utils/pushRegistration";
 import { useMobilePush } from "./useMobilePush";
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => true,
 	createPush: () => ({
 		register: vi.fn().mockResolvedValue("tok-1"),

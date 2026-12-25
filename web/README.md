@@ -65,7 +65,7 @@ src/
 
 路由规则、插件参数、常用 API 与示例见 [TanStack Router 使用指南](docs/lib/tanstack-router.md)（`vite.config.ts` 内联 `tanstackRouter({ target: "react" })`，构建时自动生成路由树）。
 
-三级错误边界，共用一个统一上报入口 `src/utils/errorReport.ts`（导出 `normalizeError` / `registerErrorReporter` / `reportError` / `errorSummary` / `installGlobalErrorHandlers`，`ErrorScope = "component" | "page" | "route" | "global"`）：
+三级错误边界，共用一个统一上报入口 `@gospeak/diagnostics`（`packages/diagnostics/src/errorReport.ts`，导出 `normalizeError` / `registerErrorReporter` / `reportError` / `errorSummary` / `installGlobalErrorHandlers`，`ErrorScope = "component" | "page" | "route" | "global"`）：
 
 - **组件级**：`<ErrorBoundary>`（默认 `level="component"`，可选 `level="page"` 或直接用 `PageErrorBoundary` 做整页兜底），props 含 `name?`、`level?:"component"|"page"`、`fallback?`、`title?`、`description?`、`resetKeys?`、`onReset?`、`onError?`、`report?`；也可包一层 HOC `withErrorBoundary()`；只兜住局部子树，例如左侧动态面板、语音舞台、文字频道、成员列表。组件级边界已接入 `components/common/dynamicRender.tsx`、`layouts/common/domainWorkspace.tsx`、`layouts/layout.tsx`，各自包一层。
 - **页面级**：`src/pages/(app)/route.tsx` 用 `<PageErrorBoundary resetKeys={[pathname]}>` 包住 `Layout` + `Outlet`，路由切换（`resetKeys` 变化）自动 `reset()`。

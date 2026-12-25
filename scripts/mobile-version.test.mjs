@@ -13,10 +13,11 @@ test("androidVersionCode derives from semver", () => {
 });
 
 test("syncMobileVersion writes all derived copies", () => {
-	const root = mkdtempSync(join(tmpdir(), "gospeak-mobile-sync-"));
-	mkdirSync(join(root, ".github", "versions"), { recursive: true });
+	const monorepo = mkdtempSync(join(tmpdir(), "gospeak-mobile-sync-"));
+	const root = join(monorepo, "client");
+	mkdirSync(join(monorepo, ".github", "versions"), { recursive: true });
 	writeFileSync(
-		join(root, ".github", "versions", "mobile.yaml"),
+		join(monorepo, ".github", "versions", "mobile.yaml"),
 		'version: "2.3.4"\n',
 	);
 	mkdirSync(join(root, "mobile", "android", "app"), { recursive: true });

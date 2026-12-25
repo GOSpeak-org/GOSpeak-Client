@@ -20,7 +20,7 @@ import { hasDomainPermission } from "@/access/domainPermissions";
 import { domainInviteUrl } from "@/utils/domainInvite";
 import { usePublicBaseUrl } from "@/utils/publicBaseUrl";
 import { toastActionError } from "@/utils/toast";
-import { createClipboard } from "@gospeak/desktop";
+import { createClipboard } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
 
 const clipboard = createClipboard();

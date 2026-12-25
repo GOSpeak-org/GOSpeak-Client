@@ -5,11 +5,11 @@ import {
 	readMirror,
 	writeMirror,
 	type ServerConfig,
-} from "@gospeak/platform";
+} from "@gospeak/platform-core";
 import { getPlugin } from "../bridge";
 
-export { SERVER_BASE_URL_KEY } from "@gospeak/platform";
-export type { ServerConfig } from "@gospeak/platform";
+export { SERVER_BASE_URL_KEY } from "@gospeak/platform-core";
+export type { ServerConfig } from "@gospeak/platform-core";
 
 interface ServerConfigPlugin {
 	getBaseURL(): Promise<{ baseUrl?: string }>;
@@ -19,7 +19,7 @@ interface ServerConfigPlugin {
 /**
  * 服务器地址：原生侧存 SharedPreferences / UserDefaults 并驱动本地反代；
  * 浏览器降级只用 localStorage。与 @gospeak/desktop 的 createServerConfig 同接口。
- * 归一化、校验与镜像读写由 @gospeak/platform 提供，这里只保留原生插件实现。
+ * 归一化、校验与镜像读写由 @gospeak/platform-core 提供，这里只保留原生插件实现。
  */
 export function createServerConfig(): ServerConfig {
 	if (!__GOSPEAK_MOBILE__) return createWebServerConfig();

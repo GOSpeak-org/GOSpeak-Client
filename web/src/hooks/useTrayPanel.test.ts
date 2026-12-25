@@ -1,6 +1,6 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TrayAction, TrayVoiceState } from "@gospeak/desktop";
+import type { TrayAction, TrayVoiceState } from "@gospeak/platform";
 
 /**
  * 托盘面板接力的行为边界：页面是事实源 —— 状态推给宿主，宿主回报的操作
@@ -31,7 +31,8 @@ const appThemeMock = vi.hoisted(() => ({
 	setTokens: vi.fn((_tokens: unknown) => Promise.resolve()),
 }));
 
-vi.mock("@gospeak/desktop", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inDesktop: () => true,
 	createSystemTray: () => trayMock.instance,
 	createAppTheme: () => appThemeMock,

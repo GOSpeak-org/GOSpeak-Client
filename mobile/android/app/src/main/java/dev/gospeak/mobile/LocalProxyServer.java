@@ -16,8 +16,11 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -32,8 +35,8 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class LocalProxyServer {
 
-    public static final int PORT_FIRST = 47900;
-    public static final int PORT_LAST = 47919;
+    public static final int PORT_FIRST = (int) proxyrules.Proxyrules.mobileProxyPortFirst();
+    public static final int PORT_LAST = (int) proxyrules.Proxyrules.mobileProxyPortLast();
 
     static final String PREFS_NAME = "gospeak";
     static final String KEY_BASE_URL = "gospeak.server.baseUrl";
@@ -41,6 +44,11 @@ public final class LocalProxyServer {
 
     private static final String TAG = "GOSpeakProxy";
     private static final int HEADER_TIMEOUT_MS = 10_000;
+    // 有界工作池：缓存循环 keep-alive / WebSocket 隧道会长期占住 worker，
+    // 无界 cachedThreadPool 在异常流量下会无限建线程直到 OOM。
+    private static final int MAX_WORKER_THREADS = 64;
+    private static final int WORKER_QUEUE_CAPACITY = 128;
+    private static final long WORKER_KEEP_ALIVE_SECONDS = 30L;
 
     private static final LocalProxyServer INSTANCE = new LocalProxyServer();
 
@@ -96,14 +104,23 @@ public final class LocalProxyServer {
         appContext = app;
         baseUrl = readBaseUrl(app);
 
-        ExecutorService pool = Executors.newCachedThreadPool(new ThreadFactory() {
-            @Override
-            public Thread newThread(Runnable task) {
-                Thread thread = new Thread(task, "gospeak-proxy-conn-" + connectionIds.incrementAndGet());
-                thread.setDaemon(true);
-                return thread;
-            }
-        });
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(
+                MAX_WORKER_THREADS,
+                MAX_WORKER_THREADS,
+                WORKER_KEEP_ALIVE_SECONDS,
+                TimeUnit.SECONDS,
+                new LinkedBlockingQueue<Runnable>(WORKER_QUEUE_CAPACITY),
+                new ThreadFactory() {
+                    @Override
+                    public Thread newThread(Runnable task) {
+                        Thread thread = new Thread(task, "gospeak-proxy-conn-" + connectionIds.incrementAndGet());
+                        thread.setDaemon(true);
+                        return thread;
+                    }
+                },
+                new ThreadPoolExecutor.AbortPolicy());
+        // 空闲时回收线程，避免常驻 64 个线程；有并发任务时按需补回。
+        pool.allowCoreThreadTimeOut(true);
 
         ServerSocket socket = null;
         int chosenPort = readPersistedPort(app);
@@ -202,12 +219,18 @@ public final class LocalProxyServer {
                     ProxySockets.closeQuietly(client);
                     continue;
                 }
-                pool.execute(new Runnable() {
-                    @Override
-                    public void run() {
-                        handleConnection(client);
-                    }
-                });
+                try {
+                    pool.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            handleConnection(client);
+                        }
+                    });
+                } catch (RejectedExecutionException rejected) {
+                    // 工作池与队列都满了：直接关闭连接，不再建新线程。
+                    Log.w(TAG, "proxy worker pool saturated, dropping connection");
+                    ProxySockets.closeQuietly(client);
+                }
             } catch (SocketTimeoutException ignored) {
                 // accept itself has no timeout; kept for completeness
             } catch (SocketException error) {

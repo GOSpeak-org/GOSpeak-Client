@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { inMobile } from "@gospeak/mobile-capabilities";
+import { inMobile } from "@gospeak/platform";
 
 /** 与 Layout 的移动端判定保持一致：原生移动端外壳或视口 ≤767px。 */
 const MOBILE_VIEWPORT_QUERY = "(max-width: 767px)";

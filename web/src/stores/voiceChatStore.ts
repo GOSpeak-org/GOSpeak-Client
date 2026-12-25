@@ -1,7 +1,9 @@
-import to from "await-to-js";
-import { get, set } from "idb-keyval";
-import { debounce } from "lodash-es";
 import { create } from "zustand";
+import {
+	createPersistedSlice,
+	type MergeContext,
+	idbPersistStorage,
+} from "./persist";
 
 type MemberVoiceChatState = {
 	outputVolume: number;
@@ -20,7 +22,6 @@ type SelfVoiceChatState = {
 	otherMemberState: OtherMemberStateType;
 };
 
-// Load persisted state from IndexedDB or use defaults
 const initialState: SelfVoiceChatState = {
 	isInputMute: false,
 	isOutMute: false,
@@ -31,97 +32,141 @@ const initialState: SelfVoiceChatState = {
 	otherMemberState: {},
 };
 
-function normalizeOtherMemberState(
-	value: SelfVoiceChatState["otherMemberState"],
-): OtherMemberStateType {
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function pickBoolean(value: unknown, fallback: boolean): boolean {
+	return typeof value === "boolean" ? value : fallback;
+}
+
+function pickVolume(value: unknown, fallback: number): number {
+	if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+	return Math.min(100, Math.max(0, value));
+}
+
+function normalizeMemberState(raw: unknown): MemberVoiceChatState {
+	const state = isRecord(raw) ? raw : {};
+	return {
+		outputVolume: pickVolume(state.outputVolume, 100),
+		isMute: pickBoolean(state.isMute, false),
+	};
+}
+
+/**
+ * 兼容旧版持久化格式：旧实现可能把 otherMemberState 存成
+ * `[{ [identity]: { outputVolume, isMute } }, ...]` 的数组。
+ */
+function normalizeOtherMemberState(value: unknown): OtherMemberStateType {
+	const sources: Record<string, unknown>[] = [];
 	if (Array.isArray(value)) {
-		return value.reduce<OtherMemberStateType>((acc, entry) => {
-			if (!entry || typeof entry !== "object") return acc;
-			for (const [identity, rawState] of Object.entries(entry)) {
-				const state = rawState as Partial<MemberVoiceChatState> | undefined;
-				acc[identity] = {
-					outputVolume: state?.outputVolume ?? 100,
-					isMute: state?.isMute ?? false,
-				};
-			}
-			return acc;
-		}, {});
+		for (const entry of value) {
+			if (isRecord(entry)) sources.push(entry);
+		}
+	} else if (isRecord(value)) {
+		sources.push(value);
 	}
-	return (value || {}) as OtherMemberStateType;
+	const result: OtherMemberStateType = {};
+	for (const source of sources) {
+		for (const [identity, rawState] of Object.entries(source)) {
+			result[identity] = normalizeMemberState(rawState);
+		}
+	}
+	return result;
 }
 
-const loadPersistedState = async (): Promise<SelfVoiceChatState> => {
-	const [err, savedState] = await to(get<SelfVoiceChatState>("voiceChatStore"));
-	if (!err) {
-		return savedState ? { ...initialState, ...savedState } : initialState;
-	}
-	throw err;
-};
-
-export const useVoiceChatStore = create<SelfVoiceChatState>(() => initialState);
-
-// 用户是否已主动修改过状态；若持久化加载完成前用户已操作，不再用旧值覆盖。
-let userModified = false;
-
-function markModified<T extends (...args: any[]) => unknown>(fn: T): T {
-	return ((...args: any[]) => {
-		userModified = true;
-		return fn(...args);
-	}) as T;
+function sanitizePersistedVoiceChatState(
+	raw: unknown,
+): SelfVoiceChatState | undefined {
+	if (!isRecord(raw)) return undefined;
+	return {
+		isInputMute: pickBoolean(raw.isInputMute, initialState.isInputMute),
+		isOutMute: pickBoolean(raw.isOutMute, initialState.isOutMute),
+		isVideoMute: pickBoolean(raw.isVideoMute, initialState.isVideoMute),
+		inputVolume: pickVolume(raw.inputVolume, initialState.inputVolume),
+		outputVolume: pickVolume(raw.outputVolume, initialState.outputVolume),
+		videoVolume: pickVolume(raw.videoVolume, initialState.videoVolume),
+		otherMemberState: normalizeOtherMemberState(raw.otherMemberState),
+	};
 }
 
-void loadPersistedState()
-	.then((state) => {
-		if (userModified) return;
-		useVoiceChatStore.setState({
-			...state,
-			otherMemberState: normalizeOtherMemberState(state.otherMemberState),
-		});
-	})
-	.catch((error) => {
-		console.error("Failed to load persisted voice chat state:", error);
-	});
+/**
+ * 顶层标量按 dirty key 保护；otherMemberState 是嵌套 Map：
+ * 用户改动过任一成员时，保留当前成员项，同时补回旧数据中用户没碰过的成员。
+ */
+function mergeVoiceChatState(
+	persisted: SelfVoiceChatState,
+	current: SelfVoiceChatState,
+	context: MergeContext<SelfVoiceChatState>,
+): SelfVoiceChatState {
+	const { dirtyKeys } = context;
+	return {
+		isInputMute: dirtyKeys.has("isInputMute")
+			? current.isInputMute
+			: persisted.isInputMute,
+		isOutMute: dirtyKeys.has("isOutMute")
+			? current.isOutMute
+			: persisted.isOutMute,
+		isVideoMute: dirtyKeys.has("isVideoMute")
+			? current.isVideoMute
+			: persisted.isVideoMute,
+		inputVolume: dirtyKeys.has("inputVolume")
+			? current.inputVolume
+			: persisted.inputVolume,
+		outputVolume: dirtyKeys.has("outputVolume")
+			? current.outputVolume
+			: persisted.outputVolume,
+		videoVolume: dirtyKeys.has("videoVolume")
+			? current.videoVolume
+			: persisted.videoVolume,
+		otherMemberState: dirtyKeys.has("otherMemberState")
+			? { ...persisted.otherMemberState, ...current.otherMemberState }
+			: persisted.otherMemberState,
+	};
+}
+
+export const useVoiceChatStore = create<SelfVoiceChatState>(() => ({
+	...initialState,
+	otherMemberState: {},
+}));
 
 const voiceChatActions = {
 	// 设置音频输入是否静音
-	setIsInputMute: markModified((isInputMute: boolean) => {
+	setIsInputMute(isInputMute: boolean) {
 		useVoiceChatStore.setState({ isInputMute });
-	}),
+	},
 	// 设置音频输出是否静音
-	setIsOutMute: markModified((isOutMute: boolean) => {
+	setIsOutMute(isOutMute: boolean) {
 		useVoiceChatStore.setState({ isOutMute });
-	}),
+	},
 	// 设置视频输出是否静音
-	setIsVideoMute: markModified((isVideoMute: boolean) => {
+	setIsVideoMute(isVideoMute: boolean) {
 		useVoiceChatStore.setState({ isVideoMute });
-	}),
-
+	},
 	// 设置音频输入音量
-	setInputVolume: markModified((inputVolume: number) => {
+	setInputVolume(inputVolume: number) {
 		useVoiceChatStore.setState({ inputVolume });
-	}),
+	},
 	// 设置音频输出音量
-	setOutputVolume: markModified((outputVolume: number) => {
+	setOutputVolume(outputVolume: number) {
 		useVoiceChatStore.setState({ outputVolume });
-	}),
+	},
 	// 设置视频输出音量
-	setVideoVolume: markModified((videoVolume: number) => {
+	setVideoVolume(videoVolume: number) {
 		useVoiceChatStore.setState({ videoVolume });
-	}),
-	setMemberOutputVolume: markModified(
-		(identity: string, outputVolume: number) => {
-			useVoiceChatStore.setState((prev) => ({
-				otherMemberState: {
-					...prev.otherMemberState,
-					[identity]: {
-						outputVolume,
-						isMute: prev.otherMemberState[identity]?.isMute ?? false,
-					},
+	},
+	setMemberOutputVolume(identity: string, outputVolume: number) {
+		useVoiceChatStore.setState((prev) => ({
+			otherMemberState: {
+				...prev.otherMemberState,
+				[identity]: {
+					outputVolume,
+					isMute: prev.otherMemberState[identity]?.isMute ?? false,
 				},
-			}));
-		},
-	),
-	setMemberMute: markModified((identity: string, isMute: boolean) => {
+			},
+		}));
+	},
+	setMemberMute(identity: string, isMute: boolean) {
 		useVoiceChatStore.setState((prev) => ({
 			otherMemberState: {
 				...prev.otherMemberState,
@@ -131,7 +176,7 @@ const voiceChatActions = {
 				},
 			},
 		}));
-	}),
+	},
 	memberState(identity: string): MemberVoiceChatState {
 		return (
 			useVoiceChatStore.getState().otherMemberState[identity] || {
@@ -142,18 +187,18 @@ const voiceChatActions = {
 	},
 };
 
-// 状态是纯数据且 setState 始终产生新对象，直接落盘即可；
-// 之前的 JSON 往返只多了一次全量深拷贝（成员音量拖动时是 O(成员数)）。
-const debouncedPersist = debounce((state: SelfVoiceChatState) => {
-	void set("voiceChatStore", state).catch((error: unknown) => {
-		console.error("Failed to persist voice chat state:", error);
-	});
-}, 200);
-
-// 监听&防抖持久化
-useVoiceChatStore.subscribe((state) => {
-	debouncedPersist(state);
+const persisted = createPersistedSlice<SelfVoiceChatState>({
+	storage: idbPersistStorage,
+	key: "voiceChatStore",
+	initial: initialState,
+	sanitize: sanitizePersistedVoiceChatState,
+	merge: mergeVoiceChatState,
+	debounceMs: 200,
 });
+
+export const voiceChatStoreHydrated: Promise<void> = persisted.hydrated;
+
+persisted.subscribePersist(useVoiceChatStore);
 
 export const useVoiceChatActions = () => voiceChatActions;
 

@@ -1,4 +1,4 @@
-import { Headphones } from "lucide-react";
+import { ChevronDown, ChevronUp, Hash, Headphones } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import MembersDrawer from "@/components/memberSidebar/membersDrawer";
@@ -7,6 +7,7 @@ import { visibleRoomsForDomain } from "@/components/room/roomListUtils";
 import RoomDetail from "@/components/room/roomDetail";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import ChannelHeader from "@/layouts/common/channelHeader";
+import { iconButtonClass } from "@/layouts/common/iconButtonClass";
 import { useTextRoomStore } from "@/stores/textRoomStore";
 import { useMembersPanel } from "@/hooks/useMembersPanel";
 import { t } from "@gospeak/i18n";
@@ -24,6 +25,11 @@ interface DomainWorkspaceProps {
 	/** 打开全局设置（标题栏设置入口）；由布局注入 */
 	onOpenSettings?: () => void;
 }
+
+/** 卡片收起后只保留 header 栏：56px 标题栏 + 上下 1px 边框 = 58px，与 flex-basis 动画共用 */
+const COLLAPSED_HEADER_HEIGHT = 58;
+/** 卡片展开/收起时的高度过渡：flex-grow 与 flex-basis 同时插值 */
+const CARD_TRANSITION = "flex-grow 220ms ease-out, flex-basis 220ms ease-out";
 
 /**
  * 域工作区（Oopz 式上下分栏）。
@@ -44,6 +50,10 @@ export default function DomainWorkspace({
 	const chatOpen = useWorkspaceUiStore((s) => s.chatOpen);
 	const chatHeight = useWorkspaceUiStore((s) => s.chatHeight);
 	const setChatHeight = useWorkspaceUiStore((s) => s.setChatHeight);
+	const setChatOpen = useWorkspaceUiStore((s) => s.setChatOpen);
+	const toggleChatFullscreen = useWorkspaceUiStore(
+		(s) => s.toggleChatFullscreen,
+	);
 	const {
 		isOverlay: membersOverlay,
 		open: membersOpen,
@@ -94,10 +104,18 @@ export default function DomainWorkspace({
 	});
 	const voiceActive =
 		activeRoomType !== "text" && (!!selectedRoom || !!currentRoom);
+	// 聊天卡只在有文字频道时存在（mobileHideMembers 时整块聊天不展示）
+	const hasTextPane = !!textRoom && !mobileHideMembers;
 	// 聊天区非常驻：必须已进入文字频道，且用户没有手动收起
-	const showChatPanel = chatOpen && !!textRoom && !mobileHideMembers;
-	// 没有语音舞台时（纯文字频道），聊天占满主区，上方不再留一块语音空态
-	const chatFills = showChatPanel && (chatFullscreen || !voiceActive);
+	const showChatPanel = chatOpen && hasTextPane;
+	// 上方语音卡收起（chatFullscreen）时只留标题栏，聊天卡占满剩余高度
+	const voiceCollapsed = showChatPanel && voiceActive && chatFullscreen;
+	// 下方聊天卡收起（chatOpen=false）时只留标题栏，语音卡占满剩余高度
+	const chatCollapsed = voiceActive && hasTextPane && !chatOpen;
+	// 聊天卡占满主区：语音卡收起，或纯文字频道（没有语音舞台）
+	const chatFills = voiceCollapsed || (!voiceActive && showChatPanel);
+	// 只有上下都展开时才允许拖拽调高
+	const canResize = showChatPanel && !chatFills;
 
 	const stackRef = useRef<HTMLDivElement>(null);
 	const splitRef = useRef<HTMLDivElement>(null);
@@ -145,6 +163,9 @@ export default function DomainWorkspace({
 
 		const onDown = (e: MouseEvent) => {
 			if (e.button !== 0) return;
+			// 中间控制条里的收起/展开按钮不触发拖拽
+			if ((e.target as HTMLElement).closest("button")) return;
+			if (!canResize) return;
 			e.preventDefault();
 			stop();
 
@@ -177,7 +198,7 @@ export default function DomainWorkspace({
 			handle.removeEventListener("mousedown", onDown);
 			stop();
 		};
-	}, [showChatPanel, setChatHeight]);
+	}, [showChatPanel, canResize, setChatHeight]);
 
 	const headerKind = voiceActive
 		? ("voice" as const)
@@ -196,91 +217,166 @@ export default function DomainWorkspace({
 			? t("{{p0}} 人", { p0: roomMembersLabel })
 			: undefined;
 
+	// 语音卡标题栏右侧的收起/展开：有文字频道可让位时才出现
+	const voiceCollapseAction =
+		voiceActive && showChatPanel ? (
+			<button
+				type="button"
+				className={iconButtonClass}
+				title={voiceCollapsed ? t("展开上方") : t("收起上方")}
+				aria-label={voiceCollapsed ? t("展开上方") : t("收起上方")}
+				onClick={() => toggleChatFullscreen()}
+			>
+				{voiceCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+			</button>
+		) : undefined;
+
+	const channelHeader = (
+		<ChannelHeader
+			kind={headerKind}
+			name={headerName}
+			description={headerMeta}
+			onOpenSettings={onOpenSettings}
+			collapseAction={voiceCollapseAction}
+		/>
+	);
+
 	return (
 		<div
 			className="flex h-full min-h-0 w-full min-w-0 flex-1 gap-2.5"
 			style={{ display: isDomain ? undefined : "none" }}
 		>
-			{/* 主工作区：独立卡片（与聊天页同一套卡片外壳） */}
-			<div className="border-border bg-card text-foreground flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-sm">
-				{/* 主工作区唯一标题栏：语音舞台与文字聊天共用，频道元信息（人数 / 标签）也在这里 */}
-				<ChannelHeader
-					kind={headerKind}
-					name={headerName}
-					description={headerMeta}
-					onOpenSettings={onOpenSettings}
-				/>
-
-				<div ref={stackRef} className="flex min-h-0 flex-1 flex-col">
-					{/* 语音区：占上方，切换频道只换这里；文字全屏时让位 */}
-					<div
-						className="relative flex min-h-0 flex-1 flex-col"
-						style={chatFills ? { display: "none" } : undefined}
-					>
-						{voiceActive ? (
-							<ErrorBoundary
-								name="voice-stage"
-								resetKeys={[selectedRoom?.name ?? currentRoom]}
-								title={t("语音舞台加载失败")}
-							>
-								<RoomDetail />
-							</ErrorBoundary>
-						) : (
-							<VoiceEmptyState />
-						)}
-					</div>
-
-					{/* 文字聊天：主区下方的独立区块，可拖拽调高、可折叠 */}
-					{showChatPanel && (
+			{/* 主工作区上下两张独立卡片：语音舞台卡 + 文字聊天卡，中间露出画布 */}
+			<div ref={stackRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
+				<div
+					className={`border-border bg-card text-foreground flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border shadow-sm ${
+						voiceActive ? "" : chatFills ? "hidden" : "flex-1"
+					}`}
+					style={
+						voiceActive
+							? {
+									flexGrow: voiceCollapsed ? 0 : 1,
+									flexBasis: voiceCollapsed ? COLLAPSED_HEADER_HEIGHT : 0,
+									transition: CARD_TRANSITION,
+								}
+							: undefined
+					}
+				>
+					{voiceActive ? (
 						<>
-							<div
-								ref={splitRef}
-								role="separator"
-								aria-orientation="horizontal"
-								aria-valuenow={Math.round(chatHeight)}
-								aria-valuemin={MIN_CHAT_HEIGHT}
-								aria-label={t("拖动调整文字聊天高度")}
-								title={t("拖动调整文字聊天高度（↑/↓ 微调，Shift 加速）")}
-								tabIndex={0}
-								onKeyDown={(e) => {
-									const step = e.shiftKey ? 60 : 20;
-									const delta =
-										e.key === "ArrowUp"
-											? step
-											: e.key === "ArrowDown"
-												? -step
-												: 0;
-									if (!delta) return;
-									e.preventDefault();
-									const next = clampChatHeight(
-										chatHeightRef.current + delta,
-										stackRef.current?.clientHeight ?? 0,
-									);
-									chatHeightRef.current = next;
-									setChatHeight(next);
-								}}
-								className={`group relative h-2 shrink-0 cursor-row-resize select-none focus-visible:outline-none ${chatFills ? "hidden" : ""}`}
-							>
-								<div className="bg-border group-hover:bg-primary pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 transition-colors" />
-							</div>
-							<section
-								className={`flex flex-col overflow-hidden ${chatFills ? "min-h-0 flex-1" : "shrink-0"}`}
-								style={chatFills ? undefined : { height: chatHeight }}
-								aria-label={t("文字聊天")}
-							>
-								<div className="min-h-0 flex-1 overflow-hidden">
+							{channelHeader}
+							{/* 收起时只保留标题栏 */}
+							{!voiceCollapsed && (
+								<div className="relative flex min-h-0 flex-1 flex-col">
 									<ErrorBoundary
-										name="chat-panel"
-										resetKeys={[textRoom]}
-										title={t("聊天加载失败")}
+										name="voice-stage"
+										resetKeys={[selectedRoom?.name ?? currentRoom]}
+										title={t("语音舞台加载失败")}
 									>
-										<TextRoomPanel />
+										<RoomDetail />
 									</ErrorBoundary>
 								</div>
-							</section>
+							)}
+						</>
+					) : (
+						<>
+							{!chatFills && channelHeader}
+							<div className="relative flex min-h-0 flex-1 flex-col">
+								<VoiceEmptyState />
+							</div>
 						</>
 					)}
 				</div>
+
+				{/* 上下卡片间距 = 左右卡片间距（10px）：整条可拖拽，悬停显细线；按钮在各自卡片的标题栏里 */}
+				{voiceActive && !!textRoom && (
+					<div
+						ref={splitRef}
+						role="separator"
+						aria-orientation="horizontal"
+						aria-valuenow={Math.round(chatHeight)}
+						aria-valuemin={MIN_CHAT_HEIGHT}
+						aria-label={t("拖动调整文字聊天高度")}
+						title={
+							canResize
+								? t("拖动调整文字聊天高度（↑/↓ 微调，Shift 加速）")
+								: undefined
+						}
+						tabIndex={canResize ? 0 : -1}
+						onKeyDown={(e) => {
+							if (!canResize) return;
+							const step = e.shiftKey ? 60 : 20;
+							const delta =
+								e.key === "ArrowUp" ? step : e.key === "ArrowDown" ? -step : 0;
+							if (!delta) return;
+							e.preventDefault();
+							const next = clampChatHeight(
+								chatHeightRef.current + delta,
+								stackRef.current?.clientHeight ?? 0,
+							);
+							chatHeightRef.current = next;
+							setChatHeight(next);
+						}}
+						className={`group relative flex h-2.5 shrink-0 items-center justify-center select-none focus-visible:outline-none ${canResize ? "cursor-row-resize" : "cursor-default"}`}
+					>
+						<span
+							className={`pointer-events-none h-0.5 w-10 rounded-full transition-colors ${canResize ? "group-hover:bg-primary group-focus-visible:bg-primary" : ""}`}
+						/>
+					</div>
+				)}
+
+				{/* 文字聊天：独立卡片；收起后只留这条聊天标题栏 */}
+				{(showChatPanel || chatCollapsed) && (
+					<section
+						className="border-border bg-card text-foreground flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border shadow-sm"
+						style={{
+							flexGrow: chatFills ? 1 : 0,
+							flexBasis: chatCollapsed
+								? COLLAPSED_HEADER_HEIGHT
+								: chatFills
+									? 0
+									: chatHeight,
+							transition: CARD_TRANSITION,
+						}}
+						aria-label={t("文字聊天")}
+					>
+						{voiceActive && (
+							<header className="border-border flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+								<Hash size={20} className="text-muted-foreground shrink-0" />
+								<span className="text-foreground truncate text-sm font-semibold">
+									{textRoomName ?? t("文字聊天")}
+								</span>
+								<div className="ml-auto flex shrink-0 items-center gap-1">
+									<button
+										type="button"
+										className={iconButtonClass}
+										title={chatCollapsed ? t("展开下方") : t("收起下方")}
+										aria-label={chatCollapsed ? t("展开下方") : t("收起下方")}
+										onClick={() => setChatOpen(!chatOpen)}
+									>
+										{chatCollapsed ? (
+											<ChevronUp size={16} />
+										) : (
+											<ChevronDown size={16} />
+										)}
+									</button>
+								</div>
+							</header>
+						)}
+						{chatFills && !voiceActive && channelHeader}
+						{!chatCollapsed && (
+							<div className="min-h-0 flex-1 overflow-hidden">
+								<ErrorBoundary
+									name="chat-panel"
+									resetKeys={[textRoom]}
+									title={t("聊天加载失败")}
+								>
+									<TextRoomPanel />
+								</ErrorBoundary>
+							</div>
+						)}
+					</section>
+				)}
 			</div>
 
 			{/* 成员列表：宽屏（≥1024px）常驻侧栏；768–1023px 紧凑模式改右侧抽屉（R4-1 / R3-5） */}

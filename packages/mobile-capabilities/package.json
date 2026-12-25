@@ -23,7 +23,7 @@
 	},
 	"dependencies": {
 		"@capacitor/core": "^8.6.2",
-		"@gospeak/platform": "workspace:*"
+		"@gospeak/platform-core": "workspace:*"
 	},
 	"devDependencies": {
 		"typescript": "~7.0.2",

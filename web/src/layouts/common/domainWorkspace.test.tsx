@@ -116,10 +116,88 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		// 不再渲染语音舞台 / 语音空态
 		expect(screen.queryByTestId("voice-stage")).toBeNull();
 		expect(screen.getByTestId("text-panel")).toBeTruthy();
-		// 聊天占满主区：拖拽分隔条隐藏（仍在 DOM，但带 hidden 类）
-		expect(document.querySelector('[role="separator"]')?.className).toContain(
-			"hidden",
-		);
+		// 纯文字频道无语音舞台，不需要上下分栏的中间控制条
+		expect(document.querySelector('[role="separator"]')).toBeNull();
+	});
+
+	it("语音与聊天同屏时，上下两块各自为独立卡片", () => {
+		useSocketStore.setState({
+			selectedRoomInfo: room,
+			currentRoom: room.name,
+			rooms: [room],
+		});
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "general",
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		const chat = screen.getByRole("region", { name: "文字聊天" });
+		expect(chat.className).toContain("rounded-xl");
+		expect(chat.className).toContain("bg-card");
+		const voiceCard = screen.getByTestId("voice-stage").closest(".rounded-xl");
+		expect(voiceCard).not.toBeNull();
+		expect(voiceCard).not.toBe(chat);
+		expect(chat.parentElement).toBe(voiceCard?.parentElement);
+		const separator = document.querySelector('[role="separator"]');
+		expect(separator).not.toBeNull();
+		// 上下卡片间距 = 左右卡片间距的 10px（h-2.5）
+		expect(separator?.className).toContain("h-2.5");
+	});
+
+	it("收起后只留卡片自己的标题栏，另一张卡片占满剩余高度", () => {
+		useSocketStore.setState({
+			selectedRoomInfo: room,
+			currentRoom: room.name,
+			rooms: [room],
+		});
+		useTextRoomStore.setState({
+			textRoom: "room-text",
+			textRoomName: "general",
+		});
+
+		render(<DomainWorkspace isDomain />);
+
+		const chatCardOf = () =>
+			screen.getByRole("region", { name: "文字聊天" }) as HTMLElement;
+
+		// 同屏时两张卡各有一条标题栏，分隔条里不放按钮（避免压断卡片边框）
+		expect(document.querySelectorAll("header")).toHaveLength(2);
+		expect(
+			document.querySelector('[role="separator"]')?.querySelector("button"),
+		).toBeNull();
+
+		// 收起上方 -> 语音卡只剩 ChannelHeader，聊天卡 flex-grow 占满
+		fireEvent.click(screen.getByRole("button", { name: "收起上方" }));
+		expect(useWorkspaceUiStore.getState().chatFullscreen).toBe(true);
+		expect(screen.queryByTestId("voice-stage")).toBeNull();
+		expect(document.querySelectorAll("header")).toHaveLength(2);
+		expect(screen.getByText("大厅")).toBeTruthy();
+		expect(screen.getByRole("button", { name: "展开上方" })).toBeTruthy();
+		expect(chatCardOf().style.flexGrow).toBe("1");
+		expect(chatCardOf().style.flexBasis).toBe("0px");
+
+		// 展开上方 -> 恢复同屏
+		fireEvent.click(screen.getByRole("button", { name: "展开上方" }));
+		expect(useWorkspaceUiStore.getState().chatFullscreen).toBe(false);
+		expect(screen.getByTestId("voice-stage")).toBeTruthy();
+		expect(chatCardOf().style.flexGrow).toBe("0");
+		expect(chatCardOf().style.flexBasis).toBe("320px");
+
+		// 收起下方 -> 聊天卡只剩自己的标题栏（保留频道名），语音卡占满
+		fireEvent.click(screen.getByRole("button", { name: "收起下方" }));
+		expect(useWorkspaceUiStore.getState().chatOpen).toBe(false);
+		expect(screen.queryByTestId("text-panel")).toBeNull();
+		expect(screen.getAllByText("general").length).toBeGreaterThan(0);
+		expect(screen.getByRole("button", { name: "展开下方" })).toBeTruthy();
+		expect(document.querySelectorAll("header")).toHaveLength(2);
+		expect(chatCardOf().style.flexBasis).toBe("58px");
+
+		// 展开下方 -> 恢复同屏
+		fireEvent.click(screen.getByRole("button", { name: "展开下方" }));
+		expect(useWorkspaceUiStore.getState().chatOpen).toBe(true);
+		expect(screen.getByTestId("text-panel")).toBeTruthy();
 	});
 
 	it("语音频道在顶栏显示房间实时人数与上限", () => {

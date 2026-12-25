@@ -5,14 +5,10 @@
  * 只负责 join/leave 与 SFU 媒体；本桥接属于宿主层接入，且 Provider 不随主舞台
  * 切换卸载，订阅得以常驻。
  */
-import {
-	createMobile,
-	inMobile,
-	type MediaAction,
-} from "@gospeak/mobile-capabilities";
+import { createMobile, inMobile, type MediaAction } from "@gospeak/platform";
 import { useCallback, useEffect, useMemo } from "react";
 import { resumeAudio } from "@gospeak/voice";
-import { connect, onRoomKicked } from "@/socket/lifecycle";
+import { connect, useRoomKicked } from "@/hooks/useConnection";
 import { socketStore } from "@/stores/socketStore";
 import {
 	useVoiceChatActions,
@@ -103,17 +99,17 @@ export function useMobileSessionBridge({
 		void mobile.localNotification.requestPermission();
 	}, [mobile, isJoined]);
 
-	useEffect(() => {
-		if (!inMobile()) return;
-		const { localNotification } = mobile;
-		return onRoomKicked(() => {
-			void localNotification.notify({
-				id: 2001,
-				title: "GOSpeak",
-				body: t("你已被移出房间"),
-			});
-		});
-	}, [mobile]);
+	useRoomKicked(
+		inMobile()
+			? () => {
+					void mobile.localNotification.notify({
+						id: 2001,
+						title: "GOSpeak",
+						body: t("你已被移出房间"),
+					});
+				}
+			: null,
+	);
 
 	useEffect(() => {
 		if (!inMobile() || phase !== "failed") return;

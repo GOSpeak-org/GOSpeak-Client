@@ -8,7 +8,8 @@ const m = vi.hoisted(() => ({
 	hide: vi.fn(async () => {}),
 }));
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => true,
 	createKeyboard: () => ({
 		onShow: m.onShow,

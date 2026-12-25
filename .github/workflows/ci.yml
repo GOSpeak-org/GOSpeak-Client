@@ -38,9 +38,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Version consistency
-        # .github/versions/*.yaml 是版本单一事实源，派生副本漂移必须在 PR 拦住。
-        run: node scripts/check-version.mjs .
+      # 版本声明与派生版本一致性由根仓 CI 的 check-version 门禁覆盖（子仓无版本声明）。
       - name: Lint
         run: pnpm exec biome ci .
       - name: UI token check

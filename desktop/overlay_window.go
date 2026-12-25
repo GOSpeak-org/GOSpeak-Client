@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"runtime"
 	"sync"
 	"time"
 
@@ -107,12 +108,15 @@ func startOverlayPolicyLoop() {
 			// On platforms without activation events (Windows/Linux) the cached
 			// state would otherwise go stale. Refresh it here, off the main loop:
 			// this goroutine can block on the round-trip without stalling the UI.
-			// macOS keeps its value from the activation callbacks, which are more
-			// precise; a one-second poll here is harmless there too.
-			active := mygo.App.IsActive()
-			overlayCfg.mu.Lock()
-			overlayCfg.appActive = active
-			overlayCfg.mu.Unlock()
+			// macOS gets exact updates from the OnDidBecomeActive /
+			// OnDidResignActive callbacks, so it skips the per-second IsActive()
+			// round-trip to the main loop and only re-evaluates the cheap policy.
+			if runtime.GOOS != "darwin" {
+				active := mygo.App.IsActive()
+				overlayCfg.mu.Lock()
+				overlayCfg.appActive = active
+				overlayCfg.mu.Unlock()
+			}
 			evaluateOverlayPolicy()
 		}
 	}()

@@ -17,7 +17,7 @@ export default defineConfig({
 	// Human-readable app name.
 	name: "GOSpeak",
 	// Release version: names the .app / dmg / installer artifacts. Keep in sync
-	// with .github/versions/desktop.yaml (release CI overrides via -ldflags too).
+	// with root .github/versions/desktop.yaml (release CI overrides via -ldflags too).
 	version: "1.6.0",
 	// Reverse-DNS bundle identifier used for the packaged app.
 	identifier: "dev.gospeak.desktop",

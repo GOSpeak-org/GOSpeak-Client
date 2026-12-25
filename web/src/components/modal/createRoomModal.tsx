@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { createRoom as createRoomApi } from "@gospeak/api-client/room";
 import { Form, type FormFieldConfig } from "@/components/form";
-import { connect } from "@/socket/lifecycle";
+import { connect } from "@/hooks/useConnection";
 import { socketStore } from "@/stores/socketStore";
 import { toastActionError } from "@/utils/toast";
 import {

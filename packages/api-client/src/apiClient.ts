@@ -9,6 +9,7 @@ import { clearSessionCache } from "./sessionCache";
 import { backendMessage, unreachableMessage } from "./errors/apiError";
 import { localizedApiMessage } from "./errors/messages";
 import { notifyApiError } from "./notify";
+import { DEFAULT_REQUEST_TIMEOUT_MS } from "./timeouts";
 
 export interface Result<T = unknown> {
 	code: number;
@@ -128,7 +129,7 @@ const redirectToLogin = (banned = false) => {
 const createInstance = (baseURL?: string) => {
 	const axiosInstance = axios.create({
 		baseURL: baseURL,
-		timeout: 50000,
+		timeout: DEFAULT_REQUEST_TIMEOUT_MS,
 		withCredentials: true,
 		headers: { "Content-Type": "application/json;charset=utf-8" },
 	});

@@ -3,7 +3,7 @@ import { Hash, Lock, LogOut, Mic, Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "@gospeak/components";
-import { inMobile } from "@gospeak/mobile-capabilities";
+import { inMobile } from "@gospeak/platform";
 import { textRoomStore } from "@/stores/textRoomStore";
 import { useUnreadStore } from "@/stores/unreadStore";
 import { type RoomInfo, socketStore } from "@/stores/socketStore";
@@ -37,6 +37,7 @@ export function RoomItem({
 	const isSelected =
 		socketStore.selectedRoomInfo()?.name === room.name &&
 		socketStore.selectedRoomInfo()?.domain_uuid === room.domain_uuid;
+	const highlighted = isActive || isSelected;
 	const [showPasswordModal, setShowPasswordModal] = useState(false);
 	const [truncated, setTruncated] = useState(false);
 	const [tip, setTip] = useState<{
@@ -192,9 +193,10 @@ export function RoomItem({
 				<div className="flex w-full min-w-0 items-center">
 					<button
 						className={clsx(
-							"hover:bg-muted active:bg-selected flex min-w-0 flex-1 cursor-pointer items-center justify-between rounded-sm border-0 px-1.5 py-2 text-sm transition-colors active:duration-75 max-md:min-h-11 max-md:py-1.5",
-							isActive ? "bg-selected" : "",
-							isSelected && !isActive ? "bg-selected" : "",
+							"group relative flex min-h-9 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-md border-0 px-1.5 py-0 text-sm transition-colors active:duration-75 max-md:min-h-11",
+							highlighted
+								? "bg-accent text-accent-foreground hover:brightness-95"
+								: "hover:bg-muted active:bg-selected",
 						)}
 						onContextMenu={openContextMenu}
 						onMouseEnter={showTip}
@@ -222,24 +224,38 @@ export function RoomItem({
 							handleJoin();
 						}}
 					>
-						<div className="flex min-w-0 flex-1 items-center space-x-1">
-							<span>
+						<div className="flex min-w-0 flex-1 items-center gap-2">
+							<span
+								className={clsx(
+									"flex size-7 shrink-0 items-center justify-center rounded-md",
+									highlighted
+										? "bg-accent-foreground text-accent"
+										: "bg-muted text-muted-foreground",
+								)}
+							>
 								{room.type === "text" ? <Hash size={16} /> : <Mic size={16} />}
 							</span>
 							<span
 								ref={nameRef}
-								className="min-w-0 flex-1 truncate text-left text-sm leading-none whitespace-nowrap"
+								className="min-w-0 flex-1 truncate text-left text-sm leading-none font-semibold whitespace-nowrap"
 							>
 								{room.name}
 							</span>
+						</div>
+
+						<div
+							className={clsx(
+								"flex shrink-0 items-center gap-1.5 text-2xs",
+								highlighted
+									? "text-accent-foreground"
+									: "text-muted-foreground",
+							)}
+						>
 							{room.has_password && (
 								<span className="text-faint-foreground shrink-0">
 									<Lock size={14} />
 								</span>
 							)}
-						</div>
-
-						<div className="flex shrink-0 items-center gap-1.5 text-xs">
 							{room.type === "text" && unread > 0 && (
 								<Badge
 									count={unread}
@@ -247,13 +263,13 @@ export function RoomItem({
 								/>
 							)}
 							{room.type !== "text" && (
-								<div className="text-muted-foreground text-xs">{`${room.count}/${room.limit}`}</div>
+								<div className="tabular-nums">{`${room.count} / ${room.limit}`}</div>
 							)}
 						</div>
 					</button>
 				</div>
 
-				<div className="flex w-full flex-col">
+				<div className="border-border ml-2 flex flex-col gap-px border-l pl-2.5">
 					{room.members?.map((member) => (
 						<MemberItemButton
 							key={member.identity}

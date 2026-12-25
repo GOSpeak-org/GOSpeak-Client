@@ -1,3 +1,4 @@
+import { DESKTOP_BUILD } from "@gospeak/platform";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { RouteErrorComponent } from "@/components/common/errorBoundary";
@@ -31,7 +32,7 @@ function DesktopRoot() {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	// 只有桌面构建加标题栏容器：Web 构建的 DOM 与改动前一致。
-	component: __GOSPEAK_DESKTOP__ ? DesktopRoot : PlainRoot,
+	component: DESKTOP_BUILD ? DesktopRoot : PlainRoot,
 	// 根路由自身的错误兜底（子路由错误由 router 的 defaultErrorComponent 处理）
 	errorComponent: RouteErrorComponent,
 });

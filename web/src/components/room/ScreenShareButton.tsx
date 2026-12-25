@@ -3,7 +3,7 @@ import {
 	checkScreenRecording,
 	guideScreenRecording,
 	inDesktop,
-} from "@gospeak/desktop";
+} from "@gospeak/platform";
 import { MonitorUp } from "lucide-react";
 import {
 	preflightBlockMessage,

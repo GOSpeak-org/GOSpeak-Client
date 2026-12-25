@@ -6,6 +6,7 @@ import {
 	Volume2,
 	X,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import NotificationButton from "@/components/common/notificationButton";
 import MembersToggleButton from "@/components/memberSidebar/membersToggleButton";
 import ChannelSearch from "@/components/textRoom/channelSearch";
@@ -22,19 +23,22 @@ interface ChannelHeaderProps {
 	description?: string;
 	/** 打开全局设置；不传则不渲染设置入口（如测试或非桌面宿主） */
 	onOpenSettings?: () => void;
+	/** 右侧操作区末尾追加的节点（工作区分栏的收起/展开按钮） */
+	collapseAction?: ReactNode;
 }
 
 /**
- * Discord 的 56px 频道标题栏：横跨主舞台与右侧侧栏（与聊天页顶栏同高）。
+ * Discord 的 56px 频道标题栏（语音卡的 header）。
  *
- * 主工作区只有这一条标题栏——聊天区不再自带标题，收起/展开与成员开关都收在这里，
- * 避免同一屏出现两条内容相同的标题栏。
+ * 语音卡与文字聊天卡各自有自己的标题栏：这里是语音频道那条；
+ * 聊天卡另有一条同规格的聊天标题栏，收起时各自只留下自己的 header。
  */
 export default function ChannelHeader({
 	kind,
 	name,
 	description,
 	onOpenSettings,
+	collapseAction,
 }: ChannelHeaderProps) {
 	const chatOpen = useWorkspaceUiStore((s) => s.chatOpen);
 	const { open: membersOpen, toggle: toggleMembers } = useMembersPanel();
@@ -100,6 +104,7 @@ export default function ChannelHeader({
 						<Settings size={16} />
 					</button>
 				)}
+				{collapseAction}
 			</div>
 			{/* 供无障碍与后续扩展：标题栏当前频道标识 */}
 			<span className="sr-only">{textRoomName ?? name}</span>

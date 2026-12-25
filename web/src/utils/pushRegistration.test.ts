@@ -5,8 +5,11 @@ const inMobile = vi.hoisted(() => vi.fn(() => false));
 const reportError = vi.hoisted(() => vi.fn());
 
 vi.mock("@gospeak/api-client", () => ({ apiClient: { post } }));
-vi.mock("@gospeak/mobile-capabilities", () => ({ inMobile }));
-vi.mock("@/utils/errorReport", () => ({ reportError }));
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
+	inMobile,
+}));
+vi.mock("@gospeak/diagnostics", () => ({ reportError }));
 
 import {
 	defaultPushTokenReporter,

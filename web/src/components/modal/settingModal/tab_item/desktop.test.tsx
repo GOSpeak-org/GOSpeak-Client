@@ -25,7 +25,8 @@ const mocks = vi.hoisted(() => {
 	};
 });
 
-vi.mock("@gospeak/desktop", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	// 平台判定走 inDesktop()（构建期常量派生）；测试在 node 里跑桌面设置页组件，
 	// 用的是浏览器语义。
 	inDesktop: () => false,

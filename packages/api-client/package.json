@@ -21,8 +21,9 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@gospeak/platform": "workspace:*",
+		"@gospeak/platform-core": "workspace:*",
 		"@gospeak/protocol": "workspace:*",
+		"@gospeak/realtime": "workspace:*",
 		"@gospeak/sfu-client": "workspace:*",
 		"axios": "^1.21.0"
 	},

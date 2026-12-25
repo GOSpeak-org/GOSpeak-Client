@@ -1,8 +1,9 @@
 import axios from "axios";
 import { SESSION_EXPIRES_KEY } from "./sessionCache";
+import { SESSION_REFRESH_TIMEOUT_MS } from "./timeouts";
 
 const rawAxios = axios.create({
-	timeout: 50000,
+	timeout: SESSION_REFRESH_TIMEOUT_MS,
 	withCredentials: true,
 	headers: { "Content-Type": "application/json;charset=utf-8" },
 });

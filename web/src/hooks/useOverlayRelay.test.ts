@@ -34,7 +34,8 @@ const overlayMock = vi.hoisted(() => {
 	};
 });
 
-vi.mock("@gospeak/desktop", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inDesktop: () => true,
 	createOverlay: () => overlayMock.instance,
 }));

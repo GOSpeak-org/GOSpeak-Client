@@ -6,7 +6,7 @@ import type { PrivateMessageDTO } from "@gospeak/protocol/conversation";
 import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
 import { EVENTS } from "@gospeak/realtime/events";
 import type { MessageDTO } from "@/types/message";
-import { log } from "@/utils/clientLog";
+import { log } from "@gospeak/diagnostics";
 import {
 	applyTypingEvent,
 	type TypingEventPayload,

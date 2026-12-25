@@ -90,7 +90,7 @@ export {
 	normalizeBaseUrl,
 	SERVER_BASE_URL_KEY,
 	type ServerConfig,
-} from "@gospeak/platform";
+} from "@gospeak/platform-core";
 export { createServerConfig } from "./capabilities/server";
 
 export {

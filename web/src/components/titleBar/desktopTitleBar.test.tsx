@@ -2,15 +2,22 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useThemeStore } from "@/stores/themeStore";
 
-const setAppearance = vi.fn(() => Promise.resolve());
+const env = vi.hoisted(() => ({
+	desktopBuild: true,
+	setAppearance: vi.fn(() => Promise.resolve()),
+}));
 
 vi.mock("@tanstack/react-router", () => ({
 	useMatches: () => [{ staticData: { title: "域管理" } }],
 	useLocation: () => ({ pathname: "/manage/domains" }),
 }));
 
-vi.mock("@gospeak/desktop", () => ({
-	createDesktop: () => ({ window: { setAppearance } }),
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
+	get DESKTOP_BUILD() {
+		return env.desktopBuild;
+	},
+	createDesktop: () => ({ window: { setAppearance: env.setAppearance } }),
 }));
 
 vi.mock("@/components/common/connectionIndicator", () => ({
@@ -22,14 +29,13 @@ import DesktopTitleBar from "./desktopTitleBar";
 describe("DesktopTitleBar / 桌面构建", () => {
 	beforeEach(() => {
 		cleanup();
-		setAppearance.mockClear();
+		env.setAppearance.mockClear();
 		useThemeStore.setState({ isDark: false });
-		vi.stubGlobal("__GOSPEAK_DESKTOP__", true);
+		env.desktopBuild = true;
 	});
 
 	afterEach(() => {
 		cleanup();
-		vi.unstubAllGlobals();
 	});
 
 	it("渲染窗口标题栏与路由标题", () => {
@@ -41,35 +47,34 @@ describe("DesktopTitleBar / 桌面构建", () => {
 
 	it("把应用主题推给原生外观，主题切换后重推", async () => {
 		render(<DesktopTitleBar />);
-		expect(setAppearance).toHaveBeenCalledTimes(1);
-		expect(setAppearance).toHaveBeenCalledWith("light");
+		expect(env.setAppearance).toHaveBeenCalledTimes(1);
+		expect(env.setAppearance).toHaveBeenCalledWith("light");
 
 		await act(async () => {
 			useThemeStore.setState({ isDark: true });
 		});
 
-		expect(setAppearance).toHaveBeenCalledTimes(2);
-		expect(setAppearance).toHaveBeenLastCalledWith("dark");
+		expect(env.setAppearance).toHaveBeenCalledTimes(2);
+		expect(env.setAppearance).toHaveBeenLastCalledWith("dark");
 	});
 });
 
 describe("DesktopTitleBar / Web 构建", () => {
 	beforeEach(() => {
 		cleanup();
-		setAppearance.mockClear();
+		env.setAppearance.mockClear();
 		useThemeStore.setState({ isDark: false });
-		vi.stubGlobal("__GOSPEAK_DESKTOP__", false);
+		env.desktopBuild = false;
 	});
 
 	afterEach(() => {
 		cleanup();
-		vi.unstubAllGlobals();
 	});
 
 	it("不渲染任何节点，也不触碰原生外观", () => {
 		const { container } = render(<DesktopTitleBar />);
 		expect(container.firstElementChild).toBeNull();
 		expect(screen.queryByText("域管理")).toBeNull();
-		expect(setAppearance).not.toHaveBeenCalled();
+		expect(env.setAppearance).not.toHaveBeenCalled();
 	});
 });

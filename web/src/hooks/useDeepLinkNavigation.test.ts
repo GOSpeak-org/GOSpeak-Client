@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@gospeak/desktop", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	onDeepLink: vi.fn(() => () => {}),
 	getInitialDeepLink: vi.fn(async () => null),
-}));
-vi.mock("@gospeak/mobile-capabilities", () => ({
 	createDeepLink: vi.fn(() => ({
 		onLink: () => () => {},
 		initial: async () => null,

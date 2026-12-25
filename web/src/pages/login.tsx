@@ -21,14 +21,14 @@ import PasswordInput from "@/components/common/passwordInput";
 import ServerUrlField from "@/components/common/serverUrlField";
 import ProviderIcon from "@/components/oauth/ProviderIcon";
 import { useUserStore } from "@/stores/userStore";
-import { inDesktop } from "@gospeak/desktop";
-import { inMobile } from "@gospeak/mobile-capabilities";
+import { inDesktop } from "@gospeak/platform";
+import { inMobile } from "@gospeak/platform";
 import { depth, useAuthParallax } from "@/hooks/useAuthParallax";
 import ForcePasswordChangeModal from "@/pages/login/components/ForcePasswordChangeModal";
 import ForgotPasswordModal from "@/pages/login/components/ForgotPasswordModal";
 import { showLoginSuccessToast } from "@/pages/login/components/loginSuccessToast";
 import { takeStoredRedirect } from "@/utils/redirect";
-import { serverConfigForPlatform } from "@/utils/serverConfigForPlatform";
+import { createServerConfig } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
 
 const SKIP_DEFAULT_PASSWORD_CHANGE_KEY = "gospeak_skip_default_password_change";
@@ -82,7 +82,7 @@ function LoginPage() {
 	// 本身就是服务器，不需要配置。同步先取本地镜像，首帧即可用。
 	const [serverReady, setServerReady] = useState(() => {
 		if (!inMobile() && !inDesktop()) return true;
-		return serverConfigForPlatform().getBaseUrlSync().trim() !== "";
+		return createServerConfig().getBaseUrlSync().trim() !== "";
 	});
 	const [serverCheckError, setServerCheckError] = useState<string | null>(null);
 	const [serverChecking, setServerChecking] = useState(false);
@@ -94,7 +94,7 @@ function LoginPage() {
 		setServerChecking(true);
 		setServerCheckError(null);
 		try {
-			const url = await serverConfigForPlatform().getBaseUrl();
+			const url = await createServerConfig().getBaseUrl();
 			const ready = url.trim() !== "";
 			setServerReady(ready);
 			if (!ready) {

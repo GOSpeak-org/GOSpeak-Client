@@ -1,13 +1,13 @@
 import { bridge, command } from "../bridge";
-import { isDesktop } from "../runtime";
+import { inDesktop } from "../conditional";
 
 /**
- * System clipboard for the GOSpeak frontend.
+ * Cross-platform clipboard capability.
  *
- * The desktop host routes both directions through the Go `Clipboard` binding,
- * so WebView2 never raises its own clipboard permission prompt. A plain browser
- * uses `navigator.clipboard`. Call sites always go through this facade: the
- * page's Web API is never patched at runtime.
+ * - Desktop build / desktop host: routes to the host `Clipboard` binding so the
+ *   WebView never shows its own clipboard permission prompt;
+ * - Browser / mobile WebView: uses `navigator.clipboard` (no native mobile
+ *   clipboard bridge yet).
  */
 export interface Clipboard {
 	/** Text from the OS/browser clipboard. Rejects if access is unavailable. */
@@ -58,14 +58,19 @@ const web: Clipboard = {
 	},
 };
 
-// Command names match the mygo bindings in app/desktop/clipboard.go verbatim.
+// 命令名与 app/desktop/clipboard.go 的 mygo 绑定逐字一致。
 const native: Clipboard = {
 	readText: () => bridge.invoke<string>(command("Clipboard", "ReadText")),
-	writeText: (text) =>
-		bridge.invoke<void>(command("Clipboard", "WriteText"), text),
+	async writeText(text) {
+		await bridge.invoke<unknown>(command("Clipboard", "WriteText"), text);
+	},
 };
 
-/** Native host clipboard in the desktop client, Web API fallback in a browser. */
+/**
+ * Returns the native clipboard inside a desktop build/host, Web API otherwise.
+ * 桌面构建（DESKTOP_BUILD）优先走宿主绑定；Web 构建被桌面宿主打开时由
+ * 运行期 isMyGo() 兜底。
+ */
 export function createClipboard(): Clipboard {
-	return isDesktop() ? native : web;
+	return inDesktop() ? native : web;
 }

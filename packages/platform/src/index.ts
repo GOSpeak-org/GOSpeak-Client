@@ -1,34 +1,126 @@
 /**
  * @gospeak/platform
  *
- * 跨端共享的构建期常量与服务器地址核心。所有平台能力包从这里派生 BuildTarget
- * 语义与 ServerConfig 存储规则，避免各端各写一份而产生漂移。
+ * 跨端统一能力门面：web 页面只从这里引入平台能力，不直接依赖
+ * @gospeak/desktop 或 @gospeak/mobile-capabilities。
+ *
+ * 依赖方向：
+ *   web / diagnostics → @gospeak/platform → desktop / mobile-capabilities
+ *                                          → @gospeak/platform-core
+ *   api-client 等叶子包直接依赖 @gospeak/platform-core 共享构建期常量
+ *
+ * - 构建期常量、ServerConfig 存储核心等共享叶子能力来自 @gospeak/platform-core；
+ * - 平台专用能力从 concrete 能力包重导出；
+ * - createServerConfig / createPush 在这里按构建目标分派；
+ * - createClipboard / inDesktop 由 desktop 实现（DESKTOP_BUILD 优先、isMyGo 兜底）。
  */
-
-/** Vite define 注入的构建目标；未注入时按 web 兜底，保证非打包上下文可用。 */
-export type BuildTarget = "web" | "desktop" | "mobile";
-
-export const BUILD_TARGET: BuildTarget =
-	typeof __GOSPEAK_TARGET__ === "undefined" ? "web" : __GOSPEAK_TARGET__;
-
-/** 是否为桌面构建（编译期常量，配合 define 可折叠为字面量）。 */
-export const DESKTOP_BUILD: boolean = BUILD_TARGET === "desktop";
-
-/** 是否为移动构建（编译期常量，配合 define 可折叠为字面量）。 */
-export const MOBILE_BUILD: boolean = BUILD_TARGET === "mobile";
-
-/**
- * 是否为 Web 构建：非桌面且非移动。
- * 注意不能用 !DESKTOP_BUILD —— 那会让移动构建同时是 web 与 mobile。
- */
-export const WEB_BUILD: boolean = !DESKTOP_BUILD && !MOBILE_BUILD;
 
 export {
+	BUILD_TARGET,
+	DESKTOP_BUILD,
+	MOBILE_BUILD,
 	SERVER_BASE_URL_KEY,
+	WEB_BUILD,
 	assertBaseUrl,
 	createWebServerConfig,
 	normalizeBaseUrl,
 	readMirror,
 	writeMirror,
-} from "./server-config";
-export type { ServerConfig } from "./server-config";
+	type BuildTarget,
+	type ServerConfig,
+} from "@gospeak/platform-core";
+
+export { createPush, createServerConfig } from "./capabilities";
+
+export {
+	bridge,
+	checkScreenRecording,
+	createAppConfig,
+	createAppTheme,
+	createAutoStart,
+	createBrowser,
+	createClientLog,
+	createClipboard,
+	createDesktop,
+	createOverlay,
+	createSystemTray,
+	createUpdater,
+	createWindowControls,
+	getInitialDeepLink,
+	guideScreenRecording,
+	inDesktop,
+	isDesktop,
+	onDeepLink,
+	openFileDialog,
+	requestNotificationPermission,
+	saveFileDialog,
+	showMessageBox,
+	showNotification,
+	type AppConfig,
+	type AppTheme,
+	type AutoStart,
+	type Browser,
+	type ClientLog,
+	type Clipboard,
+	type CloseAction,
+	type Desktop,
+	type DesktopBridge,
+	type HostLogEntry,
+	type MessageBoxOptions,
+	type NotificationHandle,
+	type NotificationOptions,
+	type OpenDialogOptions,
+	type Overlay,
+	type OverlayConfig,
+	type OverlayMember,
+	type OverlayPolicy,
+	type OverlaySnapshot,
+	type ReleaseInfo,
+	type SaveDialogOptions,
+	type ScreenRecordingStatus,
+	type SystemTray,
+	type ThemeTokens,
+	type TrayAction,
+	type TrayMenuItem,
+	type TrayVoiceState,
+	type Updater,
+	type WindowControls,
+} from "@gospeak/desktop";
+
+export {
+	createAudioRoute,
+	createAudioSession,
+	createBackButton,
+	createDeepLink,
+	createKeyboard,
+	createLifecycle,
+	createLocalNotification,
+	createMediaControl,
+	createMobile,
+	getPlugin,
+	inMobile,
+	isAppState,
+	isAudioRouteKind,
+	isMediaAction,
+	listenPlugin,
+	normalizeDeepLink,
+	normalizePushData,
+	pluginMethod,
+	type AppState,
+	type AudioRoute,
+	type AudioRouteKind,
+	type AudioRouteOption,
+	type AudioSession,
+	type BackButton,
+	type DeepLink,
+	type Keyboard,
+	type KeyboardInfo,
+	type Lifecycle,
+	type LocalNotification,
+	type LocalNotificationOptions,
+	type MediaAction,
+	type MediaControl,
+	type MediaMetadata,
+	type Mobile,
+	type Push,
+} from "@gospeak/mobile-capabilities";

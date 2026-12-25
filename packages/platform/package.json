@@ -24,5 +24,10 @@
 	"devDependencies": {
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.1"
+	},
+	"dependencies": {
+		"@gospeak/desktop": "workspace:*",
+		"@gospeak/mobile-capabilities": "workspace:*",
+		"@gospeak/platform-core": "workspace:*"
 	}
 }

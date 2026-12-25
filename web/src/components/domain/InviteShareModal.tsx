@@ -5,7 +5,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@gospeak/components";
-import { createClipboard, inDesktop } from "@gospeak/desktop";
+import { createClipboard } from "@gospeak/platform";
+import { inDesktop } from "@gospeak/platform";
 import {
 	domainDeepLinkUrl,
 	extractDomainInviteCode,

@@ -2,7 +2,7 @@
 
 ## Structure
 
-`src/hooks/` 现在只放与具体业务解耦的通用 hook：
+`src/hooks/` 现在只放与具体业务解耦的通用 hook，以及 components 访问连接生命周期的门面 `useConnection`：
 
 ```
 hooks/
@@ -11,6 +11,7 @@ hooks/
 ├── useMemberRoster.ts / memberRoster.ts  # 成员名册
 ├── useDeepLinkNavigation.ts / usePendingInvite.ts  # 深链与邀请
 ├── useTypingReporter.ts  # 正在输入上报
+├── useConnection.ts       # components 访问 socket/lifecycle 的门面（connect 转出 + 订阅 hook）
 └── useMobile*.ts / useCoarsePointer.ts / useGlobalShortcuts.ts  # 移动端与全局快捷键
 ```
 

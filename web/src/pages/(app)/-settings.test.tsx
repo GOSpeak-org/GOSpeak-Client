@@ -21,8 +21,10 @@ vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => h.navigate,
 }));
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => true,
+	inDesktop: () => false,
 	createServerConfig: () => ({
 		getBaseUrlSync: () => "",
 		getBaseUrl: async () => "",
@@ -40,15 +42,6 @@ vi.mock("@gospeak/mobile-capabilities", () => ({
 		register: async () => null,
 		onToken: () => () => {},
 		onNotificationOpened: () => () => {},
-	}),
-}));
-
-vi.mock("@gospeak/desktop", () => ({
-	inDesktop: () => false,
-	createServerConfig: () => ({
-		getBaseUrlSync: () => "",
-		getBaseUrl: async () => "",
-		setBaseUrl: async () => {},
 	}),
 	createUpdater: () => ({
 		checkRelease: async () => ({ available: false }),

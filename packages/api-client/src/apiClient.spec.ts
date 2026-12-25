@@ -17,8 +17,10 @@ vi.mock("axios", () => ({
 	},
 }));
 
+import axios from "axios";
 import { APIClient } from "./apiClient";
 import { setApiErrorNotifier } from "./notify";
+import { DEFAULT_REQUEST_TIMEOUT_MS } from "./timeouts";
 
 const notify = vi.fn();
 
@@ -34,6 +36,16 @@ const response = (
 });
 
 describe("APIClient", () => {
+	it("uses a tightened default request timeout instead of 50s", () => {
+		const createMock = vi.mocked(axios.create);
+		createMock.mockClear();
+		new APIClient("/");
+		expect(createMock).toHaveBeenCalledWith(
+			expect.objectContaining({ timeout: DEFAULT_REQUEST_TIMEOUT_MS }),
+		);
+		expect(DEFAULT_REQUEST_TIMEOUT_MS).toBeLessThan(50_000);
+	});
+
 	it("resolves Result.data instead of AxiosResponse", async () => {
 		const client = new APIClient("/");
 		mockInstance.instance.request.mockResolvedValue(

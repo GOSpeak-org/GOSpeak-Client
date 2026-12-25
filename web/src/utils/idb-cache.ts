@@ -11,7 +11,7 @@ import {
 	requestToPromise,
 	transactionDone,
 	withIndexedDB,
-} from "./idb";
+} from "@gospeak/diagnostics/idb";
 
 const DB_NAME = "gospeak_chat";
 // v2：messages 增加 (conversation_id, timestamp) 复合索引，修 getCursor 按主键取「最新」的错误排序

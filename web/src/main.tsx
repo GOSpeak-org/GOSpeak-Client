@@ -7,12 +7,14 @@ import { AppLoadingSpinner } from "@/components/common/Skeletons";
 import { installAudioUnlock } from "@gospeak/voice";
 import { initBackground } from "@/stores/backgroundStore";
 import { initTheme } from "@/stores/themeStore";
-import { BUILD_TARGET } from "@gospeak/desktop";
+import { BUILD_TARGET } from "@gospeak/platform";
 import { setApiErrorNotifier } from "@gospeak/api-client";
-import { installClientLog } from "@/utils/clientLog";
-import { installDesktopLogSink } from "@/utils/clientLogDesktop";
-import { installFatalWatcher } from "@/utils/clientLogFatal";
-import { installGlobalErrorHandlers } from "@/utils/errorReport";
+import {
+	installClientLog,
+	installDesktopLogSink,
+	installFatalWatcher,
+	installGlobalErrorHandlers,
+} from "@gospeak/diagnostics";
 import { toastErrorOnce } from "@/utils/toast";
 import { loadPublicBaseUrl } from "@/utils/publicBaseUrl";
 import i18n, { initLocale, useTranslation } from "@gospeak/i18n";

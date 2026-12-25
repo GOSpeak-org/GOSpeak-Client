@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import net from "node:net";
 import { visualizer } from "rollup-plugin-visualizer";
-import { createBuildDefines } from "./scripts/build-defines.mjs";
+import { createBuildDefines } from "../scripts/build-defines.mjs";
 import { themeBootstrapScript } from "./src/utils/themeBootstrap";
 
 function findAvailablePort(startPort: number): Promise<number> {
@@ -31,7 +31,7 @@ export default defineConfig(async ({ mode }) => {
   const isProduction = mode === "production";
   const devtoolsPort = isProduction ? 42069 : await findAvailablePort(42069);
 
-  // 条件编译常量由 scripts/build-defines.mjs 统一生成（SSOT）：
+  // 条件编译常量由 client/scripts/build-defines.mjs 统一生成（SSOT）：
   // GOSPEAK_TARGET 决定 web / desktop / mobile；仅 mobile 区分 iOS / Android，
   // 未设置平台时默认 android，iOS 构建里 __GOSPEAK_IOS__ 守卫的 UI 块会被摇树剔除。
   const define = createBuildDefines(process.env);

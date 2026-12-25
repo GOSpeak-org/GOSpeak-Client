@@ -28,6 +28,8 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"sync"
+
+	"gospeak/proxyrules"
 )
 
 //go:embed all:webui/dist
@@ -72,21 +74,39 @@ type proxyServer struct {
 	allowedWorkerHosts func() []string
 }
 
-// handler wires the loopback routes: proxied API/WS prefixes first, static
-// frontend last (it owns "/" and the SPA fallback).
+// handler wires the loopback routes: health first, then the shared proxy path
+// rules (see proxyrules), and the static frontend last (it owns "/" and the SPA
+// fallback).
 func (s *proxyServer) handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/api/v1/", s.handleProxied)
-	mux.HandleFunc("/uploads/", s.handleProxied)
-	// LiveKit 信令同源反代：后端下发的 serverUrl 是 ws://127.0.0.1:<port>/livekit，
-	// 由这里转给用户配置的后端（后端再转发到内部 LiveKit）。
-	mux.HandleFunc("/livekit/", s.handleProxied)
-	// Signal socket (page resolves ws://127.0.0.1:<port>/ws as same origin).
-	mux.HandleFunc("/ws", s.handleProxied)
-	// SFU / signaling worker nodes reached through us with the session cookie.
-	mux.HandleFunc("/wsworker", s.handleWorker)
 	// Liveness only: answered by this process without touching the backend.
 	mux.HandleFunc("/healthz", s.handleHealthz)
-	mux.HandleFunc("/", s.serveDist)
+	mux.HandleFunc("/", s.route)
 	return mux
+}
+
+// route classifies a request with the shared desktop proxy path predicates.
+// Prefix routes and the exact /ws and /wsworker routes go upstream; everything
+// else is served from the embedded frontend.
+func (s *proxyServer) route(w http.ResponseWriter, r *http.Request) {
+	path := r.URL.Path
+	if proxyrules.IsProxyPath(path) {
+		if proxyrules.IsWorkerPath(path) {
+			s.handleWorker(w, r)
+		} else {
+			s.handleProxied(w, r)
+		}
+		return
+	}
+	// The mux used to own subtree-root redirects (/api/v1 -> /api/v1/). Keep
+	// them for the shared prefix routes now that the catch-all dispatches.
+	if proxyrules.IsProxyPath(path + "/") {
+		target := path + "/"
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, target, http.StatusTemporaryRedirect)
+		return
+	}
+	s.serveDist(w, r)
 }

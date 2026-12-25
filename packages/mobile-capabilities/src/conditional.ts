@@ -1,7 +1,7 @@
-import { MOBILE_BUILD } from "@gospeak/platform";
+import { MOBILE_BUILD } from "@gospeak/platform-core";
 
 /**
- * 构建期常量与 BuildTarget 类型的唯一事实源是 @gospeak/platform，这里只做
+ * 构建期常量与 BuildTarget 类型的唯一事实源是 @gospeak/platform-core，这里只做
  * re-export，保持 @gospeak/mobile-capabilities 既有 API 不变。
  *
  * 运行时检测 isCapacitor() 兜底「Web 构建被原生壳打开」的 dev 场景；
@@ -12,8 +12,8 @@ export {
 	DESKTOP_BUILD,
 	MOBILE_BUILD,
 	WEB_BUILD,
-} from "@gospeak/platform";
-export type { BuildTarget } from "@gospeak/platform";
+} from "@gospeak/platform-core";
+export type { BuildTarget } from "@gospeak/platform-core";
 
 interface CapacitorGlobal {
 	Capacitor?: { isNativePlatform?: () => boolean };

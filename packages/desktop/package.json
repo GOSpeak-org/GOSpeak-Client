@@ -22,7 +22,7 @@
 		"format": "biome format --write"
 	},
 	"dependencies": {
-		"@gospeak/platform": "workspace:*",
+		"@gospeak/platform-core": "workspace:*",
 		"mygo-runtime": "0.10.0"
 	},
 	"devDependencies": {

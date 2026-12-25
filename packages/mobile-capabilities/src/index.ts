@@ -57,8 +57,8 @@ export { createLifecycle, isAppState } from "./capabilities/lifecycle";
 export type { AppState, Lifecycle } from "./capabilities/lifecycle";
 
 export { createLocalNotification } from "./capabilities/local-notification";
-export { SERVER_BASE_URL_KEY } from "@gospeak/platform";
-export type { ServerConfig } from "@gospeak/platform";
+export { SERVER_BASE_URL_KEY } from "@gospeak/platform-core";
+export type { ServerConfig } from "@gospeak/platform-core";
 export { createServerConfig } from "./capabilities/server";
 export type {
 	LocalNotification,

@@ -15,7 +15,7 @@ export default function MemberItemButton({
 	return (
 		<button
 			type="button"
-			className="hover:bg-muted flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-4 py-1 text-sm transition-colors"
+			className="hover:bg-muted flex min-h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-xs transition-colors"
 			onClick={(e) => {
 				const rect = e.currentTarget.getBoundingClientRect();
 				const x = e.detail === 0 ? rect.right : e.clientX;
@@ -25,8 +25,8 @@ export default function MemberItemButton({
 		>
 			<span className="relative shrink-0">
 				<Avatar
-					className="size-6"
-					textClass="text-xs"
+					className="size-5"
+					textClass="text-2xs"
 					src={member.avatar}
 					name={name}
 				/>

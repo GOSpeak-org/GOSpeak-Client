@@ -26,7 +26,8 @@ vi.mock("@gospeak/voice", () => ({
 	resumeAudio: m.resumeAudio,
 }));
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => true,
 	createMobile: () => ({
 		audioSession: { activate: m.activate, deactivate: m.deactivate },

@@ -1,13 +1,15 @@
 # GOSpeak Client Release —— 三端独立发布（web / desktop / mobile）。
 #
-# 触发方式（三选一，互不干扰）：
-#   workflow_dispatch   version=1.4.0-rc.1（默认 components=all：三条产物线全部构建发布）
-#   workflow_call       tag=<gospeak-<component>-v<version>>（version-bump.yml 调用）
-#   push tag            gospeak-web-v* / gospeak-desktop-v* / gospeak-mobile-v*
+# 唯一触发：根仓 GOSpeak/.github/workflows/version-bump.yml 通过 workflow_call 调用
+# （每端一次，tag + source_sha）。子仓不再有独立 push tag / workflow_dispatch 发版入口。
 #
-# 每个端点只发布到**自己的** Release；资产名由 scripts/release-naming.mjs 派生；
+# 跨仓调用时 github context 属于调用方（根仓）；子仓 checkout 用 repository +
+# source_sha + RELEASE_TOKEN，gh release 用 GH_REPO=GOSpeak-org/GOSpeak-Client +
+# GH_TOKEN=RELEASE_TOKEN。GITHUB_TOKEN 只能读调用方根仓，不能写本子仓。
+#
+# 每个端点只发布到**自己的** Release；资产名由根仓 scripts/release/release-naming.mjs 派生；
 # 每个 Release 末尾补 SHASUMS-<tag>.txt（同时发一份 SHA256SUMS-<tag>.txt 兼容仓内旧命名）。
-# tag 不存在时指向本次 release HEAD；已存在但不指向 HEAD 时重指向（rc 阶段允许）。
+# 子仓 tag 由本 workflow 用 RELEASE_TOKEN 创建；已存在但不指向 source_sha 时重指向（force 重发）。
 #
 # 产物线与命名：
 #   web      gospeak-web-v<ver>-dist.tar.gz                        （web/dist）
@@ -16,38 +18,43 @@
 name: Release
 
 on:
-  push:
-    tags: ["gospeak-web-v*", "gospeak-desktop-v*", "gospeak-mobile-v*"]
   workflow_call:
     inputs:
       tag:
         description: "要发布的 tag（gospeak-<component>-v<version>）"
         required: true
         type: string
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "发布版本号（例：1.4.0-rc.1）"
+      source_sha:
+        description: "根仓该组件 release tag 的 commit 里 client submodule gitlink 指向的 commit"
         required: true
-        default: "1.4.0-rc.1"
         type: string
-      components:
-        description: "发布范围：all | web | desktop | mobile"
+    secrets:
+      RELEASE_TOKEN:
+        description: "根仓 fine-grained PAT：GOSpeak-Client Contents Read and write"
+        required: true
+      ANDROID_KEYSTORE_BASE64:
         required: false
-        default: "all"
-        type: string
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 permissions:
   contents: read
 
+env:
+  GH_REPO: GOSpeak-org/GOSpeak-Client
+
 concurrency:
-  group: release-${{ inputs.version || inputs.tag || github.ref_name }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   # ── 版本 / tag / Release 前置 ─────────────────────────────────────────────
   # 一处解析版本，三端共用：tag、Release、资产名不会各说各话。
-  # 同时校验 .github/versions/<component>.yaml 的声明版本，避免发错版本。
+  # 同时校验根仓 .github/versions/<component>.yaml 的声明版本，避免发错版本。
   meta:
     name: Resolve version, tags and releases
     runs-on: ubuntu-latest
@@ -64,76 +71,60 @@ jobs:
       build_desktop: ${{ steps.resolve.outputs.build_desktop }}
       build_mobile: ${{ steps.resolve.outputs.build_mobile }}
     steps:
+      - name: Require RELEASE_TOKEN
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "${RELEASE_TOKEN:-}" ]; then
+            echo "::error::缺少根仓 secret RELEASE_TOKEN（GOSpeak-Client Contents Read and write）"
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
+          repository: GOSpeak-org/GOSpeak-Client
+          ref: ${{ inputs.source_sha }}
+          token: ${{ secrets.RELEASE_TOKEN }}
           fetch-depth: 0
+
+      - name: Checkout root version truth and release scripts
+        # 根仓 release 分支是唯一版本声明；子仓只读复用，不修改根仓。
+        uses: actions/checkout@v7
+        with:
+          repository: GOSpeak-org/GOSpeak
+          ref: release
+          path: .gospeak-root
+          sparse-checkout: |
+            .github/versions
+            scripts/release
+          sparse-checkout-cone-mode: true
 
       - name: Resolve version, tags and releases
         id: resolve
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          INPUT_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           INPUT_TAG: ${{ inputs.tag }}
-          INPUT_COMPONENTS: ${{ inputs.components }}
-          EVENT_REF_NAME: ${{ github.ref_name }}
-          EVENT_REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
+          git fetch --tags origin
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           sha="$(git rev-parse HEAD)"
-          version=""
-          component=""
+          parsed="$(node .gospeak-root/scripts/release/release-naming.mjs parse "$INPUT_TAG")"
+          component="${parsed%% *}"
+          version="${parsed##* }"
 
-          if [ -n "${INPUT_TAG:-}" ]; then
-            parsed="$(node scripts/release-naming.mjs parse "$INPUT_TAG")"
-            component="${parsed%% *}"
-            version="${parsed##* }"
-          elif [ "${EVENT_REF_TYPE:-}" = "tag" ]; then
-            parsed="$(node scripts/release-naming.mjs parse "$EVENT_REF_NAME")"
-            component="${parsed%% *}"
-            version="${parsed##* }"
-          else
-            version="${INPUT_VERSION:-}"
-            if [ -z "$version" ]; then
-              echo "::error::workflow_dispatch 需要 version 输入（例：1.4.0-rc.1）"
-              exit 1
-            fi
+          case "$component" in
+            web|desktop|mobile) ;;
+            *) echo "::error::tag $INPUT_TAG 不是 client 组件 tag"; exit 1 ;;
+          esac
+
+          # 根仓 .github/versions/<component>.yaml 是唯一版本声明，发布前必须与输入一致。
+          declared="$(awk '/^version:/{print $2; exit}' ".gospeak-root/.github/versions/$component.yaml" | tr -d '"')"
+          if [ "$declared" != "$version" ]; then
+            echo "::error::根仓 .github/versions/$component.yaml 声明 ${declared}，与本次发布版本 ${version} 不一致"
+            exit 1
           fi
-
-          want="${INPUT_COMPONENTS:-all}"
-
-          wants() {
-            local c="$1"
-            if [ -n "$component" ]; then
-              [ "$c" = "$component" ]
-              return $?
-            fi
-            if [ "$want" = "all" ] || [ "$want" = "$c" ]; then
-              return 0
-            fi
-            return 1
-          }
-
-          # .github/versions/<component>.yaml 是版本单一事实源，发布前必须与输入一致。
-          declared_version() {
-            awk '/^version:/{print $2; exit}' ".github/versions/$1.yaml" | tr -d '"'
-          }
-
-          for c in web desktop mobile; do
-            if ! wants "$c"; then continue; fi
-            declared="$(declared_version "$c")"
-            if [ "$declared" != "$version" ]; then
-              echo "::error::.github/versions/$c.yaml 声明 ${declared}，与本次发布版本 ${version} 不一致"
-              exit 1
-            fi
-          done
-
-          # 版本一致性门禁：派生副本（web/desktop/mobile 的 package.json、
-          # Android build.gradle、iOS project.pbxproj）必须与声明版本一致。
-          # 放在 publish() 之前：漂移时不会创建或重指向任何 tag。
-          node scripts/check-version.mjs .
 
           # 版本号带 -rc 也按正式 Release 发布（不标 pre-release），
           # 统一 --latest：每次发布都让本仓 Latest 指向刚发的这端。
@@ -141,15 +132,15 @@ jobs:
             echo "--latest"
           }
 
-          # 打 tag（不存在则创建；已存在但不指向本次 release HEAD 则重指向），
+          # 打 tag（不存在则创建；已存在但不指向本次 source_sha 则重指向），
           # 并确保 Release 已创建。资产由各构建 job 自行上传。
           publish() {
-            local c="$1" tag at
-            tag="$(node scripts/release-naming.mjs tag "$c" "$version")"
+            local tag at
+            tag="$(node .gospeak-root/scripts/release/release-naming.mjs tag "$component" "$version")"
             if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
               at="$(git rev-parse "refs/tags/$tag^{commit}")"
               if [ "$at" != "$sha" ]; then
-                echo "::notice::tag $tag 指向 ${at}，重指向本次 release HEAD $sha" >&2
+                echo "::notice::tag $tag 指向 ${at}，重指向本次 source_sha $sha" >&2
                 git tag -f "$tag" "$sha" >&2
                 git push --force origin "refs/tags/$tag" >&2
               fi
@@ -167,21 +158,25 @@ jobs:
             printf '%s' "$tag"
           }
 
-          for c in web desktop mobile; do
-            if wants "$c"; then
-              tag="$(publish "$c")"
-              echo "::notice::$c -> $tag"
-              echo "${c}_tag=$tag" >> "$GITHUB_OUTPUT"
-              echo "build_${c}=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "${c}_tag=" >> "$GITHUB_OUTPUT"
-              echo "build_${c}=false" >> "$GITHUB_OUTPUT"
-            fi
-          done
+          tag="$(publish)"
+          case "$component" in
+            web)
+              echo "web_tag=$tag" >> "$GITHUB_OUTPUT"; echo "build_web=true" >> "$GITHUB_OUTPUT"
+              echo "desktop_tag=" >> "$GITHUB_OUTPUT"; echo "build_desktop=false" >> "$GITHUB_OUTPUT"
+              echo "mobile_tag=" >> "$GITHUB_OUTPUT"; echo "build_mobile=false" >> "$GITHUB_OUTPUT" ;;
+            desktop)
+              echo "web_tag=" >> "$GITHUB_OUTPUT"; echo "build_web=false" >> "$GITHUB_OUTPUT"
+              echo "desktop_tag=$tag" >> "$GITHUB_OUTPUT"; echo "build_desktop=true" >> "$GITHUB_OUTPUT"
+              echo "mobile_tag=" >> "$GITHUB_OUTPUT"; echo "build_mobile=false" >> "$GITHUB_OUTPUT" ;;
+            mobile)
+              echo "web_tag=" >> "$GITHUB_OUTPUT"; echo "build_web=false" >> "$GITHUB_OUTPUT"
+              echo "desktop_tag=" >> "$GITHUB_OUTPUT"; echo "build_desktop=false" >> "$GITHUB_OUTPUT"
+              echo "mobile_tag=$tag" >> "$GITHUB_OUTPUT"; echo "build_mobile=true" >> "$GITHUB_OUTPUT" ;;
+          esac
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "::notice::version=$version sha=$sha"
+          echo "::notice::component=$component version=$version sha=$sha"
 
   # ── 1) Web dist ───────────────────────────────────────────────────────────
   web:
@@ -195,7 +190,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          repository: GOSpeak-org/GOSpeak-Client
           ref: ${{ needs.meta.outputs.sha }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
@@ -218,7 +216,7 @@ jobs:
           ls -lh "$asset"
       - name: Upload to release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TAG: ${{ needs.meta.outputs.web_tag }}
         run: |
           set -euo pipefail
@@ -269,7 +267,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          repository: GOSpeak-org/GOSpeak-Client
           ref: ${{ needs.meta.outputs.sha }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
@@ -382,7 +383,7 @@ jobs:
           ls -lh "$dest"
       - name: Upload installers to release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TAG: ${{ needs.meta.outputs.desktop_tag }}
         run: |
           set -euo pipefail
@@ -408,7 +409,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          repository: GOSpeak-org/GOSpeak-Client
           ref: ${{ needs.meta.outputs.sha }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
@@ -495,7 +499,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon --stacktrace
       - name: Publish APK to release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TAG: ${{ needs.meta.outputs.mobile_tag }}
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
@@ -526,10 +530,14 @@ jobs:
     steps:
       # gh 需要 git 上下文才能定位仓库；缺 checkout 时 release view 会全部报"不存在"。
       - uses: actions/checkout@v7
+        with:
+          repository: GOSpeak-org/GOSpeak-Client
+          ref: ${{ needs.meta.outputs.sha }}
+          token: ${{ secrets.RELEASE_TOKEN }}
+          fetch-depth: 0
       - name: Write and upload SHASUMS
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           WEB_TAG: ${{ needs.meta.outputs.web_tag }}
           DESKTOP_TAG: ${{ needs.meta.outputs.desktop_tag }}
           MOBILE_TAG: ${{ needs.meta.outputs.mobile_tag }}

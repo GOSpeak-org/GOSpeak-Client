@@ -1,8 +1,8 @@
-import { DESKTOP_BUILD } from "@gospeak/platform";
+import { DESKTOP_BUILD } from "@gospeak/platform-core";
 import { isDesktop } from "./runtime";
 
 /**
- * 构建期常量与 BuildTarget 类型的唯一事实源是 @gospeak/platform，这里只做
+ * 构建期常量与 BuildTarget 类型的唯一事实源是 @gospeak/platform-core，这里只做
  * re-export，保证 web/src/main.tsx 等既有调用方无需改 import 路径。
  *
  * 编译期常量由打包器 define 注入字面量，在调用处写 if 即可常量折叠；
@@ -13,8 +13,8 @@ export {
 	DESKTOP_BUILD,
 	MOBILE_BUILD,
 	WEB_BUILD,
-} from "@gospeak/platform";
-export type { BuildTarget } from "@gospeak/platform";
+} from "@gospeak/platform-core";
+export type { BuildTarget } from "@gospeak/platform-core";
 
 /**
  * 综合判断当前是否处于桌面环境：桌面构建恒 true（打包后折叠）；

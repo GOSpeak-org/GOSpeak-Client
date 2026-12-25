@@ -1,5 +1,4 @@
-import { normalizeBaseUrl } from "@gospeak/desktop";
-import { serverConfigForPlatform } from "./serverConfigForPlatform";
+import { createServerConfig, normalizeBaseUrl } from "@gospeak/platform";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -20,7 +19,7 @@ const listeners = new Set<() => void>();
 /** 同步读取当前平台的本地镜像（移动端走原生能力，其余走 desktop 实现）。 */
 function readMirrorBaseUrl(): string {
 	try {
-		return serverConfigForPlatform().getBaseUrlSync();
+		return createServerConfig().getBaseUrlSync();
 	} catch {
 		return "";
 	}
@@ -41,7 +40,7 @@ export function publicBaseUrl(): string {
  */
 export async function loadPublicBaseUrl(): Promise<void> {
 	try {
-		const url = await serverConfigForPlatform().getBaseUrl();
+		const url = await createServerConfig().getBaseUrl();
 		const next = typeof url === "string" ? url.trim() : "";
 		if (next === cachedBaseUrl) return;
 		cachedBaseUrl = next;

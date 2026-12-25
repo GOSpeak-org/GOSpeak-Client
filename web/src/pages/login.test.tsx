@@ -39,8 +39,6 @@ vi.mock("@/stores/userStore", () => ({
 		}),
 	},
 }));
-vi.mock("@gospeak/desktop", () => ({ inDesktop: () => false }));
-vi.mock("@gospeak/mobile-capabilities", () => ({ inMobile: () => false }));
 vi.mock("@/hooks/useAuthParallax", () => ({
 	depth: () => ({}),
 	useAuthParallax: () => {},
@@ -54,10 +52,14 @@ vi.mock("@/pages/login/components/ForgotPasswordModal", () => ({
 vi.mock("@/pages/login/components/loginSuccessToast", () => ({
 	showLoginSuccessToast: vi.fn(),
 }));
-vi.mock("@/utils/serverConfigForPlatform", () => ({
-	serverConfigForPlatform: () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
+	inDesktop: () => false,
+	inMobile: () => false,
+	createServerConfig: () => ({
 		getBaseUrlSync: () => "",
 		getBaseUrl: async () => "",
+		setBaseUrl: async () => {},
 	}),
 }));
 

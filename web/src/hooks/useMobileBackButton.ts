@@ -1,4 +1,4 @@
-import { createBackButton, inMobile } from "@gospeak/mobile-capabilities";
+import { createBackButton, inMobile } from "@gospeak/platform";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 

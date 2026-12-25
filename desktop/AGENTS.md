@@ -78,5 +78,5 @@ pnpm --filter @gospeak/desktop-app build   # mygo build（打包）
 
 - `mygo.ts` 由 `mygo generate` 生成且被 gitignore，**不要手改或提交**。
 - 绑定方法与 `packages/desktop` 的命令字符串必须逐字一致，`scripts/check-desktop-commands.mjs` 会拦。
-- 版本号与 `.github/versions/desktop.yaml` 同步（release CI 用 ldflags 覆盖）。
+- 版本号与根仓 `.github/versions/desktop.yaml` 同步（release CI 用 ldflags 覆盖）。
 - 新增能力记得同时补 `packages/desktop/src/capabilities/` 的 fallback。

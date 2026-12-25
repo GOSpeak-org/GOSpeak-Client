@@ -20,7 +20,8 @@ const mocks = vi.hoisted(() => ({
 	canManage: false,
 }));
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => mocks.inMobile,
 }));
 vi.mock("@gospeak/components", () => ({
@@ -198,13 +199,13 @@ describe("RoomItem / 移动端触控适配", () => {
 	it("保留原有 count/limit 人数展示（不改动信息语义）", () => {
 		renderRoom({ count: 0, limit: 0 });
 
-		expect(screen.getByText("0/0")).toBeTruthy();
+		expect(screen.getByText("0 / 0")).toBeTruthy();
 	});
 
 	it("有人数时照常显示 count/limit", () => {
 		renderRoom({ count: 2, limit: 10 });
 
-		expect(screen.getByText("2/10")).toBeTruthy();
+		expect(screen.getByText("2 / 10")).toBeTruthy();
 	});
 
 	it("文字房间不显示任何人数标注", () => {
@@ -212,7 +213,7 @@ describe("RoomItem / 移动端触控适配", () => {
 
 		expect(screen.getByText("大厅")).toBeTruthy();
 		expect(screen.queryByText("3 人")).toBeNull();
-		expect(screen.queryByText("3/12")).toBeNull();
+		expect(screen.queryByText("3 / 12")).toBeNull();
 	});
 
 	it("主行只在移动端放大到 44px 触控目标，且不再渲染更多操作按钮", () => {
@@ -222,5 +223,42 @@ describe("RoomItem / 移动端触控适配", () => {
 		// 桌面保持紧凑行高，触控放大用 max-md 限定，不能撑高桌面列表
 		expect(buttons[0].className).toContain("max-md:min-h-11");
 		expect(container.querySelector('button[aria-label="更多操作"]')).toBeNull();
+	});
+});
+
+describe("RoomItem / 频道行样式", () => {
+	it("当前房间：accent 实底 + 反色图标块（契合主题）", () => {
+		const { container } = render(
+			<RoomItem
+				room={baseRoom}
+				isActive
+				selectedMember={null}
+				onSelectMember={() => {}}
+				onCloseMember={() => {}}
+				onEditRoom={() => {}}
+				onDeleteRoom={() => {}}
+			/>,
+		);
+		const button = container.querySelector("button") as HTMLElement;
+		expect(button.className.split(/\s+/)).toContain("bg-accent");
+		expect(button.className).toContain("text-accent-foreground");
+		const name = screen.getByText("大厅");
+		expect(name.className).toContain("font-semibold");
+		// 名称前一个元素是 28px 图标块（选中时反色）
+		const tile = name.previousElementSibling as HTMLElement;
+		expect(tile.className.split(/\s+/)).toContain("text-accent");
+		expect(tile.className.split(/\s+/)).toContain("bg-accent-foreground");
+		expect(tile.className).toContain("size-7");
+	});
+
+	it("未选中的房间：图标块用 bg-muted，无主色左条", () => {
+		const { container } = renderRoom();
+		const button = container.querySelector("button") as HTMLElement;
+		expect(button.className.split(/\s+/)).not.toContain("bg-accent");
+		expect(container.querySelector(".bg-accent-foreground")).toBeNull();
+		const name = screen.getByText("大厅");
+		const tile = name.previousElementSibling as HTMLElement;
+		expect(tile.className.split(/\s+/)).toContain("bg-muted");
+		expect(tile.className).toContain("size-7");
 	});
 });

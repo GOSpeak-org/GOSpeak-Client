@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	type ErrorReportPayload,
 	registerErrorReporter,
-} from "@/utils/errorReport";
+} from "@gospeak/diagnostics";
 import { ErrorBoundary, RouteErrorComponent } from "./errorBoundary";
 
 let shouldThrow = true;

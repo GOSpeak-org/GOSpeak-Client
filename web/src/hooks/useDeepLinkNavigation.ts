@@ -1,8 +1,13 @@
-import { getInitialDeepLink, onDeepLink } from "@gospeak/desktop";
-import { createDeepLink } from "@gospeak/mobile-capabilities";
+import {
+	DESKTOP_BUILD,
+	MOBILE_BUILD,
+	createDeepLink,
+	getInitialDeepLink,
+	onDeepLink,
+} from "@gospeak/platform";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { reportError } from "@/utils/errorReport";
+import { reportError } from "@gospeak/diagnostics";
 import { isSameOriginRedirect } from "@/utils/redirect";
 
 interface PathNavigator {
@@ -76,7 +81,7 @@ export function useDeepLinkNavigation() {
 		const go = (target: unknown) => navigateByPath(router, target);
 		const unsubscribers: (() => void)[] = [];
 
-		if (__GOSPEAK_DESKTOP__) {
+		if (DESKTOP_BUILD) {
 			unsubscribers.push(
 				bindDeepLinkSource(
 					{ onLink: onDeepLink, initial: getInitialDeepLink },
@@ -92,7 +97,7 @@ export function useDeepLinkNavigation() {
 			);
 		}
 
-		if (__GOSPEAK_MOBILE__) {
+		if (MOBILE_BUILD) {
 			const deepLink = createDeepLink();
 			unsubscribers.push(
 				bindDeepLinkSource(

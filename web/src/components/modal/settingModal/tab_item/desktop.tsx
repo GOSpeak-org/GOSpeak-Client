@@ -10,13 +10,13 @@ import type {
 	CloseAction,
 	OverlayConfig,
 	OverlayPolicy,
-} from "@gospeak/desktop";
+} from "@gospeak/platform";
 import { Field, Page, Section, Toggle } from "./shared";
-import { createBrowser } from "@gospeak/desktop";
+import { createBrowser } from "@gospeak/platform";
 import { HotkeyCapture } from "./HotkeyCapture";
 import { OverlayPreview } from "./OverlayPreview";
 import ServerUrlField from "@/components/common/serverUrlField";
-import { createDesktop } from "@gospeak/desktop";
+import { createDesktop } from "@gospeak/platform";
 import { useEffect, useState } from "react";
 import type { SettingTabConfig } from "./types";
 import { t } from "@gospeak/i18n";

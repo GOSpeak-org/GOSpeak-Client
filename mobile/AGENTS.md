@@ -27,12 +27,12 @@ pnpm --filter @gospeak/mobile run:android   # 同步后跑 Android
 
 ## 共享反代规则层（proxyrules）
 
-移动端与桌面端的本地反代判定（服务器地址校验、Set-Cookie 重写、worker 可信来源、host:port 归一）只有一份实现：`proxyrules`（module `gospeak/proxyrules`，纯 Go，五个导出函数，无 CGO / 平台依赖）。
+移动端与桌面端的本地反代判定（服务器地址校验、Set-Cookie 重写、worker 可信来源、host:port 归一、代理路径白名单）只有一份实现：`proxyrules`（module `gospeak/proxyrules`，纯 Go，无 CGO / 平台依赖）。路径白名单与端口段均由 proxyrules 提供：桌面用精确式 `IsProxyPath` / `IsWorkerPath`，移动端用 exact-or-child 的 `IsProxyPathOrChild` / `IsWorkerPathOrChild`；桌面端口段为 `DesktopProxyPortFirst/Last`（47000-47099），移动端为 `MobileProxyPortFirst/Last`（47900-47919）。各端不再硬编码这些规则。
 
 - 桌面宿主直接 `import "gospeak/proxyrules"`（`desktop/go.mod` 用 `replace` 指向本地目录）。
 - 移动端经 `gomobile bind` 产出的 AAR / XCFramework 调用，**原生调用点已接入**，内联等价实现已删除：
-  - Android：`LocalProxyServer` 调 `proxyrules.Proxyrules.{validateBaseURL,isTrustedWorker,rewriteSetCookie}`，AAR 由 `app/build.gradle` 以 `flatDir` 依赖 `../../build/proxyrules`。
-  - iOS：`LocalProxyServer` 调 `ProxyrulesIsTrustedWorker` / `ProxyrulesRewriteSetCookie`，`ServerConfigPlugin` 调 `ProxyrulesValidateBaseURL`（经 `App/Proxyrules-Bridging-Header.h`）。
+  - Android：`LocalProxyServer` 调 `mobileProxyPortFirst/mobileProxyPortLast`，`ProxyHttpParser` 调 `validateBaseURL/isProxyPathOrChild`，`WebSocketForwarder` 调 `isTrustedWorker/isWorkerPathOrChild`，`ProxyResponses` 调 `rewriteSetCookie`；AAR 由 `app/build.gradle` 以 `flatDir` 依赖 `../../build/proxyrules`。
+  - iOS：`LocalProxyServer` 调 `ProxyrulesIsTrustedWorker` / `ProxyrulesRewriteSetCookie` / `ProxyrulesIsProxyPathOrChild` / `ProxyrulesIsWorkerPathOrChild` / `ProxyrulesMobileProxyPortFirst` / `ProxyrulesMobileProxyPortLast`，`ServerConfigPlugin` 调 `ProxyrulesValidateBaseURL`（经 `App/Proxyrules-Bridging-Header.h`）。
 - **构建前必须先产出绑定产物**：`pnpm --filter @gospeak/mobile sync`（或 `sync:ios` / `sync:android`）已把 `bind:rules` 串进链路。缺产物时 Gradle 与 Xcode 会以明确信息让你去跑 bind，而不是报 "package proxyrules does not exist"。
 
 ### 工具链与版本锁定
@@ -58,10 +58,10 @@ node scripts/mobile-bind-proxyrules.mjs --target=all   # 默认 all；另有 and
 ```
 
 - 产物目录 `mobile/build/proxyrules/`，已被根 `.gitignore` 的 `build/` 覆盖，不入库。
-- `gobind`（`-lang=objc` / `-lang=java`）**不需要 Xcode / Android SDK**，是任何机器都能跑的门禁：脚本解析生成的 `Proxyrules.objc.h` 与 `Proxyrules.java`，断言五个导出函数都在，并拒绝任何 `// skipped function ...` 行——gobind 遇到不支持的签名会静默跳过函数且仍 exit 0，只看退出码等于没门禁。
+- `gobind`（`-lang=objc` / `-lang=java`）**不需要 Xcode / Android SDK**，是任何机器都能跑的门禁：脚本解析生成的 `Proxyrules.objc.h` 与 `Proxyrules.java`，断言 `EXPORTED_FUNCTIONS` 中全部导出函数都在，并拒绝任何 `// skipped function ...` 行——gobind 遇到不支持的签名会静默跳过函数且仍 exit 0，只看退出码等于没门禁。
 - `gomobile bind` 缺 Xcode / Android SDK / NDK / JDK 时脚本以 **exit 0** 退出并打印下一步（已知且已文档化的降级）；绑定真的坏了才 exit 1。
 - **本机现状**：`xcode-select -p` 仍指向 CommandLineTools（无 Xcode），且无 Android SDK/NDK/JDK，因此本地只能验证 gobind；Android AAR 由 release.yml 的 mobile job 产出，iOS XCFramework 目前无 CI，需发布前人工构建。
-- **CI 现状**：移动端 Android 由 `.github/workflows/release.yml` 的 `mobile` job（`ubuntu-latest`）构建，没有独立的移动端 workflow。触发方式：`version-bump.yml` 在 `.github/versions/mobile.yaml` 版本变化时打 `gospeak-mobile-v*` tag，并通过 `workflow_call` 调用 release.yml（正式发布到该 tag 的 Release）；`gospeak-mobile-v*` tag push；或手动 dispatch release.yml（`components=mobile`）。push / PR 只跑 CI 的 lint/typecheck/测试与版本门禁，不构建 Android 原生包。**iOS 当前无 CI**：改 `mobile/ios/` 或 `App.xcodeproj` 不会被 CI 拦住，只能靠本地 `swiftc -typecheck` 与 release 前的人工验证。
+- **CI 现状**：移动端 Android 由 `.github/workflows/release.yml` 的 `mobile` job（`ubuntu-latest`）构建。**唯一触发**是根仓 `GOSpeak/.github/workflows/version-bump.yml` 通过跨仓 `workflow_call` 按组件调用（tag + 根 submodule gitlink 的 `source_sha` + 根仓 secrets）；本仓 `release.yml` 已无 `push.tags` / `workflow_dispatch` 入口。push / PR 只跑 CI 的 lint/typecheck/测试与版本门禁，不构建 Android 原生包。**iOS 当前无 CI**：改 `mobile/ios/` 或 `App.xcodeproj` 不会被 CI 拦住，只能靠本地 `swiftc -typecheck` 与 release 前的人工验证。
 
 ### Android 正式签名
 
@@ -74,13 +74,13 @@ node scripts/mobile-bind-proxyrules.mjs --target=all   # 默认 all；另有 and
 | `ANDROID_KEY_ALIAS` | 密钥别名 |
 | `ANDROID_KEY_PASSWORD` | 密钥密码 |
 
-GitHub Actions 需配置 4 个 secrets：`ANDROID_KEYSTORE_BASE64`（keystore 的 base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。本地构建 `assembleRelease` 时手动导出上表 4 个环境变量；keystore 与明文密钥不得入库。
+根仓 GitHub Actions 需配置 4 个 secrets（跨仓 reusable workflow 只能读调用方的 secrets）：`ANDROID_KEYSTORE_BASE64`（keystore 的 base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。本地构建 `assembleRelease` 时手动导出上表 4 个环境变量；keystore 与明文密钥不得入库。
 
 ## 约束
 
 - 原生插件方法名与 `@gospeak/mobile-capabilities` 的 `pluginMethod()` 必须逐字一致，`scripts/check-mobile-bridge.mjs` 会拦。
-- 版本门禁：`node scripts/check-version.mjs .` 由 `.github/workflows/ci.yml`（PR）与 `release.yml` 的 `meta` job（打 tag 前）调用；`.github/versions/mobile.yaml` 与 `mobile/package.json`、`build.gradle`、`project.pbxproj` 任一处漂移都会失败。
+- 版本门禁：根仓 CI 运行 `node scripts/release/check-version.mjs . "" all`，校验根 `.github/versions/mobile.yaml` 与 `mobile/package.json`、`build.gradle`、`project.pbxproj` 的漂移；客户端 `release.yml` 的 `meta` job 只校验发布 tag 版本与根声明一致（子仓不再有版本 yaml）。
 - 改 `web` 后要重跑对应平台的 `build:mobile:android` / `build:mobile:ios` + `cap sync`，否则真机看到的是旧包。
-- 服务器地址在登录页填：移动端与桌面端一样内置本地反代（Android/iOS 的 `LocalProxyServer`），在 `47900-47919` 内挑选可用端口并持久化，WebView 地址由原生层在启动时注入，始终同源；反代托管前端并转发 `/api/v1`、`/uploads`、`/livekit`、`/ws`、`/wsworker` 到配置的服务器，地址由 `ServerConfig` 插件持久化，切换后原生 reload。
+- 服务器地址在登录页填：移动端与桌面端一样内置本地反代（Android/iOS 的 `LocalProxyServer`），在 proxyrules 定义的移动端端口段（`MobileProxyPortFirst/Last`，当前 `47900-47919`）内挑选可用端口并持久化，WebView 地址由原生层在启动时注入，始终同源；反代路径白名单由 proxyrules 的 `IsProxyPathOrChild` 判定，托管前端并转发 `/api/v1`、`/uploads`、`/livekit`、`/ws`、`/wsworker` 到配置的服务器，地址由 `ServerConfig` 插件持久化，切换后原生 reload。
 - 移动产物在 `web/dist-mobile-android` / `web/dist-mobile-ios`（与 `dist` 平级）：Vite 会清空自己的 outDir，放进 `dist/` 里会被一次 web 构建删掉。
 - 后台音频成立与否由真机 PoC 结论决定，见 `agent_test_logs/` 记录。

@@ -35,9 +35,9 @@ import { EVENTS } from "@gospeak/realtime/events";
 import { useAudioDeviceStore } from "@/stores/audioDeviceStore";
 import {
 	connectWithLock,
-	onRoomKicked,
-	onVoiceSessionRebuild,
-} from "@/socket/lifecycle";
+	useRoomKicked,
+	useVoiceSessionRebuild,
+} from "@/hooks/useConnection";
 import { socketStore, useSocketStore } from "@/stores/socketStore";
 import { useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
@@ -629,28 +629,22 @@ export function useVoiceSession() {
 	}, [abortCurrentJoin, teardownSession]);
 
 	// 被踢时复用手动离开逻辑：abort 进行中 join + teardown 媒体 + 清状态
-	useEffect(() => {
-		const dispose = onRoomKicked(() => {
-			void handleManualLeave();
-		});
-		return dispose;
-	}, [handleManualLeave]);
+	useRoomKicked(() => {
+		void handleManualLeave();
+	});
 
 	// SFU provider 切换的原地重建（providerReload rejoin 路径触发）：
 	// 保持 selectedRoom 意图不清，拆掉旧 provider 的媒体会话并 refetch token，
 	// 走完整 rejoin 在新 provider 上重建；joinSignal 会等 socket 重连完成。
-	useEffect(() => {
-		const dispose = onVoiceSessionRebuild(() => {
-			abortCurrentJoin();
-			const cur = sessionRef.current;
-			const toTeardown = cur?.client ?? activeJoinClientRef.current;
-			if (toTeardown) void teardownClient(toTeardown);
-			activeJoinClientRef.current = null;
-			setSession(null);
-			void tokenQuery.refetch();
-		});
-		return dispose;
-	}, [abortCurrentJoin, teardownClient, tokenQuery]);
+	useVoiceSessionRebuild(() => {
+		abortCurrentJoin();
+		const cur = sessionRef.current;
+		const toTeardown = cur?.client ?? activeJoinClientRef.current;
+		if (toTeardown) void teardownClient(toTeardown);
+		activeJoinClientRef.current = null;
+		setSession(null);
+		void tokenQuery.refetch();
+	});
 
 	return {
 		selectedRoom,

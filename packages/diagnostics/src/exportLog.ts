@@ -13,7 +13,7 @@ import {
 	createClientLog,
 	createServerConfig,
 	inDesktop,
-} from "@gospeak/desktop";
+} from "@gospeak/platform";
 import {
 	buildLogText,
 	downloadText,
@@ -28,8 +28,8 @@ function platformLabel(): string {
 	return `${navigator.platform || "unknown"} / ${navigator.userAgent}`;
 }
 
-/** 汇总当前环境信息，写进报告头。 */
-export async function collectLogContext(): Promise<LogContext> {
+/** 汇总当前环境信息，写进报告头。`version` 由调用方注入，包内不认识构建期常量。 */
+export async function collectLogContext(version: string): Promise<LogContext> {
 	let server = "";
 	try {
 		server = await createServerConfig().getBaseUrl();
@@ -37,7 +37,7 @@ export async function collectLogContext(): Promise<LogContext> {
 		// 桌面宿主不可达时留空
 	}
 	return {
-		version: __APP_VERSION__,
+		version,
 		runtime: inDesktop() ? "desktop" : "web",
 		platform: platformLabel(),
 		server,
@@ -63,8 +63,8 @@ export async function readHostEntries(): Promise<ClientLogEntry[]> {
 	}
 }
 
-/** 生成完整报告文本（不触发下载）。 */
-export async function buildExportText(): Promise<string> {
+/** 生成完整报告文本（不触发下载）。`version` 为调用方注入的构建版本。 */
+export async function buildExportText(version: string): Promise<string> {
 	let clientEntries: ClientLogEntry[] = [];
 	try {
 		clientEntries = await indexedDbSink.all();
@@ -72,15 +72,19 @@ export async function buildExportText(): Promise<string> {
 		// 存储不可用时只导宿主那份
 	}
 	const hostEntries = await readHostEntries();
-	return buildLogText(clientEntries, hostEntries, await collectLogContext());
+	return buildLogText(
+		clientEntries,
+		hostEntries,
+		await collectLogContext(version),
+	);
 }
 
 /**
  * 导出日志文件。返回文件名（桌面端宿主接管下载，这里只报告触发成功）。
- * 抛错时调用方负责展示。
+ * `version` 为调用方注入的构建版本；抛错时调用方负责展示。
  */
-export async function exportLogFile(): Promise<string> {
-	const text = await buildExportText();
+export async function exportLogFile(version: string): Promise<string> {
+	const text = await buildExportText(version);
 	const name = exportFileName();
 	downloadText(text, name);
 	return name;

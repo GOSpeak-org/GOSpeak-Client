@@ -1,4 +1,4 @@
-import { createDesktop } from "@gospeak/desktop";
+import { createDesktop, DESKTOP_BUILD } from "@gospeak/platform";
 import { useEffect } from "react";
 import { useThemeStore } from "@/stores/themeStore";
 import { useUserStore } from "@/stores/userStore";
@@ -6,11 +6,11 @@ import AppTitleBar from "./appTitleBar";
 import { useRouteTitle } from "@/hooks/useRouteTitle";
 
 /**
- * 桌面构建的窗口标题栏。Web 构建里 `__GOSPEAK_DESKTOP__` 恒为 false，
+ * 桌面构建的窗口标题栏。Web 构建里 `DESKTOP_BUILD` 恒为 false，
  * 组件返回 null，DOM 与改动前一致。
  */
 export default function DesktopTitleBar() {
-	if (!__GOSPEAK_DESKTOP__) return null;
+	if (!DESKTOP_BUILD) return null;
 	return <DesktopTitleBarLive />;
 }
 

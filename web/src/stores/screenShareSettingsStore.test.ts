@@ -14,7 +14,9 @@ const STORAGE_KEY = "screenShareSettingsStore";
 
 async function loadStore() {
 	vi.resetModules();
-	return import("./screenShareSettingsStore");
+	const mod = await import("./screenShareSettingsStore");
+	await mod.screenShareSettingsHydrated;
+	return mod;
 }
 
 function flushDebounce() {
@@ -73,5 +75,42 @@ describe("screenShareSettingsStore", () => {
 		expect(ScreenShareSettingsStore.state.quality).toBe("1080p");
 		expect(errorSpy).toHaveBeenCalled();
 		errorSpy.mockRestore();
+	});
+
+	it("模块求值不被 IndexedDB 读取阻塞，读取完成后回填 quality", async () => {
+		let resolvePersisted!: (value: unknown) => void;
+		getMock.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					resolvePersisted = resolve;
+				}),
+		);
+		vi.resetModules();
+		const mod = await import("./screenShareSettingsStore");
+
+		// import 已经返回，此时只能读到同步默认值
+		expect(mod.default.state.quality).toBe("1080p");
+
+		resolvePersisted({ quality: "480p" });
+		await mod.screenShareSettingsHydrated;
+		expect(mod.default.state.quality).toBe("480p");
+	});
+
+	it("hydration 返回前用户已经改过的质量不被持久化值覆盖", async () => {
+		let resolvePersisted!: (value: unknown) => void;
+		getMock.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					resolvePersisted = resolve;
+				}),
+		);
+		vi.resetModules();
+		const mod = await import("./screenShareSettingsStore");
+
+		mod.default.setQuality("720p");
+		resolvePersisted({ quality: "480p" });
+		await mod.screenShareSettingsHydrated;
+
+		expect(mod.default.state.quality).toBe("720p");
 	});
 });

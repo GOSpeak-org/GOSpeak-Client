@@ -2,14 +2,13 @@ import { Button, Input } from "@gospeak/components";
 import {
 	createClipboard,
 	createServerConfig,
-	inDesktop,
 	normalizeBaseUrl,
-} from "@gospeak/desktop";
+} from "@gospeak/platform";
+import { inDesktop } from "@gospeak/platform";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { parseInviteLink, type ParsedInviteLink } from "@/utils/domainInvite";
 import { clearPendingInvite, setPendingInvite } from "@/utils/pendingInvite";
-import { createServerConfig as createMobileServerConfig } from "@gospeak/mobile-capabilities";
 import { setPublicBaseUrl } from "@/utils/publicBaseUrl";
 import { t } from "@gospeak/i18n";
 
@@ -28,9 +27,9 @@ export default function ServerUrlField({
 	onBeforeSwitch?: () => void | Promise<void>;
 }) {
 	const navigate = useNavigate();
-	const [config] = useState(() =>
-		mobile ? createMobileServerConfig() : createServerConfig(),
-	);
+	// 统一能力门面按构建目标（移动原生）/运行期宿主（桌面）自行选择实现，
+	// 这里不再根据 mobile prop 拼平台分支。
+	const [config] = useState(() => createServerConfig());
 	const readMirror = () => normalizeBaseUrl(config.getBaseUrlSync());
 	const [value, setValue] = useState(readMirror);
 	const [saved, setSaved] = useState(readMirror);
@@ -76,7 +75,7 @@ export default function ServerUrlField({
 		setPendingInvite(parsed.code);
 		try {
 			setPublicBaseUrl(target);
-			await createServerConfig().setBaseUrl(target);
+			await config.setBaseUrl(target);
 			navigate({ to: "/invite/d/$code", params: { code: parsed.code } });
 			setTimeout(() => clearPendingInvite(), 2000);
 		} catch {

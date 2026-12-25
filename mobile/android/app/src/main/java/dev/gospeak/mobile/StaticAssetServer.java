@@ -10,13 +10,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** 托管内嵌 "public" 静态资源：路径消毒、MIME 与缓存策略。 */
 final class StaticAssetServer {
 
     private static final int BUFFER_SIZE = 8192;
+    // APK 内的 public 资产随版本固定不变，读一次后缓存，避免每个请求都
+    // 走一次 APK AssetManager + 整文件解压拷贝（拆分包、大 JS chunk 尤其明显）。
+    private static final long MAX_ASSET_CACHE_BYTES = 32L * 1024 * 1024;
+    private static final long MAX_CACHED_ASSET_BYTES = 4L * 1024 * 1024;
+    private static final LinkedHashMap<String, byte[]> ASSET_CACHE =
+        new LinkedHashMap<>(64, 0.75f, true);
+    private static long assetCacheBytes = 0L;
 
     private StaticAssetServer() {
     }
@@ -76,11 +86,41 @@ final class StaticAssetServer {
     }
 
     private static byte[] readAsset(Context appContext, String asset) {
+        synchronized (ASSET_CACHE) {
+            byte[] cached = ASSET_CACHE.get(asset);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        byte[] body;
         try (InputStream stream = appContext.getAssets().open("public" + asset)) {
-            return readAll(stream);
+            body = readAll(stream);
         } catch (IOException error) {
             return null;
         }
+        // 超过单项上限的大文件（如媒体/大 JS）不缓存，避免把内存预算吃穿。
+        if (body.length <= MAX_CACHED_ASSET_BYTES) {
+            synchronized (ASSET_CACHE) {
+                byte[] existing = ASSET_CACHE.get(asset);
+                if (existing != null) {
+                    return existing;
+                }
+                assetCacheBytes += body.length;
+                ASSET_CACHE.put(asset, body);
+                // 按最近最少使用淘汰，直到总字节数回到预算内。
+                while (assetCacheBytes > MAX_ASSET_CACHE_BYTES && !ASSET_CACHE.isEmpty()) {
+                    Iterator<Map.Entry<String, byte[]>> it = ASSET_CACHE.entrySet().iterator();
+                    Map.Entry<String, byte[]> eldest = it.next();
+                    assetCacheBytes -= eldest.getValue().length;
+                    it.remove();
+                    if (eldest.getValue() == body) {
+                        // 本次刚放入的条目被淘汰（预算极小或并发写入），直接返回 body 即可。
+                        break;
+                    }
+                }
+            }
+        }
+        return body;
     }
 
     private static byte[] readAll(InputStream input) throws IOException {

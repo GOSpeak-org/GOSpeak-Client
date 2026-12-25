@@ -70,6 +70,8 @@ describe("backgroundStore", () => {
 	it("init loads the shared image and applies glass variables", async () => {
 		storedBlob = imageBlob;
 		await backgroundStore.init();
+		// 一次 IndexedDB 读取同时决定 hasImage 与要应用的 blob，不再重复读第二遍
+		expect(mocks.getBackground).toHaveBeenCalledTimes(1);
 		const state = useBackgroundStore.getState();
 		expect(state.hasImage).toBe(true);
 		expect(state.activeUrl).toBe("blob:mock-0");
@@ -168,15 +170,12 @@ describe("backgroundStore", () => {
 	it("does not revive a deleted image when a stale read resolves late", async () => {
 		storedBlob = imageBlob;
 		const stale = deferred<Blob | null>();
-		mocks.getBackground
-			// init 的探测读
-			.mockImplementationOnce(async () => storedBlob)
-			// init 里 refreshActiveBlob 的读：挂起，模拟慢盘
-			.mockImplementationOnce(() => stale.promise);
+		// init 只有一次读取：挂起它，模拟慢盘
+		mocks.getBackground.mockImplementationOnce(() => stale.promise);
 
 		const init = backgroundStore.init();
 		await vi.waitFor(() =>
-			expect(mocks.getBackground).toHaveBeenCalledTimes(2),
+			expect(mocks.getBackground).toHaveBeenCalledTimes(1),
 		);
 
 		await backgroundStore.removeImage();

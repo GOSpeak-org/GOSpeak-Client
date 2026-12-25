@@ -9,7 +9,8 @@ const m = vi.hoisted(() => ({
 	back: vi.fn(() => {}),
 }));
 
-vi.mock("@gospeak/mobile-capabilities", () => ({
+vi.mock("@gospeak/platform", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@gospeak/platform")>()),
 	inMobile: () => true,
 	createBackButton: () => ({ onBack: m.onBack, minimize: m.minimize }),
 }));

@@ -17,6 +17,9 @@ final class ProxyHttpParser {
 
     private static final int BUFFER_SIZE = 8192;
     private static final int MAX_BODY = 32 * 1024 * 1024;
+    // 单行（请求行 / 每个请求头）上限：没有上限时恶意客户端可以不带换行地
+    // 持续发送，readLine 的 ByteArrayOutputStream 会无限增长。
+    static final int MAX_LINE_BYTES = 8 * 1024;
 
     private static final Set<String> ALLOWED_METHODS = new HashSet<>(Arrays.asList(
         "GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"
@@ -96,6 +99,9 @@ final class ProxyHttpParser {
             if (value == '\n') {
                 break;
             }
+            if (buffer.size() >= MAX_LINE_BYTES) {
+                throw new IOException("request line or header too long");
+            }
             buffer.write(value);
         }
         if (value == -1 && buffer.size() == 0) {
@@ -152,13 +158,7 @@ final class ProxyHttpParser {
     }
 
     static boolean isProxied(String path) {
-        return path.startsWith("/api/v1/")
-            || path.startsWith("/uploads/")
-            || path.startsWith("/livekit/")
-            || path.equals("/ws")
-            || path.startsWith("/ws/")
-            || path.equals("/wsworker")
-            || path.startsWith("/wsworker/");
+        return proxyrules.Proxyrules.isProxyPathOrChild(path);
     }
 
     static URI parseBase(String base) {

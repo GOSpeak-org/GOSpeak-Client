@@ -261,7 +261,7 @@ function Component() {
 
 ## 错误处理约定
 
-错误组件集中在 `components/common/errorBoundary.tsx`，统一上报入口在 `utils/errorReport.ts`：
+错误组件集中在 `components/common/errorBoundary.tsx`，统一上报入口在 `@gospeak/diagnostics`（`packages/diagnostics/src/errorReport.ts`）：
 
 | 层级 | 配置位置 | 组件 |
 |---|---|---|
@@ -269,7 +269,7 @@ function Component() {
 | 页面级 | `src/pages/(app)/route.tsx` | `<PageErrorBoundary resetKeys={[location.pathname]}>` 包住 `Layout` + `Outlet`（`resetKeys` 变化即路由切换自动 `reset()`） |
 | 路由级 | `src/main.tsx` 注册 `defaultErrorComponent` + `installGlobalErrorHandlers`、`src/pages/__root.tsx` 的 `errorComponent` | `RouteErrorComponent`（渲染错误 / loader 错误 / beforeLoad 错误） |
 
-`errorReport.ts` 导出：`normalizeError`（归一化任意错误）、`registerErrorReporter`（可接 Sentry 等外部日志服务）、`reportError`、`errorSummary`、`installGlobalErrorHandlers`（在 `main.tsx` 注册 `window.error` + `unhandledrejection` 兜底，会触发 `router.invalidate()` 重试），`ErrorScope = "component" | "page" | "route" | "global"`。`ErrorFallback` 按 `ErrorLevel = "component" | "page"` 区分局部虚线框与全屏兜底。
+`@gospeak/diagnostics` 导出：`normalizeError`（归一化任意错误）、`registerErrorReporter`（可接 Sentry 等外部日志服务）、`reportError`、`errorSummary`、`installGlobalErrorHandlers`（在 `main.tsx` 注册 `window.error` + `unhandledrejection` 兜底，会触发 `router.invalidate()` 重试），`ErrorScope = "component" | "page" | "route" | "global"`。`ErrorFallback` 按 `ErrorLevel = "component" | "page"` 区分局部虚线框与全屏兜底。
 
 loader 抛错时，重试需要 `router.invalidate()` 才会重新发起请求，因此 `main.tsx` 给 `RouteErrorComponent` 注入了 `onRetry`。事件回调和 Promise 里的异步错误不会被 React 边界捕获，也不重抛进边界：用户可见反馈走 `apiClient` 拦截器 toast 与 `utils/backgroundFailure.ts`，`installGlobalErrorHandlers()` 负责 `window.error` / `unhandledrejection` 兜底上报。
 

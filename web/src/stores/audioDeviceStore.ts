@@ -1,10 +1,8 @@
-import to from "await-to-js";
-import { get, set } from "idb-keyval";
-import { debounce } from "lodash-es";
 import { create } from "zustand";
 import { toast } from "@gospeak/components";
 import { getAudioDevices } from "@gospeak/voice";
 import { localizedApiMessage } from "@gospeak/api-client";
+import { createPersistedSlice, idbPersistStorage } from "./persist";
 
 interface AudioDeviceInfo {
 	deviceId: string;
@@ -45,13 +43,16 @@ interface AudioDeviceData {
 	deviceChangeNotice: boolean;
 }
 
-const initialState: AudioDeviceData = {
+/**
+ * 落盘字段 = 用户偏好。
+ *
+ * 设备列表会过期，`loaded` 与 `deviceLoadError` 是本次运行的瞬时状态。
+ * 白名单同时充当初值：hydrate 时逐字段只在当前值仍等于初值时回填，
+ * 因此新增偏好必须显式加到这里，既不静默漏存，也不会被误判为用户未改。
+ */
+const persistedInitial: PersistedAudioState = {
 	selectedAudioInput: "",
 	selectedAudioOutput: "",
-	audioinputs: [],
-	audiooutputs: [],
-	loaded: false,
-	deviceLoadError: null,
 	audioBitrate: 64000,
 	stereo: false,
 	dtx: true,
@@ -68,20 +69,102 @@ const initialState: AudioDeviceData = {
 	deviceChangeNotice: true,
 };
 
-/**
- * 落盘字段 = 用户偏好。
- *
- * 设备列表会过期，`loaded` 与 `deviceLoadError` 是本次运行的瞬时状态——
- * 旧实现先全量 `JSON.parse(JSON.stringify())` 再 delete 三个字段，既多一次
- * 深拷贝，又把 `deviceLoadError` 写进了盘、下次启动带着一条陈旧错误。
- * 改成白名单后，新增偏好必须显式加进来，不会静默漏存。
- */
+const initialState: AudioDeviceData = {
+	...persistedInitial,
+	audioinputs: [],
+	audiooutputs: [],
+	loaded: false,
+	deviceLoadError: null,
+};
+
 type PersistedAudioState = Omit<
 	AudioDeviceData,
 	"audioinputs" | "audiooutputs" | "loaded" | "deviceLoadError"
 >;
 
-function toPersisted(state: AudioDeviceStoreState): PersistedAudioState {
+const AUDIO_BITRATES: readonly AudioBitrate[] = [
+	32000, 48000, 64000, 96000, 128000,
+];
+const AUDIO_SAMPLE_RATES: readonly AudioSampleRate[] = [44100, 48000];
+const AUDIO_SAMPLE_SIZES: readonly AudioSampleSize[] = [8, 16, 24, 32];
+
+function pickBoolean(value: unknown, fallback: boolean): boolean {
+	return typeof value === "boolean" ? value : fallback;
+}
+
+function sanitizePersistedAudioState(
+	raw: unknown,
+): PersistedAudioState | undefined {
+	if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+		return undefined;
+	}
+	const data = raw as Record<string, unknown>;
+	const bitrate = data.audioBitrate;
+	const sampleRate = data.sampleRate;
+	const sampleSize = data.sampleSize;
+	const inputMode = data.inputMode;
+	return {
+		selectedAudioInput:
+			typeof data.selectedAudioInput === "string"
+				? data.selectedAudioInput
+				: persistedInitial.selectedAudioInput,
+		selectedAudioOutput:
+			typeof data.selectedAudioOutput === "string"
+				? data.selectedAudioOutput
+				: persistedInitial.selectedAudioOutput,
+		audioBitrate:
+			typeof bitrate === "number" &&
+			(AUDIO_BITRATES as readonly number[]).includes(bitrate)
+				? (bitrate as AudioBitrate)
+				: persistedInitial.audioBitrate,
+		stereo: pickBoolean(data.stereo, persistedInitial.stereo),
+		dtx: pickBoolean(data.dtx, persistedInitial.dtx),
+		red: pickBoolean(data.red, persistedInitial.red),
+		sampleRate:
+			typeof sampleRate === "number" &&
+			(AUDIO_SAMPLE_RATES as readonly number[]).includes(sampleRate)
+				? (sampleRate as AudioSampleRate)
+				: persistedInitial.sampleRate,
+		sampleSize:
+			typeof sampleSize === "number" &&
+			(AUDIO_SAMPLE_SIZES as readonly number[]).includes(sampleSize)
+				? (sampleSize as AudioSampleSize)
+				: persistedInitial.sampleSize,
+		echoCancellation: pickBoolean(
+			data.echoCancellation,
+			persistedInitial.echoCancellation,
+		),
+		noiseSuppression: pickBoolean(
+			data.noiseSuppression,
+			persistedInitial.noiseSuppression,
+		),
+		autoGainControl: pickBoolean(
+			data.autoGainControl,
+			persistedInitial.autoGainControl,
+		),
+		voiceIsolation: pickBoolean(
+			data.voiceIsolation,
+			persistedInitial.voiceIsolation,
+		),
+		muteOnJoin: pickBoolean(data.muteOnJoin, persistedInitial.muteOnJoin),
+		inputMode:
+			inputMode === "voice" || inputMode === "music"
+				? inputMode
+				: persistedInitial.inputMode,
+		notificationSounds: pickBoolean(
+			data.notificationSounds,
+			persistedInitial.notificationSounds,
+		),
+		deviceChangeNotice: pickBoolean(
+			data.deviceChangeNotice,
+			persistedInitial.deviceChangeNotice,
+		),
+	};
+}
+
+function selectPersistedAudioState(
+	state: AudioDeviceStoreState,
+): PersistedAudioState {
 	return {
 		selectedAudioInput: state.selectedAudioInput,
 		selectedAudioOutput: state.selectedAudioOutput,
@@ -101,16 +184,6 @@ function toPersisted(state: AudioDeviceStoreState): PersistedAudioState {
 		deviceChangeNotice: state.deviceChangeNotice,
 	};
 }
-
-const loadPersistedState = async (): Promise<AudioDeviceData> => {
-	const [err, savedState] = await to(
-		get<PersistedAudioState>("audioDeviceStore"),
-	);
-	if (!err) {
-		return savedState ? { ...initialState, ...savedState } : initialState;
-	}
-	throw err;
-};
 
 export interface AudioDeviceStoreState extends AudioDeviceData {
 	fetchAudioDevices(options?: { notify?: boolean }): Promise<void>;
@@ -139,6 +212,9 @@ export interface AudioDeviceStoreState extends AudioDeviceData {
 }
 
 async function fetchAudioDevices(options?: { notify?: boolean }) {
+	// 设备枚举可能比 IndexedDB 读取更早完成：先等持久化偏好回填，避免把用户
+	// 保存的设备当成「选中的设备不存在」而重置成列表第一项。
+	await audioDeviceStoreHydrated;
 	let devices: Awaited<ReturnType<typeof getAudioDevices>>;
 	try {
 		devices = await getAudioDevices();
@@ -187,26 +263,22 @@ async function fetchAudioDevices(options?: { notify?: boolean }) {
 	});
 }
 
-const debouncedPersist = debounce((state: AudioDeviceStoreState) => {
-	void set("audioDeviceStore", toPersisted(state)).catch((error: unknown) => {
-		console.error("Failed to persist audio device state:", error);
-	});
-}, 200);
-
 export const useAudioDeviceStore = create<AudioDeviceStoreState>(() => ({
 	...initialState,
 	fetchAudioDevices,
 	syncDeviceList: (devices) => {
-		useAudioDeviceStore.setState({
-			audioinputs: devices.audioinputs.map((d) => ({
-				deviceId: d.deviceId,
-				label: d.label,
-			})),
-			audiooutputs: devices.audiooutputs.map((d) => ({
-				deviceId: d.deviceId,
-				label: d.label,
-			})),
-			loaded: true,
+		persisted.withoutPersist(() => {
+			useAudioDeviceStore.setState({
+				audioinputs: devices.audioinputs.map((d) => ({
+					deviceId: d.deviceId,
+					label: d.label,
+				})),
+				audiooutputs: devices.audiooutputs.map((d) => ({
+					deviceId: d.deviceId,
+					label: d.label,
+				})),
+				loaded: true,
+			});
 		});
 	},
 	setAudioBitrate: (audioBitrate) =>
@@ -275,14 +347,14 @@ export const useAudioDeviceStore = create<AudioDeviceStoreState>(() => ({
 	},
 }));
 
-// 顶层 await：与 solid 版语义一致，保证消费方读到的是已恢复的持久化状态。
-// 读取失败必须就地兜底，否则模块 import reject 会让整个应用白屏。
-const persisted = await loadPersistedState().catch((error: unknown) => {
-	console.error("Failed to load persisted audio device state:", error);
-	return initialState;
+const persisted = createPersistedSlice<PersistedAudioState>({
+	storage: idbPersistStorage,
+	key: "audioDeviceStore",
+	initial: persistedInitial,
+	sanitize: sanitizePersistedAudioState,
+	debounceMs: 200,
 });
-useAudioDeviceStore.setState(persisted);
 
-useAudioDeviceStore.subscribe((state) => {
-	debouncedPersist(state);
-});
+export const audioDeviceStoreHydrated: Promise<void> = persisted.hydrated;
+
+persisted.subscribePersist(useAudioDeviceStore, selectPersistedAudioState);

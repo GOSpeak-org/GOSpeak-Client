@@ -8,7 +8,7 @@ import {
 	UserRound,
 } from "lucide-react";
 import { useState } from "react";
-import { inMobile } from "@gospeak/mobile-capabilities";
+import { inMobile } from "@gospeak/platform";
 import ServerUrlField from "@/components/common/serverUrlField";
 import { AudioPanel } from "@/components/modal/settingModal/tab_item/audio";
 import {
