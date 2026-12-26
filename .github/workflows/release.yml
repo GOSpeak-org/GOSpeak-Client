@@ -385,7 +385,7 @@ jobs:
 
   # ── 3) Mobile（仅 Android，正式 release APK）──────────────────────────────
   # 不用 android-actions/setup-android：runner 自带 SDK，自行接受 licenses 并补齐
-  # platform 37 / build-tools / NDK 27.2.12479018（gomobile 才是真正要 NDK 的一步）。
+  # platform 36 / build-tools / NDK 27.2.12479018（gomobile 才是真正要 NDK 的一步）。
   mobile:
     name: Mobile android
     needs: meta
@@ -444,7 +444,7 @@ jobs:
             echo "::error::sdkmanager --licenses 失败，Android SDK 许可证未接受"
             exit 1
           fi
-          "$sdkmanager_bin" --sdk_root="$sdk" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;${ANDROID_NDK_VERSION}"
+          "$sdkmanager_bin" --sdk_root="$sdk" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;${ANDROID_NDK_VERSION}"
           echo "ANDROID_NDK_HOME=$sdk/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
           ls "$sdk/ndk"
       - name: gomobile init
