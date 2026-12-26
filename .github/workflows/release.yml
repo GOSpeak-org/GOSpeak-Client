@@ -14,7 +14,7 @@
 # 产物线与命名：
 #   web      gospeak-web-v<ver>-dist.tar.gz                        （web/dist）
 #   desktop  gospeak-desktop-v<ver>-<target>.{dmg,deb,tar.gz,exe}  （5 腿原生矩阵）
-#   mobile   gospeak-mobile-v<ver>.apk                              （Android assembleRelease，正式签名）
+#   mobile   gospeak-mobile-v<ver>.apk                              （Android assembleDebug，未签名内测包）
 name: Release
 
 on:
@@ -32,14 +32,6 @@ on:
       RELEASE_TOKEN:
         description: "根仓 fine-grained PAT：GOSpeak-Client Contents Read and write"
         required: true
-      ANDROID_KEYSTORE_BASE64:
-        required: false
-      ANDROID_KEYSTORE_PASSWORD:
-        required: false
-      ANDROID_KEY_ALIAS:
-        required: false
-      ANDROID_KEY_PASSWORD:
-        required: false
 
 permissions:
   contents: read
@@ -475,28 +467,9 @@ jobs:
         run: pnpm --filter @gospeak/mobile sync:no-bind
       - name: Bind proxyrules for Android
         run: pnpm --filter @gospeak/mobile bind:rules:android
-      - name: Prepare release keystore
-        # ANDROID_KEYSTORE_BASE64 是 keystore 的 base64；解码到 $RUNNER_TEMP（runner 销毁时
-        # 自动清理），路径通过 GITHUB_ENV 传给 Gradle。其余三个 secret 在构建步骤注入。
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          set -euo pipefail
-          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-            echo "::error::缺少 secret ANDROID_KEYSTORE_BASE64（base64 编码的正式签名 keystore）"
-            exit 1
-          fi
-          keystore_path="$RUNNER_TEMP/gospeak-release.keystore"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore_path"
-          chmod 600 "$keystore_path"
-          echo "ANDROID_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
-      - name: Build Android release APK
+      - name: Build Android debug APK
         working-directory: mobile/android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Publish APK to release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
@@ -504,7 +477,7 @@ jobs:
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
           set -euo pipefail
-          apk_dir="mobile/android/app/build/outputs/apk/release"
+          apk_dir="mobile/android/app/build/outputs/apk/debug"
           apk="$(find "$apk_dir" -type f -name '*.apk' -print -quit)"
           if [ -z "${apk:-}" ]; then
             echo "::error::APK 未产出（${apk_dir}）"
