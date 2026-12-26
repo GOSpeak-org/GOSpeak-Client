@@ -22,12 +22,13 @@ export function androidVersionCode(version) {
 	return major * 10000 + minor * 100 + patch;
 }
 
-function readDeclared(rootDir) {
-	// rootDir 是 client 仓根，根仓真源在它的上一级。
-	const raw = readFileSync(
-		resolve(rootDir, "..", ".github", "versions", "mobile.yaml"),
-		"utf8",
-	);
+function readDeclared(rootDir, versionsDir) {
+	// rootDir 是 client 仓根，根仓真源默认在它的上一级；
+	// CI 跨仓 checkout 时根仓稀疏检出到别处，用 GOSPEAK_VERSIONS_DIR 显式指向。
+	const yaml = versionsDir
+		? resolve(versionsDir, "mobile.yaml")
+		: resolve(rootDir, "..", ".github", "versions", "mobile.yaml");
+	const raw = readFileSync(yaml, "utf8");
 	const match = raw.match(/^version:\s*["']?([^\s#"']+)["']?\s*(?:#.*)?$/m);
 	if (!match) throw new Error("mobile.yaml must declare a top-level version");
 	return match[1];
@@ -40,8 +41,8 @@ function replaceAll(path, regex, replacement) {
 }
 
 /** 把声明版本写入所有派生副本。 */
-export function syncMobileVersion(rootDir) {
-	const version = readDeclared(rootDir);
+export function syncMobileVersion(rootDir, versionsDir) {
+	const version = readDeclared(rootDir, versionsDir);
 	const code = androidVersionCode(version);
 
 	replaceAll(
@@ -96,7 +97,10 @@ if (
 	// 根仓 .github/versions/mobile.yaml（相对 client 仓根是 ../）。
 	const root =
 		process.argv[2] ?? resolve(dirname(fileURLToPath(import.meta.url)), "..");
-	const { version, code } = syncMobileVersion(root);
+	const { version, code } = syncMobileVersion(
+		root,
+		process.env.GOSPEAK_VERSIONS_DIR,
+	);
 	console.log(
 		`mobile version synced: ${version} (android versionCode ${code})`,
 	);

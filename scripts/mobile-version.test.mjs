@@ -81,3 +81,34 @@ test("syncMobileVersion writes all derived copies", () => {
 		/"version": "2.3.4"/,
 	);
 });
+test("syncMobileVersion supports explicit versions dir", () => {
+	const monorepo = mkdtempSync(join(tmpdir(), "gospeak-mobile-sync-"));
+	const versionsDir = join(monorepo, "versions");
+	const root = join(monorepo, "client");
+	mkdirSync(versionsDir, { recursive: true });
+	writeFileSync(join(versionsDir, "mobile.yaml"), 'version: "3.1.0"\n');
+	mkdirSync(join(root, "mobile", "android", "app"), { recursive: true });
+	mkdirSync(join(root, "mobile", "ios", "App", "App.xcodeproj"), {
+		recursive: true,
+	});
+	mkdirSync(join(root, "web"), { recursive: true });
+	writeFileSync(join(root, "mobile", "package.json"), '{"version": "1.0"}\n');
+	writeFileSync(
+		join(root, "mobile", "android", "app", "build.gradle"),
+		'versionCode 1\nversionName "1.0"\n',
+	);
+	writeFileSync(
+		join(root, "mobile", "ios", "App", "App.xcodeproj", "project.pbxproj"),
+		"MARKETING_VERSION = 1.0;\nCURRENT_PROJECT_VERSION = 1;\n",
+	);
+	writeFileSync(join(root, "web", "package.json"), "{}\n");
+
+	assert.deepEqual(syncMobileVersion(root, versionsDir), {
+		version: "3.1.0",
+		code: 30100,
+	});
+	assert.match(
+		readFileSync(join(root, "mobile", "package.json"), "utf8"),
+		/"version": "3\.1\.0"/,
+	);
+});

@@ -97,7 +97,7 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          git fetch --tags origin
+          git fetch --tags --force origin
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -453,7 +453,18 @@ jobs:
           cd proxyrules
           go mod download
           go tool gomobile init
+      - name: Checkout root version truth
+        uses: actions/checkout@v7
+        with:
+          repository: GOSpeak-org/GOSpeak
+          ref: release
+          path: .gospeak-root
+          sparse-checkout: |
+            .github/versions
+          sparse-checkout-cone-mode: true
       - name: Sync mobile project (no bind)
+        env:
+          GOSPEAK_VERSIONS_DIR: ${{ github.workspace }}/.gospeak-root/.github/versions
         run: pnpm --filter @gospeak/mobile sync:no-bind
       - name: Bind proxyrules for Android
         run: pnpm --filter @gospeak/mobile bind:rules:android
