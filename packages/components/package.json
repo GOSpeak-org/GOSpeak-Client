@@ -51,7 +51,7 @@
 		"react-dom": "^19.0.0"
 	},
 	"devDependencies": {
-		"@storybook/react": "^10.6.11",
+		"@storybook/react": "^11.1.0",
 		"@storybook/react-vite": "^10.6.11",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/react": "^19.3.4",
