@@ -438,14 +438,10 @@ jobs:
             echo "::error::找不到 sdkmanager"
             exit 1
           fi
-          # yes 在 sdkmanager 读够输入后管道关闭，退出码可能是 1（EPIPE）或 141（SIGPIPE），
-          # 属正常收尾；只以 sdkmanager 自身退出码判定许可证是否接受成功。
-          set +e
-          yes 2>/dev/null | "$sdkmanager_bin" --sdk_root="$sdk" --licenses > /dev/null 2>&1
-          set -e
-          sdkmanager_status="${PIPESTATUS[1]}"
-          if [ "$sdkmanager_status" -ne 0 ]; then
-            echo "::error::sdkmanager --licenses 失败（exit ${sdkmanager_status}），Android SDK 许可证未接受"
+          # yes 在 sdkmanager 读够输入后管道关闭，退出码可能是 1（EPIPE）或 141（SIGPIPE）；
+          # 用 (yes || true) 屏蔽它，pipefail 下只以 sdkmanager 自身退出码判定许可证是否接受成功。
+          if ! (yes 2>/dev/null || true) | "$sdkmanager_bin" --sdk_root="$sdk" --licenses > /dev/null 2>&1; then
+            echo "::error::sdkmanager --licenses 失败，Android SDK 许可证未接受"
             exit 1
           fi
           "$sdkmanager_bin" --sdk_root="$sdk" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;${ANDROID_NDK_VERSION}"
