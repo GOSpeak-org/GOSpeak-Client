@@ -54,7 +54,7 @@ public class AudioSessionPlugin extends Plugin {
         // 只监听系统受保护广播，不需要 BLUETOOTH 等运行时权限。
         IntentFilter filter = new IntentFilter(AudioManager.ACTION_HEADSET_PLUG);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            filter.addAction(AudioManager.ACTION_COMMUNICATION_DEVICE_CHANGED);
+            filter.addAction("android.media.action.COMMUNICATION_DEVICE_CHANGED");
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getContext().registerReceiver(routeReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
@@ -68,9 +68,10 @@ public class AudioSessionPlugin extends Plugin {
     }
 
     private static JSArray routeList() {
-        return new JSArray()
-            .put(new JSObject().put("kind", ROUTE_SPEAKER).put("label", "扬声器"))
-            .put(new JSObject().put("kind", ROUTE_EARPIECE).put("label", "听筒"));
+        JSArray routes = new JSArray();
+        routes.put(new JSObject().put("kind", ROUTE_SPEAKER).put("label", "扬声器"));
+        routes.put(new JSObject().put("kind", ROUTE_EARPIECE).put("label", "听筒"));
+        return routes;
     }
 
     @SuppressWarnings("deprecation")
