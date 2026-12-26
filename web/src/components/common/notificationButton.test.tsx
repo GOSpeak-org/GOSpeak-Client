@@ -50,7 +50,8 @@ describe("NotificationButton", () => {
 		render(<NotificationButton />);
 
 		const button = screen.getByRole("button", { name: "通知" });
-		expect(button.className).toContain("after:-inset-y-2.5");
+		expect(button.className).toContain("max-md:min-h-11");
+		expect(button.className).toContain("max-md:min-w-11");
 		expect(button.className).not.toContain("size-11");
 	});
 });
