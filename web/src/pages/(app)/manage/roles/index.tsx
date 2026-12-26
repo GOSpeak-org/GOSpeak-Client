@@ -30,7 +30,7 @@ export const Route = createFileRoute("/(app)/manage/roles/")({
 type Scope = "platform" | "domain";
 
 const tabClass = (active: boolean) =>
-	`border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+	`border-b-2 px-3 py-2 max-md:min-h-11 text-sm font-medium transition-colors ${
 		active
 			? "border-primary text-primary"
 			: "text-muted-foreground hover:text-foreground border-transparent"

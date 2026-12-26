@@ -75,7 +75,7 @@ describe("InviteCodeTable 移动端卡片（M1）", () => {
 			'[data-slot="invite-cards"]',
 		) as HTMLElement;
 		expect(cards).toBeTruthy();
-		expect(cards.className).toContain("sm:hidden");
+		expect(cards.className).toContain("md:hidden");
 		expect(within(cards).getByText("测试邀请码")).toBeTruthy();
 		expect(within(cards).getByText(invite.code)).toBeTruthy();
 		expect(within(cards).getByText(/永久/)).toBeTruthy();

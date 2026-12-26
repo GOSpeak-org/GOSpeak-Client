@@ -31,7 +31,7 @@ describe("DiscoverDomainCard 移动端按钮（M3）", () => {
 	it("已加入域的进入按钮移动端至少 44px 高", () => {
 		const { onEnter } = renderCard({ joined: true });
 		const btn = screen.getByRole("button", { name: "进入" });
-		expect(btn.className).toContain("max-sm:min-h-11");
+		expect(btn.className).toContain("max-md:min-h-11");
 		fireEvent.click(btn);
 		expect(onEnter).toHaveBeenCalled();
 	});
@@ -40,11 +40,11 @@ describe("DiscoverDomainCard 移动端按钮（M3）", () => {
 		renderCard({ joined: false, pending: true });
 		expect(
 			screen.getByRole("button", { name: "申请审核中" }).className,
-		).toContain("max-sm:min-h-11");
+		).toContain("max-md:min-h-11");
 		cleanup();
 		const { onOpen } = renderCard({ joined: false, pending: false });
 		const btn = screen.getByRole("button", { name: "查看并加入" });
-		expect(btn.className).toContain("max-sm:min-h-11");
+		expect(btn.className).toContain("max-md:min-h-11");
 		fireEvent.click(btn);
 		expect(onOpen).toHaveBeenCalled();
 	});

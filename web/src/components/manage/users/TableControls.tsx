@@ -23,10 +23,10 @@ export function UsersSearchBar({
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
 			<form
-				className="flex min-w-72 flex-1 items-center gap-2"
+				className="flex min-w-72 max-md:min-w-0 flex-1 items-center gap-2"
 				onSubmit={submit}
 			>
-				<label className="border-input bg-card flex h-9 min-w-0 flex-1 items-center gap-2 rounded-sm border px-3">
+				<label className="border-input bg-card flex h-9 max-md:min-h-11 min-w-0 flex-1 items-center gap-2 rounded-sm border px-3">
 					<Search size={14} className="text-faint-foreground shrink-0" />
 					<input
 						type="search"

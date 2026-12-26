@@ -41,7 +41,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 				{props.joined ? (
 					<button
 						type="button"
-						className="border-border hover:bg-muted inline-flex h-7 max-sm:min-h-11 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors"
+						className="border-border hover:bg-muted inline-flex h-7 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors"
 						onClick={props.onEnter}
 					>
 						<Headphones size={14} />
@@ -51,7 +51,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 					<button
 						type="button"
 						disabled
-						className="border-border text-muted-foreground inline-flex h-7 max-sm:min-h-11 items-center gap-1 rounded-sm border px-2 text-xs"
+						className="border-border text-muted-foreground inline-flex h-7 max-md:min-h-11 items-center gap-1 rounded-sm border px-2 text-xs"
 					>
 						<Clock size={14} />
 						{t("申请审核中")}
@@ -59,7 +59,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 				) : (
 					<button
 						type="button"
-						className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 max-sm:min-h-11 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity"
+						className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity"
 						onClick={props.onOpen}
 					>
 						<ArrowRight size={14} />

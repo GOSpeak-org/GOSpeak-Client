@@ -52,7 +52,7 @@ export default function UserSearchSelect({
 						onSearch();
 					}}
 				>
-					<label className="border-input bg-card flex h-9 min-w-0 flex-1 items-center gap-2 rounded-sm border px-3">
+					<label className="border-input bg-card flex h-9 max-md:min-h-11 min-w-0 flex-1 items-center gap-2 rounded-sm border px-3">
 						<Search size={14} className="text-faint-foreground shrink-0" />
 						<input
 							type="search"
@@ -71,7 +71,7 @@ export default function UserSearchSelect({
 					onValueChange={(next) => onChange(next === NONE_VALUE ? "" : next)}
 					disabled={disabled}
 				>
-					<SelectTrigger id={id} className="h-9">
+					<SelectTrigger id={id} className="h-9 max-md:min-h-11">
 						<SelectValue placeholder={t("选择用户")} />
 					</SelectTrigger>
 					<SelectContent>

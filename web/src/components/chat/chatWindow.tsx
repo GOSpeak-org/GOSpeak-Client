@@ -312,7 +312,7 @@ export default function ChatWindow({
 				{onBack && (
 					<button
 						type="button"
-						className="ds-icon-btn text-muted-foreground hover:text-foreground -ml-2 size-9 shrink-0"
+						className="ds-icon-btn text-muted-foreground hover:text-foreground -ml-2 size-9 max-md:size-11 shrink-0"
 						onClick={onBack}
 						aria-label={t("返回会话列表")}
 					>
@@ -414,13 +414,13 @@ export default function ChatWindow({
 							onInput={handleInput}
 							onKeyDown={handleKeyDown}
 							placeholder={t("发送至 {{peerName}}", { peerName: peerName })}
-							className="text-foreground placeholder:text-faint-foreground max-h-24 min-h-[36px] w-full flex-1 resize-none bg-transparent py-2 text-sm leading-5 outline-none"
+							className="text-foreground placeholder:text-faint-foreground max-h-24 min-h-[36px] max-md:min-h-11 w-full flex-1 resize-none bg-transparent py-2 text-sm leading-5 outline-none"
 							rows={1}
 						/>
 						<div className="flex shrink-0 items-center gap-0.5 pb-0.5">
 							<button
 								type="button"
-								className="bg-primary text-primary-foreground hover:opacity-90 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity disabled:cursor-default disabled:opacity-50"
+								className="bg-primary text-primary-foreground hover:opacity-90 flex size-8 max-md:size-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity disabled:cursor-default disabled:opacity-50"
 								title={t("发送")}
 								aria-label={t("发送")}
 								disabled={!content.trim()}

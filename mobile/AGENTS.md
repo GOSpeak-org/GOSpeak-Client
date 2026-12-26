@@ -20,7 +20,7 @@ pnpm --filter @gospeak/mobile run:android   # 同步后跑 Android
 - `ios/App/App/Info.plist`：`UIBackgroundModes: audio`、`NSMicrophoneUsageDescription`、`gospeak` URL scheme。**删掉任一项都会导致后台静音或深链失效**。
 - `android/.../AndroidManifest.xml`：`RECORD_AUDIO`、`FOREGROUND_SERVICE_MICROPHONE`、`POST_NOTIFICATIONS` 与 `gospeak` intent-filter。
 - 自定义插件：`AudioSessionPlugin`（会话 + 路由）、`MediaControlPlugin`（锁屏通知）、`ServerConfigPlugin`（服务器地址 + 反代目标），须在 `MainActivity.onCreate` 里 `registerPlugin`；`LocalProxyServer` 必须在 `super.onCreate` 前启动。
-- `assets/icon.png`：品牌图标源（1024×1024，取自 `desktop/resources/icon.png`）。`cap sync` 会据此重建两端 launcher icon；删掉会退回 Capacitor 默认蓝色占位图。
+- `assets/icon.png`：品牌图标源（1024×1024，绿底 `#87EB01` 满铺、G+闪电标志居中占约 41%）。`cap sync` 会据此重建两端 launcher icon；删掉会退回 Capacitor 默认蓝色占位图。**标志不得放大填满画布**：Android adaptive icon 的前景层铺满 108dp，而 OEM 圆形/水滴遮罩只保证中心 66dp 直径安全圆（换算到 1024 即半径 313px），当前标志最远点距中心 269px，留 ~44px 余量；放大超过该安全圆会导致闪电尖角与对话气泡尾巴被裁切。对齐桌面图标时只取 `desktop/resources/icon.png` 的图形并重新按此安全区缩放，不要直接整张覆盖。
 - `android/app/src/debug/AndroidManifest.xml`：**仅 debug 变体**放行明文 HTTP，供 dev 连局域网 `http://<开发机IP>:3000`；release 不合并该文件。
 - `Info.plist` 的 `NSAppTransportSecurity/NSAllowsLocalNetworking` 同理只放行本地网络，未使用 `NSAllowsArbitraryLoads`。
 - 安全区：`viewport-fit=cover` + `#app` 的 `env(safe-area-inset-*)` 内缩，`contentInset` 保持 `never` 以免双重留白。

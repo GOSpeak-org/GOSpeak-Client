@@ -149,7 +149,7 @@ export function UsersTable({
 }: UsersTableProps) {
 	return (
 		<>
-			<table className="hidden w-full min-w-max text-sm sm:table">
+			<table className="hidden w-full min-w-max text-sm md:table">
 				<thead>
 					<UsersTableHead canManageMute={canManageMute} />
 				</thead>
@@ -200,7 +200,7 @@ export function UsersTable({
 					})}
 				</tbody>
 			</table>
-			<ul data-slot="user-cards" className="flex flex-col gap-2 p-3 sm:hidden">
+			<ul data-slot="user-cards" className="flex flex-col gap-2 p-3 md:hidden">
 				{users.map((user) => {
 					const mute = muteMap.get(user.uuid);
 					const muted = !!mute;
@@ -208,7 +208,7 @@ export function UsersTable({
 					return (
 						<li
 							key={user.uuid}
-							className={`border-border rounded-lg border p-3 ${muted ? "bg-muted/40" : ""}`}
+							className={`border-border bg-muted/30 rounded-lg border p-3 ${muted ? "bg-muted/40" : ""}`}
 						>
 							<div className="flex items-start justify-between gap-3">
 								<div className="min-w-0">

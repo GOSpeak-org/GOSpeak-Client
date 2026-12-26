@@ -88,7 +88,7 @@ export function ActiveMutesTable({
 								<td className="px-3 py-2">
 									<button
 										type="button"
-										className="text-muted-foreground hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
+										className="text-muted-foreground hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 max-md:min-h-11 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
 										disabled={cancellingId === mute.user_uuid}
 										onClick={() => onCancel(mute.user_uuid)}
 									>

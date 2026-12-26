@@ -49,7 +49,7 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 	const status = getRoomTableStatus(rooms, loading, error);
 
 	const btnSm =
-		"border-border hover:bg-muted inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
+		"border-border hover:bg-muted inline-flex h-8 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 	return (
 		<div className="min-w-0">
@@ -78,7 +78,7 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 													c === 0
 														? "h-5 w-20"
 														: c === 5
-															? "ml-auto h-8 w-16"
+															? "ml-auto h-8 max-md:min-h-11 w-16"
 															: "h-4 w-20"
 												}
 											/>
@@ -127,7 +127,7 @@ export default function DomainRoomTable(props: DomainRoomTableProps) {
 												{canDelete && (
 													<button
 														type="button"
-														className="border-destructive/50 text-destructive hover:bg-destructive/10 inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors"
+														className="border-destructive/50 text-destructive hover:bg-destructive/10 inline-flex h-8 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors"
 														aria-label={t("删除 {{p0}}", { p0: room.name })}
 														onClick={() => props.onDelete(room)}
 													>

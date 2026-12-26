@@ -38,10 +38,10 @@ describe("UsersTable 移动端卡片（M2）", () => {
 			'[data-slot="user-cards"]',
 		) as HTMLElement;
 		expect(cards).toBeTruthy();
-		expect(cards.className).toContain("sm:hidden");
+		expect(cards.className).toContain("md:hidden");
 		const table = container.querySelector("table") as HTMLElement;
 		expect(table.className).toContain("hidden");
-		expect(table.className).toContain("sm:table");
+		expect(table.className).toContain("md:table");
 
 		const card = within(cards)
 			.getByText("管理员A")

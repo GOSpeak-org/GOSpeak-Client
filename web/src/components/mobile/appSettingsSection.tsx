@@ -44,7 +44,7 @@ function NotificationPermissionGuide() {
 			{state !== "loading" && state !== "granted" && (
 				<button
 					type="button"
-					className="border-border bg-card hover:bg-muted cursor-pointer rounded-sm border px-3 py-2 text-sm"
+					className="border-border bg-card hover:bg-muted cursor-pointer rounded-sm border px-3 py-2 max-md:min-h-11 text-sm"
 					aria-label={t("去系统设置开启通知权限")}
 					onClick={() => {
 						window.location.href = "app-settings:";
@@ -68,7 +68,7 @@ function AutoStartGuide() {
 			</p>
 			<button
 				type="button"
-				className="border-border bg-card hover:bg-muted cursor-pointer rounded-sm border px-3 py-2 text-sm"
+				className="border-border bg-card hover:bg-muted cursor-pointer rounded-sm border px-3 py-2 max-md:min-h-11 text-sm"
 				aria-label={t("去系统设置开启自启动")}
 				onClick={() => {
 					window.location.href = "app-settings:";

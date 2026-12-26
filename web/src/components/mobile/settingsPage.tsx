@@ -49,7 +49,7 @@ export default function SettingsPage() {
 				<button
 					type="button"
 					aria-label={t("返回")}
-					className="hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-sm transition-colors"
+					className="hover:bg-muted flex size-9 max-md:size-11 cursor-pointer items-center justify-center rounded-sm transition-colors"
 					onClick={() => navigate({ to: "/discover" })}
 				>
 					<ArrowLeft size={20} />

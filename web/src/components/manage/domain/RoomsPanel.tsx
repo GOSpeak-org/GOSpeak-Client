@@ -54,7 +54,7 @@ export function RoomsPanel({
 					{canManageRooms && (
 						<button
 							type="button"
-							className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity"
+							className="bg-primary text-primary-foreground hover:opacity-90 inline-flex h-7 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-opacity"
 							onClick={onCreate}
 						>
 							<CirclePlus size={14} />

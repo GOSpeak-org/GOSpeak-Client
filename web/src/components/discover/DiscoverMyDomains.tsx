@@ -142,7 +142,7 @@ function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 								</div>
 								<button
 									type="button"
-									className="border-border hover:bg-muted inline-flex h-9 max-sm:min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border px-3 text-sm transition-colors"
+									className="border-border hover:bg-muted inline-flex h-9 max-md:min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border px-3 text-sm transition-colors"
 									onClick={() => openDomain(domain)}
 								>
 									<Headphones size={14} />

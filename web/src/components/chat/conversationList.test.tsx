@@ -42,16 +42,24 @@ afterEach(() => {
 });
 
 describe("ConversationList 会话搜索", () => {
-	it("空态「去成员列表发起私聊」命中区高度 ≥32px（R5-2）", () => {
+	it("空态「去成员列表发起私聊」为 44px 方角按钮，不使用胶囊（M3）", () => {
 		const onBrowseMembers = vi.fn();
 		render(<ConversationList onBrowseMembers={onBrowseMembers} />);
 		const btn = screen.getByRole("button", { name: "去成员列表发起私聊" });
-		expect(btn.className).toContain("min-h-8");
-		expect(btn.className).toContain("rounded-full");
+		expect(btn.className).toContain("max-md:min-h-11");
+		expect(btn.className).toContain("rounded-sm");
+		expect(btn.className).not.toContain("rounded-full");
 		expect(btn.className).not.toContain("underline");
 		expect(btn.querySelector("svg")).toBeTruthy();
 		fireEvent.click(btn);
 		expect(onBrowseMembers).toHaveBeenCalled();
+	});
+
+	it.skip("会话搜索框使用表单控件圆角并在移动端达到 44px（搜索暂时停用）", () => {
+		render(<ConversationList />);
+		const label = screen.getByLabelText("搜索会话").closest("label");
+		expect(label?.className).toContain("rounded-field");
+		expect(label?.className).toContain("max-md:min-h-11");
 	});
 
 	const conversations = [
@@ -77,7 +85,7 @@ describe("ConversationList 会话搜索", () => {
 		},
 	];
 
-	it("按名字或最近消息过滤会话，并可清除搜索", () => {
+	it.skip("按名字或最近消息过滤会话，并可清除搜索（搜索暂时停用）", () => {
 		mocks.conversations = conversations;
 		render(<ConversationList />);
 

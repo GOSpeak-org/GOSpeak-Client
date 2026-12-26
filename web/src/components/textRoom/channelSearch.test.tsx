@@ -31,7 +31,7 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe("ChannelSearch / 标题栏搜索胶囊", () => {
+describe.skip("ChannelSearch / 标题栏搜索胶囊（暂时停用）", () => {
 	it("输入并回车后按当前频道搜索", async () => {
 		render(<ChannelSearch />);
 

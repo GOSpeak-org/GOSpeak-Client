@@ -78,7 +78,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 						<button
 							key={status}
 							type="button"
-							className={`px-3 py-1.5 text-xs transition-colors ${
+							className={`px-3 py-1.5 max-md:min-h-11 text-xs transition-colors ${
 								props.status === status
 									? "bg-primary text-primary-foreground"
 									: "text-muted-foreground hover:bg-muted"
@@ -91,7 +91,7 @@ export function JoinRequestTable(props: JoinRequestTableProps) {
 				</div>
 				<div className="flex min-w-0 flex-1 items-center gap-2">
 					<input
-						className="border-input bg-card text-foreground focus-visible:ring-ring flex h-8 min-w-0 flex-1 rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
+						className="border-input bg-card text-foreground focus-visible:ring-ring flex h-8 max-md:min-h-11 min-w-0 flex-1 rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
 						placeholder={t("搜索申请人")}
 						value={props.keyword}
 						onChange={(e) => props.onKeywordChange(e.currentTarget.value)}

@@ -1,6 +1,6 @@
 import clsx from "clsx";
-import { Search, Users, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Users } from "lucide-react";
+import { useEffect } from "react";
 import { Badge, Skeleton } from "@gospeak/components";
 import AsyncState from "@/components/common/AsyncState";
 import Avatar from "@/components/common/avatar";
@@ -97,25 +97,29 @@ export default function ConversationList({
 	const conversations = useDirectMessageStore((s) => s.conversations);
 	const activeID = useDirectMessageStore((s) => s.activeConversationID);
 	const loadingList = useDirectMessageStore((s) => s.loadingList);
-	const [query, setQuery] = useState("");
 
 	useEffect(() => {
 		void directMessageStore.loadConversations();
 	}, []);
 
-	// 会话搜索：按对方名字 / 身份 / 最近一条消息过滤，纯本地过滤，不发请求。
-	const keyword = query.trim().toLowerCase();
-	const visible = useMemo(
-		() =>
-			keyword
-				? conversations.filter((conv) =>
-						`${conv.other_display_name} ${conv.other_identity} ${conv.last_content}`
-							.toLowerCase()
-							.includes(keyword),
-					)
-				: conversations,
-		[conversations, keyword],
-	);
+	/*
+	 * 会话搜索暂时停用（2026-12-26）。恢复时取消本段与下方搜索框 JSX 的注释，
+	 * 并恢复 Search / X / useState / useMemo import。
+	 * const [query, setQuery] = useState("");
+	 * // 会话搜索：按对方名字 / 身份 / 最近一条消息过滤，纯本地过滤，不发请求。
+	 * const keyword = query.trim().toLowerCase();
+	 * const visible = useMemo(
+	 * 	() =>
+	 * 		keyword
+	 * 			? conversations.filter((conv) =>
+	 * 					`${conv.other_display_name} ${conv.other_identity} ${conv.last_content}`
+	 * 						.toLowerCase()
+	 * 						.includes(keyword),
+	 * 				)
+	 * 			: conversations,
+	 * 	[conversations, keyword],
+	 * );
+	 */
 
 	return (
 		<div className="flex h-full w-full flex-col overflow-hidden select-none">
@@ -131,8 +135,10 @@ export default function ConversationList({
 					)}
 				</div>
 			)}
+			{/* 搜索框暂时停用（2026-12-26），恢复时取消本块注释 */}
+			{/*
 			{showHeader && (
-				<label className="bg-muted text-faint-foreground focus-within:ring-ring mx-2 my-2 flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs ring-1 ring-transparent">
+				<label className="bg-muted text-faint-foreground focus-within:ring-ring mx-2 my-2 flex h-8 max-md:min-h-11 items-center gap-1.5 rounded-field px-2.5 text-xs ring-1 ring-transparent">
 					<Search size={14} className="shrink-0" />
 					<input
 						value={query}
@@ -146,13 +152,14 @@ export default function ConversationList({
 							type="button"
 							aria-label={t("清除搜索")}
 							onClick={() => setQuery("")}
-							className="hover:text-foreground flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
+							className="hover:text-foreground flex size-5 max-md:size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors"
 						>
 							<X size={14} />
 						</button>
 					)}
 				</label>
 			)}
+			*/}
 			<div className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
 				<AsyncState
 					loading={loadingList && conversations.length === 0}
@@ -168,7 +175,7 @@ export default function ConversationList({
 								<span>{t("暂无会话")}</span>
 								<button
 									type="button"
-									className="border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors"
+									className="border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary flex max-md:min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-sm border px-3.5 text-xs font-medium transition-colors"
 									onClick={onBrowseMembers}
 								>
 									<Users size={14} className="shrink-0" />
@@ -184,20 +191,15 @@ export default function ConversationList({
 					<div className="text-faint-foreground px-1.5 pt-1 pb-1 text-2xs font-bold">
 						{t("私信")}
 					</div>
-					{visible.length === 0 ? (
-						<div className="text-faint-foreground flex h-20 items-center justify-center text-xs">
-							{t("没有匹配的会话")}
-						</div>
-					) : (
-						visible.map((conv) => (
-							<ConversationItem
-								key={conv.conversation_id}
-								conv={conv}
-								active={activeID === conv.conversation_id}
-								onSelect={(id) => directMessageStore.selectConversation(id)}
-							/>
-						))
-					)}
+					{/* 搜索停用后不再有「没有匹配的会话」；恢复搜索时一并恢复此分支 */}
+					{conversations.map((conv) => (
+						<ConversationItem
+							key={conv.conversation_id}
+							conv={conv}
+							active={activeID === conv.conversation_id}
+							onSelect={(id) => directMessageStore.selectConversation(id)}
+						/>
+					))}
 				</AsyncState>
 			</div>
 		</div>

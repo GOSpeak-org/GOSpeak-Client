@@ -177,7 +177,7 @@ function MessageItem({
 				<button
 					type="button"
 					aria-label={t("消息操作")}
-					className="text-muted-foreground active:bg-muted absolute top-1 right-1 z-10 flex size-8 cursor-pointer items-center justify-center rounded-sm"
+					className="text-muted-foreground active:bg-muted absolute top-1 right-1 z-10 flex size-8 max-md:size-11 cursor-pointer items-center justify-center rounded-sm"
 					onClick={() => setActionsOpen((v) => !v)}
 				>
 					<MoreHorizontal size={16} />
@@ -196,7 +196,7 @@ function MessageItem({
 				<ReactionBar roomUuid={msg.room_uuid} messageUuid={msg.uuid} />
 				<button
 					type="button"
-					className="ds-icon-btn text-muted-foreground size-7"
+					className="ds-icon-btn text-muted-foreground size-7 max-md:size-11"
 					onClick={() => onReply?.(msg.uuid)}
 					title={t("回复")}
 					aria-label={t("回复")}
@@ -205,7 +205,7 @@ function MessageItem({
 				</button>
 				<button
 					type="button"
-					className="ds-icon-btn text-muted-foreground size-7"
+					className="ds-icon-btn text-muted-foreground size-7 max-md:size-11"
 					onClick={() => onOpenThread?.(msg.uuid)}
 					title={t("打开线程")}
 					aria-label={t("打开线程")}
@@ -215,7 +215,7 @@ function MessageItem({
 				{isOwn && (
 					<button
 						type="button"
-						className="ds-icon-btn text-muted-foreground hover:text-destructive size-7"
+						className="ds-icon-btn text-muted-foreground hover:text-destructive size-7 max-md:size-11"
 						onClick={() => setConfirmDelete(true)}
 						title={t("删除消息")}
 						aria-label={t("删除消息")}

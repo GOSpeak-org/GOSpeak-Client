@@ -249,7 +249,7 @@ export default function MessageInput() {
 	}
 
 	const iconBtn =
-		"ds-icon-btn size-8 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50";
+		"ds-icon-btn size-8 max-md:size-11 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50";
 
 	return (
 		<div
@@ -373,7 +373,7 @@ export default function MessageInput() {
 									<button
 										key={emoji}
 										type="button"
-										className="hover:bg-muted flex size-8 cursor-pointer items-center justify-center rounded-sm text-lg"
+										className="hover:bg-muted flex size-8 max-md:size-11 cursor-pointer items-center justify-center rounded-sm text-lg"
 										aria-label={emoji}
 										onClick={() => insertEmoji(emoji)}
 									>
@@ -396,7 +396,7 @@ export default function MessageInput() {
 					</button>
 					<button
 						type="button"
-						className="bg-primary text-primary-foreground hover:opacity-90 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity disabled:cursor-default disabled:opacity-50"
+						className="bg-primary text-primary-foreground hover:opacity-90 flex size-8 max-md:size-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity disabled:cursor-default disabled:opacity-50"
 						title={t("发送")}
 						aria-label={t("发送")}
 						disabled={!content.trim() || uploading}

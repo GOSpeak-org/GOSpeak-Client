@@ -36,7 +36,7 @@ export function UsersSkeletonTable({
 			aria-label={t("正在加载用户")}
 		>
 			<span className="sr-only">{t("正在加载用户")}</span>
-			<div className="hidden overflow-x-auto sm:block">
+			<div className="hidden overflow-x-auto md:block">
 				<table className="w-full min-w-max text-sm">
 					<thead>
 						<UsersTableHead canManageMute={canManageMute} />
@@ -72,13 +72,13 @@ export function UsersSkeletonTable({
 			</div>
 			<ul
 				data-slot="user-card-skeletons"
-				className="flex flex-col gap-2 p-3 sm:hidden"
+				className="flex flex-col gap-2 p-3 md:hidden"
 			>
 				{Array.from({ length: rows }, (_, i) => (
 					<li
 						// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位卡片，无业务主键
 						key={`skeleton-card-${i}`}
-						className="border-border rounded-lg border p-3"
+						className="border-border bg-muted/30 rounded-lg border p-3"
 					>
 						<div className="flex items-start justify-between gap-3">
 							<div className="min-w-0 flex-1">

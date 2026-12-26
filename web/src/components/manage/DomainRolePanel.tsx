@@ -91,7 +91,7 @@ export default function DomainRolePanel(props: {
 	const createControls = (
 		<>
 			<Input
-				className="h-7 w-28 px-2 text-xs max-sm:h-11"
+				className="h-7 w-28 px-2 text-xs max-md:h-11"
 				placeholder={t("新角色名")}
 				value={newRoleName}
 				onChange={(e) => setNewRoleName(e.currentTarget.value)}
@@ -127,7 +127,7 @@ export default function DomainRolePanel(props: {
 				<div key={role.name} className="flex items-center gap-1">
 					<button
 						type="button"
-						className={`hover:bg-muted flex flex-1 cursor-pointer items-center justify-start gap-2 rounded-sm px-3 py-2 text-left text-sm transition-colors ${selected === role.name ? "bg-selected" : ""}`}
+						className={`hover:bg-muted flex flex-1 cursor-pointer items-center justify-start gap-2 rounded-sm px-3 py-2 max-md:min-h-11 text-left text-sm transition-colors ${selected === role.name ? "bg-selected" : ""}`}
 						onClick={() => selectRole(role)}
 					>
 						<span className="truncate">{role.name}</span>

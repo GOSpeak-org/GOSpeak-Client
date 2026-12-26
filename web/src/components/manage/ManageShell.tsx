@@ -65,7 +65,7 @@ export function ManageHeader({
 				<div className="min-w-0">
 					<h3 className="text-lg leading-tight font-bold">{title}</h3>
 					{description && (
-						<p className="text-faint-foreground mt-0.5 text-xs">
+						<p className="text-muted-foreground mt-0.5 text-xs">
 							{description}
 						</p>
 					)}
@@ -111,7 +111,7 @@ export function ManageSection({
 							</div>
 						)}
 						{description && (
-							<p className="text-faint-foreground mt-0.5 text-xs">
+							<p className="text-muted-foreground mt-0.5 text-xs">
 								{description}
 							</p>
 						)}

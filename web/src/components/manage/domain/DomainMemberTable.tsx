@@ -91,7 +91,7 @@ export function formatDate(value?: string) {
 }
 
 const btnGhostXs =
-	"hover:bg-muted inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
+	"hover:bg-muted inline-flex h-7 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 export default function DomainMemberTable(props: DomainMemberTableProps) {
 	const members = props.members ?? [];
@@ -201,7 +201,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 												}
 											>
 												<SelectTrigger
-													className="h-8 w-auto gap-1 px-2 text-xs"
+													className="h-8 max-md:min-h-11 w-auto gap-1 px-2 text-xs"
 													aria-label={t("角色 {{p0}}", {
 														p0: memberDisplayName(member),
 													})}
@@ -229,7 +229,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 										{canKick && (
 											<button
 												type="button"
-												className="border-destructive/50 text-destructive hover:bg-destructive/10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
+												className="border-destructive/50 text-destructive hover:bg-destructive/10 inline-flex h-7 max-md:min-h-11 cursor-pointer items-center gap-1 rounded-sm border px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
 												aria-label={t("踢出 {{p0}}", { p0: member.user_uuid })}
 												disabled={props.kickDisabled}
 												onClick={() => props.onKick(member.user_uuid)}
@@ -267,7 +267,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 						{props.onRefresh && (
 							<button
 								type="button"
-								className="border-border hover:bg-muted inline-flex h-8 cursor-pointer items-center rounded-sm border px-3 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
+								className="border-border hover:bg-muted inline-flex h-8 max-md:min-h-11 cursor-pointer items-center rounded-sm border px-3 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
 								disabled={busy}
 								onClick={() => props.onRefresh?.()}
 							>
@@ -287,7 +287,7 @@ export default function DomainMemberTable(props: DomainMemberTableProps) {
 						{props.onRefresh && (
 							<button
 								type="button"
-								className="border-border hover:bg-muted inline-flex h-8 cursor-pointer items-center rounded-sm border px-3 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
+								className="border-border hover:bg-muted inline-flex h-8 max-md:min-h-11 cursor-pointer items-center rounded-sm border px-3 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
 								disabled={busy}
 								onClick={() => props.onRefresh?.()}
 							>

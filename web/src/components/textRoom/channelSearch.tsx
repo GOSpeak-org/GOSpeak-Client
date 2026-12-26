@@ -1,14 +1,17 @@
-import { Loader2, Search, X } from "lucide-react";
-import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
-import { t } from "@gospeak/i18n";
-
 /**
- * 频道消息搜索胶囊（标题栏内）。
+ * 频道消息搜索胶囊（标题栏内）—— 暂时停用（2026-12-26）。
  *
  * 只负责把输入接到 textRoomUiStore：查询词、是否命中、结果都在 store 里，
  * 结果列表由 TextRoomPanel / MessageList 渲染。输入回车执行，Esc 或叉号清空。
+ * 恢复时移除 return null 并取消下方注释（含顶部 import）。
  */
 export default function ChannelSearch() {
+	return null;
+	/*
+	import { Loader2, Search, X } from "lucide-react";
+	import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
+	import { t } from "@gospeak/i18n";
+
 	const query = useTextRoomUiStore((s) => s.query);
 	const setQuery = useTextRoomUiStore((s) => s.setQuery);
 	const runSearch = useTextRoomUiStore((s) => s.runSearch);
@@ -19,7 +22,7 @@ export default function ChannelSearch() {
 	return (
 		<form
 			role="search"
-			className="relative hidden w-44 shrink-0 sm:block"
+			className="relative hidden w-44 shrink-0 md:block"
 			onSubmit={(event) => {
 				event.preventDefault();
 				void runSearch();
@@ -62,4 +65,5 @@ export default function ChannelSearch() {
 			)}
 		</form>
 	);
+	*/
 }

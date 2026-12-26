@@ -172,7 +172,7 @@ export default function MuteDurationPicker({
 	};
 
 	const inputClass =
-		"border-input bg-card text-foreground focus-visible:ring-ring flex h-9 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2";
+		"border-input bg-card text-foreground focus-visible:ring-ring flex h-9 max-md:min-h-11 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2";
 
 	return (
 		<div className="space-y-3">

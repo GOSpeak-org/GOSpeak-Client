@@ -65,7 +65,7 @@ export function QuickMuteForm({
 							onChange({ userId: next === NONE_USER ? "" : next })
 						}
 					>
-						<SelectTrigger id="mute-user" className="h-9">
+						<SelectTrigger id="mute-user" className="h-9 max-md:min-h-11">
 							<SelectValue placeholder={t("选择用户")} />
 						</SelectTrigger>
 						<SelectContent>
@@ -107,7 +107,7 @@ export function QuickMuteForm({
 					<input
 						id="mute-reason"
 						type="text"
-						className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
+						className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 max-md:min-h-11 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
 						placeholder={t("违规发言")}
 						value={value.reason}
 						onChange={(e) => onChange({ reason: e.currentTarget.value })}

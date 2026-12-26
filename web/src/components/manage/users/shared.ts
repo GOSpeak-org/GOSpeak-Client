@@ -6,7 +6,7 @@ export const NONE_USER = "__none__";
 export { roleLabel } from "@/utils/roleLabel";
 
 export const selectClass =
-	"h-8 w-auto gap-1 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11";
+	"h-8 w-auto gap-1 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11";
 
 export const iconBtnClass =
 	"text-muted-foreground hover:bg-muted inline-flex size-11 min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";

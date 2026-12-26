@@ -47,7 +47,7 @@ export default function ConnectionIndicator() {
 	return (
 		<button
 			type="button"
-			className={`flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors ${
+			className={`flex min-h-8 min-w-8 max-md:min-h-11 max-md:min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 py-1 text-xs transition-colors ${
 				state === "offline" ? "hover:bg-muted" : "cursor-default"
 			}`}
 			title={
@@ -66,7 +66,7 @@ export default function ConnectionIndicator() {
 			disabled={state !== "offline"}
 		>
 			<span className={`size-1.5 shrink-0 rounded-full ${dot}`} />
-			<span className={`hidden sm:inline ${text}`}>{label}</span>
+			<span className={`hidden md:inline ${text}`}>{label}</span>
 		</button>
 	);
 }

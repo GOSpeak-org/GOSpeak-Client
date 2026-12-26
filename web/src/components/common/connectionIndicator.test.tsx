@@ -12,10 +12,12 @@ import ConnectionIndicator from "./connectionIndicator";
 afterEach(cleanup);
 
 describe("ConnectionIndicator 命中区", () => {
-	it("移动端连接状态按钮命中区 ≥32px（R5-2）", () => {
+	it("移动端连接状态按钮命中区 ≥44px（M3 / R5-2）", () => {
 		render(<ConnectionIndicator />);
 		const btn = screen.getByRole("button", { name: "实时连接：已连接" });
 		expect(btn.className).toContain("min-h-8");
 		expect(btn.className).toContain("min-w-8");
+		expect(btn.className).toContain("max-md:min-h-11");
+		expect(btn.className).toContain("max-md:min-w-11");
 	});
 });

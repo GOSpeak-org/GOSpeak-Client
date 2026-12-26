@@ -107,7 +107,7 @@ export function ManagePagination({
 	onPageSizeChange?: (size: number) => void;
 }) {
 	const pageBtnClass =
-		"hover:bg-muted inline-flex h-7 max-sm:min-h-11 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
+		"hover:bg-muted inline-flex h-7 max-md:min-h-11 cursor-pointer items-center rounded-sm px-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50";
 	return (
 		<div className="border-border flex items-center justify-between gap-3 border-t px-4 py-3">
 			<span className="text-faint-foreground text-xs">
@@ -122,7 +122,7 @@ export function ManagePagination({
 						onValueChange={(value) => onPageSizeChange(Number(value))}
 					>
 						<SelectTrigger
-							className="h-7 w-auto gap-1 px-2 text-xs max-sm:min-h-11"
+							className="h-7 w-auto gap-1 px-2 text-xs max-md:min-h-11"
 							aria-label={t("每页条数")}
 						>
 							<SelectValue />

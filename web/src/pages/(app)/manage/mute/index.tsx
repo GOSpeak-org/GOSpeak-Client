@@ -223,7 +223,7 @@ export default function MutePage() {
 	};
 
 	const iconBox =
-		"border-border bg-card text-faint-foreground flex size-8 items-center justify-center rounded-lg border";
+		"border-border bg-card text-faint-foreground flex size-8 max-md:size-11 items-center justify-center rounded-lg border";
 
 	return (
 		<ManagePage>
@@ -285,7 +285,7 @@ export default function MutePage() {
 										<td className="px-3 py-2">
 											<button
 												type="button"
-												className="text-muted-foreground hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
+												className="text-muted-foreground hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 max-md:min-h-11 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
 												disabled={cancellingId === mute.user_uuid}
 												onClick={() => void handleCancelMute(mute.user_uuid)}
 											>
@@ -347,7 +347,7 @@ export default function MutePage() {
 						<input
 							id="mute-reason"
 							type="text"
-							className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
+							className="border-input bg-card text-foreground focus-visible:ring-ring placeholder:text-faint-foreground flex h-9 max-md:min-h-11 w-full rounded-sm border px-3 text-sm focus-visible:outline-none focus-visible:ring-2"
 							placeholder={t("违规发言")}
 							value={reason}
 							onChange={(e) => setReason(e.currentTarget.value)}

@@ -140,13 +140,13 @@ export default function InviteCodeTable({
 			aria-busy={loading || undefined}
 		>
 			{loading && <span className="sr-only">{t("正在加载邀请码")}</span>}
-			<ul data-slot="invite-cards" className="flex flex-col gap-2 sm:hidden">
+			<ul data-slot="invite-cards" className="flex flex-col gap-2 md:hidden">
 				{loading
 					? Array.from({ length: 4 }, (_, i) => (
 							<li
 								// biome-ignore lint/suspicious/noArrayIndexKey: 固定数量的骨架占位卡片，无业务主键
 								key={`skeleton-card-${i}`}
-								className="border-border rounded-lg border p-3"
+								className="border-border bg-muted/30 rounded-lg border p-3"
 							>
 								<Skeleton className="h-4 w-24" />
 								<Skeleton className="mt-2 h-8 w-full" />
@@ -164,7 +164,7 @@ export default function InviteCodeTable({
 										<div className="text-foreground min-w-0 truncate text-sm font-medium">
 											{invite.label || "—"}
 										</div>
-										<span className="border-border bg-card text-muted-foreground shrink-0 rounded-full border px-2 py-0.5 text-2xs">
+										<span className="border-border bg-card text-muted-foreground shrink-0 rounded-full border px-2 py-0.5 text-xs">
 											{STATUS_LABEL[status]}
 										</span>
 									</div>
@@ -193,7 +193,7 @@ export default function InviteCodeTable({
 							);
 						})}
 			</ul>
-			<div data-slot="invite-table" className="hidden sm:block">
+			<div data-slot="invite-table" className="hidden md:block">
 				<table className="w-full text-sm" aria-busy={loading}>
 					<thead>
 						<tr className="text-muted-foreground border-border border-b text-left text-xs">
