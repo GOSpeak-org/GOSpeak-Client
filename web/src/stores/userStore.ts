@@ -33,6 +33,8 @@ interface UserState {
 	fetchProfile: () => Promise<boolean>;
 	/** 进应用外壳时刷新用户资料：刚校验过就跳过，避免与路由守卫重复请求。 */
 	refreshUserInBackground: () => void;
+	/** 最近一次服务端确认 profile 是否在 maxAgeMs 内（只用于去重，不做会话判定）。 */
+	hasFreshProfile: (maxAgeMs: number) => boolean;
 	clearAuth: () => void;
 	logout: () => Promise<void>;
 	ensureSession: () => Promise<boolean>;
@@ -61,10 +63,13 @@ function isRateLimitedError(e: unknown): boolean {
 	return code === 1017;
 }
 
+/** 最近一次服务端确认 profile 是否在 maxAgeMs 内（只用于去重，不做会话判定）。 */
+function hasFreshProfile(maxAgeMs: number): boolean {
+	return lastVerifiedAt > 0 && Date.now() - lastVerifiedAt < maxAgeMs;
+}
+
 function isRecentlyVerified(): boolean {
-	return (
-		lastVerifiedAt > 0 && Date.now() - lastVerifiedAt < UNVERIFIED_GRACE_MS
-	);
+	return hasFreshProfile(UNVERIFIED_GRACE_MS);
 }
 
 function readCachedUser(): UserInfo | null {
@@ -95,14 +100,11 @@ async function probeSession(): Promise<boolean> {
 			if (sessionExpiresAt) {
 				if (Date.now() < sessionExpiresAt - EXPIRE_MARGIN_MS) return true;
 				store.recordSessionExpiry(await refreshSession());
-				const ok = await store.fetchProfile();
-				if (ok) lastVerifiedAt = Date.now();
-				return ok;
+				return await store.fetchProfile();
 			}
 			if (isRecentlyVerified()) return true;
 		}
 		if (await store.fetchProfile()) {
-			lastVerifiedAt = Date.now();
 			if (!sessionExpiresAt) {
 				// 后台学习真实过期时间（如 401 已被拦截器消化，这里感知不到
 				// expires_in），不阻塞导航；失败静默，宽限窗口兜底。
@@ -121,9 +123,7 @@ async function probeSession(): Promise<boolean> {
 			return true;
 		}
 		store.recordSessionExpiry(await refreshSession());
-		const ok = await store.fetchProfile();
-		if (ok) lastVerifiedAt = Date.now();
-		return ok;
+		return await store.fetchProfile();
 	} catch (e) {
 		if (isRateLimitedError(e) && store.user) return true;
 		if (!isAuthFailure(e) && store.user) return true;
@@ -143,6 +143,7 @@ export const useUserStore = create<UserState>((set, get) => ({
 		localStorage.setItem(STORAGE_USER, JSON.stringify(u));
 		persistSessionExpiry(expiresIn);
 		sessionExpiresAt = readSessionExpiry();
+		lastVerifiedAt = 0;
 		inFlightProbe = null;
 		set({ user: u, userStale: false });
 	},
@@ -153,6 +154,7 @@ export const useUserStore = create<UserState>((set, get) => ({
 			const updated = { ...get().user, ...profile } as UserInfo;
 			localStorage.setItem(STORAGE_USER, JSON.stringify(updated));
 			set({ user: updated, userStale: false });
+			lastVerifiedAt = Date.now();
 			return true;
 		} catch {
 			set({ userStale: true });
@@ -165,6 +167,8 @@ export const useUserStore = create<UserState>((set, get) => ({
 		if (isRecentlyVerified()) return;
 		void get().fetchProfile();
 	},
+
+	hasFreshProfile,
 
 	clearAuth: () => {
 		localStorage.removeItem(STORAGE_USER);
@@ -207,6 +211,7 @@ export const userStore = {
 	userStale: () => useUserStore.getState().userStale,
 	isLoggedIn: () => !!useUserStore.getState().user,
 	hasSession: () => !!useUserStore.getState().user,
+	hasFreshProfile: useUserStore.getState().hasFreshProfile,
 	ensureSession: useUserStore.getState().ensureSession,
 	login: useUserStore.getState().login,
 	logout: useUserStore.getState().logout,

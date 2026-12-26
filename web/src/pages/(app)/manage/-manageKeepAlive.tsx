@@ -1,3 +1,4 @@
+import { domainUUIDFromManagePath } from "@/utils/domainUUID";
 import { lazy, type ComponentType, type ReactNode } from "react";
 
 /**
@@ -7,8 +8,8 @@ import { lazy, type ComponentType, type ReactNode } from "react";
  * 搜索词、页码、展开态和滚动位置全部丢掉，并且触发一轮无谓的重新拉取。
  * 这里把静态子页（含 `/manage/domains` 列表）全部常驻。
  *
- * 动态段 `/manage/domains/$domainUUID` 依赖 match context（Route.useParams），
- * 无法脱离路由渲染，仍走 KeepAliveOutlet 的 Outlet 兜底。
+ * 动态段 `/manage/domains/$domainUUID` 改由 useKeepAlivePath() 解析路径参数，
+ * 同样可脱离 match context 常驻渲染。
  *
  * 权限校验不在这里重复：路由匹配时各子路由的 beforeLoad 仍会执行，
  * 只是渲染时用常驻实例代替 Outlet。
@@ -37,9 +38,11 @@ const AnnouncementsPage = pageOf(
 const StoragePage = pageOf(() => import("@/pages/(app)/manage/storage"));
 const EmailPage = pageOf(() => import("@/pages/(app)/manage/email"));
 const SFUPage = pageOf(() => import("@/pages/(app)/manage/sfu"));
+const DomainDetailPage = pageOf(
+	() => import("@/pages/(app)/manage/domains/$domainUUID"),
+);
 
-/** key 是精确 pathname（KeepAliveOutlet 的约束）。 */
-export const MANAGE_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
+const MANAGE_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
 	"/manage/users": <UsersPage />,
 	"/manage/roles": <RolesPage />,
 	"/manage/monitor": <MonitorPage />,
@@ -52,3 +55,9 @@ export const MANAGE_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
 	"/manage/email": <EmailPage />,
 	"/manage/sfu": <SFUPage />,
 };
+
+export function resolveManageKeepAlivePage(pathname: string): ReactNode | null {
+	const staticPage = MANAGE_KEEP_ALIVE_PAGES[pathname];
+	if (staticPage) return staticPage;
+	return domainUUIDFromManagePath(pathname) ? <DomainDetailPage /> : null;
+}

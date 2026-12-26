@@ -26,8 +26,8 @@ import { SkeletonPage } from "@/components/common/Skeletons";
  * query 仍会聚焦刷新）。页面通过 {@link useKeepAliveActive} 读到自己当前是否
  * 可见，据此暂停副作用；默认 true，所以在 keep-alive 之外渲染时行为不变。
  *
- * 约束（违反会在开发环境抛 invariant）：
- * - key 必须是精确 pathname，不支持动态段；
+ * 约束：
+ * - 页面按精确 pathname 解析（含动态段的实际路径，如 /manage/domains/<uuid>）；
  * - 页面内不得使用 useParams / useSearch / useRouteContext，它们依赖
  *   matchContext，常驻渲染时没有。需要读地址就用 useLocation()。
  */
@@ -47,17 +47,30 @@ export function useKeepAliveActive(): boolean {
 	return useContext(KeepAliveActiveContext);
 }
 
-export interface KeepAliveOutletProps {
-	/**
-	 * 页面表：key 是精确 pathname，value 是常驻元素。
-	 * 由路由层提供（各布局自己的 `-keepAlivePages`），本组件不认识任何页面。
-	 */
-	pages: Record<string, ReactNode>;
+/**
+ * 保活页自己的 pathname。隐藏时全局 useLocation() 指向别的路由，
+ * 动态段页面必须用本 context 读参数，否则切走后参数变空、effect 误触发加载。
+ * 在 keep-alive 之外渲染时回退到全局 useLocation().pathname。
+ */
+const KeepAlivePathContext = createContext<string | null>(null);
+
+export function useKeepAlivePath(): string {
+	const ownPath = useContext(KeepAlivePathContext);
+	const { pathname } = useLocation();
+	return ownPath ?? pathname;
 }
 
-export function KeepAliveOutlet({ pages }: KeepAliveOutletProps) {
+export interface KeepAliveOutletProps {
+	/**
+	 * 按精确 pathname 返回常驻元素，返回 null 表示该路由不保活（走 Outlet）。
+	 * 由路由层提供（各布局自己的 `-keepAlivePages`），本组件不认识任何页面。
+	 */
+	resolvePage: (pathname: string) => ReactNode | null;
+}
+
+export function KeepAliveOutlet({ resolvePage }: KeepAliveOutletProps) {
 	const { pathname } = useLocation();
-	const activePath = pages[pathname] ? pathname : null;
+	const activePath = resolvePage(pathname) ? pathname : null;
 
 	// 访问过才挂载，之后不再卸载。页面数量固定，不做 LRU 淘汰。
 	const [mounted, setMounted] = useState<string[]>(() =>
@@ -90,7 +103,11 @@ export function KeepAliveOutlet({ pages }: KeepAliveOutletProps) {
 						inert={!isActive}
 					>
 						<KeepAliveActiveContext.Provider value={isActive}>
-							<Suspense fallback={<SkeletonPage />}>{pages[path]}</Suspense>
+							<KeepAlivePathContext.Provider value={path}>
+								<Suspense fallback={<SkeletonPage />}>
+									{resolvePage(path)}
+								</Suspense>
+							</KeepAlivePathContext.Provider>
 						</KeepAliveActiveContext.Provider>
 					</div>
 				);

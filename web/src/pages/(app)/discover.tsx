@@ -23,14 +23,17 @@ import InviteCodeManager from "@/components/domain/InviteCodeManager";
 import DiscoverDomainGrid from "@/components/discover/DiscoverDomainGrid";
 import DiscoverHero from "@/components/discover/DiscoverHero";
 import DiscoverMyDomains from "@/components/discover/DiscoverMyDomains";
-import { ManagePage, ManageSection } from "@/components/manage/ManageShell";
+import {
+	ManageHeader,
+	ManagePage,
+	ManageSection,
+} from "@/components/manage/ManageShell";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import {
 	extractDomainInviteCode,
 	shouldAutoOpenInvitePreview,
 } from "@/utils/domainInvite";
 import { localizedApiMessage } from "@gospeak/api-client";
-import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import { createClipboard } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
 
@@ -45,7 +48,6 @@ const PAGE_SIZE = 12;
 const clipboard = createClipboard();
 
 export function DiscoverPage() {
-	const isActive = useKeepAliveActive();
 	const navigate = useNavigate();
 	const [keyword, setKeyword] = useState("");
 	const [heroInput, setHeroInput] = useState("");
@@ -72,9 +74,8 @@ export function DiscoverPage() {
 	} = useQuery({
 		queryKey: ["public-domains", keyword, page],
 		queryFn: () => listPublicDomains(page, PAGE_SIZE, keyword || undefined),
-		// keep-alive 下隐藏页仍保留 observer；只在页面可见时刷新，避免后台
-		// 窗口聚焦触发的无意义请求。
-		enabled: isActive,
+		// 隐藏页不因窗口聚焦刷新；切回在 staleTime 内直接用缓存。
+		refetchOnWindowFocus: false,
 	});
 
 	const totalPages = Math.max(
@@ -251,12 +252,15 @@ export function DiscoverPage() {
 
 	return (
 		<div className="min-h-full w-full flex-1 overflow-y-auto">
-			<ManagePage className="mx-auto min-h-full w-full max-w-[1440px] !gap-3 p-3 md:p-4">
-				<DiscoverHero
-					value={heroInput}
-					onChange={setHeroInput}
-					onSubmit={handleHeroSubmit}
-				/>
+			<ManagePage>
+				<ManageHeader title={t("发现域")} />
+				<div className="p-4 md:p-5">
+					<DiscoverHero
+						value={heroInput}
+						onChange={setHeroInput}
+						onSubmit={handleHeroSubmit}
+					/>
+				</div>
 
 				<ManageSection
 					title={t("公开域")}

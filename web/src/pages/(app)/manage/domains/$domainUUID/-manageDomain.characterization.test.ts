@@ -58,8 +58,8 @@ vi.mock("@tanstack/react-router", () => ({
 	lazyRouteComponent: () => () => null,
 	createFileRoute: () => (opts: Record<string, unknown>) => ({
 		...opts,
-		useParams: () => ({ domainUUID: h.uuid }),
 	}),
+	useLocation: () => ({ pathname: `/manage/domains/${h.uuid}` }),
 	Link: ({ children }: { children: React.ReactNode }) => e("a", null, children),
 }));
 vi.mock("@tanstack/react-query", () => ({

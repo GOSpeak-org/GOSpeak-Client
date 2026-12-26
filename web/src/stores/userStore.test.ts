@@ -312,3 +312,25 @@ describe("userStore 网络错误不踢下线", () => {
 		await expect(userStore.ensureSession()).resolves.toBe(false);
 	});
 });
+
+describe("userStore profile 新鲜度", () => {
+	beforeEach(() => resetStore());
+
+	it("fetchProfile 成功后窗口内新鲜；清会话与重新登录都失效", async () => {
+		expect(userStore.hasFreshProfile(30_000)).toBe(false);
+		getProfileMock.mockResolvedValue(fakeProfile);
+		await expect(userStore.fetchProfile()).resolves.toBe(true);
+		expect(userStore.hasFreshProfile(30_000)).toBe(true);
+
+		userStore.clearAuth();
+		expect(userStore.hasFreshProfile(30_000)).toBe(false);
+		await userStore.login(fakeUser);
+		expect(userStore.hasFreshProfile(30_000)).toBe(false);
+	});
+
+	it("fetchProfile 失败不标记新鲜", async () => {
+		getProfileMock.mockRejectedValue(new Error("Network Error"));
+		await expect(userStore.fetchProfile()).resolves.toBe(false);
+		expect(userStore.hasFreshProfile(30_000)).toBe(false);
+	});
+});

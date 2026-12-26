@@ -1,4 +1,5 @@
 import { Button, toast } from "@gospeak/components";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { DomainDetail } from "@gospeak/api-client/domain";
@@ -8,7 +9,6 @@ import {
 	disableInvite,
 	listInvites,
 } from "@gospeak/api-client/invite";
-import { useKeepAliveActive } from "@/components/common/keepAliveOutlet";
 import DomainIcon from "@/components/domain/DomainIcon";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import InviteCodeCreateModal from "@/components/domain/InviteCodeCreateModal";
@@ -26,11 +26,9 @@ import { t } from "@gospeak/i18n";
 const clipboard = createClipboard();
 
 export default function InviteCodeManager() {
-	const isActive = useKeepAliveActive();
+	const queryClient = useQueryClient();
 	const publicBase = usePublicBaseUrl();
 	const [activeDomain, setActiveDomain] = useState<string | undefined>();
-	const [invites, setInvites] = useState<DomainInvite[]>([]);
-	const [loadingInvites, setLoadingInvites] = useState(false);
 	const [createOpen, setCreateOpen] = useState(false);
 	const [shareInvite, setShareInvite] = useState<DomainInvite | null>(null);
 	const [redemptionsInvite, setRedemptionsInvite] =
@@ -59,32 +57,25 @@ export default function InviteCodeManager() {
 		}
 	}, [activeDomain, domains]);
 
+	const invitesQuery = useQuery({
+		queryKey: ["domain-invites", activeDomain],
+		queryFn: () => listInvites(activeDomain ?? ""),
+		enabled: !!activeDomain,
+		refetchOnWindowFocus: false,
+	});
+	const invites = invitesQuery.data ?? [];
+	const loadingInvites = invitesQuery.isLoading;
+
 	useEffect(() => {
-		if (!activeDomain || !isActive) return;
-		let cancelled = false;
-		setLoadingInvites(true);
-		void listInvites(activeDomain)
-			.then((list) => {
-				if (!cancelled) setInvites(list);
-			})
-			.catch((error) => {
-				if (!cancelled) toastActionError(error, t("加载邀请码失败"));
-			})
-			.finally(() => {
-				if (!cancelled) setLoadingInvites(false);
-			});
-		return () => {
-			cancelled = true;
-		};
-	}, [activeDomain, isActive]);
+		if (invitesQuery.error)
+			toastActionError(invitesQuery.error, t("加载邀请码失败"));
+	}, [invitesQuery.error]);
 
 	async function refreshInvites() {
 		if (!activeDomain) return;
-		try {
-			setInvites(await listInvites(activeDomain));
-		} catch (error) {
-			toastActionError(error, t("刷新邀请码失败"));
-		}
+		await queryClient.invalidateQueries({
+			queryKey: ["domain-invites", activeDomain],
+		});
 	}
 
 	async function handleCreate(params: {

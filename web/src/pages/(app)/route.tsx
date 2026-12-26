@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import Layout from "@/layouts/layout";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
-import { APP_KEEP_ALIVE_PAGES } from "./-keepAlivePages";
+import { resolveAppKeepAlivePage } from "./-keepAlivePages";
 import { useUserStore } from "@/stores/userStore";
 import { t } from "@gospeak/i18n";
 
@@ -71,7 +71,7 @@ function RouteComponent() {
 			description={t("应用界面遇到异常，错误已记录。可以重试或返回首页。")}
 		>
 			<Layout>
-				<KeepAliveOutlet pages={APP_KEEP_ALIVE_PAGES} />
+				<KeepAliveOutlet resolvePage={resolveAppKeepAlivePage} />
 			</Layout>
 		</ErrorBoundary>
 	);

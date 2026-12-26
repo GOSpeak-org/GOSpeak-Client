@@ -5,6 +5,7 @@ import { ArrowLeft, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import AsyncState from "@/components/common/AsyncState";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
+import { useKeepAlivePath } from "@/components/common/keepAliveOutlet";
 import { DomainConfirmModals } from "@/components/manage/domain/ConfirmModals";
 import { MembersPanel } from "@/components/manage/domain/MembersPanel";
 import { JoinRequestsPanel } from "@/components/manage/domain/JoinRequestsPanel";
@@ -19,6 +20,7 @@ import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { hasDomainPermission } from "@/access/domainPermissions";
 import { hasPermission } from "@/access/permissions";
+import { domainUUIDFromManagePath } from "@/utils/domainUUID";
 import { useDomainMembers } from "./hooks/useDomainMembers";
 import { useDomainRoles } from "./hooks/useDomainRoles";
 import { useDomainRooms } from "./hooks/useDomainRooms";
@@ -39,7 +41,9 @@ export const Route = createFileRoute("/(app)/manage/domains/$domainUUID/")({
 });
 
 export function RouteComponent() {
-	const { domainUUID: uuid } = Route.useParams();
+	// 从保活页自己的路径读而非 Route.useParams()：常驻渲染时脱离了路由 matchContext，
+	// 且隐藏时全局 useLocation() 会指向别的路由。
+	const uuid = domainUUIDFromManagePath(useKeepAlivePath());
 	const queryClient = useQueryClient();
 
 	const domainCache = useDomainStore((s) => s.domainCache);

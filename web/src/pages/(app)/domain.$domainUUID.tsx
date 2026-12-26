@@ -1,22 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { domainStore } from "@/stores/domainStore";
 import { denyAccess } from "@/utils/accessDenied";
+import { isValidDomainUUID } from "@/utils/domainUUID";
 import { t } from "@gospeak/i18n";
-
-/**
- * 域 UUID 只接受服务端确实会下发的两种形态：
- * - cuid2：服务端 model.Domain 生成（默认 24 位，小写字母开头）；
- * - 旧数据的标准 UUID：迁移前的历史链接仍可能带这种格式。
- * 路由参数直接来自地址栏，不校验就交给 activateDomain，会让任意字符串
- * 触达成员列表 / 我的权限两个请求。
- */
-const UUID_RE =
-	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CUID2_RE = /^[a-z][a-z0-9]{7,31}$/;
-
-function isValidDomainUUID(value: string): boolean {
-	return UUID_RE.test(value) || CUID2_RE.test(value);
-}
 
 /**
  * 域路由仅承担"激活当前域"的职责。
