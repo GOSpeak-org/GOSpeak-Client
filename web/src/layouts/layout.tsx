@@ -26,8 +26,6 @@ import { useMobileKeyboard } from "@/hooks/useMobileKeyboard";
 import { useMobilePush } from "@/hooks/useMobilePush";
 import DomainWorkspace from "@/layouts/common/domainWorkspace";
 import Header from "@/layouts/common/header";
-import Main from "@/layouts/common/main";
-import Sidebar from "@/layouts/common/sidebar";
 import RoomDetail from "@/components/room/roomDetail";
 import VoiceStatusBar from "@/components/room/VoiceStatusBar";
 import { VoiceSessionProvider } from "@/components/room/VoiceSessionProvider";
@@ -54,11 +52,7 @@ import DynamicRender from "@/layouts/common/dynamicRender";
 import ManageNav from "@/components/manage/manageNav";
 import { firstAccessibleManagePath } from "@/components/manage/manageNav";
 import { hasManageAccess } from "@/access/permissions";
-import {
-	MAX_SPLIT_WIDTH,
-	MIN_SPLIT_WIDTH,
-	clampSplitWidth,
-} from "@/layouts/common/splitLayout";
+import { MIN_SPLIT_WIDTH, clampSplitWidth } from "@/layouts/common/splitLayout";
 
 // 非首屏组件按需加载：设置/通知弹窗只在用户点开后才拉 chunk（首次打开后保持挂载，
 // 保留内部选中态）；移动端文字舞台是 tab 内的二级视图。静态 import 会把这些模块
@@ -375,7 +369,6 @@ function ManageNavMobile() {
 function DesktopLayout(state: LayoutState) {
 	const {
 		isDomain,
-		isChat,
 		onOpenSettings,
 		settingsOpen,
 		splitDragRef,
@@ -383,76 +376,29 @@ function DesktopLayout(state: LayoutState) {
 		children,
 	} = state;
 
-	// 聊天页 / 域工作区用卡片壳层；其他页面继续走原来的左栏 + 主区布局。
-	if (isChat || isDomain) {
-		return (
-			<CardDesktopLayout
-				onOpenSettings={onOpenSettings}
-				settingsOpen={settingsOpen}
-				splitDragRef={splitDragRef}
-				splitWidth={splitWidth}
-			>
-				{/* children（keep-alive 页面）与域工作区都保持挂载，用 display 切换：
-				    切走 /chat 后会话草稿与滚动不丢；回到域时语音舞台状态也保留。 */}
-				<div
-					className="h-full w-full"
-					style={{ display: isDomain ? "none" : undefined }}
-				>
-					{children}
-				</div>
-				<div
-					className="h-full w-full"
-					style={{ display: isDomain ? undefined : "none" }}
-				>
-					<DomainWorkspace
-						isDomain={isDomain}
-						onOpenSettings={onOpenSettings}
-					/>
-				</div>
-			</CardDesktopLayout>
-		);
-	}
-
+	// 桌面端所有页面统一走卡片壳层（图标轨 / 列表 / 主区 / 成员栏），
+	// 仅主区内容按路由切换；children 与域工作区都保持挂载，用 display 切换：
+	// 切走 /chat 后会话草稿与滚动不丢；回到域时语音舞台状态也保留。
 	return (
-		<div className="flex h-full flex-1 overflow-hidden">
-			<div className="flex h-full flex-1">
-				{/* prev：Sidebar + 房间列表（可拖拽调宽，替代 cui-solid Split） */}
-				<div
-					className="bg-muted surface-glass flex h-full shrink-0 flex-col justify-between"
-					style={{ width: splitWidth }}
-				>
-					<div className="flex min-h-0 flex-1">
-						<Sidebar
-							onOpenSettings={onOpenSettings}
-							settingsOpen={settingsOpen}
-						/>
-						<div className="border-border box-border min-w-0 min-h-0 flex-1 border-t border-l border-solid">
-							<DynamicRender />
-						</div>
-					</div>
-					<VoiceStatusBar />
-					<UserBar onOpenSettings={onOpenSettings} />
-				</div>
-				<div
-					ref={splitDragRef}
-					role="separator"
-					aria-orientation="vertical"
-					aria-valuenow={Number.parseInt(splitWidth, 10) || MIN_SPLIT_WIDTH}
-					aria-valuemin={MIN_SPLIT_WIDTH}
-					aria-valuemax={MAX_SPLIT_WIDTH}
-					aria-label="拖动调整列表宽度"
-					tabIndex={0}
-					className="bg-border hover:bg-primary focus-visible:bg-primary w-1 shrink-0 cursor-col-resize touch-none transition-colors focus-visible:outline-none"
-					title="拖动调整列表宽度（←/→ 微调，Shift 加速）"
-				/>
-				{/* next：其余页面（聊天 / 域工作区已走上面的卡片壳层） */}
-				<Main>
-					<div className="border-border bg-muted surface-glass h-full w-full flex-1 border-t">
-						{children}
-					</div>
-				</Main>
+		<CardDesktopLayout
+			onOpenSettings={onOpenSettings}
+			settingsOpen={settingsOpen}
+			splitDragRef={splitDragRef}
+			splitWidth={splitWidth}
+		>
+			<div
+				className="h-full w-full"
+				style={{ display: isDomain ? "none" : undefined }}
+			>
+				{children}
 			</div>
-		</div>
+			<div
+				className="h-full w-full"
+				style={{ display: isDomain ? undefined : "none" }}
+			>
+				<DomainWorkspace isDomain={isDomain} onOpenSettings={onOpenSettings} />
+			</div>
+		</CardDesktopLayout>
 	);
 }
 
@@ -567,9 +513,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 		}
 	}, [isMobile, isDomain, hasRoomFocus, focusKey, mobileStageDismissed]);
 
-	// 中栏可拖拽调宽（替代 cui-solid Split）
-	// 依赖 isMobile：桌面/移动切换会挂载/卸载分隔条，需要重新绑定
-	// biome-ignore lint/correctness/useExhaustiveDependencies: isChat 为有意触发器——聊天页与其他页的分隔条是不同 DOM 节点，路由切换后需重新绑定拖拽
+	// 中栏可拖拽调宽（替代 cui-solid Split）；依赖 isMobile：桌面/移动切换会挂载/卸载分隔条，需要重新绑定
 	useEffect(() => {
 		if (isMobile) return;
 		const handle = splitDragRef.current;
@@ -663,8 +607,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 			handle.removeEventListener("keydown", onKeyDown);
 			stopDrag();
 		};
-		// isChat 让聊天页 / 其他页切换时在新挂载的分隔条上重新绑定拖拽
-	}, [isMobile, isChat]);
+	}, [isMobile]);
 
 	const leaveMobileStage = () => {
 		// 只收起舞台，不清房间状态：语音连接保持，左下状态条仍可回到通话

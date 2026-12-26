@@ -3,14 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, CirclePlus, Radio } from "lucide-react";
 import { useState } from "react";
 import CreateRoomModal from "@/components/modal/createRoomModal";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { socketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";
 
-interface QuickActionsProps {
-	compact?: boolean;
-}
-
-export default function QuickActions({ compact }: QuickActionsProps) {
+export default function QuickActions() {
 	const navigate = useNavigate();
 	const [createRoomOpen, setCreateRoomOpen] = useState(false);
 	const [createRoomDomain, setCreateRoomDomain] = useState("");
@@ -56,67 +53,60 @@ export default function QuickActions({ compact }: QuickActionsProps) {
 
 	return (
 		<>
-			<section className="min-w-0 rounded-lg bg-transparent px-2 py-2">
-				<div className="mb-5 min-w-0">
-					<h2 className="text-lg font-semibold">{t("快捷入口")}</h2>
-					<p className="text-muted-foreground text-sm">
-						{compact ? t("常用操作") : t("把常用操作放在首页，减少跳转成本")}
-					</p>
+			<section className="flex h-full min-h-0 flex-col overflow-hidden">
+				<div className={`${cardHeaderClass} px-3`} title={t("常用操作")}>
+					<h2>{t("快捷入口")}</h2>
 				</div>
-				<div
-					className={
-						compact
-							? "grid min-w-0 gap-2"
-							: "grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4"
-					}
-				>
-					<button
-						type="button"
-						className={cardClass}
-						onClick={handleCreateRoom}
-					>
-						<div className="min-w-0 flex-1">
-							<div className="truncate font-medium">{t("快速创建房间")}</div>
-							<div className="text-muted-foreground mt-1 truncate text-xs">
-								{t("填写配置后创建新房间")}
+				<div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+					<div className="grid min-w-0 gap-2">
+						<button
+							type="button"
+							className={cardClass}
+							onClick={handleCreateRoom}
+						>
+							<div className="min-w-0 flex-1">
+								<div className="truncate font-medium">{t("快速创建房间")}</div>
+								<div className="text-muted-foreground mt-1 truncate text-xs">
+									{t("填写配置后创建新房间")}
+								</div>
 							</div>
-						</div>
-						<CirclePlus size={20} className="shrink-0" />
-					</button>
-					<button
-						type="button"
-						className={cardClass}
-						onClick={handleJoinRandom}
-					>
-						<div className="min-w-0 flex-1">
-							<div className="truncate font-medium">{t("随机加入房间")}</div>
-							<div className="text-muted-foreground mt-1 truncate text-xs">
-								{t("优先选择当前最活跃房间")}
+							<CirclePlus size={20} className="shrink-0" />
+						</button>
+						<button
+							type="button"
+							className={cardClass}
+							onClick={handleJoinRandom}
+						>
+							<div className="min-w-0 flex-1">
+								<div className="truncate font-medium">{t("随机加入房间")}</div>
+								<div className="text-muted-foreground mt-1 truncate text-xs">
+									{t("优先选择当前最活跃房间")}
+								</div>
 							</div>
-						</div>
-						<Radio size={20} className="shrink-0" />
-					</button>
-					<button
-						type="button"
-						className={cardClass}
-						onClick={() => {
-							const uuid = socketStore.currentDomainUUID();
-							if (uuid)
-								navigate({
-									to: "/domain/$domainUUID",
-									params: { domainUUID: uuid },
-								});
-							else navigate({ to: "/discover" });
-						}}
-					>
-						<div className="min-w-0 flex-1">
-							<div className="truncate font-medium">{t("前往域")}</div>
-							<div className="text-muted-foreground mt-1 truncate text-xs">
-								{t("查看全部房间与在线成员")}
+							<Radio size={20} className="shrink-0" />
+						</button>
+						<button
+							type="button"
+							className={cardClass}
+							onClick={() => {
+								const uuid = socketStore.currentDomainUUID();
+								if (uuid)
+									navigate({
+										to: "/domain/$domainUUID",
+										params: { domainUUID: uuid },
+									});
+								else navigate({ to: "/discover" });
+							}}
+						>
+							<div className="min-w-0 flex-1">
+								<div className="truncate font-medium">{t("前往域")}</div>
+								<div className="text-muted-foreground mt-1 truncate text-xs">
+									{t("查看全部房间与在线成员")}
+								</div>
 							</div>
-						</div>
-						<ArrowRight size={20} className="shrink-0" />
-					</button>
+							<ArrowRight size={20} className="shrink-0" />
+						</button>
+					</div>
 				</div>
 			</section>
 			<CreateRoomModal

@@ -12,6 +12,7 @@ import {
 	Users,
 } from "lucide-react";
 import { hasPermission } from "@/access/permissions";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { t } from "@gospeak/i18n";
 
 type ManagePath =
@@ -134,11 +135,11 @@ export default function ManageNav() {
 	const currentPath = segments[1] || "users";
 
 	return (
-		<div className="flex flex-col gap-1 p-2 select-none">
-			<div className="text-foreground hidden px-3 py-1.5 text-sm font-semibold md:block">
+		<div className="flex h-full flex-col gap-1 select-none">
+			<div className={`${cardHeaderClass} hidden px-3 md:flex`}>
 				{t("管理")}
 			</div>
-			<div className="flex flex-col gap-1 overflow-x-auto pb-1 md:overflow-visible md:pb-0">
+			<div className="flex min-h-0 flex-col gap-1 overflow-x-auto p-2 md:overflow-visible">
 				{visibleTabs.map((tab) => {
 					const Icon = tab.icon;
 					const active = currentPath === tab.path;

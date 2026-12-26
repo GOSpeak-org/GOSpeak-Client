@@ -1,9 +1,10 @@
 import { Skeleton } from "@gospeak/components";
 import type { ReactNode } from "react";
 import { LoadingRegion } from "@/components/common/Skeletons";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { t } from "@gospeak/i18n";
 
-/** 管理页根容器：由 manage 布局统一滚动，避免子页切换时整壳卸载跳闪 */
+/** 管理页主卡片：与语音域主区同规格（圆角卡片 + 44px 标题栏），自身滚动 */
 export function ManagePage({
 	children,
 	className,
@@ -13,7 +14,7 @@ export function ManagePage({
 }) {
 	return (
 		<div
-			className={`flex w-full min-w-0 flex-col gap-5 p-4 md:p-5 ${className ?? "min-h-full"}`}
+			className={`border-border bg-card h-full min-h-0 w-full min-w-0 overflow-y-auto rounded-xl border shadow-sm ${className ?? ""}`}
 		>
 			{children}
 		</div>
@@ -42,7 +43,7 @@ export function ManageLoading({
 	);
 }
 
-/** 页头：图标 + 标题 + 副标题 + 右侧操作 */
+/** 卡片标题栏：图标 + 标题 + 副标题 + 右侧操作，与其他卡片 44px 标题栏齐平 */
 export function ManageHeader({
 	icon,
 	title,
@@ -55,30 +56,26 @@ export function ManageHeader({
 	actions?: ReactNode;
 }) {
 	return (
-		<div className="flex shrink-0 items-start justify-between gap-3">
-			<div className="flex min-w-0 items-center gap-2.5">
-				{icon && (
-					<span className="border-border bg-card text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg border">
-						{icon}
-					</span>
-				)}
-				<div className="min-w-0">
-					<h3 className="text-lg leading-tight font-bold">{title}</h3>
-					{description && (
-						<p className="text-muted-foreground mt-0.5 text-xs">
-							{description}
-						</p>
-					)}
-				</div>
-			</div>
+		<div
+			className={`${cardHeaderClass} bg-card sticky top-0 z-10 gap-2.5 px-4 md:px-5`}
+		>
+			{icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
+			<span className="truncate">{title}</span>
+			{description && (
+				<span className="text-muted-foreground hidden truncate text-xs font-normal sm:inline">
+					{description}
+				</span>
+			)}
 			{actions && (
-				<div className="flex shrink-0 items-center gap-2">{actions}</div>
+				<div className="ml-auto flex shrink-0 items-center gap-2">
+					{actions}
+				</div>
 			)}
 		</div>
 	);
 }
 
-/** 白卡片分区 */
+/** 主卡片内分区：44px 标题栏与内容，不再嵌套独立卡片 */
 export function ManageSection({
 	title,
 	description,
@@ -97,27 +94,23 @@ export function ManageSection({
 	padded?: boolean;
 }) {
 	return (
-		<section
-			className={`border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-xl border shadow-sm ${className ?? ""}`}
-		>
+		<section className={`flex min-h-0 flex-col ${className ?? ""}`}>
 			{(title || actions) && (
 				<div
-					className={`border-border flex shrink-0 flex-wrap items-start justify-between gap-3 border-b px-4 py-3 md:px-5 ${!children ? "border-b-0" : ""}`}
+					className={`${cardHeaderClass} gap-2.5 px-4 md:px-5 ${!children ? "border-b-0" : ""}`}
 				>
-					<div className="min-w-0">
-						{title && (
-							<div className="text-foreground text-sm font-semibold">
-								{title}
-							</div>
-						)}
+					<div className="flex min-w-0 items-baseline gap-2">
+						{title && <span className="truncate">{title}</span>}
 						{description && (
-							<p className="text-muted-foreground mt-0.5 text-xs">
+							<span className="text-muted-foreground hidden truncate text-xs font-normal sm:inline">
 								{description}
-							</p>
+							</span>
 						)}
 					</div>
 					{actions && (
-						<div className="flex shrink-0 items-center gap-2">{actions}</div>
+						<div className="ml-auto flex shrink-0 items-center gap-2">
+							{actions}
+						</div>
 					)}
 				</div>
 			)}

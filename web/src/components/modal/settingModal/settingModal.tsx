@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { TABS } from "./tab_item";
 import type { SettingTabConfig } from "./tab_item/types";
 import { t } from "@gospeak/i18n";
@@ -69,13 +70,11 @@ export default function SettingModal({
 				showClose={false}
 				className="surface-glass flex h-[100dvh] w-full max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 @container sm:h-[min(90dvh,820px)] sm:w-[calc(100vw-8rem)] sm:max-w-7xl sm:rounded-2xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
 			>
-				<div className="border-border flex h-14 shrink-0 items-center gap-2 border-b px-4">
+				<div className={`${cardHeaderClass} gap-2 px-4`}>
 					<span className="bg-muted text-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
 						<SettingsIcon size={16} />
 					</span>
-					<DialogTitle className="text-base font-semibold">
-						{t("设置")}
-					</DialogTitle>
+					<DialogTitle>{t("设置")}</DialogTitle>
 					<Button
 						variant="ghost"
 						className="hover:bg-selected ml-auto size-9 shrink-0 rounded-md p-0"

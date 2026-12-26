@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Badge, Skeleton } from "@gospeak/components";
 import AsyncState from "@/components/common/AsyncState";
 import Avatar from "@/components/common/avatar";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import {
 	directMessageStore,
 	useDirectMessageStore,
@@ -124,8 +125,8 @@ export default function ConversationList({
 	return (
 		<div className="flex h-full w-full flex-col overflow-hidden select-none">
 			{showHeader && (
-				<div className="flex items-center justify-between px-3 pt-3 pb-1">
-					<h3 className="text-base font-bold">{t("聊天")}</h3>
+				<div className={`${cardHeaderClass} justify-between px-3`}>
+					<h3>{t("聊天")}</h3>
 					{!loadingList && (
 						<span className="text-faint-foreground text-xs">
 							{conversations.length === 1

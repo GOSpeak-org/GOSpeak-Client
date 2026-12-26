@@ -5,7 +5,6 @@ import { CirclePlus, RotateCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RoomRecord } from "@gospeak/api-client/room";
 import { deleteRoom } from "@gospeak/api-client/room";
-import Divider from "@/components/common/divider";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import TooltipIconButton from "@/components/common/tooltipIconButton";
 import DomainMenu from "@/components/domain/DomainMenu";
@@ -26,6 +25,7 @@ import RoomLayoutEditList, {
 } from "@/components/room/components/roomLayoutEditList";
 import { saveRoomLayout } from "@gospeak/api-client/domain";
 import { hasDomainPermission } from "@/access/domainPermissions";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { useDomainStore } from "@/stores/domainStore";
 import { connect } from "@/hooks/useConnection";
 import {
@@ -121,8 +121,8 @@ function RoomListHeader({
 	const domainCache = useDomainStore((s) => s.domainCache);
 	const currentDomain = domainCache[currentDomainUUID ?? ""];
 	return (
-		<div className="mt-2 flex justify-between px-2">
-			<h3 className="min-w-0 flex-1 truncate font-bold">
+		<div className={`${cardHeaderClass} justify-between px-3`}>
+			<h3 className="min-w-0 flex-1 truncate">
 				{currentDomain?.name || t("选择域")}
 			</h3>
 			<div className="flex items-center gap-0.5">
@@ -334,7 +334,6 @@ export default function RoomList() {
 					editing={editingLayout}
 					onToggleEdit={toggleEditLayout}
 				/>
-				<Divider className="my-1" />
 				{/* 外框留白统一给到 viewport（px-2）：滚动条绝对定位在 ScrollArea 的
 				    右边缘，落在留白里而不是压在行上，行盒左右都是 8px，和标题行、
 				    底部的语音条/用户栏对齐。 */}

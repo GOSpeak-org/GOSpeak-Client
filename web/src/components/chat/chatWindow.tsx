@@ -7,6 +7,7 @@ import Avatar from "@/components/common/avatar";
 import AsyncState from "@/components/common/AsyncState";
 import MembersToggleButton from "@/components/memberSidebar/membersToggleButton";
 import { useMemberRoster } from "@/hooks/useMemberRoster";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import {
 	directMessageStore,
 	type PrivateMessageView,
@@ -283,14 +284,12 @@ export default function ChatWindow({
 	if (!active) {
 		return (
 			<div className="flex h-full min-w-0 flex-1 flex-col">
-				<header className="border-border relative z-10 flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+				<header className={`${cardHeaderClass} relative z-10 gap-2.5 px-4`}>
 					<MessageSquareText
 						size={20}
 						className="text-muted-foreground shrink-0"
 					/>
-					<span className="text-foreground truncate text-sm font-semibold">
-						{t("选择一个会话")}
-					</span>
+					<span className="text-foreground truncate">{t("选择一个会话")}</span>
 					{onToggleMembers && (
 						<div className="ml-auto flex items-center">
 							<MembersToggleButton
@@ -308,7 +307,7 @@ export default function ChatWindow({
 	return (
 		<div className="flex h-full min-w-0 flex-1 flex-col">
 			{/* 面板标题栏：对方头像 + 名称 + 在线态（移动端单栏时左侧带返回按钮） */}
-			<header className="border-border relative z-10 flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+			<header className={`${cardHeaderClass} relative z-10 gap-2.5 px-4`}>
 				{onBack && (
 					<button
 						type="button"
@@ -335,9 +334,7 @@ export default function ChatWindow({
 					)}
 				</span>
 				<div className="min-w-0 flex-1">
-					<div className="text-foreground truncate text-sm font-semibold">
-						{peerName}
-					</div>
+					<div className="text-foreground truncate">{peerName}</div>
 					{peerOnline && (
 						<div className="text-muted-foreground text-2xs">{t("在线")}</div>
 					)}

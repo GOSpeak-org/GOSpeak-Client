@@ -33,7 +33,7 @@ export default function StageControlBar({
 	side = "center",
 	volumeTarget,
 }: {
-	/** center：舞台底部居中；right：观看共享时贴右下，避让底部的切换条 */
+	/** center：随成员卡成组居中并吸底；right：观看共享时绝对定位贴右下，避让底部的切换条 */
 	side?: "center" | "right";
 	/** 观看他人共享时传入共享者，胶囊里多一个音量入口 */
 	volumeTarget?: { identity: string; displayName: string };
@@ -47,8 +47,10 @@ export default function StageControlBar({
 		<div
 			style={PILL_SQUIRCLE}
 			className={cn(
-				"bg-popover border-border absolute bottom-4 z-10 flex items-center gap-1 rounded-full border p-1.5",
-				side === "center" ? "left-1/2 -translate-x-1/2" : "right-3",
+				"bg-popover border-border z-10 flex items-center gap-1 rounded-full border p-1.5",
+				side === "center"
+					? "sticky bottom-2 mx-auto"
+					: "absolute right-3 bottom-4",
 			)}
 		>
 			<ScreenShareButton

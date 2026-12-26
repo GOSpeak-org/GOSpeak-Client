@@ -4,8 +4,8 @@ import type { RoomInfo } from "@gospeak/realtime/types";
 import { useDomainStore } from "@/stores/domainStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { useTextRoomStore } from "@/stores/textRoomStore";
-import { useTextRoomUiStore } from "@/stores/textRoomUiStore";
 import { useWorkspaceUiStore } from "@/stores/workspaceUiStore";
+import { COLLAPSED_CARD_HEIGHT } from "./cardHeaderClass";
 import DomainWorkspace from "./domainWorkspace";
 
 const viewport = vi.hoisted(() => ({ wide: false }));
@@ -70,7 +70,7 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		expect(screen.getByTestId("text-panel")).toBeTruthy();
 	});
 
-	it("文字频道顶栏带搜索胶囊、通知铃与设置入口（搜索写入 textRoomUiStore）", () => {
+	it("文字频道顶栏带通知铃与设置入口，不渲染已停用的搜索胶囊", () => {
 		useTextRoomStore.setState({
 			textRoom: "room-text",
 			textRoomName: "general",
@@ -78,9 +78,7 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		const onOpenSettings = vi.fn();
 		render(<DomainWorkspace isDomain onOpenSettings={onOpenSettings} />);
 
-		const search = screen.getByRole("textbox", { name: "搜索频道消息" });
-		fireEvent.change(search, { target: { value: "hi" } });
-		expect(useTextRoomUiStore.getState().query).toBe("hi");
+		expect(screen.queryByRole("textbox", { name: "搜索频道消息" })).toBeNull();
 
 		expect(screen.getByRole("button", { name: "通知" })).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "设置" }));
@@ -192,7 +190,7 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		expect(screen.getAllByText("general").length).toBeGreaterThan(0);
 		expect(screen.getByRole("button", { name: "展开下方" })).toBeTruthy();
 		expect(document.querySelectorAll("header")).toHaveLength(2);
-		expect(chatCardOf().style.flexBasis).toBe("58px");
+		expect(chatCardOf().style.flexBasis).toBe(`${COLLAPSED_CARD_HEIGHT}px`);
 
 		// 展开下方 -> 恢复同屏
 		fireEvent.click(screen.getByRole("button", { name: "展开下方" }));

@@ -52,7 +52,7 @@ export default function ScreenSharePlayer({
 	return (
 		<div
 			ref={wrapRef}
-			className="bg-sunken relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-sm"
+			className="bg-sunken relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-sm"
 		>
 			<ScreenShareView track={track} className="rounded-sm" />
 			<span className="bg-popover border-border text-foreground pointer-events-none absolute top-2 left-2 rounded-sm border px-2 py-1 text-xs">

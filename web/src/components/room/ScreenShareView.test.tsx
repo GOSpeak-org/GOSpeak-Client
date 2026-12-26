@@ -11,21 +11,6 @@ function makeTrack() {
 	return { track, attach, detach };
 }
 
-function stubIntrinsicSize(
-	video: HTMLVideoElement,
-	width: number,
-	height: number,
-) {
-	Object.defineProperty(video, "videoWidth", {
-		configurable: true,
-		value: width,
-	});
-	Object.defineProperty(video, "videoHeight", {
-		configurable: true,
-		value: height,
-	});
-}
-
 describe("ScreenShareView", () => {
 	beforeEach(() => {
 		// jsdom 不实现媒体播放，返回 undefined 而不是 Promise
@@ -77,16 +62,16 @@ describe("ScreenShareView", () => {
 		expect(onClick).toHaveBeenCalledTimes(1);
 	});
 
-	it("按视频真实分辨率给容器设宽高比，避免黑边", () => {
+	it("容器铺满舞台，视频用 object-contain 居中缩放不裁剪", () => {
 		const { track } = makeTrack();
 		const { container } = render(<ScreenShareView track={track} />);
 		const wrapper = container.firstElementChild as HTMLElement;
 		const video = container.querySelector("video") as HTMLVideoElement;
 
-		expect(wrapper.style.aspectRatio.replace(/\s/g, "")).toBe("16/9");
-
-		stubIntrinsicSize(video, 1600, 1200);
-		fireEvent.loadedMetadata(video);
-		expect(wrapper.style.aspectRatio.replace(/\s/g, "")).toBe("1600/1200");
+		expect(wrapper.className).toContain("h-full");
+		expect(wrapper.className).toContain("w-full");
+		expect(video.className).toContain("h-full");
+		expect(video.className).toContain("w-full");
+		expect(video.className).toContain("object-contain");
 	});
 });

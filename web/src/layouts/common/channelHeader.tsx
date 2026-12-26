@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 import NotificationButton from "@/components/common/notificationButton";
 import MembersToggleButton from "@/components/memberSidebar/membersToggleButton";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import ChannelSearch from "@/components/textRoom/channelSearch";
 import { useMembersPanel } from "@/hooks/useMembersPanel";
 import { iconButtonClass } from "@/layouts/common/iconButtonClass";
@@ -28,7 +29,7 @@ interface ChannelHeaderProps {
 }
 
 /**
- * Discord 的 56px 频道标题栏（语音卡的 header）。
+ * 44px 频道标题栏（语音卡的 header，与其他卡片标题栏共用规格）。
  *
  * 语音卡与文字聊天卡各自有自己的标题栏：这里是语音频道那条；
  * 聊天卡另有一条同规格的聊天标题栏，收起时各自只留下自己的 header。
@@ -51,11 +52,9 @@ export default function ChannelHeader({
 	const Icon = kind === "voice" ? Volume2 : kind === "text" ? Hash : Headphones;
 
 	return (
-		<header className="border-border relative z-10 flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+		<header className={`${cardHeaderClass} relative z-10 gap-2.5 px-4`}>
 			<Icon size={20} className="text-muted-foreground shrink-0" />
-			<span className="text-foreground truncate text-sm font-semibold">
-				{name}
-			</span>
+			<span className="text-foreground truncate">{name}</span>
 			{description && (
 				<>
 					<span className="bg-border mx-1 hidden h-5 w-px shrink-0 sm:block" />

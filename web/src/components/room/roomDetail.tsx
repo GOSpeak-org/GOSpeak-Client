@@ -116,6 +116,21 @@ export default function RoomDetail() {
 		/>
 	);
 
+	// 房间级控制（共享 / 断开）只渲染一份：共享时贴右下，普通舞台时随成员卡成组吸底
+	const controlBar = isJoined && (
+		<StageControlBar
+			side={activeEntry ? "right" : "center"}
+			volumeTarget={
+				activeEntry && !activeEntry.isLocal
+					? {
+							identity: activeEntry.identity,
+							displayName: sharerInfo(activeEntry, roomMembers, me).displayName,
+						}
+					: undefined
+			}
+		/>
+	);
+
 	return (
 		<div className="relative flex h-full w-full min-w-0 flex-col select-none">
 			{!selectedRoom ? (
@@ -136,73 +151,61 @@ export default function RoomDetail() {
 					onReenterPassword={() => setReenterPassword(true)}
 				/>
 			) : activeEntry ? (
-				<ScreenShareStage
-					active={{
-						key: activeEntry.key,
-						isLocal: activeEntry.isLocal,
-						track: activeEntry.track,
-						displayName: sharerInfo(activeEntry, roomMembers, me).displayName,
-					}}
-					targets={shareEntries.map((item) => ({
-						key: item.key,
-						identity: item.identity,
-						...sharerInfo(item, roomMembers, me),
-					}))}
-					pendingIdentity={pendingIdentity}
-					onSwitch={switchToShare}
-					onExit={exitShareView}
-					rail={
-						<aside className="flex w-52 shrink-0 flex-col gap-1.5">
-							<div className="text-muted-foreground text-2xs font-bold">
-								{t("成员 · {{p0}}", { p0: roomMembers.length })}
-							</div>
-							<div className="ds-scroll flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
-								{sortedMembers.map((member) => memberCard(member, true))}
-							</div>
-						</aside>
-					}
-				/>
-			) : (
-				<div className="ds-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-20">
-					{/* 铺排沿用旧版：auto-fit 自适应列宽、卡片 16:9、内容整体居中。
-					    与旧版只有两点差异，都是必需的：
-					    - m-auto 取代 place-content-center：内容超出舞台时自动边距归零，从顶部开始滚动；
-					      旧写法的居中会把上方卡片顶出可视区，且滚不到。
-					    - pb-20 给底部悬浮胶囊留出位置，最后一行不会被压住。 */}
-					<div
-						className="box-border m-auto grid w-full gap-4"
-						style={{
-							gridTemplateColumns:
-								"repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
+				<>
+					<ScreenShareStage
+						active={{
+							key: activeEntry.key,
+							isLocal: activeEntry.isLocal,
+							track: activeEntry.track,
+							displayName: sharerInfo(activeEntry, roomMembers, me).displayName,
 						}}
-						ref={containerRef}
-					>
-						{roomMembers.length > 0 ? (
-							sortedMembers.map((member) => memberCard(member))
-						) : (
-							<div className="text-faint-foreground col-span-full flex h-32 items-center justify-center text-xs">
-								{t("已连接，等待成员加入")}
-							</div>
-						)}
+						targets={shareEntries.map((item) => ({
+							key: item.key,
+							identity: item.identity,
+							...sharerInfo(item, roomMembers, me),
+						}))}
+						pendingIdentity={pendingIdentity}
+						onSwitch={switchToShare}
+						onExit={exitShareView}
+						rail={
+							<aside className="flex w-52 shrink-0 flex-col gap-1.5">
+								<div className="text-muted-foreground text-2xs font-bold">
+									{t("成员 · {{p0}}", { p0: roomMembers.length })}
+								</div>
+								<div className="ds-scroll flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
+									{sortedMembers.map((member) => memberCard(member, true))}
+								</div>
+							</aside>
+						}
+					/>
+					{controlBar}
+				</>
+			) : (
+				<div className="ds-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+					{/* 成员卡与底部控制胶囊成组居中：m-auto 在内容超出时自动归零，从顶部开始滚动；
+					    列宽封顶 360px，避免单人时 16:9 卡片被拉满整列、头像与渐变留白比例失衡；
+					    胶囊 sticky 吸底，成员多时仍始终可点。 */}
+					<div className="m-auto flex w-full flex-col items-center gap-6">
+						<div
+							className="box-border grid w-full gap-4"
+							style={{
+								gridTemplateColumns:
+									"repeat(auto-fit, minmax(min(100%, 240px), 360px))",
+								justifyContent: "center",
+							}}
+							ref={containerRef}
+						>
+							{roomMembers.length > 0 ? (
+								sortedMembers.map((member) => memberCard(member))
+							) : (
+								<div className="text-faint-foreground col-span-full flex h-32 items-center justify-center text-xs">
+									{t("已连接，等待成员加入")}
+								</div>
+							)}
+						</div>
+						{controlBar}
 					</div>
 				</div>
-			)}
-
-			{/* 房间级控制：悬浮胶囊（共享 / 成员 / 断开）。麦克风与输出设备仍在左下
-			    UserBar，文字聊天在频道标题栏，主区内不重复放置同一动作。 */}
-			{isJoined && (
-				<StageControlBar
-					side={activeEntry ? "right" : "center"}
-					volumeTarget={
-						activeEntry && !activeEntry.isLocal
-							? {
-									identity: activeEntry.identity,
-									displayName: sharerInfo(activeEntry, roomMembers, me)
-										.displayName,
-								}
-							: undefined
-					}
-				/>
 			)}
 
 			{reenterPassword && selectedRoom && (

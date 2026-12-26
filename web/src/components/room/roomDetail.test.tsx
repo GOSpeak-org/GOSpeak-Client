@@ -325,6 +325,20 @@ describe("RoomDetail / 加入状态渲染在面板内", () => {
 });
 
 describe("RoomDetail / 成员卡片音量控件", () => {
+	it("成员网格限制单卡最大宽度，避免单人时卡片被拉满整列", () => {
+		joinWithMembers();
+		render(<RoomDetail />);
+
+		const grid = document.querySelector(
+			'[style*="grid-template-columns"]',
+		) as HTMLElement;
+		expect(grid).toBeTruthy();
+		expect(grid.style.gridTemplateColumns).toContain("360px");
+		expect(
+			screen.getByRole("button", { name: "断开连接" }).closest(".sticky"),
+		).toBeTruthy();
+	});
+
 	it("静音时音量面板仍可展开，滑块禁用", () => {
 		joinWithMembers();
 		mocks.voice.otherMemberState = {

@@ -18,6 +18,7 @@ import {
 import { VoicePanel } from "@/components/modal/settingModal/tab_item/voice";
 import { clearSessionForServerSwitch } from "@/components/mobile/serverSwitch";
 import AppSettingsSection from "@/components/mobile/appSettingsSection";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { useUserStore } from "@/stores/userStore";
 import { roleLabel } from "@/utils/roleLabel";
 import { t } from "@gospeak/i18n";
@@ -45,7 +46,9 @@ export default function SettingsPage() {
 
 	return (
 		<div className="flex h-full flex-col overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-			<header className="border-border bg-card sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b px-2">
+			<header
+				className={`${cardHeaderClass} bg-card sticky top-0 z-10 gap-2 px-2`}
+			>
 				<button
 					type="button"
 					aria-label={t("返回")}
@@ -54,7 +57,7 @@ export default function SettingsPage() {
 				>
 					<ArrowLeft size={20} />
 				</button>
-				<h1 className="text-base font-semibold">{t("设置")}</h1>
+				<h1>{t("设置")}</h1>
 			</header>
 
 			<div className="flex flex-col gap-3 p-3">

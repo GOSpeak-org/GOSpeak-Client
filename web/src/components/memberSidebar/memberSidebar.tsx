@@ -11,6 +11,7 @@ import {
 	type RosterMember,
 	useMemberRoster,
 } from "@/hooks/useMemberRoster";
+import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";
@@ -235,7 +236,7 @@ export default function MemberSidebar(props: MemberSidebarProps) {
 			}`}
 			onContextMenu={chatMode ? undefined : (event) => event.preventDefault()}
 		>
-			<div className="border-border text-muted-foreground flex h-14 items-center border-b px-3 text-xs font-bold">
+			<div className={`${cardHeaderClass} text-muted-foreground px-3`}>
 				{chatMode ? t("域成员 (") : t("成员 (")}
 				{roster.total})
 				{showDomainPicker && (

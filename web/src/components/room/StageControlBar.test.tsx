@@ -30,6 +30,15 @@ describe("StageControlBar / 悬浮控制胶囊", () => {
 		expect(pill.className).not.toContain("-translate-x-1/2");
 	});
 
+	it("舞台居中时胶囊随成员卡成组并吸底，避免单人时与卡片隔出大段空白", () => {
+		const { container } = render(<StageControlBar side="center" />);
+
+		const pill = container.firstElementChild as HTMLElement;
+		expect(pill.className).toContain("sticky");
+		expect(pill.className).toContain("bottom-2");
+		expect(pill.className).not.toContain("absolute");
+	});
+
 	it("观看他人共享时胶囊里多一个音量入口", () => {
 		render(
 			<StageControlBar

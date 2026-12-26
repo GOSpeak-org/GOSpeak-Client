@@ -6,6 +6,10 @@ import MemberSidebar from "@/components/memberSidebar/memberSidebar";
 import { visibleRoomsForDomain } from "@/components/room/roomListUtils";
 import RoomDetail from "@/components/room/roomDetail";
 import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
+import {
+	COLLAPSED_CARD_HEIGHT,
+	cardHeaderClass,
+} from "@/layouts/common/cardHeaderClass";
 import ChannelHeader from "@/layouts/common/channelHeader";
 import { iconButtonClass } from "@/layouts/common/iconButtonClass";
 import { useTextRoomStore } from "@/stores/textRoomStore";
@@ -26,8 +30,6 @@ interface DomainWorkspaceProps {
 	onOpenSettings?: () => void;
 }
 
-/** 卡片收起后只保留 header 栏：56px 标题栏 + 上下 1px 边框 = 58px，与 flex-basis 动画共用 */
-const COLLAPSED_HEADER_HEIGHT = 58;
 /** 卡片展开/收起时的高度过渡：flex-grow 与 flex-basis 同时插值 */
 const CARD_TRANSITION = "flex-grow 220ms ease-out, flex-basis 220ms ease-out";
 
@@ -256,7 +258,7 @@ export default function DomainWorkspace({
 						voiceActive
 							? {
 									flexGrow: voiceCollapsed ? 0 : 1,
-									flexBasis: voiceCollapsed ? COLLAPSED_HEADER_HEIGHT : 0,
+									flexBasis: voiceCollapsed ? COLLAPSED_CARD_HEIGHT : 0,
 									transition: CARD_TRANSITION,
 								}
 							: undefined
@@ -332,7 +334,7 @@ export default function DomainWorkspace({
 						style={{
 							flexGrow: chatFills ? 1 : 0,
 							flexBasis: chatCollapsed
-								? COLLAPSED_HEADER_HEIGHT
+								? COLLAPSED_CARD_HEIGHT
 								: chatFills
 									? 0
 									: chatHeight,
@@ -341,9 +343,9 @@ export default function DomainWorkspace({
 						aria-label={t("文字聊天")}
 					>
 						{voiceActive && (
-							<header className="border-border flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+							<header className={`${cardHeaderClass} gap-2.5 px-4`}>
 								<Hash size={20} className="text-muted-foreground shrink-0" />
-								<span className="text-foreground truncate text-sm font-semibold">
+								<span className="text-foreground truncate">
 									{textRoomName ?? t("文字聊天")}
 								</span>
 								<div className="ml-auto flex shrink-0 items-center gap-1">
