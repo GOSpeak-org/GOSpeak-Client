@@ -17,7 +17,7 @@
 		"gen:protocol": "node scripts/check-protocol-sync.mjs --fix"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
+		"@biomejs/biome": "2.6.12",
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
 		"lefthook": "2.3.3",
