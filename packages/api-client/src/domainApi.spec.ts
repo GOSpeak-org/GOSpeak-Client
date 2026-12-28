@@ -147,7 +147,6 @@ describe("domainApi", () => {
 			{
 				id: 1,
 				user_uuid: "u-1",
-				nickname: "",
 				role_name: "member",
 				joined_at: "2026-01-01",
 				name: "alice",

@@ -1,4 +1,4 @@
-import OptionSquare from "@/components/common/optionSquare";
+import OptionSquare, { SQUIRCLE_STYLE } from "@/components/common/optionSquare";
 import { t } from "@gospeak/i18n";
 
 interface DomainIconProps {
@@ -24,20 +24,19 @@ export default function DomainIcon({
 	// 与 Avatar 保持一致：域头像只取名称的首个字符（按 Unicode 码点，兼容 emoji）
 	const initial = (Array.from(name.trim())[0] ?? "?").toUpperCase();
 	const visual = iconUrl ? (
-		<img src={iconUrl} alt={name} className="size-12 rounded-xl object-cover" />
+		<img
+			src={iconUrl}
+			alt={name}
+			style={SQUIRCLE_STYLE}
+			className="size-full object-cover"
+		/>
 	) : (
 		<span className="text-xl font-bold">{initial}</span>
 	);
-	if (!interactive) {
-		return (
-			<span className="bg-accent text-accent-foreground flex size-12 shrink-0 items-center justify-center rounded-xl">
-				{visual}
-			</span>
-		);
-	}
 	return (
 		<OptionSquare
 			label={name}
+			interactive={interactive}
 			onClick={onClick}
 			onDoubleClick={onClick}
 			active={active}

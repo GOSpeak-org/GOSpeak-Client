@@ -3,7 +3,6 @@
 // wire 事件消费者注册在 @/socket/eventHandlers；本模块只做装配，不定义状态。
 import { toast } from "@gospeak/components";
 import { getWSEndpoint } from "@gospeak/api-client/ws";
-import type { RoomListLayoutPayload } from "@gospeak/protocol/generated/payloads";
 import { createProviderReloadHandler } from "@gospeak/realtime/providerReload";
 import { createTabLock } from "@gospeak/realtime/tabLock";
 import type { RoomPresenceEvent } from "@gospeak/realtime/types";
@@ -28,6 +27,7 @@ import {
 	setCurrentRoom,
 	setRejoinIntent,
 	setRooms,
+	setRoomLayout,
 	setSelectedRoomInfo,
 	setSocketState,
 	setSpeakingIdentities,
@@ -217,8 +217,7 @@ export async function connectWithLock(url: string): Promise<string> {
 			useSocketStore.setState({ serverEventsBound: true });
 			bindServerEvents(adapter, {
 				setRooms,
-				setRoomLayout: (value: RoomListLayoutPayload) =>
-					useSocketStore.setState({ roomLayout: value }),
+				setRoomLayout,
 				setCurrentRoom,
 				setSelectedRoomInfo,
 				setActiveSFUProvider,

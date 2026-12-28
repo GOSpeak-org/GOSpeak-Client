@@ -1,4 +1,4 @@
-import { Badge, TOOLTIP_CONTENT_CLASS } from "@gospeak/components";
+import { Badge, TOOLTIP_CONTENT_CLASS, cn } from "@gospeak/components";
 import clsx from "clsx";
 import {
 	useCallback,
@@ -19,7 +19,7 @@ import { t } from "@gospeak/i18n";
  * corner-shape 目前只有 Chromium 与 Safari 27.3+ 支持，其余浏览器自动退回普通圆角。
  * 写成内联 style 是因为需要覆盖同元素上的 rounded-xl，由 tailwind-merge 合并。
  */
-const SQUIRCLE_RADIUS = {
+export const SQUIRCLE_STYLE = {
 	borderRadius: "var(--radius-3xl)",
 	cornerShape: "superellipse(2)",
 } as const;
@@ -34,6 +34,22 @@ const SQUIRCLE_RADIUS = {
  */
 const ACTIVE_HIGHLIGHT = "sidebar-tile-breathe 2.6s ease-in-out infinite";
 
+/** 方块视觉基底：侧栏按钮与域头像共用，避免两套圆角/配色各自漂移。 */
+const TILE_CLASS =
+	"bg-accent text-accent-foreground relative flex size-12 shrink-0 select-none items-center justify-center rounded-xl p-0";
+
+const INTERACTIVE_TILE_CLASS = clsx(
+	"cursor-pointer touch-manipulation",
+	// 位移 / 明度 / 阴影同一条曲线，按下 75ms 收紧、松开 150ms 回弹
+	"transition-[transform,filter,background-color,box-shadow,opacity] duration-150 ease-out",
+	// 悬停：轻微压暗 + 一圈淡描边，预告可点
+	"hover:brightness-95 hover:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_30%,transparent)]",
+	// 按下反馈：轻微缩小 + 适度压暗，够看出来又不发黑
+	"active:scale-[0.96] active:brightness-90 active:duration-75",
+	"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+	"motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:animate-none",
+);
+
 interface OptionSquareProps {
 	className?: string;
 	children: ReactNode;
@@ -45,6 +61,8 @@ interface OptionSquareProps {
 	actionHint?: string;
 	/** 右上角未读徽章数量；0 或不传则不渲染 */
 	badge?: number;
+	/** 纯展示场景（外层已有交互元素）渲染 span，视觉与按钮完全一致 */
+	interactive?: boolean;
 }
 
 export default function OptionSquare({
@@ -57,6 +75,7 @@ export default function OptionSquare({
 	requiresDoubleClick,
 	actionHint,
 	badge,
+	interactive = true,
 }: OptionSquareProps) {
 	const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
 	const [tooltipText, setTooltipText] = useState<string | undefined>(label);
@@ -96,6 +115,14 @@ export default function OptionSquare({
 		setTooltipText(label);
 	};
 
+	if (!interactive) {
+		return (
+			<span style={SQUIRCLE_STYLE} className={cn(TILE_CLASS, className)}>
+				{children}
+			</span>
+		);
+	}
+
 	return (
 		<div className="relative">
 			<button
@@ -128,22 +155,15 @@ export default function OptionSquare({
 				aria-label={label}
 				style={
 					active
-						? { ...SQUIRCLE_RADIUS, animation: ACTIVE_HIGHLIGHT }
-						: SQUIRCLE_RADIUS
+						? { ...SQUIRCLE_STYLE, animation: ACTIVE_HIGHLIGHT }
+						: SQUIRCLE_STYLE
 				}
-				className={clsx(
-					className,
-					"bg-accent text-accent-foreground relative flex size-12 cursor-pointer touch-manipulation select-none items-center justify-center rounded-xl p-0",
-					// 位移 / 明度 / 阴影同一条曲线，按下 75ms 收紧、松开 150ms 回弹
-					"transition-[transform,filter,background-color,box-shadow,opacity] duration-150 ease-out",
-					// 悬停：轻微压暗 + 一圈淡描边，预告可点
-					"hover:brightness-95 hover:shadow-[0_0_0_2px_color-mix(in_oklab,var(--ring)_30%,transparent)]",
-					// 按下反馈：轻微缩小 + 适度压暗，够看出来又不发黑
-					"active:scale-[0.96] active:brightness-90 active:duration-75",
+				className={cn(
+					TILE_CLASS,
+					INTERACTIVE_TILE_CLASS,
 					// 选中：2px 实心描边（阴影不占布局，故选它而非 border），浓度由呼吸动效驱动
 					active && "shadow-[0_0_0_2px_var(--ring)]",
-					"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-					"motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:animate-none",
+					className,
 				)}
 			>
 				{children}

@@ -10,6 +10,7 @@ import {
 } from "@gospeak/api-client/authTransport";
 import { USER_STORAGE_KEY } from "@gospeak/api-client/sessionCache";
 import { reportError } from "@gospeak/diagnostics";
+import { forgetColdStartSnapshot } from "./coldStartSnapshot";
 
 export interface UserInfo {
 	id: number;
@@ -173,6 +174,7 @@ export const useUserStore = create<UserState>((set, get) => ({
 	clearAuth: () => {
 		localStorage.removeItem(STORAGE_USER);
 		persistSessionExpiry(null);
+		forgetColdStartSnapshot();
 		sessionExpiresAt = null;
 		lastVerifiedAt = 0;
 		inFlightProbe = null;

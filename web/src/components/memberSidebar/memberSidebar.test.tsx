@@ -130,6 +130,21 @@ describe("MemberSidebar / 聊天选中态", () => {
 		expect(row.getAttribute("data-active")).toBe("true");
 		expect(row.className).toContain("bg-muted");
 	});
+
+	it("未连接但已有缓存成员时直接展示，不等信令", () => {
+		mocks.roster = {
+			online: [],
+			offline: [{ ...offline, online: false }],
+			total: 1,
+			loading: false,
+		};
+		useSocketStore.setState({ connected: false });
+
+		render(<MemberSidebar mode="chat" onStartChat={vi.fn()} />);
+
+		expect(screen.getByText("Bob")).toBeTruthy();
+		expect(screen.queryByText("正在加载成员")).toBeNull();
+	});
 });
 
 describe("MemberSidebar / 聊天域口径（R3-7）", () => {

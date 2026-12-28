@@ -57,7 +57,7 @@ export function canChangeMemberRole(
 }
 
 export function memberDisplayName(member: DomainMember) {
-	return member.nickname || member.name || member.user_uuid;
+	return member.display_name || member.name || member.user_uuid;
 }
 
 export function canKickMember(

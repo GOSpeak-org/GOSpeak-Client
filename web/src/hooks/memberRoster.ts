@@ -75,8 +75,8 @@ export function buildMemberRoster({
 			user_uuid: dm.user_uuid || "",
 			name: dm.name,
 			display_name: isMe
-				? myUser?.display_name || dm.nickname || dm.display_name || dm.name
-				: dm.nickname || dm.display_name || dm.name,
+				? myUser?.display_name || dm.display_name || dm.name
+				: dm.display_name || dm.name,
 			avatar: isMe
 				? myUser?.avatar || live?.avatar || dm.avatar || ""
 				: live?.avatar || dm.avatar || "",

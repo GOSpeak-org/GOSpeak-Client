@@ -14,8 +14,11 @@ import (
 )
 
 const (
-	closeDialogWidth  = 480
-	closeDialogHeight = 248
+	// 与 Web 的 DialogContent（max-w-lg = 512）同宽，减少说明文案换行；
+	// 高度留出自绘标题栏（32）、p-6 内边距以及 Windows 字体下说明文案换行的余量，
+	// 保证按钮不会被裁切。
+	closeDialogWidth  = 512
+	closeDialogHeight = 336
 )
 
 // closeDialogState is what the dialog draws and what answering reads.
@@ -59,21 +62,25 @@ func showCloseDialog(answer func(action CloseAction, remember bool)) {
 	}
 	state := &closeDialogState{answer: answer}
 	w := mygo.NewWindow(mygo.WindowOptions{
-		Title:             "关闭 GOSpeak",
-		Width:             closeDialogWidth,
-		Height:            closeDialogHeight,
-		Parent:            mainWindow,
-		Modal:             true,
-		DisableResize:     true,
-		DisableMinimize:   true,
-		DisableMaximize:   true,
-		DisableFullScreen: true,
-		BackgroundColor:   bg,
-		Content:           ui.View(func(c *ui.Context) { closeDialogView(c, state) }),
+		Title:                "关闭 GOSpeak",
+		Width:                closeDialogWidth,
+		Height:               closeDialogHeight,
+		Parent:               mainWindow,
+		Modal:                true,
+		DisableResize:        true,
+		DisableMinimize:      true,
+		DisableMaximize:      true,
+		DisableFullScreen:    true,
+		BackgroundColor:      bg,
+		TitleBarStyle:        mygo.TitleBarHidden,
+		TitleBarHeight:       nativeTitleBarHeight,
+		TrafficLightPosition: &mygo.Point{X: 20, Y: 9},
+		Content:              ui.View(func(c *ui.Context) { closeDialogView(c, state) }),
 	})
 	closeDlg.win = w
 	closeDlg.state = state
 	closeDlg.mu.Unlock()
+	syncNativeWindowButtons()
 
 	// Closing the dialog itself hides: dismissing a question must never end a
 	// call the user did not mean to end.
@@ -129,42 +136,45 @@ func closeDialogView(c *ui.Context, state *closeDialogState) {
 	c.OnShortcut(0, ui.KeyEscape, func() { answerCloseDialog(state, CloseActionTray) })
 	c.OnShortcut(0, ui.KeyEnter, func() { answerCloseDialog(state, CloseActionTray) })
 
-	ui.Column(c).Fill().Padding(t.Space(6)).Gap(t.Space(4)).Children(func() {
-		ui.Column(c).Gap(t.Space(1)).Children(func() {
-			ui.Text(c, "关闭 GOSpeak 窗口？").FontSize(18).FontWeight(600)
-			ui.Text(c, "隐藏到托盘：GOSpeak 继续在后台运行，通话与消息提醒不受影响。").
-				FontSize(14).
-				TextColor(t.TextMuted).
-				Wrap()
-			ui.Text(c, "退出应用：结束 GOSpeak，断开当前语音房间。").
-				FontSize(14).
-				TextColor(t.TextMuted).
-				Wrap()
-		})
+	ui.Column(c).Fill().Children(func() {
+		nativeTitleBarView(c, "关闭 GOSpeak")
+		ui.Column(c).Fill().Padding(t.Space(6)).Gap(t.Space(4)).Children(func() {
+			ui.Column(c).Gap(t.Space(1)).Children(func() {
+				ui.Text(c, "关闭 GOSpeak 窗口？").FontSize(18).FontWeight(600)
+				ui.Text(c, "隐藏到托盘：GOSpeak 继续在后台运行，通话与消息提醒不受影响。").
+					FontSize(14).
+					TextColor(t.TextMuted).
+					Wrap()
+				ui.Text(c, "退出应用：结束 GOSpeak，断开当前语音房间。").
+					FontSize(14).
+					TextColor(t.TextMuted).
+					Wrap()
+			})
 
-		ui.Box(c).Grow(1)
+			ui.Box(c).Grow(1)
 
-		ui.Checkbox(c, &state.remember, "记住我的选择，不再询问").FontSize(14)
+			ui.Checkbox(c, &state.remember, "记住我的选择，不再询问").FontSize(14)
 
-		ui.Row(c).Gap(t.Space(2)).Justify(ui.Start).Children(func() {
-			if ui.PrimaryButton(c, "隐藏到托盘").
-				PaddingY(10).
-				PaddingX(t.Space(3)).
-				Radius(4).
-				FontSize(14).
-				FontWeight(500).
-				Clicked() {
-				answerCloseDialog(state, CloseActionTray)
-			}
-			if ui.Button(c, "退出应用").
-				PaddingY(10).
-				PaddingX(t.Space(3)).
-				Radius(4).
-				FontSize(14).
-				FontWeight(500).
-				Clicked() {
-				answerCloseDialog(state, CloseActionQuit)
-			}
+			ui.Row(c).Gap(t.Space(2)).Justify(ui.Start).Children(func() {
+				if ui.PrimaryButton(c, "隐藏到托盘").
+					PaddingY(10).
+					PaddingX(t.Space(3)).
+					Radius(4).
+					FontSize(14).
+					FontWeight(500).
+					Clicked() {
+					answerCloseDialog(state, CloseActionTray)
+				}
+				if ui.Button(c, "退出应用").
+					PaddingY(10).
+					PaddingX(t.Space(3)).
+					Radius(4).
+					FontSize(14).
+					FontWeight(500).
+					Clicked() {
+					answerCloseDialog(state, CloseActionQuit)
+				}
+			})
 		})
 	})
 }

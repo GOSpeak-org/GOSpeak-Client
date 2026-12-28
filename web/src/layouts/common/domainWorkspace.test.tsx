@@ -53,7 +53,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("DomainWorkspace / 主工作区标题栏", () => {
-	it("纯文字频道也只有一条标题栏，名称与标签由它承担", () => {
+	it("纯文字频道也只有一条标题栏，名称与标签由它承担", async () => {
 		useTextRoomStore.setState({
 			textRoom: "room-text",
 			textRoomName: "general",
@@ -67,7 +67,7 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		const header = document.querySelector("header");
 		expect(header?.textContent).toContain("general");
 		expect(header?.textContent).not.toContain("# general");
-		expect(screen.getByTestId("text-panel")).toBeTruthy();
+		expect(await screen.findByTestId("text-panel")).toBeTruthy();
 	});
 
 	it("文字频道顶栏带通知铃与设置入口，不渲染已停用的搜索胶囊", () => {
@@ -118,7 +118,7 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		expect(document.querySelector('[role="separator"]')).toBeNull();
 	});
 
-	it("语音与聊天同屏时，上下两块各自为独立卡片", () => {
+	it("语音与聊天同屏时，上下两块各自为独立卡片", async () => {
 		useSocketStore.setState({
 			selectedRoomInfo: room,
 			currentRoom: room.name,
@@ -134,14 +134,16 @@ describe("DomainWorkspace / 主工作区标题栏", () => {
 		const chat = screen.getByRole("region", { name: "文字聊天" });
 		expect(chat.className).toContain("rounded-xl");
 		expect(chat.className).toContain("bg-card");
-		const voiceCard = screen.getByTestId("voice-stage").closest(".rounded-xl");
+		const voiceCard = (await screen.findByTestId("voice-stage")).closest(
+			".rounded-xl",
+		);
 		expect(voiceCard).not.toBeNull();
 		expect(voiceCard).not.toBe(chat);
 		expect(chat.parentElement).toBe(voiceCard?.parentElement);
 		const separator = document.querySelector('[role="separator"]');
 		expect(separator).not.toBeNull();
-		// 上下卡片间距 = 左右卡片间距的 10px（h-2.5）
-		expect(separator?.className).toContain("h-2.5");
+		// 上下卡片间距与左右间距、外边距共用 --card-gap
+		expect(separator?.className).toContain("h-[var(--card-gap)]");
 	});
 
 	it("收起后只留卡片自己的标题栏，另一张卡片占满剩余高度", () => {

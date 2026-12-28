@@ -4,7 +4,7 @@ import {
 	useLocation,
 	useNavigate,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import Layout from "@/layouts/layout";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import { KeepAliveOutlet } from "@/components/common/keepAliveOutlet";
@@ -30,7 +30,6 @@ export const Route = createFileRoute("/(app)")({
 });
 
 function RouteComponent() {
-	const location = useLocation();
 	const navigate = useNavigate();
 
 	useEffect(() => {
@@ -60,19 +59,31 @@ function RouteComponent() {
 		};
 	}, [navigate]);
 
-	// 页面级边界：整个应用外壳（布局 + 路由出口）崩溃时给整页兜底，
-	// 切换路由自动恢复，避免用户被卡在错误页。
+	return (
+		<ShellErrorBoundary>
+			<Layout>
+				<KeepAliveOutlet resolvePage={resolveAppKeepAlivePage} />
+			</Layout>
+		</ShellErrorBoundary>
+	);
+}
+
+/**
+ * 页面级边界：整个应用外壳（布局 + 路由出口）崩溃时给整页兜底，切换路由自动恢复。
+ * 只在这里订阅 pathname 作为 resetKeys，RouteComponent 本身不订阅路由，
+ * 这样切路由不会让整个 Layout 跟着重渲染。
+ */
+function ShellErrorBoundary({ children }: { children: ReactNode }) {
+	const pathname = useLocation({ select: (l) => l.pathname });
 	return (
 		<ErrorBoundary
 			name="app-shell"
 			level="page"
-			resetKeys={[location.pathname]}
+			resetKeys={[pathname]}
 			title={t("界面加载失败")}
 			description={t("应用界面遇到异常，错误已记录。可以重试或返回首页。")}
 		>
-			<Layout>
-				<KeepAliveOutlet resolvePage={resolveAppKeepAlivePage} />
-			</Layout>
+			{children}
 		</ErrorBoundary>
 	);
 }

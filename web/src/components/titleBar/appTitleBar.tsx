@@ -7,13 +7,20 @@ import {
 import { Moon, Sun } from "lucide-react";
 import NotificationButton from "@/components/common/notificationButton";
 import ConnectionIndicator from "@/components/common/connectionIndicator";
+import LanguageSwitcher from "@/components/common/languageSwitcher";
+import { useRouteTitle } from "@/hooks/useRouteTitle";
 import { toggleDark, useThemeStore } from "@/stores/themeStore";
 import { t } from "@gospeak/i18n";
 
 interface AppTitleBarProps {
-	title: string;
 	/** 已登录页面才显示连接状态。 */
 	showConnection?: boolean;
+}
+
+/** 标题是标题栏唯一依赖路由的部分；订阅隔离在这里，品牌与操作区不随切页重渲染。 */
+function RouteTitle() {
+	const title = useRouteTitle();
+	return <span className="text-xs font-medium">{title}</span>;
 }
 
 /**
@@ -22,7 +29,6 @@ interface AppTitleBarProps {
  * macOS 红绿灯在左、Windows / Linux 按钮在右、全屏时归零，都不需要平台分支。
  */
 export default function AppTitleBar({
-	title,
 	showConnection = false,
 }: AppTitleBarProps) {
 	const isDark = useThemeStore((s) => s.isDark);
@@ -38,11 +44,18 @@ export default function AppTitleBar({
 				boxShadow: "inset 0 -1px 0 var(--border)",
 			}}
 		>
-			<span className="shrink-0 text-xs font-semibold tracking-wide">
-				GO<span className="text-primary">Speak</span>
-			</span>
+			<div className="flex shrink-0 items-center gap-1.5">
+				<img
+					src="/favicon-256.png"
+					alt="GOSpeak"
+					className="border-foreground/10 size-4 rounded-sm border"
+				/>
+				<span className="text-xs font-semibold tracking-wide">
+					GO<span className="text-primary">Speak</span>
+				</span>
+			</div>
 			<div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-				<span className="text-xs font-medium">{title}</span>
+				<RouteTitle />
 			</div>
 			{/* 右侧操作区显式 no-drag：MyGo 只自动排除 button / a / input 这类交互元素，
 			    区块内的留白和状态点仍会被当成拖拽区，点下去会误拖窗口。
@@ -51,6 +64,7 @@ export default function AppTitleBar({
 			<div className="ml-auto flex shrink-0 items-center gap-1 [--app-region:no-drag]">
 				{showConnection && <ConnectionIndicator />}
 				<NotificationButton />
+				<LanguageSwitcher />
 				<TooltipProvider delayDuration={150}>
 					<Tooltip>
 						<TooltipTrigger asChild>

@@ -25,6 +25,7 @@ export {
 export type { MessageListResult } from "./message";
 export { type ApiErrorNotifier, setApiErrorNotifier } from "./notify";
 export {
+	COLD_START_SNAPSHOT_KEY,
 	SESSION_EXPIRES_KEY,
 	USER_STORAGE_KEY,
 	clearSessionCache,

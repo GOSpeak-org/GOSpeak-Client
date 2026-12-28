@@ -66,7 +66,7 @@ vi.mock("@/components/manage/ManageShell", async () => {
 	};
 });
 
-import MutePage from "./index";
+import MutePage from "./-mutePage";
 
 const headClass =
 	"border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold tracking-wide";

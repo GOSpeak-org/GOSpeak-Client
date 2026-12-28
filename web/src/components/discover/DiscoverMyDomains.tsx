@@ -39,6 +39,7 @@ interface DiscoverMyDomainsProps {
 function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 	const navigate = useNavigate();
 	const myUUIDs = useDomainStore((s) => s.myDomainUUIDs);
+	const myDomainDetails = useDomainStore((s) => s.myDomainDetails);
 	const loading = useDomainStore((s) => s.loading);
 
 	const { data, isLoading: domainsLoading } = useQuery({
@@ -68,8 +69,10 @@ function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 		},
 	});
 
-	const domains = data?.domains ?? [];
+	// 有快照详情就先渲染卡片，后台加载/刷新不再用骨架遮住已有内容
+	const domains = data?.domains ?? myDomainDetails;
 	const failedCount = data?.failed ?? 0;
+	const hasDomains = myUUIDs.length > 0 && domains.length > 0;
 
 	const openDomain = (domain: Domain) => {
 		domainStore.setCurrentDomain(domain.uuid);
@@ -83,7 +86,9 @@ function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 		<div className="p-4 md:p-5">
 			<AsyncState
 				compact
-				loading={(loading || domainsLoading) && myUUIDs.length > 0}
+				loading={
+					!hasDomains && (loading || domainsLoading) && myUUIDs.length > 0
+				}
 				loadingText={t("正在加载我的域…")}
 				skeleton={<DomainCardSkeletonRows cards={2} />}
 				empty={!loading && !domainsLoading && myUUIDs.length === 0}
@@ -130,7 +135,7 @@ function DiscoverMyDomains({ canCreate, onCreate }: DiscoverMyDomainsProps) {
 								<DomainIcon
 									name={domain.name}
 									iconUrl={domain.icon_url}
-									className="shrink-0"
+									interactive={false}
 								/>
 								<div className="min-w-0 flex-1">
 									<div className="truncate text-sm font-medium">

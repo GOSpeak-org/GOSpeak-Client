@@ -188,7 +188,7 @@ vi.mock("@/components/manage/domain/DomainSettingsForm", () => ({
 	DomainSettingsForm: () => null,
 }));
 
-import { RouteComponent as Page } from "./index";
+import { DomainDetailPage as Page } from "./-domainDetailPage";
 
 function tableStatus(): string {
 	const props = h.tableProps;

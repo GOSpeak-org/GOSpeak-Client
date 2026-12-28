@@ -42,7 +42,7 @@ vi.mock("@/stores/workspaceUiStore", () => ({
 		selector({ requestVoiceView: vi.fn() }),
 }));
 vi.mock("@tanstack/react-router", () => ({
-	useLocation: () => ({ pathname: "/domain/dom-1" }),
+	useRouter: () => ({ state: { location: { pathname: "/domain/dom-1" } } }),
 	useNavigate: () => vi.fn(),
 }));
 vi.mock("./ScreenShareButton", () => ({

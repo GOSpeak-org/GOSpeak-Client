@@ -111,13 +111,76 @@ function DomainRailSkeleton({ count }: { count: number }) {
 	);
 }
 
+type SidebarNavId = "home" | "chat" | "manage" | "settings" | null;
+
+function activeNavId(pathname: string): SidebarNavId {
+	if (
+		pathname === "/" ||
+		pathname.startsWith("/index") ||
+		pathname.startsWith("/discover")
+	)
+		return "home";
+	if (pathname.startsWith("/chat")) return "chat";
+	if (pathname.startsWith("/manage")) return "manage";
+	if (pathname === "/settings") return "settings";
+	return null;
+}
+
+/**
+ * 顶部导航图标组：唯一订阅路由的节点，且只订阅「当前激活的是哪一项」。
+ * 域轨道与它拆开，切路由时不会带着域图标列表一起重渲染。
+ */
+function SidebarNav({ onOpenSettings, settingsOpen }: SidebarProps) {
+	const navigate = useNavigate();
+	const activeId = useLocation({ select: (l) => activeNavId(l.pathname) });
+	const dmUnread = useDirectMessageStore(selectTotalUnread);
+	return (
+		<div className="flex flex-col items-center gap-2 px-2 pt-2">
+			<OptionSquare
+				label={t("首页")}
+				active={activeId === "home"}
+				onClick={() => navigate({ to: "/discover" })}
+			>
+				<Home {...iconProps} />
+			</OptionSquare>
+			<OptionSquare
+				label={t("聊天")}
+				active={activeId === "chat"}
+				badge={dmUnread}
+				onClick={() => navigate({ to: "/chat" })}
+			>
+				<MessageSquare {...iconProps} />
+			</OptionSquare>
+			{hasManageAccess() && (
+				<OptionSquare
+					label={t("管理")}
+					active={activeId === "manage"}
+					onClick={() =>
+						navigate({
+							to: `/manage/${firstAccessibleManagePath() ?? "users"}`,
+						})
+					}
+				>
+					<ShieldCheck {...iconProps} />
+				</OptionSquare>
+			)}
+			<OptionSquare
+				label={t("设置")}
+				active={activeId === "settings" || !!settingsOpen}
+				onClick={() => onOpenSettings?.()}
+			>
+				<Settings {...iconProps} />
+			</OptionSquare>
+			<div className="bg-border my-1 h-px w-full shrink-0" />
+		</div>
+	);
+}
+
 export default function Sidebar({
 	onOpenSettings,
 	settingsOpen,
 }: SidebarProps) {
 	const navigate = useNavigate();
-	const { pathname } = useLocation();
-	const dmUnread = useDirectMessageStore(selectTotalUnread);
 	const myDomainUUIDs = useDomainStore((s) => s.myDomainUUIDs);
 	const myDomainDetails = useDomainStore((s) => s.myDomainDetails);
 	const domainListLoading = useDomainStore((s) => s.loading);
@@ -149,7 +212,9 @@ export default function Sidebar({
 
 	// 域列表与详情同源：loadMyDomains 是唯一入口，这里只做派生订阅。
 	const domains = myDomainDetails;
-	const isLoading = !domainsReady || domainListLoading;
+	// 冷启动快照已有域时直接显示（后台刷新中也不退回骨架），只有完全没数据才占位
+	const isLoading =
+		domains.length === 0 && (!domainsReady || domainListLoading);
 
 	const domainMap = useMemo(
 		() => new Map((domains ?? []).map((domain) => [domain.uuid, domain])),
@@ -190,14 +255,6 @@ export default function Sidebar({
 			.sort((a, b) => a.sort_order - b.sort_order)
 			.map((item) => domainMap.get(item.domain_uuid) as DomainDetail);
 	}, [displayItems, domainMap]);
-
-	const homeActive =
-		pathname === "/" ||
-		pathname.startsWith("/index") ||
-		pathname.startsWith("/discover");
-	const chatActive = pathname.startsWith("/chat");
-	const manageActive = pathname.startsWith("/manage");
-	const settingsActive = pathname === "/settings" || !!settingsOpen;
 
 	const handleSelect = async (uuid: string) => {
 		const previousUUID = useDomainStore.getState().currentDomainUUID;
@@ -302,46 +359,7 @@ export default function Sidebar({
 
 	return (
 		<div className="flex h-full min-h-0 w-16 flex-col select-none">
-			{/* 顶部图标组在卡片壳里也要留 8px 内边距：原先只有桌面构建有 pt-2，
-			   Web 构建下第一个按钮会直接贴住卡片上边框 */}
-			<div className="flex flex-col items-center gap-2 px-2 pt-2">
-				<OptionSquare
-					label={t("首页")}
-					active={homeActive}
-					onClick={() => navigate({ to: "/discover" })}
-				>
-					<Home {...iconProps} />
-				</OptionSquare>
-				<OptionSquare
-					label={t("聊天")}
-					active={chatActive}
-					badge={dmUnread}
-					onClick={() => navigate({ to: "/chat" })}
-				>
-					<MessageSquare {...iconProps} />
-				</OptionSquare>
-				{hasManageAccess() && (
-					<OptionSquare
-						label={t("管理")}
-						active={manageActive}
-						onClick={() =>
-							navigate({
-								to: `/manage/${firstAccessibleManagePath() ?? "users"}`,
-							})
-						}
-					>
-						<ShieldCheck {...iconProps} />
-					</OptionSquare>
-				)}
-				<OptionSquare
-					label={t("设置")}
-					active={settingsActive}
-					onClick={() => onOpenSettings?.()}
-				>
-					<Settings {...iconProps} />
-				</OptionSquare>
-				<div className="bg-border my-1 h-px w-full shrink-0" />
-			</div>
+			<SidebarNav onOpenSettings={onOpenSettings} settingsOpen={settingsOpen} />
 			<ScrollArea
 				className="min-h-0 flex-1"
 				viewportClassName="flex flex-col px-2 pb-3 [&>div]:mt-auto"

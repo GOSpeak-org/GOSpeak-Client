@@ -164,5 +164,6 @@ func refreshNativeThemes() {
 			w.Invalidate()
 		}
 		invalidateTrayPanel()
+		syncNativeWindowButtons()
 	})
 }

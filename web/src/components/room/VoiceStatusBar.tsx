@@ -10,7 +10,7 @@ import {
 	SCREEN_SHARE_QUALITY_ORDER,
 	SCREEN_SHARE_QUALITY_PRESETS,
 } from "@gospeak/sfu-client";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import { PhoneOff, Signal } from "lucide-react";
 import { useEffect } from "react";
@@ -56,7 +56,8 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 	const requestVoiceView = useWorkspaceUiStore((s) => s.requestVoiceView);
 	const canShareScreen = !!sfuClient?.setScreenShareEnabled;
 	const quality = useScreenShareSettingsStore((s) => s.quality);
-	const location = useLocation();
+	// 只有点击处理需要读当前路径；用 router 实例按需读，避免整个状态条订阅路由而每次切页都重渲染。
+	const router = useRouter();
 	const navigate = useNavigate();
 	useEffect(() => {
 		if (!sfuClient?.setScreenShareQuality) return;
@@ -74,7 +75,8 @@ export default function VoiceStatusBar({ className }: { className?: string }) {
 		const domainUUID =
 			selectedRoom?.domain_uuid ?? socketStore.currentDomainUUID();
 		if (!domainUUID) return;
-		if (location.pathname.startsWith(`/domain/${domainUUID}`)) return;
+		if (router.state.location.pathname.startsWith(`/domain/${domainUUID}`))
+			return;
 		void navigate({
 			to: "/domain/$domainUUID",
 			params: { domainUUID },

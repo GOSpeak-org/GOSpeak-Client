@@ -81,4 +81,28 @@ describe("OptionSquare", () => {
 		expect(button.style.animation).toContain("sidebar-tile-breathe");
 		expect(button.getAttribute("aria-current")).toBe("true");
 	});
+
+	it("纯展示态不渲染按钮，但与按钮共用超椭圆圆角与主题色", () => {
+		const { container } = render(
+			<OptionSquare interactive={false}>
+				<span>测</span>
+			</OptionSquare>,
+		);
+		expect(container.querySelector("button")).toBeNull();
+		const tile = container.firstElementChild as HTMLElement;
+		expect(tile.style.borderRadius).toBe("var(--radius-3xl)");
+		expect(tile.className).toContain("bg-accent");
+		expect(tile.className).toContain("size-12");
+	});
+
+	it("className 可覆盖方块尺寸", () => {
+		const { container } = render(
+			<OptionSquare interactive={false} className="size-16">
+				<span>测</span>
+			</OptionSquare>,
+		);
+		const tile = container.firstElementChild as HTMLElement;
+		expect(tile.className).toContain("size-16");
+		expect(tile.className).not.toContain("size-12");
+	});
 });

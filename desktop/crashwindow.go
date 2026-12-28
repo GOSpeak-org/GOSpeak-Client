@@ -94,18 +94,22 @@ func reportFatal(reason, detail string) {
 			return
 		}
 		w := mygo.NewWindow(mygo.WindowOptions{
-			Title:     "GOSpeak 遇到问题",
-			Width:     crashWindowWidth,
-			Height:    crashWindowHeight,
-			MinWidth:  480,
-			MinHeight: 320,
-			Content:   ui.View(crashView),
+			Title:                "GOSpeak 遇到问题",
+			Width:                crashWindowWidth,
+			Height:               crashWindowHeight,
+			MinWidth:             480,
+			MinHeight:            320,
+			Content:              ui.View(crashView),
+			TitleBarStyle:        mygo.TitleBarHidden,
+			TitleBarHeight:       nativeTitleBarHeight,
+			TrafficLightPosition: &mygo.Point{X: 20, Y: 9},
 			// The main window is usually unusable; this one must be reachable.
 			// X/Y left at zero centers it on the current display.
 			AlwaysOnTop: true,
 		})
 		crashWin = w
 		crashWinMu.Unlock()
+		syncNativeWindowButtons()
 
 		// Closing the crash window quits: the app is in an unrecoverable state.
 		// The close is prevented here so requestQuit stays the one exit, and
@@ -131,49 +135,51 @@ func crashView(c *ui.Context) {
 		return
 	}
 
-	ui.Column(c).Fill().Padding(20).Gap(12).Children(func() {
-		ui.Text(c, "GOSpeak 遇到问题").FontSize(20).Bold().TextColor(t.Danger)
-		ui.Text(c, state.Reason).FontSize(14).Wrap()
+	ui.Column(c).Fill().Children(func() {
+		nativeTitleBarView(c, "GOSpeak 遇到问题")
+		ui.Column(c).Fill().Padding(20).Gap(12).Children(func() {
+			ui.Text(c, state.Reason).FontSize(18).Bold().TextColor(t.Danger).Wrap()
 
-		ui.Text(c, fmt.Sprintf("发生时间：%s", state.At.Format("2006-01-02 15:04:05"))).
-			FontSize(12).
-			TextColor(t.TextMuted)
-
-		if detail := strings.TrimSpace(state.Detail); detail != "" {
-			ui.Scroll(c).Grow(1).Padding(10).Background(t.Surface).Radius(6).Children(func() {
-				ui.Text(c, detail).FontSize(12).Font("monospace").Selectable().Wrap()
-			})
-		} else {
-			ui.Box(c).Grow(1)
-		}
-
-		if state.LogText != "" {
-			ui.Text(c, "日志内容已生成，可导出为文件。").
+			ui.Text(c, fmt.Sprintf("发生时间：%s", state.At.Format("2006-01-02 15:04:05"))).
 				FontSize(12).
 				TextColor(t.TextMuted)
-		}
-		if state.SavedPath != "" {
-			ui.Text(c, "已保存到："+state.SavedPath).FontSize(12).TextColor(t.Success)
-		}
-		if state.SaveErr != "" {
-			ui.Text(c, "导出失败："+state.SaveErr).FontSize(12).TextColor(t.Danger)
-		}
 
-		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-			if ui.Button(c, "打开日志文件夹").Clicked() {
-				if dir := hostLogsDir(); dir != "" {
-					mygo.Shell.ShowItemInFolder(dir)
+			if detail := strings.TrimSpace(state.Detail); detail != "" {
+				ui.Scroll(c).Grow(1).Padding(10).Background(t.Surface).Radius(6).Children(func() {
+					ui.Text(c, detail).FontSize(12).Font("monospace").Selectable().Wrap()
+				})
+			} else {
+				ui.Box(c).Grow(1)
+			}
+
+			if state.LogText != "" {
+				ui.Text(c, "日志内容已生成，可导出为文件。").
+					FontSize(12).
+					TextColor(t.TextMuted)
+			}
+			if state.SavedPath != "" {
+				ui.Text(c, "已保存到："+state.SavedPath).FontSize(12).TextColor(t.Success)
+			}
+			if state.SaveErr != "" {
+				ui.Text(c, "导出失败："+state.SaveErr).FontSize(12).TextColor(t.Danger)
+			}
+
+			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
+				if ui.Button(c, "打开日志文件夹").Clicked() {
+					if dir := hostLogsDir(); dir != "" {
+						mygo.Shell.ShowItemInFolder(dir)
+					}
 				}
-			}
-			if ui.Button(c, "重启 GOSpeak").Clicked() {
-				restartApp()
-			}
-			if ui.PrimaryButton(c, "导出日志").Disabled(state.Busy).Clicked() {
-				go exportCrashLog()
-			}
-			if ui.Button(c, "退出").Clicked() {
-				requestQuit()
-			}
+				if ui.Button(c, "重启 GOSpeak").Clicked() {
+					restartApp()
+				}
+				if ui.PrimaryButton(c, "导出日志").Disabled(state.Busy).Clicked() {
+					go exportCrashLog()
+				}
+				if ui.Button(c, "退出").Clicked() {
+					requestQuit()
+				}
+			})
 		})
 	})
 }

@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { useThemeStore } from "@/stores/themeStore";
 import { useUserStore } from "@/stores/userStore";
 import AppTitleBar from "./appTitleBar";
-import { useRouteTitle } from "@/hooks/useRouteTitle";
 
 /**
  * 桌面构建的窗口标题栏。Web 构建里 `DESKTOP_BUILD` 恒为 false，
@@ -15,7 +14,6 @@ export default function DesktopTitleBar() {
 }
 
 function DesktopTitleBarLive() {
-	const title = useRouteTitle();
 	const isDark = useThemeStore((s) => s.isDark);
 	const loggedIn = useUserStore((s) => !!s.user);
 
@@ -26,5 +24,5 @@ function DesktopTitleBarLive() {
 			.catch(() => {});
 	}, [isDark]);
 
-	return <AppTitleBar title={title} showConnection={loggedIn} />;
+	return <AppTitleBar showConnection={loggedIn} />;
 }

@@ -58,7 +58,6 @@ function makeMembers(): DomainMember[] {
 			id: 1,
 			domain_uuid: "g-1",
 			user_uuid: "u-1",
-			nickname: "Owner",
 			role_name: "owner",
 			joined_at: "2026-01-01T00:00:00Z",
 			name: "owner-name",
@@ -68,7 +67,6 @@ function makeMembers(): DomainMember[] {
 			id: 2,
 			domain_uuid: "g-1",
 			user_uuid: "u-2",
-			nickname: "Member",
 			role_name: "member",
 			joined_at: "2026-01-02T00:00:00Z",
 			name: "member-name",
@@ -225,7 +223,6 @@ describe("domainStore", () => {
 				id: 3,
 				domain_uuid: "g-1",
 				user_uuid: "u-3",
-				nickname: "Newcomer",
 				role_name: "member",
 				joined_at: "2026-01-03T00:00:00Z",
 				name: "newcomer-name",
@@ -338,6 +335,38 @@ describe("domainStore", () => {
 
 		await store.loadMyDomains();
 		expect(getMyDomainsDetailedMock).toHaveBeenCalledTimes(2);
+	});
+
+	it("ensureMyDomainsLoaded 成功加载后不再因时间窗口过期重复请求", async () => {
+		getMyDomainsDetailedMock.mockResolvedValue([makeDetail({ uuid: "g-1" })]);
+		const store = createDomainStore();
+		await store.ensureMyDomainsLoaded();
+
+		const nowSpy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
+		try {
+			await store.ensureMyDomainsLoaded();
+		} finally {
+			nowSpy.mockRestore();
+		}
+
+		expect(getMyDomainsDetailedMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("已有快照时后台刷新不把 loading 置为 true", async () => {
+		getMyDomainsDetailedMock.mockResolvedValueOnce([
+			makeDetail({ uuid: "g-1" }),
+		]);
+		const store = createDomainStore();
+		await store.loadMyDomains();
+
+		const pending = deferred<DomainDetail[]>();
+		getMyDomainsDetailedMock.mockReturnValueOnce(pending.promise);
+		const refresh = store.loadMyDomains();
+		expect(store.state.loading).toBe(false);
+
+		pending.resolve([makeDetail({ uuid: "g-1" })]);
+		await refresh;
+		expect(store.state.loading).toBe(false);
 	});
 
 	it("ensureMyDomainsLoaded 失败不缓存，下一次会重新请求", async () => {

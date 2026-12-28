@@ -1,11 +1,18 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import enUS from "./locales/en-US.json";
-import zhCN from "./locales/zh-CN.json";
+// 中文原文即 key：运行时只带与 key 不同的覆写条目，其余中文由缺失回退直接返回 key。
+// 完整 zh-CN.json 仍是文案真源（x18n 校验用），覆写与它的差异由单测守住。
+import zhCNOverrides from "./zh-cn-overrides.json";
 
 export const SUPPORTED_LOCALES = ["zh-CN", "en-US"] as const;
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
+
+export const LOCALE_OPTIONS: readonly { value: Locale; label: string }[] = [
+	{ value: "zh-CN", label: "简体中文" },
+	{ value: "en-US", label: "English" },
+];
 
 export const DEFAULT_LOCALE: Locale = "zh-CN";
 
@@ -27,7 +34,7 @@ function detectInitialLocale(): Locale {
 
 i18n.use(initReactI18next).init({
 	resources: {
-		"zh-CN": { translation: zhCN },
+		"zh-CN": { translation: zhCNOverrides },
 		"en-US": { translation: enUS },
 	},
 	lng: detectInitialLocale(),
@@ -37,8 +44,14 @@ i18n.use(initReactI18next).init({
 	nsSeparator: false,
 	interpolation: { escapeValue: false },
 	returnNull: false,
-	// 缺失 key 回退显示原文（中文）
-	parseMissingKeyHandler: (key) => String(key),
+	// 缺失 key 回退显示原文（中文），并按调用参数做变量插值
+	parseMissingKeyHandler: (key, _defaultValue, options) =>
+		i18n.services.interpolator.interpolate(
+			key,
+			options,
+			options?.lng ?? DEFAULT_LOCALE,
+			i18n.options.interpolation ?? {},
+		),
 });
 
 /**

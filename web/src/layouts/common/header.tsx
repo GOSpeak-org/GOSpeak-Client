@@ -6,17 +6,25 @@ import {
 } from "@gospeak/components";
 import { Moon, Sun } from "lucide-react";
 import { t } from "@gospeak/i18n";
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import LanguageSwitcher from "@/components/common/languageSwitcher";
 import NotificationButton from "@/components/common/notificationButton";
 import { useRouteTitle } from "@/hooks/useRouteTitle";
 import { initTheme, toggleDark, useThemeStore } from "@/stores/themeStore";
 import ConnectionIndicator from "@/components/common/connectionIndicator";
 
-export default function Header() {
-	const isDark = useThemeStore((s) => s.isDark);
-	// 与桌面标题栏共用同一套标题推导
+/** 标题是顶栏唯一依赖路由的部分；订阅隔离在这个节点，按钮区不随切页重渲染。 */
+function HeaderTitle() {
 	const title = useRouteTitle();
+	return (
+		<span className="min-w-0 truncate text-center text-xs font-medium">
+			{title}
+		</span>
+	);
+}
+
+function Header() {
+	const isDark = useThemeStore((s) => s.isDark);
 
 	useEffect(() => {
 		initTheme();
@@ -37,9 +45,7 @@ export default function Header() {
 			</div>
 			{/* 左右两条 1fr 轨道等宽：中间标题永远在整条 Header 的几何中心（不再随左右宽度差偏左）；
 			    标题过长只在自己的轨道里省略，不会把两侧按钮挤到换行 */}
-			<span className="min-w-0 truncate text-center text-xs font-medium">
-				{title}
-			</span>
+			<HeaderTitle />
 			<div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1.5">
 				<ConnectionIndicator />
 				<NotificationButton />
@@ -72,3 +78,5 @@ export default function Header() {
 		</div>
 	);
 }
+
+export default memo(Header);

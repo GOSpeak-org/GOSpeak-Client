@@ -8,16 +8,11 @@ import {
 } from "@gospeak/components";
 import { Check, Languages } from "lucide-react";
 import {
+	LOCALE_OPTIONS,
 	setLocale,
 	useTranslation,
 	useLocaleStore,
-	type Locale,
 } from "@gospeak/i18n";
-
-const LOCALE_OPTIONS: { value: Locale; label: string }[] = [
-	{ value: "zh-CN", label: "简体中文" },
-	{ value: "en-US", label: "English" },
-];
 
 export default function LanguageSwitcher() {
 	const locale = useLocaleStore((s) => s.locale);

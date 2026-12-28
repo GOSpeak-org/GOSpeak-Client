@@ -256,13 +256,7 @@ func trayPanelActions(c *ui.Context) {
 				showMainWindow()
 			})
 		}
-		// The overlay lock is the host's own state (its hotkey toggles it), so
-		// the label reads it here instead of round-tripping through the page.
-		overlayLabel := "锁定覆盖层位置"
-		if (Overlay{}).GetLocked() {
-			overlayLabel = "解锁覆盖层位置"
-		}
-		if trayPanelAction(c, t, overlayLabel) {
+		if trayPanelAction(c, t, trayOverlayLockLabel()) {
 			afterTrayPanelFrame(func() {
 				toggleOverlayLock()
 				invalidateTrayPanel()
@@ -292,21 +286,27 @@ func trayPanelAction(c *ui.Context, t *ui.Theme, label string) bool {
 	return row.Clicked()
 }
 
-// trayMenuForPlatform is the menu a platform needs instead of the panel.
-// Linux's AppIndicator shows menus only and reports no clicks or position, so
-// there the panel opens from the menu's first item; macOS and Windows open the
-// panel on a click and have no menu at all.
-func trayMenuForPlatform() *mygo.Menu {
-	if runtime.GOOS != "linux" {
-		return nil
+// trayOverlayLockLabel is the overlay lock action's label in the panel and the
+// right-click menu. The host owns this state (its hotkey toggles it), so neither
+// surface round-trips through the page.
+func trayOverlayLockLabel() string {
+	if (Overlay{}).GetLocked() {
+		return "解锁覆盖层位置"
 	}
+	return "锁定覆盖层位置"
+}
+
+// trayContextMenu is the menu shown on right-click (Control-click on macOS)
+// and, on Linux where AppIndicator only supports menus, on primary click.
+// Primary clicks on macOS and Windows still open the themed panel.
+func trayContextMenu() *mygo.Menu {
 	return mygo.NewMenu([]*mygo.MenuItem{
 		{Label: "打开面板", Click: func(*mygo.MenuItem, *mygo.Window) { toggleTrayPanel() }},
-		mygo.Separator(),
 		{Label: "打开 GOSpeak", Click: func(*mygo.MenuItem, *mygo.Window) { showMainWindow() }},
 		{Label: "隐藏到托盘", Click: func(*mygo.MenuItem, *mygo.Window) { hideMainWindow() }},
+		{Label: trayOverlayLockLabel(), Click: func(*mygo.MenuItem, *mygo.Window) { toggleOverlayLock() }},
 		mygo.Separator(),
-		{Label: "退出", Click: func(*mygo.MenuItem, *mygo.Window) { requestQuit() }},
+		{Label: "退出 GOSpeak", Click: func(*mygo.MenuItem, *mygo.Window) { requestQuit() }},
 	})
 }
 

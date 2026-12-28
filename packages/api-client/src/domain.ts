@@ -21,7 +21,6 @@ export interface DomainMember {
 	id: number;
 	domain_uuid: string;
 	user_uuid: string;
-	nickname: string;
 	role_name: string;
 	joined_at: string;
 	name: string;

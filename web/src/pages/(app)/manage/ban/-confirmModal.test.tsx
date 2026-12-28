@@ -77,7 +77,7 @@ vi.mock("@/components/manage/UserSearchSelect", () => ({
 	),
 }));
 
-import BanPage from "./index";
+import BanPage from "./-banPage";
 
 const USER = {
 	id: 7,

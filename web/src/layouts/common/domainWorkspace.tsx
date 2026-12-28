@@ -1,11 +1,9 @@
 import { ChevronDown, ChevronUp, Hash, Headphones } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { ErrorBoundary } from "@/components/common/errorBoundary";
 import MembersDrawer from "@/components/memberSidebar/membersDrawer";
 import MemberSidebar from "@/components/memberSidebar/memberSidebar";
 import { visibleRoomsForDomain } from "@/components/room/roomListUtils";
-import RoomDetail from "@/components/room/roomDetail";
-import TextRoomPanel from "@/components/textRoom/TextRoomPanel";
 import {
 	COLLAPSED_CARD_HEIGHT,
 	cardHeaderClass,
@@ -22,6 +20,11 @@ import {
 	MIN_CHAT_HEIGHT,
 	useWorkspaceUiStore,
 } from "@/stores/workspaceUiStore";
+
+// 语音舞台与文字聊天面板都只在进入对应房间后才渲染：单独成 chunk，
+// 冷启动首屏（尚未选房）不下载语音/消息渲染代码。
+const RoomDetail = lazy(() => import("@/components/room/roomDetail"));
+const TextRoomPanel = lazy(() => import("@/components/textRoom/TextRoomPanel"));
 
 interface DomainWorkspaceProps {
 	isDomain: boolean;
@@ -245,7 +248,7 @@ export default function DomainWorkspace({
 
 	return (
 		<div
-			className="flex h-full min-h-0 w-full min-w-0 flex-1 gap-2.5"
+			className="flex h-full min-h-0 w-full min-w-0 flex-1 gap-[var(--card-gap)]"
 			style={{ display: isDomain ? undefined : "none" }}
 		>
 			{/* 主工作区上下两张独立卡片：语音舞台卡 + 文字聊天卡，中间露出画布 */}
@@ -275,7 +278,9 @@ export default function DomainWorkspace({
 										resetKeys={[selectedRoom?.name ?? currentRoom]}
 										title={t("语音舞台加载失败")}
 									>
-										<RoomDetail />
+										<Suspense fallback={null}>
+											<RoomDetail />
+										</Suspense>
 									</ErrorBoundary>
 								</div>
 							)}
@@ -290,7 +295,7 @@ export default function DomainWorkspace({
 					)}
 				</div>
 
-				{/* 上下卡片间距 = 左右卡片间距（10px）：整条可拖拽，悬停显细线；按钮在各自卡片的标题栏里 */}
+				{/* 上下卡片间距跟随 --card-gap，与左右卡片间距一致：整条可拖拽，悬停显细线 */}
 				{voiceActive && !!textRoom && (
 					<div
 						ref={splitRef}
@@ -319,7 +324,7 @@ export default function DomainWorkspace({
 							chatHeightRef.current = next;
 							setChatHeight(next);
 						}}
-						className={`group relative flex h-2.5 shrink-0 items-center justify-center select-none focus-visible:outline-none ${canResize ? "cursor-row-resize" : "cursor-default"}`}
+						className={`group relative flex h-[var(--card-gap)] shrink-0 items-center justify-center select-none focus-visible:outline-none ${canResize ? "cursor-row-resize" : "cursor-default"}`}
 					>
 						<span
 							className={`pointer-events-none h-0.5 w-10 rounded-full transition-colors ${canResize ? "group-hover:bg-primary group-focus-visible:bg-primary" : ""}`}
@@ -373,7 +378,9 @@ export default function DomainWorkspace({
 									resetKeys={[textRoom]}
 									title={t("聊天加载失败")}
 								>
-									<TextRoomPanel />
+									<Suspense fallback={null}>
+										<TextRoomPanel />
+									</Suspense>
 								</ErrorBoundary>
 							</div>
 						)}

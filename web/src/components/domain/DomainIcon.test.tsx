@@ -9,6 +9,9 @@ describe("DomainIcon", () => {
 		);
 		expect(container.querySelector("button")).toBeNull();
 		expect(container.textContent).toContain("测");
+		expect(
+			(container.firstElementChild as HTMLElement).style.borderRadius,
+		).toBe("var(--radius-3xl)");
 	});
 
 	it("keeps button behavior by default", () => {
@@ -28,6 +31,9 @@ describe("DomainIcon", () => {
 			"https://cdn.example.com/domain-icons/d-1.png",
 		);
 		expect(container.textContent).not.toContain("测");
+		expect(container.querySelector("img")?.style.borderRadius).toBe(
+			"var(--radius-3xl)",
+		);
 	});
 
 	it("falls back to the name initial when icon_url is empty", () => {

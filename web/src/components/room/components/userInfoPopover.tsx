@@ -76,13 +76,10 @@ export default function UserInfoPopover({
 	const showSkeleton = isLoading && !hasInitial;
 	const showError = !isLoading && (isError || !userData) && !hasInitial;
 
-	// 首帧用列表资料，接口返回后覆盖为权威值
-	const displayName =
-		userData?.display_name ||
-		initialMember?.display_name ||
-		userData?.name ||
-		initialMember?.name ||
-		identity;
+	// 首帧用列表资料，接口返回后只以接口为权威来源，避免混用列表里的旧昵称
+	const displayName = userData
+		? userData.display_name || userData.name || identity
+		: initialMember?.display_name || initialMember?.name || identity;
 	const handle = userData?.name || initialMember?.name || identity;
 	const avatar = userData?.avatar ?? initialMember?.avatar ?? "";
 

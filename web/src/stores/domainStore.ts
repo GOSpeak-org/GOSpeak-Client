@@ -15,6 +15,12 @@ import {
 	reportBackgroundFailure,
 } from "@/utils/backgroundFailure";
 import { useUserStore } from "@/stores/userStore";
+import {
+	clearCachedActiveDomain,
+	readColdStartSnapshot,
+	rememberActiveDomain,
+	rememberMyDomains,
+} from "./coldStartSnapshot";
 
 interface DomainState {
 	myDomainUUIDs: string[];
@@ -23,6 +29,8 @@ interface DomainState {
 	currentDomainUUID: string | null;
 	domainCache: Record<string, Domain | undefined>;
 	memberCache: Record<string, DomainMember[] | undefined>;
+	/** 成员列表来自冷启动快照、本次会话尚未经网络确认：挂载方仍要补一次刷新。 */
+	memberStale: Record<string, boolean | undefined>;
 	myRolePermissions: Record<string, string[] | undefined>;
 	domainLoading: Record<string, boolean | undefined>;
 	memberLoading: Record<string, boolean | undefined>;
@@ -78,12 +86,35 @@ const invalidateDomainLoads = (uuid: string) => {
 
 const currentGeneration = (uuid: string) => loadGenerations.get(uuid) ?? 0;
 
+/** 冷启动首帧：同步读回上次的「我的域 / 当前域详情 / 当前域成员」，网络刷新随后覆盖。 */
+function initialColdStartState() {
+	const currentDomainUUID = readLastDomain();
+	const snapshot = readColdStartSnapshot(useUserStore.getState().user?.uuid);
+	const myDomainDetails = snapshot?.myDomains ?? [];
+	const domainCache: Record<string, Domain | undefined> = {};
+	for (const detail of myDomainDetails) domainCache[detail.uuid] = detail;
+	const memberCache: Record<string, DomainMember[] | undefined> = {};
+	const memberStale: Record<string, boolean | undefined> = {};
+	const active = snapshot?.activeDomain;
+	if (active && active.uuid === currentDomainUUID) {
+		if (active.domain) domainCache[active.uuid] = active.domain;
+		if (active.members !== undefined) {
+			memberCache[active.uuid] = active.members;
+			memberStale[active.uuid] = true;
+		}
+	}
+	return {
+		myDomainUUIDs: myDomainDetails.map((d) => d.uuid),
+		myDomainDetails,
+		currentDomainUUID,
+		domainCache,
+		memberCache,
+		memberStale,
+	};
+}
+
 export const useDomainStore = create<DomainState>(() => ({
-	myDomainUUIDs: [],
-	myDomainDetails: [],
-	currentDomainUUID: readLastDomain(),
-	domainCache: {},
-	memberCache: {},
+	...initialColdStartState(),
 	myRolePermissions: {},
 	domainLoading: {},
 	memberLoading: {},
@@ -93,13 +124,48 @@ export const useDomainStore = create<DomainState>(() => ({
 	loading: false,
 }));
 
-/** ensureMyDomainsLoaded 的复用窗口：页面挂载期间足够覆盖多个组件的重复拉取。 */
-const MY_DOMAINS_FRESH_MS = 5_000;
+// 冷启动快照写入：域列表 / 当前域详情 / 当前域成员每次落地都同步进快照（写盘合批见快照模块）。
+useDomainStore.subscribe((state, prev) => {
+	const userUUID = useUserStore.getState().user?.uuid;
+	if (!userUUID) return;
+	if (state.myDomainDetails !== prev.myDomainDetails) {
+		rememberMyDomains(userUUID, state.myDomainDetails);
+	}
+	if (state.currentDomainUUID !== prev.currentDomainUUID) {
+		const uuid = state.currentDomainUUID;
+		if (!uuid) clearCachedActiveDomain(userUUID);
+		else {
+			rememberActiveDomain(userUUID, {
+				uuid,
+				domain: state.domainCache[uuid],
+				members: state.memberCache[uuid],
+			});
+		}
+	}
+	const uuid = state.currentDomainUUID;
+	if (!uuid) return;
+	if (state.domainCache[uuid] !== prev.domainCache[uuid]) {
+		rememberActiveDomain(userUUID, { uuid, domain: state.domainCache[uuid] });
+	}
+	if (
+		state.memberCache[uuid] !== prev.memberCache[uuid] &&
+		state.memberCache[uuid] !== undefined
+	) {
+		rememberActiveDomain(userUUID, { uuid, members: state.memberCache[uuid] });
+	}
+});
+
+/** 是否已经为当前用户拿到过一次域列表快照（含内存数据），用于区分首次加载与后台刷新。 */
+const hasMyDomainsSnapshot = () =>
+	useDomainStore.getState().myDomainDetails.length > 0 ||
+	(myDomainsLoadedAt > 0 &&
+		myDomainsLoadedFor === (useUserStore.getState().user?.uuid ?? ""));
 
 const loadMyDomains = async () => {
 	const version = ++myDomainsVersion;
 	myDomainsPending += 1;
-	useDomainStore.setState({ loading: true });
+	// 只有没有任何快照的首次加载才显示占位；写操作后的强制刷新在后台进行，不打断已渲染内容。
+	if (!hasMyDomainsSnapshot()) useDomainStore.setState({ loading: true });
 	try {
 		const details = await getMyDomainsDetailed();
 		const uuids = details.map((d) => d.uuid);
@@ -115,6 +181,11 @@ const loadMyDomains = async () => {
 						? prev.myDomainUUIDs
 						: uuids,
 				myDomainDetails: details,
+				// 域详情与「我的域」同源：列表刷新后同步覆盖详情缓存，首屏无需再等 getDomain
+				domainCache: {
+					...prev.domainCache,
+					...Object.fromEntries(details.map((d) => [d.uuid, d])),
+				},
 			}));
 		}
 	} catch (error) {
@@ -135,17 +206,14 @@ const loadMyDomains = async () => {
 
 /**
  * 挂载类调用点的入口：同一时刻只保留一个在途请求（多个组件挂载共享同一个 Promise），
- * 成功后短窗内直接复用结果，避免 /discover 上侧栏、发现页、邀请码管理等同时各拉一遍。
+ * 当前用户成功加载过一次后直接复用结果，切路由/重新挂载不再触发重复请求。
  * 写操作（建域/加域/退域）后仍应调用 loadMyDomains() 强制刷新。
  */
 const ensureMyDomainsLoaded = (): Promise<void> => {
 	if (myDomainsInflight) return myDomainsInflight;
 	const currentUser = useUserStore.getState().user?.uuid ?? "";
-	const fresh =
-		myDomainsLoadedAt > 0 &&
-		Date.now() - myDomainsLoadedAt < MY_DOMAINS_FRESH_MS &&
-		myDomainsLoadedFor === currentUser;
-	if (fresh) return Promise.resolve();
+	const loaded = myDomainsLoadedAt > 0 && myDomainsLoadedFor === currentUser;
+	if (loaded) return Promise.resolve();
 	const request = loadMyDomains().finally(() => {
 		if (myDomainsInflight === request) myDomainsInflight = null;
 	});
@@ -216,6 +284,7 @@ const loadMembers = async (domainUUID: string) => {
 				memberCache: { ...prev.memberCache, [domainUUID]: members },
 				memberErrors: { ...prev.memberErrors, [domainUUID]: null },
 				memberLoading: { ...prev.memberLoading, [domainUUID]: false },
+				memberStale: { ...prev.memberStale, [domainUUID]: false },
 			}));
 		}
 		return members;
@@ -329,6 +398,7 @@ const removeDomain = (uuid: string) => {
 		myDomainDetails: prev.myDomainDetails.filter((d) => d.uuid !== uuid),
 		domainCache: { ...prev.domainCache, [uuid]: undefined },
 		memberCache: { ...prev.memberCache, [uuid]: undefined },
+		memberStale: { ...prev.memberStale, [uuid]: undefined },
 		myRolePermissions: { ...prev.myRolePermissions, [uuid]: undefined },
 		domainLoading: { ...prev.domainLoading, [uuid]: undefined },
 		memberLoading: { ...prev.memberLoading, [uuid]: undefined },
@@ -363,6 +433,7 @@ export function createDomainStore() {
 		currentDomainUUID: null,
 		domainCache: {},
 		memberCache: {},
+		memberStale: {},
 		myRolePermissions: {},
 		domainLoading: {},
 		memberLoading: {},

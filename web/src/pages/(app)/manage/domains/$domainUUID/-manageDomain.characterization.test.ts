@@ -247,7 +247,8 @@ vi.mock("@/components/manage/domain/DomainSettingsForm", () => ({
 	},
 }));
 
-import { RouteComponent as Page, validateDomainForm } from "./index";
+import { DomainDetailPage as Page } from "./-domainDetailPage";
+import { validateDomainForm } from "./hooks/useDomainSettings";
 
 function serialized(value: unknown): unknown {
 	return JSON.parse(JSON.stringify(value ?? null));

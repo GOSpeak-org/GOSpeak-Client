@@ -38,7 +38,7 @@ pnpm test             # vitest run
 
 ## 构建产物
 
-- 分包：`vendor`(react) / `router`(tanstack) / `ui`(radix+clsx+sonner+lucide)，入口 `entries/`、异步 `chunks/`、资源 `assets/`。
+- 分包：只固定拆 `vendor`(react) / `router`(tanstack)；radix / lucide 等组件依赖交给 Rolldown 按引用自动分包（整体并成 ui chunk 会把所有页面用到的图标/弹层拉进首屏）。入口 `entries/`、异步 `chunks/`、资源 `assets/`。
 - 体积分析：`BUILD_STATS=1 pnpm build` → `dist/stats.html`（treemap）。
 - turbo `outputs`: `dist/**` + `.tanstack/**`。
 - 桌面构建产物会被 `desktop` 的 `mygo.config.ts` 同步进 `webui/dist` 供 go:embed。

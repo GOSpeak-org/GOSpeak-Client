@@ -26,7 +26,6 @@ import { useMobileKeyboard } from "@/hooks/useMobileKeyboard";
 import { useMobilePush } from "@/hooks/useMobilePush";
 import DomainWorkspace from "@/layouts/common/domainWorkspace";
 import Header from "@/layouts/common/header";
-import RoomDetail from "@/components/room/roomDetail";
 import VoiceStatusBar from "@/components/room/VoiceStatusBar";
 import { VoiceSessionProvider } from "@/components/room/VoiceSessionProvider";
 import MemberSidebar from "@/components/memberSidebar/memberSidebar";
@@ -54,6 +53,9 @@ import { firstAccessibleManagePath } from "@/components/manage/manageNav";
 import { hasManageAccess } from "@/access/permissions";
 import { MIN_SPLIT_WIDTH, clampSplitWidth } from "@/layouts/common/splitLayout";
 
+// 语音舞台只在选中语音房后才渲染，单独成 chunk，不跟着应用外壳一起加载。
+const RoomDetail = lazy(() => import("@/components/room/roomDetail"));
+
 // 非首屏组件按需加载：设置/通知弹窗只在用户点开后才拉 chunk（首次打开后保持挂载，
 // 保留内部选中态）；移动端文字舞台是 tab 内的二级视图。静态 import 会把这些模块
 // 打进 (app) 路由壳 chunk（进入任意登录页首屏时就要下载），而它们多数场景用不到。
@@ -71,30 +73,41 @@ type MobileStageTab = "voice" | "text" | "members";
 
 // 注意：子组件一律定义在模块层。若定义在 Layout 函数体内，每次渲染都会生成
 // 新组件身份导致整棵子树重挂，与 store 更新互激形成无限循环。
-interface LayoutState {
-	isDomain: boolean;
-	isChat: boolean;
-	isManage: boolean;
-	isHome: boolean;
-	isSettings: boolean;
-	isMobile: boolean;
-	settingsOpen: boolean;
-	splitWidth: string;
+interface DesktopLayoutProps {
 	onOpenSettings: () => void;
+	settingsOpen: boolean;
 	splitDragRef: React.RefObject<HTMLDivElement | null>;
+	splitWidth: string;
 	children: ReactNode;
 }
 
-function MobileBottomNav({
-	isDomain,
-	isManage,
-	isHome,
-	isSettings,
-	onOpenSettings,
-}: LayoutState) {
+type MobileTab = "home" | "chat" | "domain" | "manage" | "settings" | null;
+
+function activeMobileTab(pathname: string): MobileTab {
+	if (
+		pathname === "/" ||
+		pathname.startsWith("/index") ||
+		pathname.startsWith("/discover")
+	)
+		return "home";
+	if (pathname.startsWith("/chat")) return "chat";
+	if (pathname.startsWith("/domain")) return "domain";
+	if (pathname.startsWith("/manage")) return "manage";
+	if (pathname === "/settings") return "settings";
+	return null;
+}
+
+/** 底部导航只订阅「当前激活项」，切路由不会带着整壳一起重渲染。 */
+function MobileBottomNav({ onOpenSettings }: { onOpenSettings: () => void }) {
 	const navigate = useNavigate();
-	const { pathname } = useLocation();
-	const chatActive = pathname.startsWith("/chat");
+	const activeTab = useLocation({
+		select: (l) => activeMobileTab(l.pathname),
+	});
+	const isHome = activeTab === "home";
+	const chatActive = activeTab === "chat";
+	const isDomain = activeTab === "domain";
+	const isManage = activeTab === "manage";
+	const isSettings = activeTab === "settings";
 	const chatUnread = useDirectMessageStore(selectTotalUnread);
 	const tabClass = (active: boolean) =>
 		`flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 py-1.5 text-2xs transition-colors ${active ? "text-primary" : "text-faint-foreground"}`;
@@ -210,28 +223,70 @@ function MobileStageTabs({
 	);
 }
 
-function MobileLayout(
-	state: LayoutState & {
-		mobileStage: boolean;
-		stageTab: MobileStageTab;
-		setStageTab: (t: MobileStageTab) => void;
-		leaveMobileStage: () => void;
-	},
-) {
-	const {
-		isDomain,
-		isManage,
-		onOpenSettings,
-		children,
-		mobileStage,
-		stageTab,
-		setStageTab,
-		leaveMobileStage,
-	} = state;
+function MobileLayout({
+	onOpenSettings,
+	children,
+}: {
+	onOpenSettings: () => void;
+	children: ReactNode;
+}) {
+	// 移动端只在「域 / 管理」结构变化时才需要重绘整壳；普通切页交给下方最小订阅节点。
+	const isDomain = useLocation({
+		select: (l) => l.pathname.startsWith("/domain"),
+	});
+	const isManage = useLocation({
+		select: (l) => l.pathname.startsWith("/manage"),
+	});
 
+	const [mobileStage, setMobileStage] = useState(false);
+	const [stageTab, setStageTab] = useState<MobileStageTab>("voice");
+	const [mobileStageDismissed, setMobileStageDismissed] = useState(false);
 	const currentRoom = useSocketStore((s) => s.currentRoom);
 	const selectedRoomInfo = useSocketStore((s) => s.selectedRoomInfo);
 	const textRoomName = useTextRoomStore((s) => s.textRoomName);
+	const textRoom = useTextRoomStore((s) => s.textRoom);
+	const workspaceStage = useWorkspaceUiStore((s) => s.stage);
+	const hasRoomFocus = !!selectedRoomInfo || !!currentRoom || !!textRoom;
+	const focusKey = `${selectedRoomInfo?.name ?? currentRoom ?? ""}|${textRoom ?? ""}`;
+	const prevFocusKey = useRef(focusKey);
+	const voiceFocusNonce = useWorkspaceUiStore((s) => s.voiceFocusNonce);
+	const lastVoiceFocusNonce = useRef(voiceFocusNonce);
+
+	// 移动端 tab 跟随主舞台：点文字频道就切文字，点语音频道就回语音
+	useEffect(() => {
+		if (!isDomain) return;
+		setStageTab(workspaceStage === "text" ? "text" : "voice");
+	}, [workspaceStage, isDomain]);
+
+	// 从其它页面点左下语音状态条时，重新展开移动端舞台
+	useEffect(() => {
+		if (voiceFocusNonce === lastVoiceFocusNonce.current) return;
+		lastVoiceFocusNonce.current = voiceFocusNonce;
+		setMobileStageDismissed(false);
+	}, [voiceFocusNonce]);
+
+	// 进房自动切舞台；主动收起只收视图，不断开语音连接
+	useEffect(() => {
+		if (!isDomain) {
+			setMobileStage(false);
+			return;
+		}
+		const focusChanged = focusKey !== prevFocusKey.current;
+		prevFocusKey.current = focusKey;
+		if (focusChanged) setMobileStageDismissed(false);
+		const dismissed = mobileStageDismissed && !focusChanged;
+		if (hasRoomFocus && !dismissed) {
+			setMobileStage(true);
+		} else if (!hasRoomFocus) {
+			setMobileStage(false);
+		}
+	}, [isDomain, hasRoomFocus, focusKey, mobileStageDismissed]);
+
+	const leaveMobileStage = () => {
+		// 只收起舞台，不清房间状态：语音连接保持，左下状态条仍可回到通话
+		setMobileStageDismissed(true);
+		setMobileStage(false);
+	};
 	// 只取标量：房间/成员事件会换掉整个 rooms 数组，订阅整表会把移动端整棵舞台带着重渲染。
 	const membersCount = useSocketStore((s) => {
 		const domainUUID = useDomainStore.getState().currentDomainUUID;
@@ -250,114 +305,124 @@ function MobileLayout(
 	};
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-			{/* 内容区：移动端只保留底部 Tab 导航，主内容占满整宽 */}
-			<div className="flex min-h-0 flex-1 overflow-hidden">
-				<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-					{/* 域舞台：选中房间后全屏 */}
-					{isDomain && mobileStage ? (
-						<div className="bg-muted flex min-h-0 flex-1 flex-col overflow-hidden">
-							<div className="border-border bg-card flex h-11 shrink-0 items-center gap-1 border-b px-1">
-								<button
-									type="button"
-									className="hover:bg-muted flex size-11 cursor-pointer items-center justify-center rounded-sm transition-colors"
-									onClick={leaveMobileStage}
-									aria-label="返回列表"
-								>
-									<ArrowLeft size={20} />
-								</button>
-								<div className="min-w-0 flex-1 truncate text-sm font-semibold">
-									{stageTitle()}
+		<>
+			{!DESKTOP_BUILD && !(isDomain && mobileStage) && <Header />}
+			<div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+				{/* 内容区：移动端只保留底部 Tab 导航，主内容占满整宽 */}
+				<div className="flex min-h-0 flex-1 overflow-hidden">
+					<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+						{/* 域舞台：选中房间后全屏 */}
+						{isDomain && mobileStage ? (
+							<div className="bg-muted flex min-h-0 flex-1 flex-col overflow-hidden">
+								<div className="border-border bg-card flex h-11 shrink-0 items-center gap-1 border-b px-1">
+									<button
+										type="button"
+										className="hover:bg-muted flex size-11 cursor-pointer items-center justify-center rounded-sm transition-colors"
+										onClick={leaveMobileStage}
+										aria-label="返回列表"
+									>
+										<ArrowLeft size={20} />
+									</button>
+									<div className="min-w-0 flex-1 truncate text-sm font-semibold">
+										{stageTitle()}
+									</div>
+									<span className="text-faint-foreground shrink-0 pr-2 text-xs">
+										{membersCount} 人
+									</span>
 								</div>
-								<span className="text-faint-foreground shrink-0 pr-2 text-xs">
-									{membersCount} 人
-								</span>
-							</div>
-							<MobileStageTabs stageTab={stageTab} setStageTab={setStageTab} />
-							<div className="min-h-0 flex-1 overflow-hidden">
-								{stageTab === "voice" && (
-									<div className="h-full">
-										<ErrorBoundary
-											name="mobile-voice-stage"
-											resetKeys={[currentRoom, stageTab]}
-											title="语音舞台加载失败"
-										>
-											<RoomDetail />
-										</ErrorBoundary>
-									</div>
-								)}
-								{stageTab === "text" && (
-									<div className="bg-card h-full">
-										<ErrorBoundary
-											name="mobile-text-room"
-											resetKeys={[textRoomName, stageTab]}
-											title="文字频道加载失败"
-										>
-											<Suspense fallback={null}>
-												<MobileTextStage />
-											</Suspense>
-										</ErrorBoundary>
-									</div>
-								)}
-								{stageTab === "members" && (
-									<div className="bg-muted h-full">
-										<ErrorBoundary
-											name="mobile-member-sidebar"
-											resetKeys={[stageTab]}
-											title="成员列表加载失败"
-										>
-											<MemberSidebar mode="room" fullWidth />
-										</ErrorBoundary>
-									</div>
-								)}
-							</div>
-						</div>
-					) : (
-						<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-							<div className="border-border min-h-0 flex-1 overflow-hidden border-t">
-								{isDomain && (
-									<div className="bg-muted flex h-full flex-col">
-										<div className="min-h-0 flex-1 overflow-hidden">
-											<DynamicRender />
+								<MobileStageTabs
+									stageTab={stageTab}
+									setStageTab={setStageTab}
+								/>
+								<div className="min-h-0 flex-1 overflow-hidden">
+									{stageTab === "voice" && (
+										<div className="h-full">
+											<ErrorBoundary
+												name="mobile-voice-stage"
+												resetKeys={[currentRoom, stageTab]}
+												title="语音舞台加载失败"
+											>
+												<Suspense fallback={null}>
+													<RoomDetail />
+												</Suspense>
+											</ErrorBoundary>
 										</div>
-									</div>
-								)}
-								{isManage && (
-									<div className="bg-muted flex h-full min-h-0 flex-col">
-										<div className="border-border bg-card max-h-40 shrink-0 overflow-y-auto border-b">
-											<ManageNavMobile />
+									)}
+									{stageTab === "text" && (
+										<div className="bg-card h-full">
+											<ErrorBoundary
+												name="mobile-text-room"
+												resetKeys={[textRoomName, stageTab]}
+												title="文字频道加载失败"
+											>
+												<Suspense fallback={null}>
+													<MobileTextStage />
+												</Suspense>
+											</ErrorBoundary>
 										</div>
-										<div className="min-h-0 flex-1 overflow-hidden">
+									)}
+									{stageTab === "members" && (
+										<div className="bg-muted h-full">
+											<ErrorBoundary
+												name="mobile-member-sidebar"
+												resetKeys={[stageTab]}
+												title="成员列表加载失败"
+											>
+												<MemberSidebar mode="room" fullWidth />
+											</ErrorBoundary>
+										</div>
+									)}
+								</div>
+							</div>
+						) : (
+							<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+								<div className="border-border min-h-0 flex-1 overflow-hidden border-t">
+									{isDomain && (
+										<div className="bg-muted flex h-full flex-col">
+											<div className="min-h-0 flex-1 overflow-hidden">
+												<DynamicRender />
+											</div>
+										</div>
+									)}
+									{isManage && (
+										<div className="bg-muted flex h-full min-h-0 flex-col">
+											<div className="border-border bg-card max-h-40 shrink-0 overflow-y-auto border-b">
+												<ManageNavMobile />
+											</div>
+											<div className="min-h-0 flex-1 overflow-hidden">
+												{children}
+											</div>
+										</div>
+									)}
+									{!isDomain && !isManage && (
+										<div className="bg-muted h-full overflow-y-auto">
 											{children}
 										</div>
-									</div>
-								)}
-								{!isDomain && !isManage && (
-									<div className="bg-muted h-full overflow-y-auto">
-										{children}
-									</div>
-								)}
+									)}
+								</div>
 							</div>
-						</div>
-					)}
+						)}
+					</div>
 				</div>
+				{/* 底部 hub：横跨整宽 */}
+				<VoiceStatusBar />
+				<div
+					className={
+						isDomain && mobileStage
+							? "pb-[env(safe-area-inset-bottom)]"
+							: undefined
+					}
+				>
+					<UserBar
+						className="border-border border-t"
+						onOpenSettings={onOpenSettings}
+					/>
+				</div>
+				{!(isDomain && mobileStage) && (
+					<MobileBottomNav onOpenSettings={onOpenSettings} />
+				)}
 			</div>
-			{/* 底部 hub：横跨整宽 */}
-			<VoiceStatusBar />
-			<div
-				className={
-					isDomain && mobileStage
-						? "pb-[env(safe-area-inset-bottom)]"
-						: undefined
-				}
-			>
-				<UserBar
-					className="border-border border-t"
-					onOpenSettings={onOpenSettings}
-				/>
-			</div>
-			{!(isDomain && mobileStage) && <MobileBottomNav {...state} />}
-		</div>
+		</>
 	);
 }
 
@@ -366,19 +431,13 @@ function ManageNavMobile() {
 	return <ManageNav />;
 }
 
-function DesktopLayout(state: LayoutState) {
-	const {
-		isDomain,
-		onOpenSettings,
-		settingsOpen,
-		splitDragRef,
-		splitWidth,
-		children,
-	} = state;
-
-	// 桌面端所有页面统一走卡片壳层（图标轨 / 列表 / 主区 / 成员栏），
-	// 仅主区内容按路由切换；children 与域工作区都保持挂载，用 display 切换：
-	// 切走 /chat 后会话草稿与滚动不丢；回到域时语音舞台状态也保留。
+function DesktopLayout({
+	onOpenSettings,
+	settingsOpen,
+	splitDragRef,
+	splitWidth,
+	children,
+}: DesktopLayoutProps) {
 	return (
 		<CardDesktopLayout
 			onOpenSettings={onOpenSettings}
@@ -386,6 +445,30 @@ function DesktopLayout(state: LayoutState) {
 			splitDragRef={splitDragRef}
 			splitWidth={splitWidth}
 		>
+			<DesktopMainPanels onOpenSettings={onOpenSettings}>
+				{children}
+			</DesktopMainPanels>
+		</CardDesktopLayout>
+	);
+}
+
+/**
+ * 桌面端所有页面统一走卡片壳层（图标轨 / 列表 / 主区 / 成员栏），仅主区内容按路由切换；
+ * children 与域工作区都保持挂载，用 display 切换：切走 /chat 后会话草稿与滚动不丢，
+ * 回到域时语音舞台状态也保留。这里只订阅「是否在域路由」，壳层与其它页面不随切页重渲染。
+ */
+function DesktopMainPanels({
+	onOpenSettings,
+	children,
+}: {
+	onOpenSettings: () => void;
+	children: ReactNode;
+}) {
+	const isDomain = useLocation({
+		select: (l) => l.pathname.startsWith("/domain"),
+	});
+	return (
+		<>
 			<div
 				className="h-full w-full"
 				style={{ display: isDomain ? "none" : undefined }}
@@ -398,12 +481,11 @@ function DesktopLayout(state: LayoutState) {
 			>
 				<DomainWorkspace isDomain={isDomain} onOpenSettings={onOpenSettings} />
 			</div>
-		</CardDesktopLayout>
+		</>
 	);
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-	const location = useLocation();
 	const navigate = useNavigate();
 	// 全局快捷键（M 静音等）：挂在布局层，登录后的所有页面都生效
 	useGlobalShortcuts();
@@ -423,15 +505,6 @@ export default function Layout({ children }: { children: ReactNode }) {
 		void directMessageStore.loadConversations();
 	}, []);
 
-	const isDomain = location.pathname.startsWith("/domain");
-	const isChat = location.pathname.startsWith("/chat");
-	const isManage = location.pathname.startsWith("/manage");
-	const isHome =
-		location.pathname === "/" ||
-		location.pathname.startsWith("/index") ||
-		location.pathname.startsWith("/discover");
-	const isSettings = location.pathname === "/settings";
-
 	const [splitWidth, setSplitWidth] = useState(() => {
 		const saved = Number.parseInt(localStorage.getItem("splitWidth") ?? "", 10);
 		return `${clampSplitWidth(Number.isFinite(saved) ? saved : MIN_SPLIT_WIDTH)}px`;
@@ -441,9 +514,6 @@ export default function Layout({ children }: { children: ReactNode }) {
 	const splitWidthRef = useRef(splitWidth);
 	splitWidthRef.current = splitWidth;
 
-	// 移动端：列表 vs 舞台；域内 tab
-	const [mobileStage, setMobileStage] = useState(false);
-	const [stageTab, setStageTab] = useState<MobileStageTab>("voice");
 	const [isMobile, setIsMobile] = useState(
 		typeof window !== "undefined" &&
 			(inMobile() || window.matchMedia("(max-width: 767px)").matches),
@@ -462,15 +532,6 @@ export default function Layout({ children }: { children: ReactNode }) {
 		if (notificationsOpen) setNotificationsMounted(true);
 	}, [notificationsOpen]);
 
-	const selectedRoomInfo = useSocketStore((s) => s.selectedRoomInfo);
-	const currentRoom = useSocketStore((s) => s.currentRoom);
-	const textRoom = useTextRoomStore((s) => s.textRoom);
-	const workspaceStage = useWorkspaceUiStore((s) => s.stage);
-	const hasVoiceFocus = !!selectedRoomInfo || !!currentRoom;
-	const hasTextFocus = !!textRoom;
-	const hasRoomFocus = hasVoiceFocus || hasTextFocus;
-	const focusKey = `${selectedRoomInfo?.name ?? currentRoom ?? ""}|${textRoom ?? ""}`;
-
 	useEffect(() => {
 		const mq = window.matchMedia("(max-width: 767px)");
 		const onChange = (e: MediaQueryListEvent) =>
@@ -478,40 +539,6 @@ export default function Layout({ children }: { children: ReactNode }) {
 		mq.addEventListener("change", onChange);
 		return () => mq.removeEventListener("change", onChange);
 	}, []);
-
-	// 移动端 tab 跟随主舞台：点文字频道就切文字，点语音频道就回语音
-	useEffect(() => {
-		if (!isMobile || !isDomain) return;
-		setStageTab(workspaceStage === "text" ? "text" : "voice");
-	}, [workspaceStage, isMobile, isDomain]);
-
-	// 进房自动切舞台；主动收起只收视图，不断开语音连接
-	const [mobileStageDismissed, setMobileStageDismissed] = useState(false);
-	const prevFocusKey = useRef(focusKey);
-
-	// 从其它页面点左下语音状态条时，重新展开移动端舞台
-	const voiceFocusNonce = useWorkspaceUiStore((s) => s.voiceFocusNonce);
-	const lastVoiceFocusNonce = useRef(voiceFocusNonce);
-	useEffect(() => {
-		if (voiceFocusNonce === lastVoiceFocusNonce.current) return;
-		lastVoiceFocusNonce.current = voiceFocusNonce;
-		setMobileStageDismissed(false);
-	}, [voiceFocusNonce]);
-	useEffect(() => {
-		if (!isMobile || !isDomain) {
-			setMobileStage(false);
-			return;
-		}
-		const focusChanged = focusKey !== prevFocusKey.current;
-		prevFocusKey.current = focusKey;
-		if (focusChanged) setMobileStageDismissed(false);
-		const dismissed = mobileStageDismissed && !focusChanged;
-		if (hasRoomFocus && !dismissed) {
-			setMobileStage(true);
-		} else if (!hasRoomFocus) {
-			setMobileStage(false);
-		}
-	}, [isMobile, isDomain, hasRoomFocus, focusKey, mobileStageDismissed]);
 
 	// 中栏可拖拽调宽（替代 cui-solid Split）；依赖 isMobile：桌面/移动切换会挂载/卸载分隔条，需要重新绑定
 	useEffect(() => {
@@ -609,48 +636,28 @@ export default function Layout({ children }: { children: ReactNode }) {
 		};
 	}, [isMobile]);
 
-	const leaveMobileStage = () => {
-		// 只收起舞台，不清房间状态：语音连接保持，左下状态条仍可回到通话
-		setMobileStageDismissed(true);
-		setMobileStage(false);
-	};
-
-	const state: LayoutState = {
-		isDomain,
-		isChat,
-		isManage,
-		isHome,
-		isSettings,
-		isMobile,
-		settingsOpen,
-		splitWidth,
-		// 移动端导航到独立设置页；桌面端维持原有弹窗行为。
-		onOpenSettings: () => {
-			if (isMobile) navigate({ to: "/settings" });
-			else setSettingsOpen(true);
-		},
-		splitDragRef,
-		children,
+	// 移动端导航到独立设置页；桌面端维持原有弹窗行为。
+	const onOpenSettings = () => {
+		if (isMobile) navigate({ to: "/settings" });
+		else setSettingsOpen(true);
 	};
 
 	return (
 		<VoiceSessionProvider>
 			<div className="flex h-full min-h-0 flex-1 flex-col">
-				{/* 桌面构建的顶栏由根路由的 DesktopTitleBar 提供，这里只服务 Web 构建；
-				    移动端舞台自带标题栏，列表页用精简顶栏 */}
-				{!DESKTOP_BUILD && !isMobile && <Header />}
-				{!DESKTOP_BUILD && isMobile && !(isDomain && mobileStage) && <Header />}
-
 				{isMobile ? (
-					<MobileLayout
-						{...state}
-						mobileStage={mobileStage}
-						stageTab={stageTab}
-						setStageTab={setStageTab}
-						leaveMobileStage={leaveMobileStage}
-					/>
+					<MobileLayout onOpenSettings={onOpenSettings}>
+						{children}
+					</MobileLayout>
 				) : (
-					<DesktopLayout {...state} />
+					<DesktopLayout
+						onOpenSettings={onOpenSettings}
+						settingsOpen={settingsOpen}
+						splitDragRef={splitDragRef}
+						splitWidth={splitWidth}
+					>
+						{children}
+					</DesktopLayout>
 				)}
 
 				{settingsOpen || settingsMounted ? (

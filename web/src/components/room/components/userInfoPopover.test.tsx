@@ -96,4 +96,29 @@ describe("UserInfoPopover 首帧", () => {
 		expect(screen.getByText("权威昵称")).toBeTruthy();
 		expect(screen.getByText("admin")).toBeTruthy();
 	});
+
+	it("接口资料返回后只以接口为准，不混用列表里的旧显示名", () => {
+		mocks.query = {
+			data: {
+				id: 1,
+				name: "alice",
+				display_name: "",
+				avatar: "",
+				role: "user",
+			},
+			isLoading: false,
+			isError: false,
+		};
+		render(
+			<UserInfoPopover
+				identity="alice"
+				pos={{ x: 100, y: 100 }}
+				onClose={() => {}}
+				initialMember={{ display_name: "旧昵称", name: "alice" }}
+			/>,
+		);
+
+		expect(screen.getByText("alice")).toBeTruthy();
+		expect(screen.queryByText("旧昵称")).toBeNull();
+	});
 });

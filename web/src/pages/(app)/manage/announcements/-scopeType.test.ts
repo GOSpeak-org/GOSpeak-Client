@@ -18,7 +18,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/access/permissions", () => ({ hasPermission: () => false }));
 
-import { defaultScopeType } from "./index";
+import { defaultScopeType } from "./-announcementsPage";
 
 describe("公告默认范围", () => {
 	it("平台管理员默认全站，域管理员默认指定域", () => {

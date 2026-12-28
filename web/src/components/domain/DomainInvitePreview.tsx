@@ -118,7 +118,7 @@ export default function DomainInvitePreview({
 					<DomainIcon
 						name={domain.name}
 						iconUrl={domain.icon_url}
-						className="shrink-0"
+						interactive={false}
 					/>
 					<div className="min-w-0 flex-1">
 						<div className="font-semibold">{domain.name}</div>

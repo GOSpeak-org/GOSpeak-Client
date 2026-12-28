@@ -61,11 +61,14 @@ export function useMemberRoster(): MemberRoster {
 	useEffect(() => {
 		if (!domainUUID) return;
 		const state = useDomainStore.getState();
+		// 快照回填的成员列表（memberStale）仍要补一次网络刷新
 		if (
-			state.memberCache[domainUUID] !== undefined ||
-			state.memberLoading[domainUUID] ||
-			state.memberErrors[domainUUID]
+			state.memberCache[domainUUID] !== undefined &&
+			!state.memberStale[domainUUID]
 		) {
+			return;
+		}
+		if (state.memberLoading[domainUUID] || state.memberErrors[domainUUID]) {
 			return;
 		}
 		void domainStore.loadMembers(domainUUID).catch(() => {});

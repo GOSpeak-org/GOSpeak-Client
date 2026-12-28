@@ -1,4 +1,3 @@
-import SettingsPage from "@/components/mobile/settingsPage";
 import { lazy, type ReactNode } from "react";
 
 /**
@@ -12,14 +11,19 @@ import { lazy, type ReactNode } from "react";
  * 页面内不得使用 useParams / useSearch / useRouteContext。
  */
 const DiscoverPage = lazy(() =>
-	import("@/pages/(app)/discover").then((m) => ({ default: m.DiscoverPage })),
+	import("@/pages/(app)/-discoverPage").then((m) => ({
+		default: m.DiscoverPage,
+	})),
 );
 const ChatPage = lazy(() =>
-	import("@/pages/(app)/chat").then((m) => ({ default: m.ChatPage })),
+	import("@/pages/(app)/-chatPage").then((m) => ({ default: m.ChatPage })),
 );
 const ProfilePage = lazy(() =>
-	import("@/pages/(app)/profile").then((m) => ({ default: m.ProfilePage })),
+	import("@/pages/(app)/-profilePage").then((m) => ({
+		default: m.ProfilePage,
+	})),
 );
+const SettingsPage = lazy(() => import("@/components/mobile/settingsPage"));
 
 const APP_KEEP_ALIVE_PAGES: Record<string, ReactNode> = {
 	"/discover": <DiscoverPage />,

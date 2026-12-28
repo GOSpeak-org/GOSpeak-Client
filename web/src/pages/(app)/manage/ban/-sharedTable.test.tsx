@@ -61,7 +61,7 @@ vi.mock("@/components/manage/ManageShell", async () => {
 	};
 });
 
-import BanPage from "./index";
+import BanPage from "./-banPage";
 
 const headClass =
 	"border-border bg-muted/50 text-muted-foreground border-b text-xs font-semibold tracking-wide";

@@ -10,6 +10,11 @@
 @import "./assets/styles/platform.css";
 @config "../tailwind.config.ts";
 
+:root {
+	/* 桌面卡片外壳间距：上下左右外边距、卡间与拖拽热区共用单一来源 */
+	--card-gap: 6px;
+}
+
 /*
  * hover 只在真正支持悬停的指针上生效：触屏点按后不会把 hover 态"粘"在元素上，
  * 也不需要在 140 处调用点逐个包 media query。桌面鼠标下渲染与改动前一致。

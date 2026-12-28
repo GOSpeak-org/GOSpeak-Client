@@ -1,8 +1,8 @@
 import { toast } from "@gospeak/components";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
 import { useUpload } from "@/hooks/useUpload";
+import { useSaveProfile } from "@/hooks/useSaveProfile";
 import { useUserStore } from "@/stores/userStore";
 import { localizedApiMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
@@ -54,6 +54,7 @@ export default function ProfileForm({
 	const [cropFile, setCropFile] = useState<File | null>(null);
 	const { upload, uploading } = useUpload("avatars");
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const saveProfile = useSaveProfile();
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: 仅在 user 变化时同步表单初值；内部 setter 稳定，重跑会覆盖用户编辑中的内容
 	useEffect(() => {
@@ -142,8 +143,7 @@ export default function ProfileForm({
 		setSaving(true);
 		setSaveError("");
 		try {
-			await updateProfile({ display_name: name, avatar });
-			await useUserStore.getState().fetchProfile();
+			await saveProfile({ display_name: name, avatar });
 			toast.success(t("资料已保存"));
 			setMode("view");
 			onSaved?.();

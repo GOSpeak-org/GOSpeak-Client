@@ -18,7 +18,7 @@ function DiscoverDomainCard(props: DiscoverDomainCardProps) {
 				<DomainIcon
 					name={props.domain.name}
 					iconUrl={props.domain.icon_url}
-					className="shrink-0"
+					interactive={false}
 				/>
 				<div className="min-w-0 flex-1">
 					<div className="flex items-start justify-between gap-2">

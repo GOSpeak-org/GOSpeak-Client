@@ -1,0 +1,369 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button, Input, Switch, toast } from "@gospeak/components";
+import { Megaphone, Trash2 } from "lucide-react";
+import { useState } from "react";
+import {
+	adminListAnnouncements,
+	createAnnouncement,
+	deleteAnnouncement,
+	updateAnnouncement,
+} from "@gospeak/api-client/announcement";
+import { getMyDomainsDetailed } from "@gospeak/api-client/domain";
+import {
+	ManageHeader,
+	ManageLoading,
+	ManagePage,
+	ManageSection,
+	ManageTag,
+	manageTableHeadClass,
+	manageTableRowClass,
+} from "@/components/manage/ManageShell";
+import ConfirmModal from "@/components/common/ConfirmModal";
+import MarkdownText from "@/components/textRoom/MarkdownText";
+import type { AnnouncementDTO } from "@gospeak/protocol/announcement";
+import { hasPermission } from "@/access/permissions";
+import { toastActionError } from "@/utils/toast";
+import { t } from "@gospeak/i18n";
+
+type AnnouncementLevel = AnnouncementDTO["level"];
+
+interface FormState {
+	uuid?: string;
+	scopeType: "platform" | "domain";
+	scopeId: string;
+	title: string;
+	content: string;
+	level: AnnouncementLevel;
+	pinned: boolean;
+	publish: boolean;
+}
+
+export function defaultScopeType(
+	isPlatformAdmin: boolean,
+): FormState["scopeType"] {
+	return isPlatformAdmin ? "platform" : "domain";
+}
+
+function emptyForm(isPlatformAdmin: boolean): FormState {
+	return {
+		scopeType: defaultScopeType(isPlatformAdmin),
+		scopeId: "",
+		title: "",
+		content: "",
+		level: "info",
+		pinned: false,
+		publish: true,
+	};
+}
+
+const LEVEL_LABELS: Record<AnnouncementLevel, string> = {
+	info: t("普通"),
+	warning: t("提醒"),
+	critical: t("重要"),
+};
+
+function statusOf(item: AnnouncementDTO): string {
+	if (!item.published_at) return t("草稿");
+	if (item.expires_at && item.expires_at < Date.now()) return t("已过期");
+	return t("已发布");
+}
+
+export default function AnnouncementsPage() {
+	const queryClient = useQueryClient();
+	const isPlatformAdmin = hasPermission("announcement:manage");
+	const [form, setForm] = useState<FormState>(() => emptyForm(isPlatformAdmin));
+	const [saving, setSaving] = useState(false);
+	const [deletingItem, setDeletingItem] = useState<AnnouncementDTO | null>(
+		null,
+	);
+	const [deleting, setDeleting] = useState(false);
+	const [deleteError, setDeleteError] = useState("");
+
+	const { data, isLoading } = useQuery({
+		queryKey: ["manage-announcements"],
+		queryFn: () => adminListAnnouncements(),
+	});
+
+	const { data: domains = [] } = useQuery({
+		queryKey: ["manage-announcement-domains"],
+		queryFn: getMyDomainsDetailed,
+	});
+
+	const items = data?.items ?? [];
+	const scopeChoices = domains as Array<{ uuid: string; name: string }>;
+
+	const reset = () => setForm(emptyForm(isPlatformAdmin));
+
+	const submit = async () => {
+		if (!form.title.trim() || !form.content.trim()) {
+			toast.error(t("标题与正文不能为空"));
+			return;
+		}
+		if (form.scopeType === "domain" && !form.scopeId) {
+			toast.error(t("请选择要发布公告的域"));
+			return;
+		}
+		setSaving(true);
+		try {
+			const payload = {
+				scope_type: form.scopeType,
+				scope_id: form.scopeType === "domain" ? form.scopeId : undefined,
+				title: form.title.trim(),
+				content: form.content,
+				level: form.level,
+				pinned: form.pinned,
+				publish: form.publish,
+			};
+			if (form.uuid) {
+				await updateAnnouncement({ ...payload, uuid: form.uuid });
+				toast.success(t("公告已更新"));
+			} else {
+				await createAnnouncement(payload);
+				toast.success(form.publish ? t("公告已发布") : t("草稿已保存"));
+			}
+			reset();
+			await queryClient.invalidateQueries({
+				queryKey: ["manage-announcements"],
+			});
+		} catch (error) {
+			toastActionError(error, t("保存失败"));
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	const remove = (item: AnnouncementDTO) => {
+		setDeleteError("");
+		setDeletingItem(item);
+	};
+
+	const confirmRemove = async () => {
+		const item = deletingItem;
+		if (!item) return;
+		setDeleteError("");
+		setDeleting(true);
+		try {
+			await deleteAnnouncement(item.uuid);
+			toast.success(t("公告已删除"));
+			await queryClient.invalidateQueries({
+				queryKey: ["manage-announcements"],
+			});
+			setDeletingItem(null);
+		} catch (error) {
+			setDeleteError(toastActionError(error, t("删除失败")));
+		} finally {
+			setDeleting(false);
+		}
+	};
+
+	const edit = (item: AnnouncementDTO) => {
+		setForm({
+			uuid: item.uuid,
+			scopeType: item.scope_type,
+			scopeId: item.scope_id ?? "",
+			title: item.title,
+			content: item.content,
+			level: item.level,
+			pinned: item.pinned,
+			publish: !!item.published_at,
+		});
+	};
+
+	return (
+		<ManagePage>
+			<ManageHeader
+				icon={<Megaphone size={20} />}
+				title={t("公告")}
+				description={t("发布全站或域内系统公告")}
+			/>
+
+			<ManageSection title={form.uuid ? t("编辑公告") : t("新建公告")}>
+				<div className="flex flex-col gap-3">
+					<div className="flex flex-wrap items-center gap-2 text-sm">
+						<span className="text-muted-foreground">{t("范围")}</span>
+						<select
+							className="border-border bg-card h-9 rounded-sm border px-2 text-sm"
+							value={form.scopeType}
+							onChange={(e) =>
+								setForm((prev) => ({
+									...prev,
+									scopeType: e.target.value as "platform" | "domain",
+								}))
+							}
+						>
+							{isPlatformAdmin && <option value="platform">{t("全站")}</option>}
+							<option value="domain">{t("指定域")}</option>
+						</select>
+						{form.scopeType === "domain" && (
+							<select
+								className="border-border bg-card h-9 rounded-sm border px-2 text-sm"
+								value={form.scopeId}
+								onChange={(e) =>
+									setForm((prev) => ({ ...prev, scopeId: e.target.value }))
+								}
+							>
+								<option value="">{t("选择域")}</option>
+								{scopeChoices.map((d) => (
+									<option key={d.uuid} value={d.uuid}>
+										{d.name}
+									</option>
+								))}
+							</select>
+						)}
+					</div>
+
+					<Input
+						placeholder={t("标题")}
+						value={form.title}
+						onChange={(e) =>
+							setForm((prev) => ({ ...prev, title: e.target.value }))
+						}
+					/>
+
+					<textarea
+						className="border-border bg-card min-h-40 rounded-sm border p-3 font-mono text-sm"
+						placeholder={t("正文（支持 Markdown）")}
+						value={form.content}
+						onChange={(e) =>
+							setForm((prev) => ({ ...prev, content: e.target.value }))
+						}
+					/>
+
+					{form.content.trim() && (
+						<div className="border-border bg-muted/40 rounded-sm border p-3">
+							<div className="text-muted-foreground mb-2 text-2xs">
+								{t("预览")}
+							</div>
+							<MarkdownText text={form.content} />
+						</div>
+					)}
+
+					<div className="flex flex-wrap items-center gap-4 text-sm">
+						<label className="flex items-center gap-2">
+							{t("级别")}
+							<select
+								className="border-border bg-card h-9 rounded-sm border px-2"
+								value={form.level}
+								onChange={(e) =>
+									setForm((prev) => ({
+										...prev,
+										level: e.target.value as AnnouncementLevel,
+									}))
+								}
+							>
+								{(Object.keys(LEVEL_LABELS) as AnnouncementLevel[]).map((l) => (
+									<option key={l} value={l}>
+										{LEVEL_LABELS[l]}
+									</option>
+								))}
+							</select>
+						</label>
+						<label className="flex items-center gap-2">
+							<Switch
+								checked={form.pinned}
+								onCheckedChange={(v) =>
+									setForm((prev) => ({ ...prev, pinned: v }))
+								}
+							/>
+							{t("置顶")}
+						</label>
+						<label className="flex items-center gap-2">
+							<Switch
+								checked={form.publish}
+								onCheckedChange={(v) =>
+									setForm((prev) => ({ ...prev, publish: v }))
+								}
+							/>
+							{t("立即发布")}
+						</label>
+					</div>
+
+					<div className="flex items-center gap-2">
+						<Button onClick={submit} disabled={saving}>
+							{form.uuid ? t("保存") : t("创建")}
+						</Button>
+						{form.uuid && (
+							<Button variant="ghost" onClick={reset}>
+								{t("取消编辑")}
+							</Button>
+						)}
+					</div>
+				</div>
+			</ManageSection>
+
+			<ManageSection title={t("公告列表")}>
+				{isLoading ? (
+					<ManageLoading />
+				) : items.length === 0 ? (
+					<div className="text-faint-foreground py-8 text-center text-sm">
+						{t("暂无公告")}
+					</div>
+				) : (
+					<table className="w-full min-w-max text-sm">
+						<thead className={manageTableHeadClass}>
+							<tr>
+								<th className="px-2 py-2 text-left">{t("标题")}</th>
+								<th className="px-2 py-2 text-left">{t("范围")}</th>
+								<th className="px-2 py-2 text-left">{t("级别")}</th>
+								<th className="px-2 py-2 text-left">{t("状态")}</th>
+								<th className="px-2 py-2 text-right">{t("操作")}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{items.map((item) => (
+								<tr key={item.uuid} className={manageTableRowClass}>
+									<td className="max-w-64 truncate px-2 py-2">{item.title}</td>
+									<td className="px-2 py-2">
+										<ManageTag>
+											{item.scope_type === "platform" ? t("全站") : t("域内")}
+										</ManageTag>
+									</td>
+									<td className="px-2 py-2">{LEVEL_LABELS[item.level]}</td>
+									<td className="px-2 py-2">{statusOf(item)}</td>
+									<td className="px-2 py-2 text-right whitespace-nowrap">
+										<Button
+											variant="ghost"
+											size="xs"
+											onClick={() => edit(item)}
+										>
+											{t("编辑")}
+										</Button>
+										<Button
+											variant="ghost"
+											size="icon-xs"
+											onClick={() => remove(item)}
+											aria-label={t("删除公告")}
+										>
+											<Trash2 size={14} />
+										</Button>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				)}
+			</ManageSection>
+			<ConfirmModal
+				open={!!deletingItem}
+				title={t("删除公告")}
+				message={
+					<span>
+						{t("确认删除公告「")}
+						{deletingItem?.title}
+						{t("」？删除后不可恢复。")}
+						{deleteError && (
+							<span className="text-destructive mt-2 block">{deleteError}</span>
+						)}
+					</span>
+				}
+				confirmText={t("删除")}
+				loading={deleting}
+				onClose={() => {
+					setDeletingItem(null);
+					setDeleteError("");
+				}}
+				onConfirm={confirmRemove}
+			/>
+		</ManagePage>
+	);
+}

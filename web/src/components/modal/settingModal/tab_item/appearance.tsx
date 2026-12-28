@@ -10,7 +10,7 @@ import {
 import BackgroundSection from "./BackgroundSection";
 import { Page, Section, Toggle } from "./shared";
 import type { SettingTabConfig } from "./types";
-import { t } from "@gospeak/i18n";
+import { LOCALE_OPTIONS, setLocale, t, useLocaleStore } from "@gospeak/i18n";
 
 function ThemeCard({
 	option,
@@ -50,6 +50,7 @@ function AppearanceForm() {
 	const lightTheme = useThemeStore((s) => s.lightTheme);
 	const themes = isDark ? darkThemes : lightThemes;
 	const activeTheme = isDark ? darkTheme : lightTheme;
+	const locale = useLocaleStore((s) => s.locale);
 
 	return (
 		<Page
@@ -58,6 +59,39 @@ function AppearanceForm() {
 				"浅色与深色主题分开保存。打开深色模式后，下方列表切换为深色主题配置；关闭则配置浅色主题。",
 			)}
 		>
+			<Section title={t("语言")} desc={t("选择界面显示语言")}>
+				<div
+					role="radiogroup"
+					aria-label={t("界面语言")}
+					className="grid grid-cols-2 gap-2 @md:max-w-md"
+				>
+					{LOCALE_OPTIONS.map((option) => {
+						const active = locale === option.value;
+						return (
+							<button
+								key={option.value}
+								type="button"
+								role="radio"
+								aria-checked={active}
+								className={`cursor-pointer rounded-lg border p-3 text-left transition ${
+									active
+										? "border-foreground/50 bg-selected ring-primary ring-2"
+										: "border-border hover:border-foreground/25"
+								}`}
+								onClick={() => setLocale(option.value)}
+							>
+								<div className="text-foreground text-sm font-medium">
+									{option.label}
+								</div>
+								<div className="text-muted-foreground text-2xs">
+									{option.value}
+								</div>
+							</button>
+						);
+					})}
+				</div>
+			</Section>
+
 			<Section title={t("显示模式")}>
 				<Toggle
 					label={t("深色模式")}

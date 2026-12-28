@@ -14,11 +14,10 @@ import {
 	Share2,
 	Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { listInvites } from "@gospeak/api-client/invite";
 import TooltipIconButton from "@/components/common/tooltipIconButton";
-import InviteShareModal from "@/components/domain/InviteShareModal";
 import { domainStore, useDomainStore } from "@/stores/domainStore";
 import { useUserStore } from "@/stores/userStore";
 import { domainInviteUrl } from "@/utils/domainInvite";
@@ -29,6 +28,11 @@ import { createClipboard } from "@gospeak/platform";
 import { t } from "@gospeak/i18n";
 
 const clipboard = createClipboard();
+
+// 分享弹窗（含二维码生成）只在菜单真正打开并拿到邀请码后加载。
+const InviteShareModal = lazy(
+	() => import("@/components/domain/InviteShareModal"),
+);
 
 /**
  * 域级操作菜单（邀请 / 管理 / 离开 / 删除）。
@@ -222,11 +226,13 @@ export default function DomainMenu({ domainUUID }: { domainUUID: string }) {
 			</Dialog>
 
 			{inviteCode && (
-				<InviteShareModal
-					open={shareOpen}
-					inviteUrl={inviteUrl}
-					onClose={() => setShareOpen(false)}
-				/>
+				<Suspense fallback={null}>
+					<InviteShareModal
+						open={shareOpen}
+						inviteUrl={inviteUrl}
+						onClose={() => setShareOpen(false)}
+					/>
+				</Suspense>
 			)}
 
 			<ConfirmModal

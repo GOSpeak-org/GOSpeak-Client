@@ -11,7 +11,7 @@ Go 1.27 + MyGo 0.8.3 原生宿主。**自带前端**（embed `webui/dist`），�
 
 ## 窗口与页面
 
-`windows.go`：`TitleBarStyle: mygo.TitleBarHidden` + 高度 28px（与 Web 自绘标题栏对齐，见 `web/src/components/titleBar/`）。dev 直连 `http://127.0.0.1:3000`（HMR，见下方「dev 模式」）；release 加载回环代理地址。
+`windows.go`：主窗口 `TitleBarStyle: mygo.TitleBarHidden` + 高度 28px（与 Web 自绘标题栏对齐，见 `web/src/components/titleBar/`）。原生 ui 窗口（`close_dialog.go`、`crashwindow.go`）同样隐藏系统标题栏，共用 `nativeTitleBar.go` 的 `nativeTitleBarView`（32px 自绘拖拽栏，`c.TitleBar()` 避开窗口控件）与 `syncNativeWindowButtons`（按钮明暗跟随主题）；不要把原生标题栏放回来，Windows 的系统 caption 会吃掉客户区高度导致内容被裁切。dev 直连 `http://127.0.0.1:3000`（HMR，见下方「dev 模式」）；release 加载回环代理地址。
 
 ## 回环反代（`proxyserver.go`）
 
@@ -44,7 +44,7 @@ Go 1.27 + MyGo 0.8.3 原生宿主。**自带前端**（embed `webui/dist`），�
 
 ## 其余能力
 
-`overlay*` 原生覆盖层（Panel + 原生重绘）、`tray.go` + `tray_panel.go`（托盘图标与原生面板）、`apptheme.go`（主题 token 桥）、`autostart.go`、`notification.go`、`dialog.go`、`clipboard.go`、`updater.go`、`deeplink.go`、`server_config.go`、`clientlog.go`、`screencapture.go`（屏幕录制权限检查/引导，`ScreenCapture.Check/Guide`）+ `preload_*.js`。
+`overlay*` 原生覆盖层（Panel + 原生重绘）、`tray.go` + `tray_panel.go`（托盘图标、左键原生语音面板、右键 `trayContextMenu()`；Linux AppIndicator 只有菜单，左键即菜单）、`apptheme.go`（主题 token 桥）、`autostart.go`、`notification.go`、`dialog.go`、`clipboard.go`、`updater.go`、`deeplink.go`、`server_config.go`、`clientlog.go`、`screencapture.go`（屏幕录制权限检查/引导，`ScreenCapture.Check/Guide`）+ `preload_*.js`。
 
 ## 构建
 

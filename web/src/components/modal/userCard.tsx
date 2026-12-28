@@ -2,8 +2,8 @@ import { Button, Input, toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, LogOut, Settings, User } from "lucide-react";
 import { useState } from "react";
-import { updateProfile } from "@gospeak/api-client/user";
 import Avatar from "@/components/common/avatar";
+import { useSaveProfile } from "@/hooks/useSaveProfile";
 import { useUserStore } from "@/stores/userStore";
 import { toastActionError } from "@/utils/toast";
 import { roleLabel } from "@/utils/roleLabel";
@@ -18,6 +18,7 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 	const navigate = useNavigate();
 	const user = useUserStore((s) => s.user);
 	const displayName = user?.display_name || user?.name || "";
+	const saveProfile = useSaveProfile();
 
 	// 行内编辑昵称
 	const [editing, setEditing] = useState(false);
@@ -37,8 +38,10 @@ export default function UserCard({ onClose, onOpenSettings }: UserCardProps) {
 		}
 		setSaving(true);
 		try {
-			await updateProfile({ display_name: name, avatar: user?.avatar || "" });
-			await useUserStore.getState().fetchProfile();
+			await saveProfile({
+				display_name: name,
+				avatar: user?.avatar || "",
+			});
 			toast.success(t("昵称已更新"));
 		} catch (error) {
 			toastActionError(error, t("昵称更新失败"));

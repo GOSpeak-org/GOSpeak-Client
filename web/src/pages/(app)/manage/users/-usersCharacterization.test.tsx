@@ -185,7 +185,7 @@ vi.mock("@/components/common/AsyncState", () => ({
 }));
 
 import { ActiveMutesTable } from "@/components/manage/users/ActiveMutesTable";
-import { UsersPage } from "./index";
+import { UsersPage } from "./-usersPage";
 
 const RECORD = process.env.CHAR_RECORD === "1";
 const BPATH = join(

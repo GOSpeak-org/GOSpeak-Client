@@ -1,11 +1,15 @@
 import { toast } from "@gospeak/components";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, CirclePlus, Radio } from "lucide-react";
-import { useState } from "react";
-import CreateRoomModal from "@/components/modal/createRoomModal";
+import { lazy, Suspense, useState } from "react";
 import { cardHeaderClass } from "@/layouts/common/cardHeaderClass";
 import { socketStore } from "@/stores/socketStore";
 import { t } from "@gospeak/i18n";
+
+// 建房弹窗只在点「快速建域」后加载（表单校验库不跟着首屏解析）。
+const CreateRoomModal = lazy(
+	() => import("@/components/modal/createRoomModal"),
+);
 
 export default function QuickActions() {
 	const navigate = useNavigate();
@@ -109,11 +113,15 @@ export default function QuickActions() {
 					</div>
 				</div>
 			</section>
-			<CreateRoomModal
-				open={createRoomOpen}
-				domainUUID={createRoomDomain}
-				onClose={() => setCreateRoomOpen(false)}
-			/>
+			{createRoomOpen && (
+				<Suspense fallback={null}>
+					<CreateRoomModal
+						open
+						domainUUID={createRoomDomain}
+						onClose={() => setCreateRoomOpen(false)}
+					/>
+				</Suspense>
+			)}
 		</>
 	);
 }

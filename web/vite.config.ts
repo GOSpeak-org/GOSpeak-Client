@@ -207,11 +207,11 @@ export default defineConfig(async ({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks: (id: string) => {
-            // 数组映射分包
+            // 只把每个页面都要的 React / 路由单列；radix / lucide 不再整体并成 ui chunk：
+            // 那样任一入口用到 ui 就会把全部页面用到的图标和弹层基础件一起拉进首屏。
             const chunkGroups = {
               vendor: ["/react/", "/react-dom/"],
               router: ["@tanstack/react-router"],
-              ui: ["@radix-ui/", "clsx", "sonner", "lucide-react"],
             };
 
             // 包

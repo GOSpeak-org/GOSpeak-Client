@@ -164,9 +164,10 @@ func (ServerConfig) SetBaseURL(newURL string) error {
 	return nil
 }
 
-// clearPageSessionCache drops the cached user and session expiry the web app
-// keeps in localStorage. They are keyed by the loopback origin, which stays the
-// same across servers, so they have to be cleared explicitly.
+// clearPageSessionCache drops the cached user, session expiry and cold-start
+// snapshot the web app keeps in localStorage. They are keyed by the loopback
+// origin, which stays the same across servers, so they have to be cleared
+// explicitly (keep in sync with packages/api-client/src/sessionCache.ts).
 func clearPageSessionCache() {
 	if mainWindow == nil {
 		return
@@ -179,6 +180,7 @@ func clearPageSessionCache() {
 		try {
 			localStorage.removeItem("user");
 			localStorage.removeItem("gospeak_session_expires_at");
+			localStorage.removeItem("gospeak_cold_start");
 		} catch {}
 	})()`)
 }

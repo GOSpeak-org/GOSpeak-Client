@@ -12,6 +12,11 @@ import {
 	waitForConnected,
 } from "@/socket/transport";
 import { currentDomainUUID } from "@/stores/domainStore";
+import { useUserStore } from "@/stores/userStore";
+import {
+	readColdStartSnapshot,
+	rememberActiveDomain,
+} from "./coldStartSnapshot";
 import { create } from "zustand";
 
 export { EVENTS } from "@gospeak/realtime/events";
@@ -64,12 +69,28 @@ export interface SocketState {
 	intentionalDisconnect: boolean;
 }
 
+/** 冷启动首帧：同步回填上次当前域的房间与布局，信令/接口刷新随后覆盖。 */
+function initialRoomState(): Pick<SocketState, "rooms" | "roomLayout"> {
+	const empty = { groups: [], ungrouped_position: 0 };
+	const domainUUID = currentDomainUUID();
+	const snapshot = readColdStartSnapshot(useUserStore.getState().user?.uuid);
+	const active = snapshot?.activeDomain;
+	if (!domainUUID || !active || active.uuid !== domainUUID) {
+		return { rooms: [], roomLayout: empty };
+	}
+	return {
+		rooms: (active.rooms ?? []).filter(
+			(room) => room.domain_uuid === domainUUID,
+		),
+		roomLayout: active.roomLayout ?? empty,
+	};
+}
+
 export const useSocketStore = create<SocketState>(() => ({
+	...initialRoomState(),
 	connected: false,
 	connecting: false,
 	socketState: "new",
-	rooms: [],
-	roomLayout: { groups: [], ungrouped_position: 0 },
 	roomsLoading: false,
 	currentRoom: null,
 	selectedRoomInfo: null,
@@ -97,12 +118,31 @@ export const setConnecting = (v: boolean | ((prev: boolean) => boolean)) =>
 	}));
 export const setRooms = (
 	updater: RoomInfo[] | ((prev: RoomInfo[]) => RoomInfo[]),
-) =>
+) => {
 	useSocketStore.setState((prev) => ({
 		rooms: resolveUpdater(updater, prev.rooms),
 		// 任何一次房间列表结果（含增量事件）都代表请求已落地
 		roomsLoading: false,
 	}));
+	const domainUUID = currentDomainUUID();
+	if (!domainUUID) return;
+	// 只缓存当前域的房间：切域瞬间旧域数据不得写进新域快照
+	rememberActiveDomain(useUserStore.getState().user?.uuid, {
+		uuid: domainUUID,
+		rooms: useSocketStore
+			.getState()
+			.rooms.filter((room) => room.domain_uuid === domainUUID),
+	});
+};
+export const setRoomLayout = (layout: RoomListLayoutPayload) => {
+	useSocketStore.setState({ roomLayout: layout });
+	const domainUUID = currentDomainUUID();
+	if (!domainUUID) return;
+	rememberActiveDomain(useUserStore.getState().user?.uuid, {
+		uuid: domainUUID,
+		roomLayout: layout,
+	});
+};
 export const setCurrentRoom = (
 	room: string | null | ((prev: string | null) => string | null),
 ) =>

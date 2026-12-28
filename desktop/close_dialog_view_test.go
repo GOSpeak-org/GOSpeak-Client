@@ -44,7 +44,7 @@ func TestCloseDialogShowsBothAnswersAndTheCheckbox(t *testing.T) {
 func TestCloseDialogMatchesAppDialogInsets(t *testing.T) {
 	state := &closeDialogState{answer: func(CloseAction, bool) {}}
 	tt := closeDialogViewFor(t, state)
-	tt.Frame()
+	tt.SetTitleBar(windowsCloseBar)
 
 	title, ok := tt.Find("关闭 GOSpeak 窗口？")
 	if !ok {
@@ -53,8 +53,9 @@ func TestCloseDialogMatchesAppDialogInsets(t *testing.T) {
 	if d := title.X - 24; d < -0.5 || d > 0.5 {
 		t.Fatalf("title inset x = %v, want 24 (the app dialog's p-6)", title.X)
 	}
-	if d := title.Y - 24; d < -0.5 || d > 0.5 {
-		t.Fatalf("title inset y = %v, want 24 (the app dialog's p-6)", title.Y)
+	wantY := float32(nativeTitleBarHeight + 24)
+	if d := title.Y - wantY; d < -0.5 || d > 0.5 {
+		t.Fatalf("title inset y = %v, want %v (32px self-drawn bar + p-6)", title.Y, wantY)
 	}
 }
 

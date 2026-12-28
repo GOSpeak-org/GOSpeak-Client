@@ -8,7 +8,6 @@ const domainMember = (name: string, extra: Partial<DomainMember> = {}) =>
 		id: 1,
 		domain_uuid: "d1",
 		user_uuid: `uuid-${name}`,
-		nickname: "",
 		role_name: "member",
 		joined_at: "",
 		name,
@@ -73,15 +72,26 @@ describe("buildMemberRoster", () => {
 		});
 	});
 
-	it("域昵称优先作为展示名", () => {
+	it("展示名统一取全局昵称，不再读取域昵称", () => {
 		const roster = buildMemberRoster(
 			input({
-				domainMembers: [domainMember("alice", { nickname: "爱丽丝" })],
+				domainMembers: [domainMember("alice", { display_name: "爱丽丝" })],
 				myName: "me",
 			}),
 		);
 
 		expect(roster.offline[0].display_name).toBe("爱丽丝");
+	});
+
+	it("全局昵称为空时回退用户名", () => {
+		const roster = buildMemberRoster(
+			input({
+				domainMembers: [domainMember("alice", { display_name: "" })],
+				myName: "me",
+			}),
+		);
+
+		expect(roster.offline[0].display_name).toBe("alice");
 	});
 
 	it("无域时退回当前房间在线成员", () => {

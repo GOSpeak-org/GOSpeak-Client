@@ -3,6 +3,7 @@ import { Globe, Lock, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useRef } from "react";
 import type { Domain } from "@gospeak/api-client/domain";
 import { t } from "@gospeak/i18n";
+import DomainIcon from "@/components/domain/DomainIcon";
 
 export interface DomainSettingsFormProps {
 	canManage: boolean;
@@ -31,32 +32,6 @@ export interface DomainSettingsFormProps {
 const inputClass =
 	"border-input bg-card text-foreground focus-visible:ring-ring flex h-9 w-full rounded-sm border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2";
 
-const avatarTileClass =
-	"bg-accent text-accent-foreground flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl";
-
-function DomainAvatarPreview({
-	name,
-	iconUrl,
-}: {
-	name: string;
-	iconUrl: string;
-}) {
-	const initial = (Array.from(name.trim())[0] ?? "?").toUpperCase();
-	return (
-		<span className={avatarTileClass}>
-			{iconUrl ? (
-				<img
-					src={iconUrl}
-					alt={name}
-					className="size-16 rounded-xl object-cover"
-				/>
-			) : (
-				<span className="text-xl font-bold">{initial}</span>
-			)}
-		</span>
-	);
-}
-
 export function DomainSettingsForm(props: DomainSettingsFormProps) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const displayName = props.name || props.domain?.name || "";
@@ -67,9 +42,11 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 			<div className="grid gap-3 text-sm">
 				<div className="text-muted-foreground">{t("当前账号无编辑权限")}</div>
 				<div className="flex items-center gap-3">
-					<DomainAvatarPreview
+					<DomainIcon
 						name={props.domain?.name ?? ""}
 						iconUrl={props.domain?.icon_url ?? ""}
+						interactive={false}
+						className="size-16"
 					/>
 					<span className="text-muted-foreground text-xs">{t("域头像")}</span>
 				</div>
@@ -102,7 +79,12 @@ export function DomainSettingsForm(props: DomainSettingsFormProps) {
 	return (
 		<form onSubmit={props.onSave} className="flex flex-col gap-4" noValidate>
 			<div className="flex items-center gap-3">
-				<DomainAvatarPreview name={displayName} iconUrl={props.iconUrl} />
+				<DomainIcon
+					name={displayName}
+					iconUrl={props.iconUrl}
+					interactive={false}
+					className="size-16"
+				/>
 				<div className="flex min-w-0 flex-col gap-1.5">
 					<div className="flex flex-wrap gap-2">
 						<Button

@@ -40,7 +40,7 @@ vi.mock("@/components/manage/ManageShell", async () => {
 	};
 });
 
-import DomainsPage from "./index";
+import DomainsPage from "./-domainsPage";
 
 afterEach(cleanup);
 

@@ -8,7 +8,7 @@ vi.mock("@/components/profile/profileForm", () => ({
 	default: () => <div>资料表单</div>,
 }));
 
-import { ProfilePage } from "./profile";
+import { ProfilePage } from "./-profilePage";
 
 afterEach(cleanup);
 

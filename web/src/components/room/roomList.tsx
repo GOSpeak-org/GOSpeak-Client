@@ -2,14 +2,12 @@ import { toast, Button, ScrollArea, Skeleton } from "@gospeak/components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CirclePlus, RotateCw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { RoomRecord } from "@gospeak/api-client/room";
 import { deleteRoom } from "@gospeak/api-client/room";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import TooltipIconButton from "@/components/common/tooltipIconButton";
 import DomainMenu from "@/components/domain/DomainMenu";
-import CreateRoomModal from "@/components/modal/createRoomModal";
-import EditRoomModal from "@/components/modal/editRoomModal";
 import UserInfoPopover from "@/components/room/components/userInfoPopover";
 import { RoomItem } from "@/components/room/components/roomItem";
 import {
@@ -38,6 +36,12 @@ import { hasPermission } from "@/access/permissions";
 import { apiErrorMessage } from "@gospeak/api-client";
 import { toastActionError } from "@/utils/toast";
 import { t } from "@gospeak/i18n";
+
+// 建/改房弹窗只在用户点开时加载（弹窗表单带校验库，冷启动不该付这份解析成本）。
+const CreateRoomModal = lazy(
+	() => import("@/components/modal/createRoomModal"),
+);
+const EditRoomModal = lazy(() => import("@/components/modal/editRoomModal"));
 
 function RoomItemSkeleton() {
 	return (
@@ -307,10 +311,8 @@ export default function RoomList() {
 	// estimateSize 只是首屏估算：真实行高由 measureElement 动态测量，
 	// 桌面紧凑行与移动端 44px 触控行都能自动跟上，不会出现固定高度留下的空隙。
 	const virtualizer = useVirtualizer({
-		count:
-			connected && !editingLayout && layoutRows.length > 0
-				? layoutRows.length
-				: 0,
+		// 列表不再等信令：有上次快照的房间就先生成行，连接/刷新期间照常可读
+		count: !editingLayout && layoutRows.length > 0 ? layoutRows.length : 0,
 		getScrollElement: () => viewportRef.current,
 		estimateSize: () => 40,
 		overscan: 8,
@@ -346,7 +348,8 @@ export default function RoomList() {
 						className="relative flex w-full flex-col"
 						style={{ height: virtualizer.getTotalSize() }}
 					>
-						{connected ? (
+						{/* 有上次快照的房间就先渲染；连接中/断线时不再用连接态骨架把列表藏起来 */}
+						{connected || layoutRows.length > 0 ? (
 							editingLayout ? (
 								<RoomLayoutEditList
 									blocks={draftBlocks}
@@ -431,18 +434,24 @@ export default function RoomList() {
 					</div>
 				</ScrollArea>
 			</div>
-			<CreateRoomModal
-				open={createRoomOpen}
-				domainUUID={currentDomainUUID ?? ""}
-				onClose={() => setCreateRoomOpen(false)}
-			/>
+			{createRoomOpen && (
+				<Suspense fallback={null}>
+					<CreateRoomModal
+						open
+						domainUUID={currentDomainUUID ?? ""}
+						onClose={() => setCreateRoomOpen(false)}
+					/>
+				</Suspense>
+			)}
 			{editingRoom && (
-				<EditRoomModal
-					open
-					room={toEditRoomRecord(editingRoom)}
-					onClose={() => setEditingRoom(null)}
-					onSaved={handleRoomSaved}
-				/>
+				<Suspense fallback={null}>
+					<EditRoomModal
+						open
+						room={toEditRoomRecord(editingRoom)}
+						onClose={() => setEditingRoom(null)}
+						onSaved={handleRoomSaved}
+					/>
+				</Suspense>
 			)}
 			{deletingRoom && (
 				<ConfirmModal

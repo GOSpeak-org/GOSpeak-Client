@@ -88,10 +88,6 @@ func ensureTray() {
 		Icon:           icon,
 		IconIsTemplate: true,
 		ToolTip:        "GOSpeak",
-		// macOS and Windows open the themed panel on a click (tray_panel.go).
-		// Linux's AppIndicator reports neither clicks nor where the icon is,
-		// so there the menu stays and its first item opens the panel.
-		Menu: trayMenuForPlatform(),
 	})
 	if err != nil {
 		log.Printf("[GOSpeak] tray unavailable: %v", err)
@@ -100,6 +96,18 @@ func ensureTray() {
 	trayHandle = t
 	if runtime.GOOS != "linux" {
 		t.OnClick(toggleTrayPanel)
+		// A menu installed on the tray takes primary clicks away from the panel
+		// on macOS, so install it only for the right-click popup and clear it
+		// once the call returns. Windows shows the installed menu on right-click.
+		t.OnRightClick(func() {
+			t.SetMenu(trayContextMenu())
+			defer t.SetMenu(nil)
+			t.PopUpMenu()
+		})
+	} else {
+		// Linux's AppIndicator reports neither clicks nor the icon's position,
+		// so the menu is the only entry point and its first item opens the panel.
+		t.SetMenu(trayContextMenu())
 	}
 }
 
